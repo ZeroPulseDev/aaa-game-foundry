@@ -1,0 +1,50 @@
+{
+  "skill_id": "reference-to-3d-engineer",
+  "version": "2.0.0-phase2a",
+  "domain": "reconstruction_and_modeling",
+  "phase_introduced": 2,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Ingest calibrated orthographic reference sheets, extract profiles and wheel arches, loft a symmetric subdivision-ready cage, cut and validate the outer shell, and emit silhouette overlays and renders.",
+    "deterministic_outputs": [
+      "calibration/reference_profile.json and metric masks (identical for identical sheets)",
+      "build/fp01_phase2a.blend, .glb, .fbx",
+      "evidence/fp01_validation.json, fp01_hierarchy.json, fp01_pipeline_summary.json, renders/, silhouettes/"
+    ],
+    "max_runtime_s": 600
+  },
+  "dependencies": {
+    "engines": [
+      "blender>=4.2"
+    ],
+    "tools": [
+      "python>=3.10",
+      "numpy",
+      "pillow"
+    ],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": [
+    "skills/reference-to-3d-engineer/scripts/build_from_references.py"
+  ],
+  "input_schema": "foundry/schemas/reference_view.schema.json",
+  "output_schema": "foundry/schemas/reference_profile.schema.json",
+  "examples": [
+    "python skills/reference-to-3d-engineer/scripts/build_from_references.py --refs references/phase2a/coupe_fp01/sheets --work workspace/phase2a/coupe_fp01 --evidence benchmarks/v2/phase2a"
+  ],
+  "rejection_criteria": [
+    "Views disagree by more than 2 cm in shared dimensions, or a sheet has no silhouette or ground line (CalibrationError).",
+    "Any validator fails or is unverified: open or non-manifold surface, degenerate faces, inconsistent winding, inward normals, self-intersection, UV overlap, fairness ripple, or silhouette IoU below 0.95.",
+    "Exported GLB or FBX fails re-validation (reported separately as phase2a_gate_passed)."
+  ],
+  "automated_tests": [
+    "tests/test_phase2a_geometry.py::test_reference_sheets_are_reproducible",
+    "tests/test_phase2a_geometry.py::test_calibration_recovers_dimensions_arches_and_profiles",
+    "tests/test_phase2a_geometry.py::test_calibration_rejects_sheet_without_ground_line",
+    "tests/test_phase2a_geometry.py::test_arch_detection_on_synthetic_profile",
+    "tests/test_phase2a_geometry.py::test_loft_cage_topology",
+    "tests/test_phase2a_geometry.py::test_silhouettes_match_reference",
+    "tests/test_phase2a_geometry.py::test_fairness_detects_profile_noise",
+    "tests/test_phase2a_geometry.py::test_blender_pipeline_builds_and_validates"
+  ]
+}

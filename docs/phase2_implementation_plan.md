@@ -1,6 +1,26 @@
 # Phase 2 Implementation Plan: Advanced 3D Asset and Automotive Production
 
-Status: proposed, awaiting owner approval at the Phase 1 checkpoint. Nothing in this plan has been started.
+Status: Phase 2A delivered and stopped for owner review (see [`phase2a_report.md`](phase2a_report.md)). Phases 2B–2E not started.
+
+## Owner decisions (2026-12-03)
+
+1. The owner gives final visual realism acceptance. Automated metrics and multimodal reviewers are supplementary diagnostics only.
+2. Local AI-assisted 3D generation is an allowed optional lane, with hardware detection and a deterministic local alternative. No paid APIs, cloud services or subscriptions.
+3. Each agent benchmark run gets 120 minutes, with dependency preparation, asset production, compilation, inference, QA and total time recorded separately; incomplete runs are reported as incomplete.
+4. `v2-dev` is published after a security, privacy, licensing and size preflight (done for Phase 1).
+
+## Skill set (replaces the list in section 5)
+
+The owner specified six Phase 2 skills. The work packages below map onto them:
+
+| Skill | Work packages | Status |
+| --- | --- | --- |
+| `reference-to-3d-engineer` | WP4 profile extraction, Phase 2A calibration and lofting | production-complete (2A) |
+| `hard-surface-modeling-master` | WP1 booleans and bevels, WP7 kit | production-complete for the brake tool (2A) |
+| `retopology-and-uv-engineer` | WP2, WP3 | validators production-complete (2A); retopology and LODs not started |
+| `automotive-surface-engineer` | WP4, WP5 | not started (2B) |
+| `organic-mesh-engineer` | former roadmap #18 | not started (2C) |
+| `pbr-material-master` | WP6, WP8 | not started (2B/2D) |
 
 ## 1. Goal and exit gate
 

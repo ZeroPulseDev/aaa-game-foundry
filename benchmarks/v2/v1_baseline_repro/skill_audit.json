@@ -1,12 +1,15 @@
 {
-  "total_skill_directories": 12,
+  "total_skill_directories": 15,
   "v1_preservation_intact": true,
   "missing_v1_skills": [],
-  "executable_production_skills_count": 3,
+  "executable_production_skills_count": 6,
   "production_complete_skill_ids": [
+    "hard-surface-modeling-master",
     "multi-engine-benchmark-harness",
     "reference-fidelity-qa-gate",
-    "reference-to-game-decomposer"
+    "reference-to-3d-engineer",
+    "reference-to-game-decomposer",
+    "retopology-and-uv-engineer"
   ],
   "executable_contract_incomplete_skill_ids": [
     "aaa-game-director",
@@ -181,6 +184,35 @@
       "counted_as_production_capability": false
     },
     {
+      "skill_id": "hard-surface-modeling-master",
+      "has_skill_md": true,
+      "python_files": [
+        "skills/hard-surface-modeling-master/scripts/build_brake_assembly.py"
+      ],
+      "js_templates": [],
+      "cpp_files": [],
+      "json_files": [
+        "skills/hard-surface-modeling-master/contract.json"
+      ],
+      "executable_artifact_count": 1,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "production_complete",
+      "v2_contract_verified": true,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": true,
+        "dependency_requirements": true,
+        "executable_implementation": true,
+        "input_output_schemas": true,
+        "examples": true,
+        "rejection_criteria": true,
+        "automated_tests": true
+      },
+      "missing_contract_items": [],
+      "counted_as_production_capability": true
+    },
+    {
       "skill_id": "multi-engine-benchmark-harness",
       "has_skill_md": true,
       "python_files": [
@@ -307,6 +339,35 @@
       "counted_as_production_capability": true
     },
     {
+      "skill_id": "reference-to-3d-engineer",
+      "has_skill_md": true,
+      "python_files": [
+        "skills/reference-to-3d-engineer/scripts/build_from_references.py"
+      ],
+      "js_templates": [],
+      "cpp_files": [],
+      "json_files": [
+        "skills/reference-to-3d-engineer/contract.json"
+      ],
+      "executable_artifact_count": 1,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "production_complete",
+      "v2_contract_verified": true,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": true,
+        "dependency_requirements": true,
+        "executable_implementation": true,
+        "input_output_schemas": true,
+        "examples": true,
+        "rejection_criteria": true,
+        "automated_tests": true
+      },
+      "missing_contract_items": [],
+      "counted_as_production_capability": true
+    },
+    {
       "skill_id": "reference-to-game-decomposer",
       "has_skill_md": true,
       "python_files": [
@@ -316,6 +377,35 @@
       "cpp_files": [],
       "json_files": [
         "skills/reference-to-game-decomposer/contract.json"
+      ],
+      "executable_artifact_count": 1,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "production_complete",
+      "v2_contract_verified": true,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": true,
+        "dependency_requirements": true,
+        "executable_implementation": true,
+        "input_output_schemas": true,
+        "examples": true,
+        "rejection_criteria": true,
+        "automated_tests": true
+      },
+      "missing_contract_items": [],
+      "counted_as_production_capability": true
+    },
+    {
+      "skill_id": "retopology-and-uv-engineer",
+      "has_skill_md": true,
+      "python_files": [
+        "skills/retopology-and-uv-engineer/scripts/validate_asset.py"
+      ],
+      "js_templates": [],
+      "cpp_files": [],
+      "json_files": [
+        "skills/retopology-and-uv-engineer/contract.json"
       ],
       "executable_artifact_count": 1,
       "python_syntax_ok": true,

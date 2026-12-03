@@ -6,6 +6,7 @@ import sys
 
 from foundry.benchmarks import harness
 from foundry.core import hardware_probe
+from foundry.geometry import pipeline as geometry_pipeline
 from foundry.qa import reference_visual_qa
 from foundry.reference import gif_extractor
 from foundry.skills import contracts
@@ -17,6 +18,7 @@ COMMANDS = {
     "extract-refs": gif_extractor.main,
     "visual-qa": reference_visual_qa.main,
     "benchmark": harness.main,
+    "geometry-2a": geometry_pipeline.main,
 }
 
 

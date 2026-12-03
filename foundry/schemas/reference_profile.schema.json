@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Calibrated multi-view reference profile",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "axes",
+    "dimensions",
+    "x",
+    "z_top",
+    "z_bottom",
+    "half_width",
+    "front_profile",
+    "arches",
+    "consistency",
+    "views_consistent",
+    "reference_masks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "dimensions": {
+      "type": "object",
+      "required": [
+        "length_m",
+        "width_m",
+        "height_m"
+      ],
+      "properties": {
+        "length_m": {
+          "type": "number",
+          "minimum": 0.01
+        },
+        "width_m": {
+          "type": "number",
+          "minimum": 0.01
+        },
+        "height_m": {
+          "type": "number",
+          "minimum": 0.01
+        }
+      }
+    },
+    "x": {
+      "type": "array",
+      "minItems": 50,
+      "items": {
+        "type": "number"
+      }
+    },
+    "z_top": {
+      "type": "array",
+      "minItems": 50,
+      "items": {
+        "type": "number"
+      }
+    },
+    "z_bottom": {
+      "type": "array",
+      "minItems": 50,
+      "items": {
+        "type": "number"
+      }
+    },
+    "half_width": {
+      "type": "array",
+      "minItems": 50,
+      "items": {
+        "type": "number"
+      }
+    },
+    "front_profile": {
+      "type": "object",
+      "required": [
+        "z",
+        "half_width"
+      ]
+    },
+    "arches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "x",
+          "z",
+          "radius",
+          "fit_rms_m"
+        ],
+        "properties": {
+          "radius": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "views_consistent": {
+      "type": "boolean"
+    },
+    "reference_masks": {
+      "type": "object",
+      "required": [
+        "side",
+        "top",
+        "front"
+      ]
+    }
+  }
+}

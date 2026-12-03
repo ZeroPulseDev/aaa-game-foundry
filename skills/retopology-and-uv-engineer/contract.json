@@ -1,0 +1,46 @@
+{
+  "skill_id": "retopology-and-uv-engineer",
+  "version": "2.0.0-phase2a",
+  "domain": "topology_and_uv_validation",
+  "phase_introduced": 2,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Validate meshes in Blender or in GLB, FBX and OBJ files against per-component rule profiles: closure, manifoldness, degenerate and micro faces, winding, normals, islands, quads and poles, surface continuity, UV presence, range, degeneracy and overlap, and BVH self-intersection. Retopology and LOD generation arrive in Phase 2D.",
+    "deterministic_outputs": [
+      "validation JSON per file (foundry/schemas/geometry_validation.schema.json per mesh)"
+    ],
+    "max_runtime_s": 300
+  },
+  "dependencies": {
+    "engines": [
+      "blender>=4.2"
+    ],
+    "tools": [
+      "python>=3.10",
+      "numpy",
+      "pillow"
+    ],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": [
+    "skills/retopology-and-uv-engineer/scripts/validate_asset.py"
+  ],
+  "input_schema": "foundry/schemas/geometry_validation.schema.json",
+  "output_schema": "foundry/schemas/geometry_validation.schema.json",
+  "examples": [
+    "python skills/retopology-and-uv-engineer/scripts/validate_asset.py --input asset.glb --profile mechanical_part --out report.json",
+    "python skills/retopology-and-uv-engineer/scripts/validate_asset.py --input car.fbx --profile mechanical_part --profiles '{\"Body\": \"class_a_shell_cut\"}' --out report.json"
+  ],
+  "rejection_criteria": [
+    "Any check fails or is unverified for the mesh's profile; exit code 1.",
+    "Unsupported file type or no meshes found; exit code 2."
+  ],
+  "automated_tests": [
+    "tests/test_phase2a_geometry.py::test_validators_detect_each_defect",
+    "tests/test_phase2a_geometry.py::test_uv_validators",
+    "tests/test_phase2a_geometry.py::test_missing_self_intersection_data_never_passes",
+    "tests/test_phase2a_geometry.py::test_silhouette_check_requires_data_and_threshold",
+    "tests/test_phase2a_geometry.py::test_unknown_profile_is_an_error",
+    "tests/test_phase2a_geometry.py::test_validate_tool_on_exported_files"
+  ]
+}

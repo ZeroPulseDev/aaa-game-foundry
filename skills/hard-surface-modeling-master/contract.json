@@ -1,0 +1,45 @@
+{
+  "skill_id": "hard-surface-modeling-master",
+  "version": "2.0.0-phase2a",
+  "domain": "hard_surface_geometry",
+  "phase_introduced": 2,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Build machined parts from exact booleans and controlled bevels with validated clearance between components; first tool is a parametric cross-drilled brake disc and hat.",
+    "deterministic_outputs": [
+      "brake_assembly.blend (editable polygons)",
+      "brake_assembly.glb (triangulated game mesh)",
+      "brake_report.json (validation per part, clearance, hierarchy)"
+    ],
+    "max_runtime_s": 300
+  },
+  "dependencies": {
+    "engines": [
+      "blender>=4.2"
+    ],
+    "tools": [
+      "python>=3.10",
+      "numpy",
+      "pillow"
+    ],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": [
+    "skills/hard-surface-modeling-master/scripts/build_brake_assembly.py"
+  ],
+  "input_schema": "foundry/schemas/brake_params.schema.json",
+  "output_schema": "foundry/schemas/geometry_validation.schema.json",
+  "examples": [
+    "python skills/hard-surface-modeling-master/scripts/build_brake_assembly.py --out workspace/brake",
+    "python skills/hard-surface-modeling-master/scripts/build_brake_assembly.py --params my_disc.json --out workspace/brake_custom"
+  ],
+  "rejection_criteria": [
+    "Parameters fail the schema or the geometric rules (hole rows outside the friction ring, hat wider than the disc bore, bevel wider than a hole): rejected before building, exit code 2.",
+    "Either part is open, non-manifold, has degenerate faces, inward normals, more than one island or any self-intersection, or the disc and hat overlap."
+  ],
+  "automated_tests": [
+    "tests/test_phase2a_geometry.py::test_brake_tool_builds_validates_and_rejects",
+    "tests/test_phase2a_geometry.py::test_clean_cube_passes_mechanical_profile",
+    "tests/test_phase2a_geometry.py::test_validators_detect_each_defect"
+  ]
+}

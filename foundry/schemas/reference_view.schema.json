@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reference sheet sidecar (one per view image)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "view",
+    "known_dimensions"
+  ],
+  "properties": {
+    "view": {
+      "enum": [
+        "side",
+        "top",
+        "front"
+      ]
+    },
+    "front_at": {
+      "enum": [
+        "left",
+        "right"
+      ]
+    },
+    "known_dimensions": {
+      "type": "object",
+      "properties": {
+        "length_m": {
+          "type": "number",
+          "minimum": 0.01
+        },
+        "width_m": {
+          "type": "number",
+          "minimum": 0.01
+        }
+      }
+    }
+  }
+}

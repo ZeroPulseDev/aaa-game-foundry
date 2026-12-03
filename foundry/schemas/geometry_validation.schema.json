@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Foundry geometry validation result for one mesh",
+  "type": "object",
+  "required": [
+    "mesh",
+    "profile",
+    "passed",
+    "failed_checks",
+    "checks",
+    "topology",
+    "uv"
+  ],
+  "properties": {
+    "mesh": {
+      "type": "string"
+    },
+    "profile": {
+      "enum": [
+        "subd_cage",
+        "class_a_shell",
+        "class_a_shell_cut",
+        "mechanical_part",
+        "open_panel"
+      ]
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "failed_checks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "measured",
+          "limit"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "pass",
+              "fail",
+              "unverified"
+            ]
+          }
+        }
+      }
+    },
+    "topology": {
+      "type": "object",
+      "required": [
+        "vertices",
+        "faces",
+        "degenerate_faces",
+        "nonmanifold_edges",
+        "boundary_edges",
+        "islands",
+        "signed_volume_m3",
+        "dihedral_deg"
+      ]
+    }
+  }
+}

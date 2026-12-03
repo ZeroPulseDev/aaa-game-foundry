@@ -1,0 +1,225 @@
+{
+  "generated_from": [
+    "python -m foundry audit-skills",
+    "benchmarks/v2/v1_baseline_repro/benchmark_report.json",
+    "Phase 2A pipeline evidence"
+  ],
+  "items": [
+    {
+      "id": "SKILL-aaa-game-director",
+      "area": "v1_skill_contract",
+      "status": "open",
+      "severity": "minor",
+      "summary": "aaa-game-director is executable contract incomplete; missing: execution_contract, dependency_requirements, executable_implementation, input_output_schemas, examples, rejection_criteria, automated_tests",
+      "evidence": "python -m foundry audit-skills"
+    },
+    {
+      "id": "SKILL-aaa-vfx-foundry",
+      "area": "v1_skill_contract",
+      "status": "open",
+      "severity": "minor",
+      "summary": "aaa-vfx-foundry is executable contract incomplete; missing: execution_contract, dependency_requirements, executable_implementation, input_output_schemas, examples, rejection_criteria, automated_tests",
+      "evidence": "python -m foundry audit-skills"
+    },
+    {
+      "id": "SKILL-cinematic-atmosphere-and-fx",
+      "area": "v1_skill_contract",
+      "status": "open",
+      "severity": "major",
+      "summary": "cinematic-atmosphere-and-fx is documentation only; missing: execution_contract, dependency_requirements, executable_implementation, input_output_schemas, examples, rejection_criteria, automated_tests",
+      "evidence": "python -m foundry audit-skills"
+    },
+    {
+      "id": "SKILL-gameplay-physics-and-audio",
+      "area": "v1_skill_contract",
+      "status": "open",
+      "severity": "minor",
+      "summary": "gameplay-physics-and-audio is executable contract incomplete; missing: execution_contract, dependency_requirements, executable_implementation, input_output_schemas, examples, rejection_criteria, automated_tests",
+      "evidence": "python -m foundry audit-skills"
+    },
+    {
+      "id": "SKILL-parallax-interior-baker",
+      "area": "v1_skill_contract",
+      "status": "open",
+      "severity": "minor",
+      "summary": "parallax-interior-baker is executable contract incomplete; missing: execution_contract, dependency_requirements, executable_implementation, input_output_schemas, examples, rejection_criteria, automated_tests",
+      "evidence": "python -m foundry audit-skills"
+    },
+    {
+      "id": "SKILL-photoreal-kitbash-director",
+      "area": "v1_skill_contract",
+      "status": "open",
+      "severity": "major",
+      "summary": "photoreal-kitbash-director is documentation only; missing: execution_contract, dependency_requirements, executable_implementation, input_output_schemas, examples, rejection_criteria, automated_tests",
+      "evidence": "python -m foundry audit-skills"
+    },
+    {
+      "id": "SKILL-trim-sheet-and-orm-baker",
+      "area": "v1_skill_contract",
+      "status": "open",
+      "severity": "minor",
+      "summary": "trim-sheet-and-orm-baker is executable contract incomplete; missing: execution_contract, dependency_requirements, executable_implementation, input_output_schemas, examples, rejection_criteria, automated_tests",
+      "evidence": "python -m foundry audit-skills"
+    },
+    {
+      "id": "SKILL-urban-connector-and-dress",
+      "area": "v1_skill_contract",
+      "status": "open",
+      "severity": "minor",
+      "summary": "urban-connector-and-dress is executable contract incomplete; missing: execution_contract, dependency_requirements, executable_implementation, input_output_schemas, examples, rejection_criteria, automated_tests",
+      "evidence": "python -m foundry audit-skills"
+    },
+    {
+      "id": "SKILL-world-ground-and-road-architect",
+      "area": "v1_skill_contract",
+      "status": "open",
+      "severity": "minor",
+      "summary": "world-ground-and-road-architect is executable contract incomplete; missing: execution_contract, dependency_requirements, executable_implementation, input_output_schemas, examples, rejection_criteria, automated_tests",
+      "evidence": "python -m foundry audit-skills"
+    },
+    {
+      "id": "V1_UE5_COLOUR_CAST",
+      "area": "phase1_v1_baseline",
+      "status": "open",
+      "severity": "critical",
+      "summary": "The preserved UE5 capture is flooded blue and surfaces read as untextured. Root cause not yet diagnosed (material binding, sky light and exposure are all candidates).",
+      "evidence": "benchmarks/rainy-alley-showcase/ue5_dusk_alley.png blue dominance B/RG=2.37 vs reference limit <=1.45",
+      "component": "skills/aaa-game-director/scripts/ue5_headless_import.py"
+    },
+    {
+      "id": "V1_WEBGL_CONSOLE_ERRORS",
+      "area": "phase1_v1_baseline",
+      "status": "open",
+      "severity": "minor",
+      "summary": "3 console errors during load and play.",
+      "evidence": "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:32602/favicon.ico",
+      "component": "skills/aaa-game-director/scripts/webgl_scaffold.py"
+    },
+    {
+      "id": "V1_NO_SKINNED_CHARACTER",
+      "area": "phase1_v1_baseline",
+      "status": "open",
+      "severity": "critical",
+      "summary": "The runtime scene has no skinned mesh, so there is no visible character, locomotion or IK as in showcase_urban_action.gif. The game is first-person only.",
+      "evidence": "scene_probe: 142 meshes, 0 skinned",
+      "component": "skills/aaa-game-director/scripts/auto_rig.py"
+    },
+    {
+      "id": "V1_NO_VEHICLE_ASSET",
+      "area": "phase1_v1_baseline",
+      "status": "open",
+      "severity": "critical",
+      "summary": "No vehicle mesh or wheels exist in the runtime scene; arcade_vehicle mode moves an invisible camera. Nothing in the pipeline produces a car comparable to showcase_street_racer.gif.",
+      "evidence": "scene_probe: vehicle-named nodes 0, wheel-named nodes 0",
+      "component": "skills/gameplay-physics-and-audio/templates/webgl_physics_controller.js"
+    },
+    {
+      "id": "V1_NO_RUNTIME_PARALLAX_SHADER",
+      "area": "phase1_v1_baseline",
+      "status": "open",
+      "severity": "major",
+      "summary": "Parallax interiors are baked to a flat emission texture on export, and neither runtime builder assigns a parallax shader, so windows show no interior depth in WebGL or UE5.",
+      "evidence": "blender_factory.py:231 bakes EMIT; no 'parallax' reference in webgl_scaffold.py or ue5_headless_import.py",
+      "component": "skills/aaa-game-director/scripts/blender_factory.py"
+    },
+    {
+      "id": "V1_HARDCODED_CORRIDOR_SUPPORT_HEIGHT",
+      "area": "phase1_v1_baseline",
+      "status": "open",
+      "severity": "major",
+      "summary": "Ground height is hard-coded for one straight corridor (sidewalk where |z| > 2.32), so curbs, ramps and any other street layout are wrong.",
+      "evidence": "webgl_physics_controller.js:124-126 getSupportY() returns Math.abs(z) > 2.32 ? 0.15 : 0.0",
+      "component": "skills/gameplay-physics-and-audio/templates/webgl_physics_controller.js"
+    },
+    {
+      "id": "V1_VEHICLE_CAMERA_IGNORES_HEADING",
+      "area": "phase1_v1_baseline",
+      "status": "open",
+      "severity": "major",
+      "summary": "In arcade_vehicle mode the heading only moves the body; the camera never follows it, so steering does not turn the view.",
+      "evidence": "vehicleHeading is referenced only at webgl_physics_controller.js:57, 483 and 487",
+      "component": "skills/gameplay-physics-and-audio/templates/webgl_physics_controller.js"
+    },
+    {
+      "id": "V1_UE5_PLAYTEST_IS_COLLISION_SWEEP",
+      "area": "phase1_v1_baseline",
+      "status": "open",
+      "severity": "major",
+      "summary": "The UE5 'playtest' sweeps a capsule between checkpoints and captures a still; no gameplay runs and no gameplay video is produced.",
+      "evidence": "ue5_headless_import.py:548-568 walk_route() uses capsule_trace_single_for_objects",
+      "component": "skills/aaa-game-director/scripts/ue5_headless_import.py"
+    },
+    {
+      "id": "P2A_GLB_FBX_NEEDLE_TRIANGLES",
+      "area": "phase2a",
+      "status": "open",
+      "severity": "major",
+      "summary": "Exported FP01 body shell keeps 56 needle triangles (of 80,740) after triangulation, in both GLB and FBX; phase2a_gate_passed is false. In-Blender polygon source passes.",
+      "evidence": "benchmarks/v2/phase2a/assets/export_glb_validation.json",
+      "planned_fix": "Phase 2D: remesh boolean seams before triangulation"
+    },
+    {
+      "id": "P2A_ARCH_LIP_BEVEL",
+      "area": "phase2a",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Bevelling the wheel-arch boolean cut on the lofted skin produced needle faces, stepped lips or self-intersections in all variants tried; lips ship as crisp edges.",
+      "evidence": "docs/phase2a_report.md",
+      "planned_fix": "Phase 2B: model arch openings into the surface topology"
+    },
+    {
+      "id": "P2A_END_CAP_PADS",
+      "area": "phase2a",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Nose and tail are closed by shrinking end rings and a triangle-fan cap; they read as flat pads in the front and rear renders.",
+      "evidence": "benchmarks/v2/phase2a/renders/fp01_front.png",
+      "planned_fix": "Phase 2B: patch-based nose and tail surfaces"
+    },
+    {
+      "id": "P2A_SINGLE_SURFACE_BODY",
+      "area": "phase2a",
+      "status": "open",
+      "severity": "major",
+      "summary": "The body is one lofted surface: no separate greenhouse, glass, panel gaps, lights or character creases yet.",
+      "evidence": "benchmarks/v2/phase2a/renders/fp01_persp_front_left.png",
+      "planned_fix": "Phase 2B automotive surface engineer"
+    },
+    {
+      "id": "P2A_MICRO_FACES",
+      "area": "phase2a",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Boolean cuts leave sub-millimetre faces (reported as micro_faces_edge_lt_0_5mm in the shell validation).",
+      "evidence": "benchmarks/v2/phase2a/fp01_validation.json",
+      "planned_fix": "Phase 2D optimisation"
+    },
+    {
+      "id": "P2A_SYNTHETIC_REFERENCES",
+      "area": "phase2a",
+      "status": "open",
+      "severity": "minor",
+      "summary": "The FP01 reference sheets are drawn from a design intent written for this test, not from an outside blueprint; calibration has not yet been exercised on scanned or photographed drawings.",
+      "evidence": "references/phase2a/coupe_fp01/",
+      "planned_fix": "Phase 2B: add an owner-supplied or public-domain blueprint set"
+    },
+    {
+      "id": "P2A_TOP_VIEW_MIRROR",
+      "area": "phase2a",
+      "status": "open",
+      "severity": "minor",
+      "summary": "The top-view convention is a mirror image (+Y up with the nose left). Harmless for symmetric bodies; asymmetric assets would need the true orientation.",
+      "evidence": "foundry/geometry/silhouette.py",
+      "planned_fix": "Fix before the first asymmetric asset"
+    },
+    {
+      "id": "P2A_SKILLS_NOT_STARTED",
+      "area": "phase2a",
+      "status": "open",
+      "severity": "major",
+      "summary": "automotive-surface-engineer, organic-mesh-engineer and pbr-material-master are not started and are not counted.",
+      "evidence": "python -m foundry audit-skills",
+      "planned_fix": "Phases 2B-2D"
+    }
+  ]
+}

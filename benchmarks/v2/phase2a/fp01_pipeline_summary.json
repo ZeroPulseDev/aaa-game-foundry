@@ -1,0 +1,126 @@
+{
+ "generated_utc": "2026-12-03T10:55:45.229628+00:00",
+ "generation_mode": "deterministic (procedural; no AI-assisted generation used)",
+ "reference_sheets": ".\\references\\phase2a\\coupe_fp01\\sheets",
+ "calibration": {
+  "dimensions": {
+   "length_m": 4.48,
+   "width_m": 1.98,
+   "height_m": 1.2684
+  },
+  "arches": [
+   {
+    "x": -1.3,
+    "z": 0.3386,
+    "radius": 0.3755,
+    "fit_rms_m": 0.00055,
+    "x_start": -1.6785,
+    "x_end": -0.915
+   },
+   {
+    "x": 1.3606,
+    "z": 0.3359,
+    "radius": 0.3779,
+    "fit_rms_m": 0.00129,
+    "x_start": 0.9824,
+    "x_end": 1.7459
+   }
+  ],
+  "consistency": {
+   "height_side_vs_front_m": 0.0024,
+   "width_top_vs_front_m": 0.0,
+   "top_view_centreline_asymmetry_m": 0.0,
+   "scale_px_per_m": {
+    "side": 250.0,
+    "top": 250.0,
+    "front": 250.0
+   }
+  },
+  "views_consistent": true
+ },
+ "silhouette_iou": {
+  "side": 0.9888,
+  "top": 0.9947,
+  "front": 0.9794
+ },
+ "all_validators_passed": true,
+ "export_revalidation": {
+  "glb": {
+   "passed": false,
+   "per_mesh": {
+    "FP01_Body_Shell": {
+     "passed": false,
+     "failed_checks": [
+      "degenerate_faces"
+     ],
+     "triangles": 80740,
+     "degenerate_faces": 56
+    },
+    "FP01_Disc_FL": {
+     "passed": true,
+     "failed_checks": [],
+     "triangles": 6740,
+     "degenerate_faces": 0
+    },
+    "FP01_Hat_FL": {
+     "passed": true,
+     "failed_checks": [],
+     "triangles": 4316,
+     "degenerate_faces": 0
+    }
+   }
+  },
+  "fbx": {
+   "passed": false,
+   "per_mesh": {
+    "FP01_Body_Shell": {
+     "passed": false,
+     "failed_checks": [
+      "degenerate_faces"
+     ],
+     "triangles": 80740,
+     "degenerate_faces": 56
+    },
+    "FP01_Disc_FL": {
+     "passed": true,
+     "failed_checks": [],
+     "triangles": 6740,
+     "degenerate_faces": 0
+    },
+    "FP01_Hat_FL": {
+     "passed": true,
+     "failed_checks": [],
+     "triangles": 4316,
+     "degenerate_faces": 0
+    }
+   }
+  }
+ },
+ "phase2a_gate_passed": false,
+ "timings_s": {
+  "calibration_s": 0.21,
+  "blender_stage_s": 60.84,
+  "export_revalidation_s": 38.69,
+  "evidence_s": 0.05,
+  "total_s": 100.51
+ },
+ "blender_stage_timings_s": {
+  "loft_cage_s": 0.13,
+  "subdivide_skin_s": 1.87,
+  "wheel_wells_s": 1.54,
+  "brake_assembly_s": 2.79,
+  "validation_s": 46.88,
+  "export_s": 1.25,
+  "render_s": 2.79,
+  "roundtrip_s": 0.41,
+  "total_s": 58.11
+ },
+ "hardware": {
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
+  "gpus": [
+   "NVIDIA GeForce RTX 3070 Ti"
+  ],
+  "blender": "Blender 5.3.0"
+ },
+ "build_command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --factory-startup --python .\\foundry\\geometry\\blender_stage.py -- --profile .\\workspace\\phase2a\\coupe_fp01\\calibration\\reference_profile.json --out .\\workspace\\phase2a\\coupe_fp01\\build --evidence .\\benchmarks\\v2\\phase2a"
+}
