@@ -1,0 +1,24 @@
+{
+ "object": "FP01_Body_Shell",
+ "label": "before",
+ "vertices": 40382,
+ "outer_skin_vertices": 38362,
+ "curvature_per_m": {
+  "p50": 0.878,
+  "p95": 7.896,
+  "p99": 16.548,
+  "max": 7352.911
+ },
+ "curvature_jump_per_m": {
+  "p95": 1.773,
+  "p99": 8.149,
+  "max": 7350.216
+ },
+ "curvature_jump_near_arches_per_m": {
+  "p95": 45.632,
+  "p99": 342.815,
+  "max": 7350.216,
+  "edges": 4346
+ },
+ "method": "vertex curvature = mean(neighbour normal angle / edge length); jump = |k_i - k_j| across outer-skin edges"
+}

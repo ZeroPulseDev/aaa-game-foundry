@@ -1,0 +1,27 @@
+{
+ "object": "FP01_Body_Shell",
+ "stages": [
+  {
+   "stage": "1_evaluated_polygons",
+   "needles": 0,
+   "by_origin": {},
+   "by_source_polygon_sides": {},
+   "examples": []
+  },
+  {
+   "stage": "2_export_triangulation",
+   "needles": 0,
+   "by_origin": {},
+   "by_source_polygon_sides": {},
+   "examples": []
+  },
+  {
+   "stage": "3_reimported_glb",
+   "needles": 0,
+   "by_origin": {},
+   "by_source_polygon_sides": {},
+   "examples": []
+  }
+ ],
+ "source_polygons_that_are_slivers_themselves": 0
+}

@@ -29,6 +29,7 @@ from mathutils import Matrix, Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
 from foundry.geometry import blender_ops as B  # noqa: E402
+from foundry.geometry.body import BodySettings, build_body  # noqa: E402
 from foundry.geometry.loft import LoftSettings, fairness, loft_body, symmetry_error  # noqa: E402
 from foundry.geometry.silhouette import Grid, iou, boundary_error_m, project_mask  # noqa: E402
 from foundry.geometry.validate import validate_mesh  # noqa: E402
@@ -100,6 +101,10 @@ def main() -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--evidence", required=True, type=Path)
     ap.add_argument("--no-render", action="store_true")
+    ap.add_argument("--wells", choices=("topology", "boolean"), default="topology",
+                    help="topology: arches built into the cage (Phase 2A.1). boolean: legacy Phase 2A cut, kept to reproduce its defects")
+    ap.add_argument("--stations", type=int, help="override the number of loft stations (density study)")
+    ap.add_argument("--station-mode", choices=("adaptive", "cosine"), help="override station placement (density study)")
     args = ap.parse_args(argv)
     out, ev = args.out.resolve(), args.evidence.resolve()
     (ev / "renders").mkdir(parents=True, exist_ok=True)
@@ -122,65 +127,85 @@ def main() -> int:
 
     report: dict = {"profile": str(args.profile.name), "components": {}, "operations": {}}
 
-    # 1. Cage
-    with timed(times, "loft_cage_s"):
-        settings = LoftSettings()
-        cage_md = loft_body(profile, settings, name="FP01_Body_Cage")
-        cage = B.mesh_to_object(cage_md, collection=src, material=mats["body"])
-    report["operations"]["loft"] = {"settings": settings.__dict__, "symmetry_error_m": symmetry_error(cage_md), **cage_md.metadata}
+    xs = np.asarray(profile["x"])
+    hw = np.asarray(profile["half_width"])
+    arches = profile["arches"]
+    report["wells"] = args.wells
 
-    # 2. Skin: one level of Catmull-Clark on the cage
-    with timed(times, "subdivide_skin_s"):
-        skin = B.duplicate(cage, "FP01_Body_Skin", collection=src)
-        sub = skin.modifiers.new("subd", "SUBSURF")
-        sub.levels = sub.render_levels = 1
-        sub.uv_smooth = "PRESERVE_BOUNDARIES"
-        B.apply_modifiers(skin)
-        B.shade_smooth(skin)
-
-    # 3. Shell: wheel wells cut from the skin, lips bevelled
-    with timed(times, "wheel_wells_s"):
-        shell = B.duplicate(skin, "FP01_Body_Shell")
-        xs = np.asarray(profile["x"])
-        hw = np.asarray(profile["half_width"])
-        cutters = []
-        for i, arch in enumerate(profile["arches"]):
-            local_w = float(np.interp(arch["x"], xs, hw))
-            for side in (1, -1):
-                y_out = side * (local_w + 0.10)
-                y_in = side * (local_w - WELL_DEPTH_M)
-                depth = abs(y_out - y_in)
-                centre = Vector((arch["x"], (y_out + y_in) / 2, arch["z"]))
-                m = Matrix.Translation(centre) @ Matrix.Rotation(math.radians(90), 4, "X")
-                cutters.append(B.cylinder(f"cut_well_{i}_{side}", arch["radius"], depth, 256, m, mats["liner"]))
-        well_cutter = B.join_meshes(cutters, "cut_wells")
-        report["operations"]["wheel_well_boolean"] = B.boolean_difference(shell, well_cutter)
-        arches = profile["arches"]
-
-        # Arch lips stay as crisp boolean edges with sharp-edge shading. Bevelling this cut through
-        # the curved lofted skin produced needle faces, stepped lips or self-intersections in every
-        # variant tried (see the Phase 2A report); bevels are applied to the machined parts instead,
-        # and Phase 2B models arch openings into the surface topology rather than cutting them.
-        shell.data.set_sharp_from_angle(angle=math.radians(40))
-        report["operations"]["arch_lip_treatment"] = "sharp boolean edge, split normals above 40 deg (no bevel)"
-        names = [m.name for m in shell.data.materials]
-        liner_index = names.index("FP01_WellLiner") if "FP01_WellLiner" in names else None
-        remapped = 0
-        boxes = [(0.94, 0.50, 0.99, 0.61), (0.94, 0.62, 0.99, 0.73), (0.94, 0.74, 0.99, 0.85), (0.94, 0.86, 0.99, 0.97)]
-        k = 0
-        for a in arches:
-            for side in (1, -1):
-                def flt(f, uv, a=a, side=side):
-                    c = f.calc_center_median()
-                    if side * c.y <= 0 or math.hypot(c.x - a["x"], c.z - a["z"]) > a["radius"] + 0.03:
-                        return False
-                    us = [l[uv].uv.x for l in f.loops]
-                    # liner faces, plus bevel strips whose interpolated UVs now span the atlas
-                    return (liner_index is not None and f.material_index == liner_index) or (max(us) - min(us) > 0.2)
-                remapped += B.well_uv(shell, flt, Vector((a["x"], 0, a["z"])), boxes[k])
-                k += 1
-        report["operations"]["well_liner_faces_unwrapped"] = remapped
-        B.shade_smooth(shell)
+    if args.wells == "topology":
+        # 1. Cage with wheel arches, rolled lips and liners built into the topology
+        with timed(times, "loft_cage_s"):
+            body_settings = BodySettings()
+            if args.stations:
+                body_settings.stations = args.stations
+            if args.station_mode:
+                body_settings.station_mode = args.station_mode
+            cage_md = build_body(profile, body_settings, name="FP01_Body_Cage")
+            cage = B.mesh_to_object(cage_md, collection=src, material=mats["body"])
+            cage.data.materials.append(mats["liner"])
+            idx = [1 if m_ == "liner" else 0 for m_ in cage_md.metadata["face_materials"]]
+            cage.data.polygons.foreach_set("material_index", idx)
+            cage.data.update()
+        report["operations"]["body"] = {k: v for k, v in cage_md.metadata.items() if k != "face_materials"}
+        report["operations"]["body"]["symmetry_error_m"] = symmetry_error(cage_md)
+        # 2. Skin and shell: one level of Catmull-Clark. No boolean is involved.
+        with timed(times, "subdivide_skin_s"):
+            skin = B.duplicate(cage, "FP01_Body_Skin", collection=src)
+            sub = skin.modifiers.new("subd", "SUBSURF")
+            sub.levels = sub.render_levels = 1
+            sub.uv_smooth = "PRESERVE_BOUNDARIES"
+            B.apply_modifiers(skin)
+            B.shade_smooth(skin)
+            shell = B.duplicate(skin, "FP01_Body_Shell")
+            B.shade_smooth(shell)
+        report["operations"]["arch_lip_treatment"] = (
+            f"rolled lip: fillet radius {body_settings.lip_radius_m * 1000:.0f} mm from the side surface into a cylindrical liner, "
+            "lip and support loops on concentric arcs, harmonic relaxation of the surrounding grid")
+        fair = cage_md.metadata["fairness"]
+    else:
+        # Legacy Phase 2A path: loft, then exact-boolean wheel wells. Kept so the regression test can
+        # reproduce the sliver defect it caused.
+        with timed(times, "loft_cage_s"):
+            settings = LoftSettings()
+            cage_md = loft_body(profile, settings, name="FP01_Body_Cage")
+            cage = B.mesh_to_object(cage_md, collection=src, material=mats["body"])
+        with timed(times, "subdivide_skin_s"):
+            skin = B.duplicate(cage, "FP01_Body_Skin", collection=src)
+            sub = skin.modifiers.new("subd", "SUBSURF")
+            sub.levels = sub.render_levels = 1
+            sub.uv_smooth = "PRESERVE_BOUNDARIES"
+            B.apply_modifiers(skin)
+            B.shade_smooth(skin)
+        with timed(times, "wheel_wells_s"):
+            shell = B.duplicate(skin, "FP01_Body_Shell")
+            cutters = []
+            for i, arch in enumerate(arches):
+                local_w = float(np.interp(arch["x"], xs, hw))
+                for side in (1, -1):
+                    y_out = side * (local_w + 0.10)
+                    y_in = side * (local_w - WELL_DEPTH_M)
+                    centre = Vector((arch["x"], (y_out + y_in) / 2, arch["z"]))
+                    m = Matrix.Translation(centre) @ Matrix.Rotation(math.radians(90), 4, "X")
+                    cutters.append(B.cylinder(f"cut_well_{i}_{side}", arch["radius"], abs(y_out - y_in), 256, m, mats["liner"]))
+            report["operations"]["wheel_well_boolean"] = B.boolean_difference(shell, B.join_meshes(cutters, "cut_wells"))
+            shell.data.set_sharp_from_angle(angle=math.radians(40))
+            names = [m.name for m in shell.data.materials]
+            liner_index = names.index("FP01_WellLiner") if "FP01_WellLiner" in names else None
+            boxes = [(0.94, 0.50, 0.99, 0.61), (0.94, 0.62, 0.99, 0.73), (0.94, 0.74, 0.99, 0.85), (0.94, 0.86, 0.99, 0.97)]
+            k = 0
+            for a in arches:
+                for side in (1, -1):
+                    def flt(f, uv, a=a, side=side):
+                        c = f.calc_center_median()
+                        if side * c.y <= 0 or math.hypot(c.x - a["x"], c.z - a["z"]) > a["radius"] + 0.03:
+                            return False
+                        us = [l[uv].uv.x for l in f.loops]
+                        return (liner_index is not None and f.material_index == liner_index) or (max(us) - min(us) > 0.2)
+                    B.well_uv(shell, flt, Vector((a["x"], 0, a["z"])), boxes[k])
+                    k += 1
+            B.shade_smooth(shell)
+        report["operations"]["arch_lip_treatment"] = "legacy: sharp boolean edge (Phase 2A)"
+        fair = fairness(cage_md)
 
     # 4. Brake assembly at the front-left wheel centre taken from the reference arch
     with timed(times, "brake_assembly_s"):
@@ -199,13 +224,12 @@ def main() -> int:
 
     # 6. Validation
     with timed(times, "validation_s"):
-        fair = fairness(cage_md)
         report["operations"]["fairness"] = fair
         fairness_checks = [
             {"id": "fairness_section_ripple", "measured": fair["section_ripple_deg_p95"], "limit": "<= 3.0 deg (p95)",
              "status": "pass" if fair["section_ripple_deg_p95"] <= 3.0 else "fail"},
             {"id": "fairness_longitudinal_ripple", "measured": fair["longitudinal_ripple_deg_p95"], "limit": "<= 2.0 deg (p95)",
-             "status": "pass" if fair["longitudinal_ripple_deg_p95"] <= 2.0 else "fail"},
+             "status": "unverified" if fair["longitudinal_ripple_deg_p95"] is None else ("pass" if fair["longitudinal_ripple_deg_p95"] <= 2.0 else "fail")},
         ]
         masks = {v: (np.load(cal_dir / d["mask_npy"]), Grid.from_dict(d["grid"])) for v, d in profile["reference_masks"].items()}
         sil, sil_err, mesh_masks = {}, {}, {}
@@ -240,27 +264,13 @@ def main() -> int:
         report["components"] = results
 
     # 7. Save and export
-    with timed(times, "export_s"):
+    with timed(times, "save_blend_s"):
         live = B.duplicate(cage, "FP01_Body_Cage_LiveSubD", collection=src)
         m = live.modifiers.new("subd", "SUBSURF")
         m.levels, m.render_levels = 2, 2
         live.hide_render = True
         blend = out / "fp01_phase2a.blend"
         bpy.ops.wm.save_as_mainfile(filepath=str(blend))
-        # The .blend above keeps the editable polygon source. The exported game mesh is triangulated
-        # here (the glTF exporter's own fan triangulation leaves slivers on boolean caps), and the
-        # exported files are re-validated by the pipeline.
-        report["operations"]["export_triangulation"] = {o.name: B.triangulate_for_export(o) for o in (shell, disc, hat)}
-        B.select_tree(root)
-        glb = out / "fp01_phase2a.glb"
-        bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", use_selection=True, export_apply=True, export_yup=True)
-        fbx = out / "fp01_phase2a.fbx"
-        bpy.ops.export_scene.fbx(filepath=str(fbx), use_selection=True, apply_unit_scale=True, object_types={"EMPTY", "MESH"},
-                                 axis_forward="-Y", axis_up="Z", bake_space_transform=False)
-        hierarchy = B.hierarchy_record(root)
-        report["exports"] = {p.name: p.stat().st_size for p in (blend, glb, fbx)}
-        (ev / "fp01_hierarchy.json").write_text(json.dumps(hierarchy, indent=1) + "\n", encoding="utf-8")
-
     # 8. Renders
     renders = []
     if not args.no_render:
@@ -284,6 +294,8 @@ def main() -> int:
             wire = B.wire_overlay(cage, 0.0025, mats["wire"])
             renders.append(B.render(views["fp01_persp_front_left"], str(ev / "renders" / "fp01_cage_wire_persp.png"), [cage, wire]))
             renders.append(B.render(views["fp01_side"], str(ev / "renders" / "fp01_cage_wire_side.png"), [cage, wire]))
+            nose_cam = B.camera("cam_nose", (L / 2 + 1.6, 1.3, 0.9), (L / 2 - 0.1, 0.0, 0.45), lens=50)
+            renders.append(B.render(nose_cam, str(ev / "renders" / "fp01_nose_cage_wire.png"), [cage, wire]))
             shell_wire = B.wire_overlay(shell, 0.0012, mats["wire"])
             hub_cam = B.camera("cam_well", (fl["x"] + 0.9, 2.4, 0.75), (fl["x"], hub.y, fl["z"]), lens=60)
             renders.append(B.render(hub_cam, str(ev / "renders" / "fp01_front_well_closeup.png"), vis_shell))
@@ -296,6 +308,22 @@ def main() -> int:
             for o in (wire, shell_wire, disc_wire, hat_wire):
                 bpy.data.objects.remove(o, do_unlink=True)
     report["renders"] = [str(Path(r).name) for r in renders]
+
+    # 7b. Export (after the renders, so wireframes show the polygon topology, not export triangles)
+    with timed(times, "export_s"):
+        # The .blend above keeps the editable polygon source. The exported game mesh is triangulated
+        # here (the glTF exporter's own fan triangulation leaves slivers on boolean caps), and the
+        # exported files are re-validated by the pipeline.
+        report["operations"]["export_triangulation"] = {o.name: B.triangulate_for_export(o) for o in (shell, disc, hat)}
+        B.select_tree(root)
+        glb = out / "fp01_phase2a.glb"
+        bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", use_selection=True, export_apply=True, export_yup=True)
+        fbx = out / "fp01_phase2a.fbx"
+        bpy.ops.export_scene.fbx(filepath=str(fbx), use_selection=True, apply_unit_scale=True, object_types={"EMPTY", "MESH"},
+                                 axis_forward="-Y", axis_up="Z", bake_space_transform=False)
+        hierarchy = B.hierarchy_record(root)
+        report["exports"] = {p.name: p.stat().st_size for p in (blend, glb, fbx)}
+        (ev / "fp01_hierarchy.json").write_text(json.dumps(hierarchy, indent=1) + "\n", encoding="utf-8")
 
     # 9. Round-trip: re-import the GLB into an empty scene and compare the hierarchy
     with timed(times, "roundtrip_s"):

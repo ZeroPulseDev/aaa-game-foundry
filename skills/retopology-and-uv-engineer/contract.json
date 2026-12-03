@@ -1,13 +1,14 @@
 {
   "skill_id": "retopology-and-uv-engineer",
-  "version": "2.0.0-phase2a",
+  "version": "2.0.0-phase2a1",
   "domain": "topology_and_uv_validation",
   "phase_introduced": 2,
   "implementation_mode": "executable_production",
   "execution_contract": {
-    "summary": "Validate meshes in Blender or in GLB, FBX and OBJ files against per-component rule profiles: closure, manifoldness, degenerate and micro faces, winding, normals, islands, quads and poles, surface continuity, UV presence, range, degeneracy and overlap, and BVH self-intersection. Retopology and LOD generation arrive in Phase 2D.",
+    "summary": "Validate meshes in Blender or in GLB, FBX and OBJ files against per-component rule profiles (closure, manifoldness, degenerate and micro faces, winding, normals, islands, quads and poles, surface continuity, UVs, BVH self-intersection), and quad-retopologize closed meshes with QuadriFlow plus projection, smart UVs, two-way Hausdorff deviation and a decimated LOD chain. Retopology output is validated like any other mesh; on the FP01 body it currently fails self-intersection at the wheel-well floor corners, so it is not yet accepted for that asset.",
     "deterministic_outputs": [
-      "validation JSON per file (foundry/schemas/geometry_validation.schema.json per mesh)"
+      "validation JSON per file (geometry_validation.schema.json per mesh)",
+      "retopology.blend and retopology_report.json (faces, quad fraction, deviation in mm, LOD chain, validation)"
     ],
     "max_runtime_s": 300
   },
@@ -23,17 +24,20 @@
     "paid_cloud_apis_required": false
   },
   "entrypoints": [
-    "skills/retopology-and-uv-engineer/scripts/validate_asset.py"
+    "skills/retopology-and-uv-engineer/scripts/validate_asset.py",
+    "skills/retopology-and-uv-engineer/scripts/retopologize.py"
   ],
   "input_schema": "foundry/schemas/geometry_validation.schema.json",
   "output_schema": "foundry/schemas/geometry_validation.schema.json",
   "examples": [
     "python skills/retopology-and-uv-engineer/scripts/validate_asset.py --input asset.glb --profile mechanical_part --out report.json",
-    "python skills/retopology-and-uv-engineer/scripts/validate_asset.py --input car.fbx --profile mechanical_part --profiles '{\"Body\": \"class_a_shell_cut\"}' --out report.json"
+    "python skills/retopology-and-uv-engineer/scripts/validate_asset.py --input car.fbx --profile mechanical_part --profiles '{\"Body\": \"class_a_shell_cut\"}' --out report.json",
+    "python skills/retopology-and-uv-engineer/scripts/retopologize.py --input build/fp01_phase2a.blend --object FP01_Body_Shell --target-faces 20000 --out workspace/retopo"
   ],
   "rejection_criteria": [
     "Any check fails or is unverified for the mesh's profile; exit code 1.",
-    "Unsupported file type or no meshes found; exit code 2."
+    "Unsupported file type or no meshes found; exit code 2.",
+    "Retopology: QuadriFlow refuses the input (reported, never returned unchanged), or the retopologized mesh or any LOD fails its profile."
   ],
   "automated_tests": [
     "tests/test_phase2a_geometry.py::test_validators_detect_each_defect",
@@ -41,6 +45,7 @@
     "tests/test_phase2a_geometry.py::test_missing_self_intersection_data_never_passes",
     "tests/test_phase2a_geometry.py::test_silhouette_check_requires_data_and_threshold",
     "tests/test_phase2a_geometry.py::test_unknown_profile_is_an_error",
-    "tests/test_phase2a_geometry.py::test_validate_tool_on_exported_files"
+    "tests/test_phase2a_geometry.py::test_validate_tool_on_exported_files",
+    "tests/test_phase2a1_remediation.py::test_retopology_succeeds_on_valid_mesh_and_refuses_invalid_input"
   ]
 }

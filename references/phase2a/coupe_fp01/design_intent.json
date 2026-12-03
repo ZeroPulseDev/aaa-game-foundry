@@ -48,19 +48,19 @@
       ],
       [
         0.95,
-        0.86
+        0.9
       ],
       [
         1.4,
-        0.8
+        0.855
       ],
       [
         1.85,
-        0.72
+        0.765
       ],
       [
         2.1,
-        0.62
+        0.65
       ],
       [
         2.2,
@@ -231,5 +231,6 @@
         0.45
       ]
     ]
-  }
+  },
+  "revision": "2026-12-03: front fender line raised (0.80 -> 0.855 m at the front axle). The Phase 2A.1 arch topology builder showed only ~3 cm of fender above the front wheel opening, which is not a believable proportion."
 }

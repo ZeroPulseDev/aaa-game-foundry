@@ -169,6 +169,69 @@ def cmd_validate(args) -> int:
     return 0 if report["passed"] else 1
 
 
+def cmd_retopo(args) -> int:
+    """Retopologize one object from a .blend, build an LOD chain, validate and measure everything."""
+    from foundry.geometry.retopology import lod_chain, retopologize
+    from foundry.geometry.silhouette import Grid, iou, project_mask
+
+    out = Path(args.out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.open_mainfile(filepath=str(Path(args.input).resolve()))
+    src = bpy.data.objects.get(args.object)
+    if src is None or src.type != "MESH":
+        print(f"[RETOPO_ERROR] no mesh object named {args.object!r}", flush=True)
+        return 2
+    keep = {src.name}
+    for o in list(bpy.data.objects):
+        if o.name not in keep:
+            bpy.data.objects.remove(o, do_unlink=True)
+    src.parent = None
+    sil_ref = None
+    if args.reference_profile:
+        prof_path = Path(args.reference_profile).resolve()
+        prof = json.loads(prof_path.read_text(encoding="utf-8"))
+        import numpy as np
+        sil_ref = {v: (np.load(prof_path.parent / d["mask_npy"]), Grid.from_dict(d["grid"])) for v, d in prof["reference_masks"].items()}
+
+    def silhouettes(o):
+        if not sil_ref:
+            return None
+        md = B.object_to_meshdata(o, args.profile)
+        tris = md.triangles()
+        return {v: round(iou(project_mask(md.vertices, tris, v, g), ref), 4) for v, (ref, g) in sil_ref.items() if v != "side"}
+
+    report = {"input": Path(args.input).name, "object": args.object, "profile": args.profile,
+              "source": {"faces": len(src.data.polygons), "validation": validate_mesh(B.object_to_meshdata(src, args.profile), args.profile, self_intersections=B.self_intersections(src))}}
+    retopo, info = retopologize(src, args.target_faces, src.name + "_Retopo")
+    if not info["quadriflow_finished"]:
+        report.update({"retopology": info, "lods": [], "passed": False})
+        (out / "retopology_report.json").write_text(json.dumps(report, indent=1, default=float) + "\n", encoding="utf-8")
+        print("[RETOPO_FAILED]", info["error"], flush=True)
+        return 1
+    info["validation"] = validate_mesh(B.object_to_meshdata(retopo, args.profile), args.profile, self_intersections=B.self_intersections(retopo))
+    info["silhouette_iou_top_front"] = silhouettes(retopo)
+    report["retopology"] = info
+    report["lods"] = []
+    for lod, li in lod_chain(retopo, tuple(args.lod_ratios), prefix=src.name + "_LOD"):
+        li["validation"] = validate_mesh(B.object_to_meshdata(lod, args.profile), args.profile, self_intersections=B.self_intersections(lod))
+        li["silhouette_iou_top_front"] = silhouettes(lod)
+        report["lods"].append(li)
+    # LODs decimated directly from the validated source, for comparison with the retopology route.
+    report["lods_from_source"] = []
+    for lod, li in lod_chain(src, tuple(args.lod_ratios), prefix=src.name + "_SrcLOD"):
+        li["validation"] = validate_mesh(B.object_to_meshdata(lod, args.profile), args.profile, self_intersections=B.self_intersections(lod))
+        li["silhouette_iou_top_front"] = silhouettes(lod)
+        report["lods_from_source"].append(li)
+    bpy.ops.wm.save_as_mainfile(filepath=str(out / "retopology.blend"))
+    report["passed"] = info["validation"]["passed"] and all(l["validation"]["passed"] for l in report["lods"])
+    (out / "retopology_report.json").write_text(json.dumps(report, indent=1, default=float) + "\n", encoding="utf-8")
+    print("[RETOPO_DONE]", json.dumps({"passed": report["passed"], "faces": info["faces"], "quad_fraction": info["quad_fraction"],
+                                      "deviation": info["deviation_from_source"], "failed": info["validation"]["failed_checks"],
+                                      "lods": [(l["triangles"], l["deviation_from_source"]["p95_mm"], l["validation"]["failed_checks"]) for l in report["lods"]],
+                                      "lods_from_source": [(l["triangles"], l["deviation_from_source"]["p95_mm"], l["silhouette_iou_top_front"], l["validation"]["failed_checks"]) for l in report["lods_from_source"]]}), flush=True)
+    return 0 if report["passed"] else 1
+
+
 def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
@@ -181,8 +244,16 @@ def main() -> int:
     v.add_argument("--profile", required=True, choices=sorted(PROFILES))
     v.add_argument("--profiles", help='JSON map of object name -> profile, e.g. {"Glass": "open_panel"}')
     v.add_argument("--out", required=True)
+    r = sub.add_parser("retopo")
+    r.add_argument("--input", required=True, help=".blend file")
+    r.add_argument("--object", required=True)
+    r.add_argument("--target-faces", type=int, required=True)
+    r.add_argument("--profile", default="class_a_shell_cut", choices=sorted(PROFILES))
+    r.add_argument("--lod-ratios", type=float, nargs="*", default=[0.5, 0.25])
+    r.add_argument("--reference-profile")
+    r.add_argument("--out", required=True)
     args = ap.parse_args(argv)
-    return cmd_brake(args) if args.cmd == "brake" else cmd_validate(args)
+    return {"brake": cmd_brake, "validate": cmd_validate, "retopo": cmd_retopo}[args.cmd](args)
 
 
 if __name__ == "__main__":

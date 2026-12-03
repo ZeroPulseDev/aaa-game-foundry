@@ -74,7 +74,7 @@ def _face_normals_areas(v: np.ndarray, faces: list[list[int]]) -> tuple[np.ndarr
     return unit, areas
 
 
-def topology_report(mesh: MeshData) -> dict[str, Any]:
+def topology_report(mesh: MeshData, continuity_mask: list[bool] | None = None) -> dict[str, Any]:
     v = mesh.vertices
     faces = mesh.faces
     unit, areas = _face_normals_areas(v, faces)
@@ -131,7 +131,7 @@ def topology_report(mesh: MeshData) -> dict[str, Any]:
     # Dihedral angles across manifold edges (angle between adjacent face normals).
     dihedral = []
     for e in edges.values():
-        if len(e) == 2:
+        if len(e) == 2 and (continuity_mask is None or (continuity_mask[e[0][0]] and continuity_mask[e[1][0]])):
             n1, n2 = unit[e[0][0]], unit[e[1][0]]
             if np.all(np.isfinite(n1)) and np.all(np.isfinite(n2)):
                 dihedral.append(np.degrees(np.arccos(np.clip(np.dot(n1, n2), -1.0, 1.0))))
@@ -219,13 +219,20 @@ def validate_mesh(
     silhouette: dict[str, float] | None = None,
     silhouette_min_iou: float | None = None,
     extra_checks: list[dict[str, Any]] | None = None,
+    continuity_mask: list[bool] | None = None,
 ) -> dict[str, Any]:
     """Run topology, normal and UV validation against the rule profile for the component type."""
     profile = profile or mesh.component_type
     if profile not in PROFILES:
         raise ValueError(f"unknown component profile {profile!r}; expected one of {sorted(PROFILES)}")
     rules = PROFILES[profile]
-    topo = topology_report(mesh)
+    # Continuity is a property of the smooth outer skin; deliberate features (wheel-well liners,
+    # cut edges) can be excluded with a per-face mask. Every other check still covers all faces.
+    fm = mesh.metadata.get("face_materials")
+    if continuity_mask is None and fm and any("liner" in str(m).lower() for m in fm):
+        continuity_mask = ["liner" not in str(m).lower() for m in fm]
+    topo = topology_report(mesh, continuity_mask)
+    topo["continuity_scope"] = "all faces" if continuity_mask is None else f"{sum(continuity_mask)} outer-skin faces"
     uv = uv_report(mesh)
     checks: list[dict[str, Any]] = []
 

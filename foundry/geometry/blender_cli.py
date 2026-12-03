@@ -27,7 +27,7 @@ def _run(args: list[str]) -> int:
     proc = subprocess.run([_blender(), "--background", "--factory-startup", "--python", str(TOOLS), "--", *args],
                           cwd=str(REPO), capture_output=True, text=True)
     for line in proc.stdout.splitlines():
-        if line.startswith("[") and ("_OK]" in line or "_FAILED]" in line or "_REJECTED]" in line or "_DONE]" in line or "_ERROR]" in line):
+        if line.startswith("[") and any(tag in line for tag in ("_OK]", "_FAILED]", "_REJECTED]", "_DONE]", "_ERROR]")):
             print(line)
     if proc.returncode not in (0, 1, 2):
         print((proc.stdout + proc.stderr)[-2000:], file=sys.stderr)
@@ -59,4 +59,21 @@ def validate_main() -> int:
     args = ["validate", "--input", str(a.input.resolve()), "--profile", a.profile, "--out", str(a.out.resolve())]
     if a.profiles:
         args += ["--profiles", a.profiles]
+    return _run(args)
+
+
+def retopo_main() -> int:
+    ap = argparse.ArgumentParser(description="Quad-retopologize one object in a .blend, build LODs, validate and measure deviation.")
+    ap.add_argument("--input", required=True, type=Path)
+    ap.add_argument("--object", required=True)
+    ap.add_argument("--target-faces", required=True, type=int)
+    ap.add_argument("--profile", default="class_a_shell_cut")
+    ap.add_argument("--lod-ratios", type=float, nargs="*", default=[0.5, 0.25])
+    ap.add_argument("--reference-profile", type=Path)
+    ap.add_argument("--out", required=True, type=Path)
+    a = ap.parse_args()
+    args = ["retopo", "--input", str(a.input.resolve()), "--object", a.object, "--target-faces", str(a.target_faces),
+            "--profile", a.profile, "--out", str(a.out.resolve()), "--lod-ratios", *[str(r) for r in a.lod_ratios]]
+    if a.reference_profile:
+        args += ["--reference-profile", str(a.reference_profile.resolve())]
     return _run(args)

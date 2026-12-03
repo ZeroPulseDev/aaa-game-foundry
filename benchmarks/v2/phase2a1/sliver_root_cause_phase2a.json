@@ -1,0 +1,425 @@
+{
+ "object": "FP01_Body_Shell",
+ "stages": [
+  {
+   "stage": "1_evaluated_polygons",
+   "needles": 0,
+   "by_origin": {},
+   "by_source_polygon_sides": {},
+   "examples": []
+  },
+  {
+   "stage": "2_export_triangulation",
+   "needles": 56,
+   "by_origin": {
+    "wheel_well_boolean_seam": 56
+   },
+   "by_source_polygon_sides": {
+    "5": 38,
+    "6": 17,
+    "4": 1
+   },
+   "examples": [
+    {
+     "centre_m": [
+      -0.9344,
+      0.8701,
+      0.424
+     ],
+     "edges_mm": [
+      0.422,
+      270.302,
+      270.35
+     ],
+     "height_mm": 0.4193,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -0.9306,
+      0.8683,
+      0.4059
+     ],
+     "edges_mm": [
+      0.166,
+      267.634,
+      267.654
+     ],
+     "height_mm": 0.1647,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -1.6593,
+      0.8792,
+      0.4477
+     ],
+     "edges_mm": [
+      0.155,
+      283.718,
+      283.738
+     ],
+     "height_mm": 0.1534,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -1.6432,
+      0.8824,
+      0.4909
+     ],
+     "edges_mm": [
+      0.542,
+      288.596,
+      288.646
+     ],
+     "height_mm": 0.5401,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -1.0118,
+      -0.8829,
+      0.5792
+     ],
+     "edges_mm": [
+      0.312,
+      289.387,
+      289.399
+     ],
+     "height_mm": 0.3118,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -0.9344,
+      -0.8701,
+      0.424
+     ],
+     "edges_mm": [
+      0.422,
+      270.302,
+      270.349
+     ],
+     "height_mm": 0.4193,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -0.9306,
+      -0.8683,
+      0.4059
+     ],
+     "edges_mm": [
+      0.166,
+      267.634,
+      267.654
+     ],
+     "height_mm": 0.1646,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -1.6754,
+      -0.8695,
+      0.3477
+     ],
+     "edges_mm": [
+      0.4,
+      269.152,
+      269.217
+     ],
+     "height_mm": 0.3943,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -1.5863,
+      -0.8869,
+      0.5815
+     ],
+     "edges_mm": [
+      0.406,
+      295.295,
+      295.296
+     ],
+     "height_mm": 0.4057,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 6,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      1.7352,
+      0.8238,
+      0.3854
+     ],
+     "edges_mm": [
+      0.486,
+      248.705,
+      248.765
+     ],
+     "height_mm": 0.4823,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      1.7293,
+      0.8059,
+      0.2531
+     ],
+     "edges_mm": [
+      0.081,
+      221.719,
+      221.741
+     ],
+     "height_mm": 0.0774,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      0.9827,
+      0.8397,
+      0.336
+     ],
+     "edges_mm": [
+      0.197,
+      272.386,
+      272.422
+     ],
+     "height_mm": 0.1937,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    }
+   ]
+  },
+  {
+   "stage": "3_reimported_glb",
+   "needles": 56,
+   "by_origin": {
+    "wheel_well_boolean_seam": 56
+   },
+   "by_source_polygon_sides": {
+    "5": 38,
+    "6": 17,
+    "4": 1
+   },
+   "examples": [
+    {
+     "centre_m": [
+      -0.9344,
+      0.8701,
+      0.424
+     ],
+     "edges_mm": [
+      0.422,
+      270.302,
+      270.35
+     ],
+     "height_mm": 0.4193,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -0.9306,
+      0.8683,
+      0.4059
+     ],
+     "edges_mm": [
+      0.166,
+      267.634,
+      267.654
+     ],
+     "height_mm": 0.1647,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -1.6593,
+      0.8792,
+      0.4477
+     ],
+     "edges_mm": [
+      0.155,
+      283.718,
+      283.738
+     ],
+     "height_mm": 0.1534,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -1.6432,
+      0.8824,
+      0.4909
+     ],
+     "edges_mm": [
+      0.542,
+      288.596,
+      288.646
+     ],
+     "height_mm": 0.5401,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -1.0118,
+      -0.8829,
+      0.5792
+     ],
+     "edges_mm": [
+      0.312,
+      289.387,
+      289.399
+     ],
+     "height_mm": 0.3118,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -0.9344,
+      -0.8701,
+      0.424
+     ],
+     "edges_mm": [
+      0.422,
+      270.302,
+      270.349
+     ],
+     "height_mm": 0.4193,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -0.9306,
+      -0.8683,
+      0.4059
+     ],
+     "edges_mm": [
+      0.166,
+      267.634,
+      267.654
+     ],
+     "height_mm": 0.1646,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -1.6754,
+      -0.8695,
+      0.3477
+     ],
+     "edges_mm": [
+      0.4,
+      269.152,
+      269.217
+     ],
+     "height_mm": 0.3943,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      -1.5863,
+      -0.8869,
+      0.5815
+     ],
+     "edges_mm": [
+      0.406,
+      295.295,
+      295.296
+     ],
+     "height_mm": 0.4057,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 6,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      1.7352,
+      0.8238,
+      0.3854
+     ],
+     "edges_mm": [
+      0.486,
+      248.705,
+      248.765
+     ],
+     "height_mm": 0.4823,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      1.7293,
+      0.8059,
+      0.2531
+     ],
+     "edges_mm": [
+      0.081,
+      221.719,
+      221.741
+     ],
+     "height_mm": 0.0774,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    },
+    {
+     "centre_m": [
+      0.9827,
+      0.8397,
+      0.336
+     ],
+     "edges_mm": [
+      0.197,
+      272.386,
+      272.422
+     ],
+     "height_mm": 0.1937,
+     "origin": "wheel_well_boolean_seam",
+     "source_polygon_sides": 5,
+     "source_material": "FP01_WellLiner"
+    }
+   ]
+  }
+ ],
+ "source_polygons_that_are_slivers_themselves": 0
+}

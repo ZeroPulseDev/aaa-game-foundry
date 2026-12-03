@@ -1,6 +1,6 @@
 {
   "skill_id": "reference-to-3d-engineer",
-  "version": "2.0.0-phase2a",
+  "version": "2.0.0-phase2a1",
   "domain": "reconstruction_and_modeling",
   "phase_introduced": 2,
   "implementation_mode": "executable_production",
@@ -34,7 +34,7 @@
   ],
   "rejection_criteria": [
     "Views disagree by more than 2 cm in shared dimensions, or a sheet has no silhouette or ground line (CalibrationError).",
-    "Any validator fails or is unverified: open or non-manifold surface, degenerate faces, inconsistent winding, inward normals, self-intersection, UV overlap, fairness ripple, or silhouette IoU below 0.95.",
+    "Any validator fails or is unverified: open or non-manifold surface, degenerate faces, inconsistent winding, inward normals, self-intersection, UV overlap, fairness ripple, or silhouette IoU below 0.95. The body cage must be all quads with no unused vertices; arches need at least two loops above the lip.",
     "Exported GLB or FBX fails re-validation (reported separately as phase2a_gate_passed)."
   ],
   "automated_tests": [
@@ -45,6 +45,10 @@
     "tests/test_phase2a_geometry.py::test_loft_cage_topology",
     "tests/test_phase2a_geometry.py::test_silhouettes_match_reference",
     "tests/test_phase2a_geometry.py::test_fairness_detects_profile_noise",
-    "tests/test_phase2a_geometry.py::test_blender_pipeline_builds_and_validates"
+    "tests/test_phase2a_geometry.py::test_blender_pipeline_builds_and_validates",
+    "tests/test_phase2a1_remediation.py::test_body_cage_is_closed_all_quad_and_clean",
+    "tests/test_phase2a1_remediation.py::test_arch_lip_and_support_loops_lie_on_concentric_arcs",
+    "tests/test_phase2a1_remediation.py::test_topology_wells_export_without_slivers",
+    "tests/test_phase2a1_remediation.py::test_legacy_boolean_wells_reproduce_export_slivers"
   ]
 }

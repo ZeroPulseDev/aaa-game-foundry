@@ -152,29 +152,32 @@
     {
       "id": "P2A_GLB_FBX_NEEDLE_TRIANGLES",
       "area": "phase2a",
-      "status": "open",
+      "status": "resolved",
       "severity": "major",
       "summary": "Exported FP01 body shell keeps 56 needle triangles (of 80,740) after triangulation, in both GLB and FBX; phase2a_gate_passed is false. In-Blender polygon source passes.",
       "evidence": "benchmarks/v2/phase2a/assets/export_glb_validation.json",
-      "planned_fix": "Phase 2D: remesh boolean seams before triangulation"
+      "planned_fix": "Phase 2D: remesh boolean seams before triangulation",
+      "resolution": "Root cause: exact-boolean well cutters split liner faces next to their corners; every triangulation of those polygons gave a needle (evidence: benchmarks/v2/phase2a1/sliver_root_cause_phase2a.json). Wells are now built into the topology; exported GLB and FBX re-validate with 0 degenerate faces (benchmarks/v2/phase2a1/sliver_check_phase2a1.json)."
     },
     {
       "id": "P2A_ARCH_LIP_BEVEL",
       "area": "phase2a",
-      "status": "open",
+      "status": "resolved",
       "severity": "minor",
       "summary": "Bevelling the wheel-arch boolean cut on the lofted skin produced needle faces, stepped lips or self-intersections in all variants tried; lips ship as crisp edges.",
       "evidence": "docs/phase2a_report.md",
-      "planned_fix": "Phase 2B: model arch openings into the surface topology"
+      "planned_fix": "Phase 2B: model arch openings into the surface topology",
+      "resolution": "Replaced by a rolled lip (12 mm fillet) with lip and support loops on concentric arcs; zebra stripes continue over the lip (benchmarks/v2/phase2a1/comparisons/zebra_arch_before_after.png)."
     },
     {
       "id": "P2A_END_CAP_PADS",
       "area": "phase2a",
-      "status": "open",
+      "status": "partly_resolved",
       "severity": "minor",
       "summary": "Nose and tail are closed by shrinking end rings and a triangle-fan cap; they read as flat pads in the front and rear renders.",
       "evidence": "benchmarks/v2/phase2a/renders/fp01_front.png",
-      "planned_fix": "Phase 2B: patch-based nose and tail surfaces"
+      "planned_fix": "Phase 2B: patch-based nose and tail surfaces",
+      "resolution": "The 104-spoke triangle fan is replaced by a structured, domed quad patch (max vertex valence 6). The nose and tail still read as flat pads in renders; a designed nose and tail are Phase 2B work."
     },
     {
       "id": "P2A_SINGLE_SURFACE_BODY",
@@ -188,11 +191,12 @@
     {
       "id": "P2A_MICRO_FACES",
       "area": "phase2a",
-      "status": "open",
+      "status": "resolved_for_shell",
       "severity": "minor",
       "summary": "Boolean cuts leave sub-millimetre faces (reported as micro_faces_edge_lt_0_5mm in the shell validation).",
       "evidence": "benchmarks/v2/phase2a/fp01_validation.json",
-      "planned_fix": "Phase 2D optimisation"
+      "planned_fix": "Phase 2D optimisation",
+      "resolution": "Body shell now has 0 sub-millimetre faces. The brake disc keeps 0.4 mm bevel segments by design."
     },
     {
       "id": "P2A_SYNTHETIC_REFERENCES",
@@ -220,6 +224,78 @@
       "summary": "automotive-surface-engineer, organic-mesh-engineer and pbr-material-master are not started and are not counted.",
       "evidence": "python -m foundry audit-skills",
       "planned_fix": "Phases 2B-2D"
+    },
+    {
+      "id": "P2A1_RETOPO_SELF_INTERSECTION",
+      "area": "phase2a1",
+      "status": "open",
+      "severity": "major",
+      "summary": "QuadriFlow retopology of the FP01 shell (target 20k: 19,339 quads, mean deviation 0.47 mm) fails degenerate-face and self-intersection checks at the front well floor corners; the retopology skill is not accepted for this asset.",
+      "evidence": "benchmarks/v2/phase2a1/retopology_report.json",
+      "planned_fix": "Phase 2D: feature-aligned remesh or per-region retopology around the wells"
+    },
+    {
+      "id": "P2A1_LOD_DEGENERATE",
+      "area": "phase2a1",
+      "status": "open",
+      "severity": "major",
+      "summary": "LODs decimated from the validated shell keep the silhouette and pass at 25 % (28,640 tris) and 10 % (11,456 tris), but the 50 % LOD fails the degenerate-face check; LODs from the retopology fail self-intersection at 50 % and 25 %.",
+      "evidence": "benchmarks/v2/phase2a1/retopology_report.json",
+      "planned_fix": "Phase 2D: decimation followed by needle repair, or LODs from coarser cages"
+    },
+    {
+      "id": "P2A1_QUADRIFLOW_REJECTS_LEGACY",
+      "area": "phase2a1",
+      "status": "open",
+      "severity": "minor",
+      "summary": "QuadriFlow's manifold/orientation precheck rejects the legacy Phase 2A boolean shell although Foundry validators and Blender manifold flags pass it; root cause not identified. The legacy mesh is superseded.",
+      "evidence": "workspace run log",
+      "planned_fix": "Investigate only if boolean shells return"
+    },
+    {
+      "id": "P2A1_EXTERNAL_REFERENCE_NOT_TESTED",
+      "area": "phase2a1",
+      "status": "open",
+      "severity": "major",
+      "summary": "Reference ingestion has not been tested on independently sourced drawings. The best licence-clear candidate found (CC0 Shelby Cobra blueprint, Wikimedia Commons) has top, front and rear views but no side view, and is a line drawing (needs outline filling). Awaiting owner decision before any download.",
+      "evidence": "docs/phase2a1_report.md",
+      "planned_fix": "Owner-approved reference set; add line-drawing support and a two-view mode"
+    },
+    {
+      "id": "P2A1_FAIRNESS_COVERAGE",
+      "area": "phase2a1",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Fairness is measured on 28 of 92 stations; arch zones and end rounding are excluded because they are deliberately warped.",
+      "evidence": "benchmarks/v2/phase2a1/fp01_validation.json",
+      "planned_fix": "Curvature-continuity check covering arch zones (the zebra/curvature diagnostics cover them visually today)"
+    },
+    {
+      "id": "P2A1_RELAXATION_WAVINESS",
+      "area": "phase2a1",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Zebra stripes show mild waviness on the side panel above each arch, where the grid is harmonically relaxed.",
+      "evidence": "benchmarks/v2/phase2a1/comparisons/zebra_arch_before_after.png",
+      "planned_fix": "Smoother relaxation weights or curvature-aware smoothing"
+    },
+    {
+      "id": "P2A1_CAGE_CONTINUITY_MARGIN",
+      "area": "phase2a1",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Cage outer-skin dihedral p99 is close to the 40 deg limit; the remaining sharp edges are at the nose and tail end rounding. 64 or fewer adaptive stations exceed it.",
+      "evidence": "benchmarks/v2/phase2a1/density_study.json",
+      "planned_fix": "Designed nose and tail surfaces (Phase 2B)"
+    },
+    {
+      "id": "P2A1_DESIGN_INTENT_REVISED",
+      "area": "phase2a1",
+      "status": "open",
+      "severity": "minor",
+      "summary": "The FP01 design intent was revised: the front fender line rose from 0.80 m to 0.855 m at the axle, because the arch builder showed only ~3 cm of fender above the front wheel opening. Reference sheets were regenerated.",
+      "evidence": "references/phase2a/coupe_fp01/design_intent.json",
+      "planned_fix": "None; recorded for traceability"
     }
   ]
 }

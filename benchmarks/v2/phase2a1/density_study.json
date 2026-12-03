@@ -1,0 +1,90 @@
+{
+ "method": "Same reference sheets and settings; only station placement and count change. Full Blender build and validation per variant.",
+ "variants": [
+  {
+   "variant": "adaptive_52",
+   "cage_faces": 10724,
+   "shell_triangles": 85792,
+   "silhouette_iou": {
+    "front": 0.9782,
+    "side": 0.9859,
+    "top": 0.9952
+   },
+   "cage_dihedral_p99": 41.891,
+   "fairness": {
+    "section_ripple_deg_p95": 1.5148,
+    "longitudinal_ripple_deg_p95": null,
+    "stations_measured": 3,
+    "excluded": "end rounding and arch zones (deliberately warped)"
+   },
+   "failed": {
+    "cage": [
+     "surface_continuity_dihedral_p99",
+     "fairness_longitudinal_ripple"
+    ]
+   },
+   "all_passed": false
+  },
+  {
+   "variant": "adaptive_64",
+   "cage_faces": 12000,
+   "shell_triangles": 96000,
+   "silhouette_iou": {
+    "front": 0.9788,
+    "side": 0.9861,
+    "top": 0.9954
+   },
+   "cage_dihedral_p99": 39.811,
+   "fairness": {
+    "section_ripple_deg_p95": 1.6411,
+    "longitudinal_ripple_deg_p95": null,
+    "stations_measured": 12,
+    "excluded": "end rounding and arch zones (deliberately warped)"
+   },
+   "failed": {
+    "cage": [
+     "fairness_longitudinal_ripple"
+    ]
+   },
+   "all_passed": false
+  },
+  {
+   "variant": "adaptive_84",
+   "cage_faces": 14320,
+   "shell_triangles": 114560,
+   "silhouette_iou": {
+    "front": 0.979,
+    "side": 0.9864,
+    "top": 0.9955
+   },
+   "cage_dihedral_p99": 38.657,
+   "fairness": {
+    "section_ripple_deg_p95": 1.625,
+    "longitudinal_ripple_deg_p95": 1.0871,
+    "stations_measured": 28,
+    "excluded": "end rounding and arch zones (deliberately warped)"
+   },
+   "failed": {},
+   "all_passed": true
+  },
+  {
+   "variant": "cosine_96",
+   "cage_faces": 15596,
+   "shell_triangles": 124768,
+   "silhouette_iou": {
+    "front": 0.9792,
+    "side": 0.986,
+    "top": 0.9956
+   },
+   "cage_dihedral_p99": 38.191,
+   "fairness": {
+    "section_ripple_deg_p95": 1.6398,
+    "longitudinal_ripple_deg_p95": 1.2583,
+    "stations_measured": 28,
+    "excluded": "end rounding and arch zones (deliberately warped)"
+   },
+   "failed": {},
+   "all_passed": true
+  }
+ ]
+}

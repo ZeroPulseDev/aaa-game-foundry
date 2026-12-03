@@ -5,9 +5,15 @@ metadata:
   version: "2.0.0-phase2a"
 ---
 
-# Retopology and UV Engineer (Phase 2A: validation)
+# Retopology and UV Engineer (Phase 2A.1)
 
-Phase 2A delivers the validators. Retopology, LOD generation and UV packing are planned for Phase 2D and are not claimed here.
+Validators plus a working retopology tool. **Not fully implemented yet**: on the FP01 body the retopologized mesh still fails self-intersection at the wheel-well floor corners, and collapse-decimated LODs fail the degenerate-face check. Both are tracked in `docs/regression_backlog.md`.
+
+## Retopology
+
+`python skills/retopology-and-uv-engineer/scripts/retopologize.py --input asset.blend --object Body --target-faces 20000 --out DIR [--reference-profile reference_profile.json]`
+
+QuadriFlow remesh (built into Blender, local) → nearest-surface projection onto the source → smart UV project → two-way sampled Hausdorff deviation (mm) → LOD chain by collapse decimation (UVs and Y symmetry kept), each LOD validated and measured, plus LODs decimated straight from the source for comparison. If QuadriFlow refuses the input, the tool reports it and exits 1; it never returns the unchanged mesh as a result.
 
 ## Execution contract
 

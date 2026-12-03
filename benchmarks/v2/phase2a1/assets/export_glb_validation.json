@@ -1,0 +1,300 @@
+{
+ "input": "fp01_phase2a.glb",
+ "default_profile": "mechanical_part",
+ "welded_split_vertices": {
+  "FP01_Body_Shell": 5304,
+  "FP01_Disc_FL": 6730,
+  "FP01_Hat_FL": 7513
+ },
+ "meshes": {
+  "FP01_Body_Shell": {
+   "mesh": "FP01_Body_Shell",
+   "profile": "class_a_shell_cut",
+   "passed": true,
+   "failed_checks": [],
+   "checks": [
+    {
+     "id": "closed_surface",
+     "status": "pass",
+     "measured": 0,
+     "limit": "0 boundary edges"
+    },
+    {
+     "id": "nonmanifold_edges",
+     "status": "pass",
+     "measured": 0,
+     "limit": "<= 0"
+    },
+    {
+     "id": "degenerate_faces",
+     "status": "pass",
+     "measured": 0,
+     "limit": "<= 0"
+    },
+    {
+     "id": "invalid_normals",
+     "status": "pass",
+     "measured": 0,
+     "limit": "0"
+    },
+    {
+     "id": "consistent_winding",
+     "status": "pass",
+     "measured": 0,
+     "limit": "0 edges"
+    },
+    {
+     "id": "outward_normals",
+     "status": "pass",
+     "measured": 6.21529,
+     "limit": "signed volume > 0"
+    },
+    {
+     "id": "disconnected_geometry",
+     "status": "pass",
+     "measured": {
+      "islands": 1,
+      "loose_vertices": 0
+     },
+     "limit": "1 island, 0 loose vertices"
+    },
+    {
+     "id": "self_intersections",
+     "status": "pass",
+     "measured": 0,
+     "limit": "<= 0"
+    },
+    {
+     "id": "uv_finite",
+     "status": "pass",
+     "measured": true,
+     "limit": "all finite"
+    },
+    {
+     "id": "uv_out_of_range",
+     "status": "pass",
+     "measured": 0,
+     "limit": "<= 0 triangles"
+    },
+    {
+     "id": "uv_overlap",
+     "status": "pass",
+     "measured": 0.0,
+     "limit": "<= 0.002"
+    }
+   ],
+   "topology": {
+    "vertices": 57282,
+    "faces": 114560,
+    "triangles_after_triangulation": 114560,
+    "quads": 0,
+    "triangles": 114560,
+    "ngons": 0,
+    "degenerate_faces": 0,
+    "micro_faces_edge_lt_0_5mm": 0,
+    "invalid_normals": 0,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0,
+    "inconsistent_winding_edges": 0,
+    "islands": 1,
+    "loose_vertices": 0,
+    "signed_volume_m3": 6.21529,
+    "surface_area_m2": 24.6772,
+    "poles": 57276,
+    "dihedral_deg": {
+     "p50": 0.279,
+     "p95": 5.849,
+     "p99": 15.767,
+     "max": 31.976
+    },
+    "continuity_scope": "90480 outer-skin faces"
+   },
+   "uv": {
+    "present": true,
+    "malformed": false,
+    "finite": true,
+    "out_of_range_triangles": 0,
+    "degenerate_uv_triangles": 0,
+    "uv_coverage_fraction": 0.7129,
+    "overlap_fraction": 0.0
+   }
+  },
+  "FP01_Disc_FL": {
+   "mesh": "FP01_Disc_FL",
+   "profile": "mechanical_part",
+   "passed": true,
+   "failed_checks": [],
+   "checks": [
+    {
+     "id": "closed_surface",
+     "status": "pass",
+     "measured": 0,
+     "limit": "0 boundary edges"
+    },
+    {
+     "id": "nonmanifold_edges",
+     "status": "pass",
+     "measured": 0,
+     "limit": "<= 0"
+    },
+    {
+     "id": "degenerate_faces",
+     "status": "pass",
+     "measured": 0,
+     "limit": "<= 0"
+    },
+    {
+     "id": "invalid_normals",
+     "status": "pass",
+     "measured": 0,
+     "limit": "0"
+    },
+    {
+     "id": "consistent_winding",
+     "status": "pass",
+     "measured": 0,
+     "limit": "0 edges"
+    },
+    {
+     "id": "outward_normals",
+     "status": "pass",
+     "measured": 0.001562,
+     "limit": "signed volume > 0"
+    },
+    {
+     "id": "disconnected_geometry",
+     "status": "pass",
+     "measured": {
+      "islands": 1,
+      "loose_vertices": 0
+     },
+     "limit": "1 island, 0 loose vertices"
+    },
+    {
+     "id": "self_intersections",
+     "status": "pass",
+     "measured": 0,
+     "limit": "<= 0"
+    }
+   ],
+   "topology": {
+    "vertices": 3262,
+    "faces": 6740,
+    "triangles_after_triangulation": 6740,
+    "quads": 0,
+    "triangles": 6740,
+    "ngons": 0,
+    "degenerate_faces": 0,
+    "micro_faces_edge_lt_0_5mm": 252,
+    "invalid_normals": 0,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0,
+    "inconsistent_winding_edges": 0,
+    "islands": 1,
+    "loose_vertices": 0,
+    "signed_volume_m3": 0.001562,
+    "surface_area_m2": 0.202,
+    "poles": 3236,
+    "dihedral_deg": {
+     "p50": 0.002,
+     "p95": 90.0,
+     "p99": 90.0,
+     "max": 90.004
+    },
+    "continuity_scope": "all faces"
+   },
+   "uv": {
+    "present": false
+   }
+  },
+  "FP01_Hat_FL": {
+   "mesh": "FP01_Hat_FL",
+   "profile": "mechanical_part",
+   "passed": true,
+   "failed_checks": [],
+   "checks": [
+    {
+     "id": "closed_surface",
+     "status": "pass",
+     "measured": 0,
+     "limit": "0 boundary edges"
+    },
+    {
+     "id": "nonmanifold_edges",
+     "status": "pass",
+     "measured": 0,
+     "limit": "<= 0"
+    },
+    {
+     "id": "degenerate_faces",
+     "status": "pass",
+     "measured": 0,
+     "limit": "<= 0"
+    },
+    {
+     "id": "invalid_normals",
+     "status": "pass",
+     "measured": 0,
+     "limit": "0"
+    },
+    {
+     "id": "consistent_winding",
+     "status": "pass",
+     "measured": 0,
+     "limit": "0 edges"
+    },
+    {
+     "id": "outward_normals",
+     "status": "pass",
+     "measured": 0.001076,
+     "limit": "signed volume > 0"
+    },
+    {
+     "id": "disconnected_geometry",
+     "status": "pass",
+     "measured": {
+      "islands": 1,
+      "loose_vertices": 0
+     },
+     "limit": "1 island, 0 loose vertices"
+    },
+    {
+     "id": "self_intersections",
+     "status": "pass",
+     "measured": 0,
+     "limit": "<= 0"
+    }
+   ],
+   "topology": {
+    "vertices": 2148,
+    "faces": 4316,
+    "triangles_after_triangulation": 4316,
+    "quads": 0,
+    "triangles": 4316,
+    "ngons": 0,
+    "degenerate_faces": 0,
+    "micro_faces_edge_lt_0_5mm": 36,
+    "invalid_normals": 0,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0,
+    "inconsistent_winding_edges": 0,
+    "islands": 1,
+    "loose_vertices": 0,
+    "signed_volume_m3": 0.001076,
+    "surface_area_m2": 0.0949,
+    "poles": 2113,
+    "dihedral_deg": {
+     "p50": 2.812,
+     "p95": 45.004,
+     "p99": 45.012,
+     "max": 45.016
+    },
+    "continuity_scope": "all faces"
+   },
+   "uv": {
+    "present": false
+   }
+  }
+ },
+ "passed": true
+}

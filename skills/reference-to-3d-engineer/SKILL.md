@@ -19,7 +19,9 @@ Turn orthographic reference sheets into validated, subdivision-ready geometry. N
 
 - Calibration (`foundry/geometry/calibration.py`): scale from known dimensions, sub-pixel silhouette edges, side envelopes, plan half-width, front width profile, wheel-arch circle fits, cross-view consistency, metric masks.
 - Loft (`foundry/geometry/loft.py`): one half-section per station with fixed point counts per segment, so the rocker and top character lines are continuous edge loops; mirrored about Y = 0; rounded ends; non-overlapping UVs.
-- Blender stage (`foundry/geometry/blender_stage.py`): Catmull-Clark skin, exact-boolean wheel wells with UV re-projection, BVH self-intersection and component-intersection checks, .blend/GLB/FBX export, GLB hierarchy round-trip, Workbench renders.
+- Body (`foundry/geometry/body.py`, Phase 2A.1): wheel arches built into the cage. Stations sit where each arch meets the underbody; the lip loop and support loops are warped onto concentric arcs and the surrounding grid is relaxed harmonically; a rolled lip (12 mm fillet) runs into a cylindrical liner closed by a structured inner cap; the underbody is notched under each well; nose and tail are domed structured patches. All quads, symmetric, closed.
+- Blender stage (`foundry/geometry/blender_stage.py`): Catmull-Clark skin, BVH self-intersection and component-intersection checks, .blend/GLB/FBX export, GLB hierarchy round-trip, Workbench renders. `--wells boolean` keeps the Phase 2A exact-boolean path only so its sliver defect can be reproduced.
+- Diagnostics: `foundry/geometry/surface_diagnostics.py` (zebra and curvature), `foundry/geometry/sliver_diagnostics.py` (traces exported needle triangles to their origin).
 
 ## Dependencies
 
@@ -31,4 +33,4 @@ See `contract.json`. Missing data (for example no self-intersection result) is `
 
 ## Limits (Phase 2A)
 
-Single-surface loft: no separate greenhouse, glass, panel gaps or lights yet (Phase 2B). Arch lips are crisp boolean edges; bevelling them failed validation in every variant tried.
+Single-surface loft: no separate greenhouse, glass, panel gaps or lights yet (Phase 2B). Arches need at least two grid loops between the lip and the shoulder line; a fender thinner than that is rejected with an error.
