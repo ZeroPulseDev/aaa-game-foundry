@@ -1,6 +1,10 @@
+![AAA Game Foundry by ZeroPulse](assets/banner.jpg)
+
 # AAA Game Foundry
 
-[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](#license)
+**Built by [ZeroPulse](https://github.com/ZeroPulseDev)**
+
+[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Blender 5.3](https://img.shields.io/badge/Blender-5.3-F5792A?logo=blender&logoColor=white)](#prerequisites)
 [![Unreal Engine 5.8](https://img.shields.io/badge/Unreal%20Engine-5.8-0E1128?logo=unrealengine&logoColor=white)](#verified-engine-benchmarks-rainy-alley)
 [![Three.js / WebGL](https://img.shields.io/badge/Three.js-WebGL-000000?logo=threedotjs&logoColor=white)](#verified-engine-benchmarks-rainy-alley)
@@ -8,11 +12,33 @@
 
 **Hybrid Foundry: deterministic local 3D engineering + LLM manifest orchestration—built for 2K–4K hyper-realism without blocky AI slop.** Nine agent skills take a game brief through a scene manifest, headless Blender builds and a visual QA gate to a playable Unreal Engine 5.8 or WebGL slice.
 
+`#gamedev` `#unrealengine5` `#threejs` `#webgl` `#blender` `#proceduralgeneration` `#aiagents` `#agentskills` `#claudecode` `#codex` `#cursor` `#pbr` `#ZeroPulse`
+
+## Contents
+
+- [Showcase](#target-2k4k-pipeline-aesthetics-urban-action--arcade-vehicle)
+- [Verified benchmarks](#verified-engine-benchmarks-rainy-alley)
+- [Visual QA gate](#automated-22-visual-qa-gate)
+- [Install](#1-line-install)
+- [Nine skills](#9-skill-architecture)
+- [Pipeline](#pipeline)
+- [Quickstart](#quickstart)
+- [Toolbox](#toolbox)
+- [Roadmap](#roadmap-v11)
+
 ## Target 2K–4K Pipeline Aesthetics (Urban Action & Arcade Vehicle)
 
-| Urban Action | Arcade Vehicle |
-| :---: | :---: |
-| ![Target aesthetic: third-person urban action in a rainy neon street](assets/showcase_urban_action.png) | ![Target aesthetic: arcade street racing on a wet city circuit](assets/showcase_street_racer.png) |
+### Urban Action
+
+![Target aesthetic: third-person urban action in a rainy neon street](assets/showcase_urban_action.png)
+
+Third-person traversal through a rain-soaked block: wet reflective asphalt, weathered brick, neon signage, manhole steam and a compact HUD with compass and waypoint.
+
+### Arcade Vehicle
+
+![Target aesthetic: arcade street racing on a wet city circuit](assets/showcase_street_racer.png)
+
+Arcade drifting under elevated rail: spark showers off the barrier, tyre spray, holographic checkpoint gates and a lap, position and speed HUD.
 
 *These two images are concept targets for the art direction. They are not captures from the pipeline. Real engine output is shown below.*
 
@@ -41,6 +67,26 @@ Every asset is rendered as a contact sheet (hero PBR view, side elevation agains
 
 More evidence: [warehouse QA](benchmarks/rainy-alley-showcase/alley_warehouse_south_4k_qa.png) · [road deck QA](benchmarks/rainy-alley-showcase/alley_road_deck_4k_qa.png) · [sidewalk and curb QA](benchmarks/rainy-alley-showcase/alley_sidewalk_curb_qa.png) · [skyline QA](benchmarks/rainy-alley-showcase/horizon_skyline_cluster_qa.png) · [overhead connectors QA](benchmarks/rainy-alley-showcase/alley_overhead_connectors_qa.png) · [barrier QA](benchmarks/rainy-alley-showcase/concrete_barrier_qa.png) · [utility box QA](benchmarks/rainy-alley-showcase/street_utility_box_qa.png) · [fence QA](benchmarks/rainy-alley-showcase/chainlink_fence_qa.png) · [street lamp QA](benchmarks/rainy-alley-showcase/alley_street_lamp_qa.png) · [360° turntable MP4](benchmarks/rainy-alley-showcase/alley_tenement_north_turntable.mp4)
 
+### Per-asset results
+
+| Asset ID | Category | Production Lane | Final Atlas | Dimensions (m) | LOD0 / LOD1 / LOD2 | Factory GLB / FBX | Placements |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: |
+| `alley_tenement_north` | `modular_tile` | `arch_kit` (brick) + `ZP_AAA_Weathering` + `apartment` parallax | 4K (`4096`) | `8.40 × 6.00 × 10.82` | 22,590 / 11,294 / 4,518 | 167.58 s / 162.79 s | 2 |
+| `alley_warehouse_south` | `modular_tile` | `arch_kit` (concrete) + `ZP_AAA_Weathering` + `cyber_loft` parallax | 4K (`4096`) | `8.00 × 6.00 × 7.52` | 20,934 / 10,466 / 4,186 | 159.43 s / 164.22 s | 2 |
+| `alley_road_deck` | `modular_tile` | `world-ground-and-road-architect` (puddle-masked asphalt + manholes) | 4K (`4096`) | `24.00 × 4.60 × 0.08` | 1,680 / 840 / 336 | 40.41 s / 36.06 s | 1 |
+| `alley_sidewalk_curb` | `modular_tile` | `world-ground-and-road-architect` (0.15 m curbs + drains + joints) | 2K (`2048`) | `23.99 × 4.80 × 0.15` | 4,688 / 2,344 / 936 | 46.24 s / 46.93 s | 2 |
+| `horizon_skyline_cluster` | `modular_tile` | `world-ground-and-road-architect` (distant silhouette towers) | 1K (`1024`) | `85.59 × 21.97 × 52.45` | 540 / 245 / 72 | 2.03 s / 1.67 s | 4 |
+| `alley_flank_shells` | `modular_tile` | `world-ground-and-road-architect` (perimeter flank silhouette shells · WebGL) | 1K (`1024`) | `20.84 × 6.27 × 18.18` | 72 / 34 / 9 | 1.70 s / — | 2 |
+| `alley_overhead_connectors` | `modular_tile` | `urban-connector-and-dress` (catenary cables + neon wall signs) | 2K (`2048`) | `12.35 × 7.10 × 5.91` | 7,320 / 3,660 / 1,464 | 19.96 s / 17.49 s | 1 |
+| `concrete_barrier` | `prop` | CC0 Kitbash (`concrete_road_barrier`) + `ZP_AAA_Weathering` | 2K (`2048`) | `1.55 × 0.64 × 0.83` | 8,529 / 4,264 / 1,705 | 36.19 s / 34.87 s | 3 |
+| `alley_trash_cans` | `prop` | CC0 Kitbash (`metal_trash_can`) + `ZP_AAA_Weathering` | 2K (`2048`) | `1.78 × 0.56 × 0.91` | 9,486 / 4,742 / 1,897 | 35.33 s / 34.76 s | 2 |
+| `industrial_barrel` | `prop` | CC0 Kitbash (`barrel_03`) + `ZP_AAA_Weathering` | 2K (`2048`) | `0.63 × 0.64 × 0.93` | 1,473 / 736 / 293 | 26.57 s / 26.14 s | 4 |
+| `street_utility_box` | `prop` | CC0 Kitbash (`utility_box_02`) + `ZP_AAA_Weathering` | 2K (`2048`) | `0.92 × 0.43 × 1.12` | 6,268 / 3,134 / 1,253 | 35.77 s / 35.06 s | 2 |
+| `chainlink_fence_section` | `modular_tile` | CC0 Kitbash (`modular_chainlink_fence`) + 3D steel lattice | 2K (`2048`) | `2.13 × 0.15 × 2.52` | 14,612 / 8,370 / 8,370 | 28.91 s / 36.82 s | 3 |
+| `alley_street_lamp` | `prop` | CC0 Kitbash (`street_lamp_01`) + warm emissive lantern | 2K (`2048`) | `0.70 × 0.39 × 3.87` | 10,100 / 5,049 / 2,020 | 78.51 s / 77.07 s | 4 |
+
+This is one Windows run with eight Blender threads.
+
 ## 1-Line Install
 
 ```bash
@@ -48,6 +94,19 @@ npx skills add ZeroPulseDev/aaa-game-foundry
 ```
 
 Works with Claude Code, OpenAI Codex, Cursor and other agents supported by the [skills installer](https://github.com/vercel-labs/skills/blob/main/docs/agents.md). Select all nine skills, since the director calls on the specialists.
+
+To install one skill:
+
+```bash
+npx skills add ZeroPulseDev/aaa-game-foundry --skill parallax-interior-baker
+```
+
+For a manual install, copy the directories under `skills/` into your project.
+
+| Agent | Project location |
+| --- | --- |
+| Claude Code | `.claude/skills/` |
+| OpenAI Codex, Cursor, Gemini CLI | `.agents/skills/` |
 
 ## 9-Skill Architecture
 
@@ -72,6 +131,14 @@ Prompt -> Scene Manifest -> Headless Blender Factory -> 2x2 Visual QA Gate -> UE
 ```
 
 The [director skill](skills/aaa-game-director/SKILL.md) defines the state transitions and sign-off, the [scene schema](skills/aaa-game-director/references/manifest-schema.json) defines the inputs, and the [quality bar](skills/aaa-game-director/references/aaa-quality-bar.md) defines asset budgets and reject criteria.
+
+| Phase | What happens | Moves on when |
+| --- | --- | --- |
+| 1. Pre-production | The brief becomes a scene manifest | The manifest validates |
+| 2. Asset factory | Headless Blender builds assets with LODs and collision | Exports succeed |
+| 3. Visual QA | 2×2 contact sheets and optional turntables | Each asset is visually approved |
+| 3.5. World dressing | Ground, skyline, cables and signage | The scene is grounded and connected |
+| 4. Assembly and playtest | Atmosphere, VFX, physics, audio, UE5 or WebGL build | The playtest is captured |
 
 ## Quickstart
 
@@ -102,6 +169,83 @@ blender --background --python-exit-code 1 --python skills/aaa-game-director/scri
 
 Look for `[FACTORY_OK]` and `[VISUAL_QA_OK]`, then open `workspace/smoke/cyber_crate_qa.png`.
 
+### More prompts to try
+
+- "Use aaa-game-director to build a foggy UE5 alpine cable-car depot with a playable route from the maintenance bay to the boarding platform."
+- "Use aaa-game-director to build a WebGL moon greenhouse with modular walkways, solar cabinets and three seed stations that activate in order."
+- "Use aaa-game-director to build a browser museum heist prototype about light and timing, with an original art kit and a capture of the completed objective."
+
+## Toolbox
+
+Run these from the repository root.
+
+### Fetch CC0 models, textures and HDRIs
+
+```bash
+python skills/aaa-game-director/scripts/kitbash_fetcher.py --search "concrete barrier" --limit 5
+python skills/aaa-game-director/scripts/kitbash_fetcher.py --fetch concrete_road_barrier --res 2k
+python skills/aaa-game-director/scripts/pbr_fetcher.py fetch concrete_floor_worn_001 --res 2k
+python skills/aaa-game-director/scripts/pbr_fetcher.py fetch sunset_jhbcentral --kind hdris --res 2k
+```
+
+### Bake a trim sheet
+
+```bash
+blender --background --python-exit-code 1 --python skills/trim-sheet-and-orm-baker/scripts/bake_trim_sheet.py -- --preset urban_concrete --res 2048 --out workspace/trims/urban_concrete
+```
+
+Presets: `urban_concrete`, `industrial_scifi`, `brick_historic`.
+
+### Bake a parallax interior
+
+```bash
+blender --background --python-exit-code 1 --python skills/parallax-interior-baker/scripts/bake_parallax_room.py -- --preset apartment --res 512 --out workspace/parallax/apartment
+```
+
+Presets: `office`, `apartment`, `cyber_loft`.
+
+### Bake VFX textures
+
+```bash
+python skills/aaa-vfx-foundry/scripts/vfx_texture_baker.py --out workspace/vfx_textures --res 512
+```
+
+### Generate a building from parameters
+
+Add the director's `lib/` and `scripts/` directories to the Blender script's Python path.
+
+```python
+from arch_kit import build_building
+
+build_building(width=12, depth=9, floors=4, bays=4, storefront=True,
+               materials={"concrete": {"asset_id": "concrete_floor_worn_001", "real_world_scale_m": 2.0}})
+```
+
+### Rig a vehicle
+
+```bash
+blender --background --python-exit-code 1 --python skills/aaa-game-director/scripts/auto_rig.py -- --rig-type vehicle --input workspace/vehicle.blend --out workspace/vehicle.fbx
+```
+
+The input needs a chassis with its nose along +X and wheel meshes named `Wheel_FL`, `Wheel_FR`, `Wheel_RL` and `Wheel_RR`.
+
+### Configure gameplay in the manifest
+
+```json
+"gameplay_loop": {
+  "mode": "first_person",
+  "summary": "Patrol the alley from the entrance to the dead-end fence.",
+  "player_start_m": [-9.2, 0.0, 0.0],
+  "checkpoints": [
+    { "label": "Alley Entrance", "position_m": [-4.0, 0.0, 0.0] },
+    { "label": "Utility Junction", "position_m": [1.5, 0.0, 0.0] },
+    { "label": "Dead-End Fence", "position_m": [7.2, 0.0, 0.0] }
+  ]
+}
+```
+
+Set `mode` to `arcade_vehicle` for driving prototypes.
+
 ## Roadmap (v1.1)
 
 - Environment-agnostic scaffolding for rooftops and arenas.
@@ -112,26 +256,14 @@ Look for `[FACTORY_OK]` and `[VISUAL_QA_OK]`, then open `workspace/smoke/cyber_c
 
 PBR textures, HDRIs and models fetched by the pipeline come from [Poly Haven](https://polyhaven.com) under [CC0](https://polyhaven.com/license). Live API requests follow the [Poly Haven API terms](https://github.com/Poly-Haven/Public-API/blob/master/ToS.md).
 
+## Topics
+
+`game-development` · `unreal-engine-5` · `threejs` · `webgl` · `blender-python` · `procedural-generation` · `agent-skills` · `ai-agents` · `pbr` · `zeropulse`
+
 ## License
 
-MIT License
+Released under the [MIT License](LICENSE).
 
-Copyright (c) 2026 AAA Game Foundry contributors
+---
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+**AAA Game Foundry** · Built by [ZeroPulse](https://github.com/ZeroPulseDev) · `#ZeroPulse`
