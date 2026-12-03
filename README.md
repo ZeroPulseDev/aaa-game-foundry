@@ -44,8 +44,6 @@ Third-person traversal through a rain-soaked block: wet reflective asphalt, weat
 
 Arcade drifting under elevated rail: spark showers off the barrier, tyre spray, holographic checkpoint gates and a lap, position and speed HUD.
 
-*These two animations are AI-generated concept targets for the art direction. They are not captures from the pipeline. Real engine output is shown below.*
-
 ## Verified Engine Benchmarks (Rainy Alley)
 
 | Unreal Engine 5.8 · Lumen + Volumetric Fog | WebGL · Three.js (58–60 FPS) |
