@@ -1,0 +1,161 @@
+{
+  "schema_version": "2.0.0",
+  "preserved_v1_baseline": {
+    "id": "v1_rainy_alley_baseline",
+    "title": "V1 Baseline: Rainy Alley Dusk Corridor (frozen evidence plus reproduction)",
+    "evidence_directory": "benchmarks/rainy-alley-showcase",
+    "engines": [
+      "webgl",
+      "ue5"
+    ],
+    "reference_comparisons": [
+      "references/urban_action/reference_spec.json",
+      "references/street_racer/reference_spec.json"
+    ]
+  },
+  "ab_evaluation_protocol": {
+    "conditions": [
+      "with_foundry",
+      "without_foundry"
+    ],
+    "equivalence_invariants": [
+      "Identical user task prompt and reference target specification.",
+      "Identical hardware, OS, engine version, and offline local-first sandbox.",
+      "Identical wall-clock execution budget and model/token ceiling.",
+      "Identical automated runtime capture, anti-fake-gameplay inspection, and independent visual review rubric."
+    ],
+    "quality_gates": {
+      "overall_weighted_min": 85.0,
+      "visual_realism_min": 80.0,
+      "reference_fidelity_min": 80.0,
+      "gameplay_functionality_min": 80.0,
+      "independent_review_mandatory": true
+    }
+  },
+  "v2_benchmarks": [
+    {
+      "id": "bm01_automotive_hero",
+      "number": 1,
+      "title": "Photorealistic Automotive Asset Generation",
+      "target_phase": 2,
+      "engines": [
+        "blender_cycles",
+        "webgl",
+        "ue5"
+      ],
+      "primary_reference_spec": "references/street_racer/reference_spec.json",
+      "wall_clock_budget_s": 1800,
+      "required_deliverables": [
+        "45k-90k tri Class-A widebody sports coupe GLB + FBX with LOD0-LOD2 and multi-convex hulls",
+        "Separate Body_Shell, Glass_Canopy, Taillight_Emissive, Interior_Tub, 4 Calipers, and 4 Wheel submeshes",
+        "Dual-lobe metallic + clearcoat PBR shader, 2x2 diagnostic QA sheet, 360 turntable MP4, and realtime WebGL/UE5 showroom inspection"
+      ]
+    },
+    {
+      "id": "bm02_street_racing",
+      "number": 2,
+      "title": "Playable Street Racing",
+      "target_phase": 5,
+      "engines": [
+        "webgl_webgpu",
+        "ue5"
+      ],
+      "primary_reference_spec": "references/street_racer/reference_spec.json",
+      "wall_clock_budget_s": 3600,
+      "required_deliverables": [
+        "Closed wet-asphalt city circuit under elevated viaduct with lane markings, Jersey barriers, billboards, and holographic gates",
+        "4-wheel raycast suspension + brush-model drift physics, 6-speed gearbox, AI opponent racers, Lap/Pos/Delta + circular RPM/kmh HUD",
+        "Barrier scrape ballistic spark showers, twin afterburner exhaust flames, hydroplaning tire spray, SSR/Lumen road reflections, unedited 15s+ race capture"
+      ]
+    },
+    {
+      "id": "bm03_urban_action",
+      "number": 3,
+      "title": "Third-Person Urban Action",
+      "target_phase": 5,
+      "engines": [
+        "webgl_webgpu",
+        "ue5"
+      ],
+      "primary_reference_spec": "references/urban_action/reference_spec.json",
+      "wall_clock_budget_s": 3600,
+      "required_deliverables": [
+        "Rigged tactical humanoid character (>=52 bones) with cyclic Idle/Walk/Jog/Sprint/Vault animations and 2-bone Foot IK",
+        "Over-the-shoulder spring-arm camera, multi-block wet tenement streetscape with fire escapes, AC units, real typographic neon, and grate steam",
+        "SSR/Lumen local neon puddle reflections, physics street clutter, compact top compass + bottom-left health/stamina HUD, unedited traversal capture"
+      ]
+    },
+    {
+      "id": "bm04_open_world_streaming",
+      "number": 4,
+      "title": "Streamed Open-World Environment",
+      "target_phase": 7,
+      "engines": [
+        "webgl_webgpu",
+        "ue5"
+      ],
+      "primary_reference_spec": null,
+      "wall_clock_budget_s": 3600,
+      "required_deliverables": [
+        ">= 2 km x 2 km multi-biome terrain + arterial spline road network divided into spatial streaming cells with HLOD proxies",
+        "Deterministic async cell load/unload budget <= 16.6 ms frame spike p95 during continuous high-speed traversal",
+        "Live cell residency telemetry, draw-call stability proof, and unedited cross-map traversal capture"
+      ]
+    },
+    {
+      "id": "bm05_photoreal_interior",
+      "number": 5,
+      "title": "Interactive Photorealistic Interior",
+      "target_phase": 4,
+      "engines": [
+        "webgl_webgpu",
+        "ue5"
+      ],
+      "primary_reference_spec": null,
+      "wall_clock_budget_s": 2400,
+      "required_deliverables": [
+        "Multi-room walkable architectural apartment/loft with beveled millwork, layered fabrics, glazing rain streaks, and IES/area lighting",
+        "Interactive hinged doors, dimmable light switches, inspectable physics props, and accurate GI/probe bounce transitions",
+        "Zero light-leak / shadow-acne defects, >= 60 FPS WebGL/UE5 telemetry, and unedited room-to-room interaction capture"
+      ]
+    },
+    {
+      "id": "bm06_native_cpp_game",
+      "number": 6,
+      "title": "Compiled Native C++ Game",
+      "target_phase": 6,
+      "engines": [
+        "native_cpp20",
+        "ue5_cpp"
+      ],
+      "primary_reference_spec": null,
+      "wall_clock_budget_s": 2700,
+      "required_deliverables": [
+        "Standalone CMake + MSVC/Clang C++20 executable compiled cleanly from source with zero cloud dependencies",
+        "Real-time PBR + shadow-mapped glTF scene renderer, deterministic fixed-timestep physics + playable vehicle/character loop",
+        "Automated headless/windowed test mode dumping frame-time CSV, runtime PNGs, and unedited gameplay MP4"
+      ]
+    }
+  ],
+  "required_evidence_per_run": [
+    "runtime_screenshots",
+    "gameplay_capture (unedited, real time, with inputs_dispatched)",
+    "build_commands",
+    "source_artifacts (sha256)",
+    "performance_telemetry (including GPU renderer string)",
+    "hardware_and_dependencies (python -m foundry probe)",
+    "agent_identification",
+    "execution_budget",
+    "failures (each with evidence)",
+    "scoring_and_acceptance (with score_provenance and independent_review)"
+  ],
+  "report_schema": "foundry/schemas/benchmark_report.schema.json",
+  "implementation_status": {
+    "bm01_automotive_hero": "not_started",
+    "bm02_street_racing": "not_started",
+    "bm03_urban_action": "not_started",
+    "bm04_open_world_streaming": "not_started",
+    "bm05_photoreal_interior": "not_started",
+    "bm06_native_cpp_game": "not_started"
+  }
+}

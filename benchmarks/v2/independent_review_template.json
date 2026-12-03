@@ -1,0 +1,15 @@
+{
+  "_instructions": "Fill this in after looking at the runtime screenshots, the unedited gameplay video and the reference GIFs. Do not use scores suggested by the implementing agent. Save as independent_review.json next to the benchmark report and pass it with --independent-review.",
+  "verified": true,
+  "reviewer_id": "REVIEWER_NAME_OR_HANDLE",
+  "reviewer_relationship": "owner | outside reviewer (must not be the implementing agent or a subagent it started)",
+  "reviewed_artifacts": [
+    "benchmarks/v2/v1_baseline_repro/webgl_runtime_gameplay_active.png",
+    "benchmarks/v2/v1_baseline_repro/webgl_unedited_gameplay.mp4",
+    "assets/showcase_urban_action.gif",
+    "assets/showcase_street_racer.gif"
+  ],
+  "visual_realism_score": null,
+  "reference_fidelity_score": null,
+  "notes": ""
+}

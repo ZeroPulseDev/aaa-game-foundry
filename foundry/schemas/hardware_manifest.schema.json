@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AAA Game Foundry V2 Hardware & Toolchain Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "probed_at_utc",
+    "os",
+    "cpu",
+    "memory",
+    "gpus",
+    "python",
+    "node",
+    "engines",
+    "cpp_toolchains",
+    "media_and_browser",
+    "readiness"
+  ],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "probed_at_utc": { "type": "string" },
+    "os": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "release", "version", "machine"],
+      "properties": {
+        "system": { "type": "string" },
+        "release": { "type": "string" },
+        "version": { "type": "string" },
+        "machine": { "type": "string" }
+      }
+    },
+    "cpu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "logical_cores"],
+      "properties": {
+        "model": { "type": "string" },
+        "logical_cores": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_gb", "available_gb"],
+      "properties": {
+        "total_gb": { "type": "number", "minimum": 0 },
+        "available_gb": { "type": "number", "minimum": 0 }
+      }
+    },
+    "gpus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "driver_version", "vram_gb"],
+        "properties": {
+          "name": { "type": "string" },
+          "driver_version": { "type": "string" },
+          "vram_gb": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "python": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["executable", "version", "optional_packages"],
+      "properties": {
+        "executable": { "type": "string" },
+        "version": { "type": "string" },
+        "optional_packages": { "type": "object" }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node_version", "npm_version"],
+      "properties": {
+        "node_version": { "type": ["string", "null"] },
+        "npm_version": { "type": ["string", "null"] }
+      }
+    },
+    "engines": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blender", "unreal_engine"],
+      "properties": {
+        "blender": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["installed", "executable", "version"],
+          "properties": {
+            "installed": { "type": "boolean" },
+            "executable": { "type": ["string", "null"] },
+            "version": { "type": ["string", "null"] }
+          }
+        },
+        "unreal_engine": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["installed", "editor_cmd", "version", "changelist"],
+          "properties": {
+            "installed": { "type": "boolean" },
+            "editor_cmd": { "type": ["string", "null"] },
+            "version": { "type": ["string", "null"] },
+            "changelist": { "type": ["integer", "null"] }
+          }
+        }
+      }
+    },
+    "cpp_toolchains": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["msvc_cl", "clangxx", "gxx", "cmake", "ninja", "vulkan_sdk"],
+      "properties": {
+        "msvc_cl": { "type": ["string", "null"] },
+        "clangxx": { "type": ["string", "null"] },
+        "gxx": { "type": ["string", "null"] },
+        "cmake": { "type": ["string", "null"] },
+        "ninja": { "type": ["string", "null"] },
+        "vulkan_sdk": { "type": ["string", "null"] }
+      }
+    },
+    "media_and_browser": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ffmpeg", "chrome", "msedge", "playwright_python"],
+      "properties": {
+        "ffmpeg": { "type": ["string", "null"] },
+        "chrome": { "type": ["string", "null"] },
+        "msedge": { "type": ["string", "null"] },
+        "playwright_python": { "type": "boolean" }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "local_first_compliant",
+        "can_build_blender_assets",
+        "can_run_webgl_benchmarks",
+        "can_run_ue5_benchmarks",
+        "can_compile_native_cpp",
+        "can_record_gameplay_video"
+      ],
+      "properties": {
+        "local_first_compliant": { "type": "boolean" },
+        "can_build_blender_assets": { "type": "boolean" },
+        "can_run_webgl_benchmarks": { "type": "boolean" },
+        "can_run_ue5_benchmarks": { "type": "boolean" },
+        "can_compile_native_cpp": { "type": "boolean" },
+        "can_record_gameplay_video": { "type": "boolean" }
+      }
+    }
+  }
+}

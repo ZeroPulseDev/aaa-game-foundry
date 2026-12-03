@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AAA Game Foundry V2 Production Skill Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "skill_id",
+    "version",
+    "domain",
+    "phase_introduced",
+    "implementation_mode",
+    "execution_contract",
+    "dependencies",
+    "entrypoints",
+    "input_schema",
+    "output_schema",
+    "examples",
+    "rejection_criteria",
+    "automated_tests"
+  ],
+  "properties": {
+    "skill_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "version": { "type": "string" },
+    "domain": { "type": "string" },
+    "phase_introduced": { "type": "integer", "minimum": 1, "maximum": 8 },
+    "implementation_mode": { "enum": ["executable_production", "documentation_only", "planned"] },
+    "execution_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "deterministic_outputs", "max_runtime_s"],
+      "properties": {
+        "summary": { "type": "string", "minLength": 12 },
+        "deterministic_outputs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "max_runtime_s": { "type": "number", "minimum": 1 }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engines", "tools", "paid_cloud_apis_required"],
+      "properties": {
+        "engines": { "type": "array", "items": { "type": "string" } },
+        "tools": { "type": "array", "items": { "type": "string" } },
+        "paid_cloud_apis_required": { "const": false }
+      }
+    },
+    "entrypoints": { "type": "array", "items": { "type": "string" } },
+    "input_schema": { "type": "string" },
+    "output_schema": { "type": "string" },
+    "examples": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "rejection_criteria": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+    "automated_tests": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+  }
+}

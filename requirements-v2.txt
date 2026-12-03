@@ -1,0 +1,6 @@
+# AAA Game Foundry V2 validation tooling (foundry/). The V1 skills under skills/ need none of these.
+# All free and local. Versions are the ones the Phase 1 evidence was produced with.
+pillow>=12.2
+numpy>=1.26
+playwright>=1.62
+pytest>=9.1

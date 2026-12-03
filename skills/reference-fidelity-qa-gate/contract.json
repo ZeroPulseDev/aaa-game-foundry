@@ -1,0 +1,43 @@
+{
+  "skill_id": "reference-fidelity-qa-gate",
+  "version": "2.0.0",
+  "domain": "orchestration_and_validation",
+  "phase_introduced": 1,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Compare actual game-engine runtime frames against structured reference specs, render discrepancy heatmaps, and emit remediation directives.",
+    "deterministic_outputs": [
+      "comparison_sheet.png",
+      "reference_qa_report.json"
+    ],
+    "max_runtime_s": 60
+  },
+  "dependencies": {
+    "engines": [
+      "webgl",
+      "ue5"
+    ],
+    "tools": [
+      "python>=3.10",
+      "Pillow",
+      "numpy"
+    ],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": [
+    "skills/reference-fidelity-qa-gate/scripts/run_reference_qa.py"
+  ],
+  "input_schema": "foundry/schemas/reference_spec.schema.json",
+  "output_schema": "foundry/schemas/benchmark_report.schema.json",
+  "examples": [
+    "python skills/reference-fidelity-qa-gate/scripts/run_reference_qa.py --reference references/urban_action/reference_spec.json --screenshot benchmarks/rainy-alley-showcase/webgl_dusk_alley.png --out-sheet workspace/cmp.png"
+  ],
+  "rejection_criteria": [
+    "Prerecorded video element or instantaneous teleport loop detected instead of interactive gameplay.",
+    "Fidelity score below 80/100 or critical chromatic/UV/subject failure without remediation retest."
+  ],
+  "automated_tests": [
+    "tests/test_phase1_foundry.py::test_reference_visual_qa_flags_v1_ue5_blue_washout_and_video_spoof",
+    "tests/test_phase1_foundry.py::test_missing_telemetry_is_not_a_pass"
+  ]
+}

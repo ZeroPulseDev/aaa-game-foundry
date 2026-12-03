@@ -1,0 +1,64 @@
+{
+  "schema_version": "2.0.0",
+  "total_target_skills": 36,
+  "preserved_v1_skills": 9,
+  "new_v2_skills": 27,
+  "domains": [
+    "orchestration_and_validation",
+    "reference_reconstruction_and_modeling",
+    "automotive_surface_engineering",
+    "hard_surface_and_organic_geometry",
+    "retopology_uv_and_pbr_materials",
+    "skeletal_animation_ik_and_locomotion",
+    "terrain_biomes_roads_and_streaming",
+    "threejs_webgl_and_webgpu_rendering",
+    "unreal_engine_cpp_gameplay_and_rendering",
+    "standalone_native_cpp_development",
+    "vehicle_dynamics_npc_ai_and_game_systems"
+  ],
+  "skills": [
+    { "index": 1, "id": "aaa-game-director", "origin": "v1_preserved", "phase": 1, "domain": "orchestration_and_validation", "summary": "End-to-end manifest orchestrator, headless Blender factory, and multi-engine assembly." },
+    { "index": 2, "id": "trim-sheet-and-orm-baker", "origin": "v1_preserved", "phase": 1, "domain": "retopology_uv_and_pbr_materials", "summary": "Reusable 2m x 2m 45-deg beveled trim sheets, ORM packing, and locked texel-density UV mapping." },
+    { "index": 3, "id": "parallax-interior-baker", "origin": "v1_preserved", "phase": 1, "domain": "threejs_webgl_and_webgpu_rendering", "summary": "Two-triangle interior cubemap baker and calibrated 360-photo parallax carrier pipeline." },
+    { "index": 4, "id": "photoreal-kitbash-director", "origin": "v1_preserved", "phase": 1, "domain": "reference_reconstruction_and_modeling", "summary": "V1 routing policy (upgraded in Phase 2 with executable kitbash/diffusion provenance validator)." },
+    { "index": 5, "id": "world-ground-and-road-architect", "origin": "v1_preserved", "phase": 1, "domain": "terrain_biomes_roads_and_streaming", "summary": "Puddle-masked wet asphalt decks, beveled curbs, storm drains, and skyline silhouettes." },
+    { "index": 6, "id": "urban-connector-and-dress", "origin": "v1_preserved", "phase": 1, "domain": "hard_surface_and_organic_geometry", "summary": "Manifest-driven catenary cables, bracketed neon signage, manholes, and curb grime strips." },
+    { "index": 7, "id": "cinematic-atmosphere-and-fx", "origin": "v1_preserved", "phase": 1, "domain": "threejs_webgl_and_webgpu_rendering", "summary": "V1 atmosphere spec (upgraded in Phase 4 with executable SSR, volumetric lighting, and ACES/AgX calibrator)." },
+    { "index": 8, "id": "aaa-vfx-foundry", "origin": "v1_preserved", "phase": 1, "domain": "threejs_webgl_and_webgpu_rendering", "summary": "Procedural flipbook baker, 1-draw-call GPU instanced steam/sparks/ripples, and UE5 Niagara bindings." },
+    { "index": 9, "id": "gameplay-physics-and-audio", "origin": "v1_preserved", "phase": 1, "domain": "vehicle_dynamics_npc_ai_and_game_systems", "summary": "Rigid-body dynamic props, first-person/arcade controllers, HRTF procedural Web Audio, and checkpoint loop." },
+
+    { "index": 10, "id": "reference-to-game-decomposer", "origin": "v2_new", "phase": 1, "domain": "orchestration_and_validation", "summary": "Extract representative frames, camera intrinsics, luminance/edge telemetry, and measured vs inferred specs." },
+    { "index": 11, "id": "reference-fidelity-qa-gate", "origin": "v2_new", "phase": 1, "domain": "orchestration_and_validation", "summary": "Capture live engine frames, detect fake gameplay, score reference fidelity, and emit remediation plans." },
+    { "index": 12, "id": "multi-engine-benchmark-harness", "origin": "v2_new", "phase": 1, "domain": "orchestration_and_validation", "summary": "Hardware-probed A/B benchmark runner (with vs without Foundry) with unedited gameplay video & independent review gates." },
+
+    { "index": 13, "id": "automotive-class-a-body-engineer", "origin": "v2_new", "phase": 2, "domain": "automotive_surface_engineering", "summary": "Guide-curve/NURBS-to-subdivision Class-A coupe/sedan/SUV body shell, panel shutlines, aero kit, and interior tub generator." },
+    { "index": 14, "id": "automotive-wheel-brake-and-lighting", "origin": "v2_new", "phase": 2, "domain": "automotive_surface_engineering", "summary": "Parametric multi-spoke forged rims, directional tire treads, drilled rotors, calipers, and L-bar LED optics." },
+    { "index": 15, "id": "automotive-clearcoat-and-glass-shader", "origin": "v2_new", "phase": 2, "domain": "automotive_surface_engineering", "summary": "Dual-lobe metallic flake + clearcoat paint, orange-peel micro-normal, tinted refractive glass, and wet droplet shaders." },
+    { "index": 16, "id": "reference-silhouette-reconstructor", "origin": "v2_new", "phase": 2, "domain": "reference_reconstruction_and_modeling", "summary": "Multi-view / single-frame orthographic blueprint & proportion solver driving parametric & open-source 3D reconstruction." },
+    { "index": 17, "id": "subd-hard-surface-kit-builder", "origin": "v2_new", "phase": 2, "domain": "hard_surface_and_organic_geometry", "summary": "Crease-weighted subdivision & boolean-bevel hard-surface assemblies (fire escapes, HVACs, shutters, viaducts, street furniture)." },
+    { "index": 18, "id": "organic-foliage-and-debris-sculptor", "origin": "v2_new", "phase": 2, "domain": "hard_surface_and_organic_geometry", "summary": "Space-colonization urban street trees, wind vertex weights, crumpled trash bags, and rubble scatter." },
+    { "index": 19, "id": "quad-retopology-and-lod-weaver", "origin": "v2_new", "phase": 2, "domain": "retopology_uv_and_pbr_materials", "summary": "Manifold cleanup, silhouette-preserving quad/decimate LOD0-LOD3 generation, and multi-convex V-HACD collision decomposition." },
+    { "index": 20, "id": "udim-and-texel-density-packer", "origin": "v2_new", "phase": 2, "domain": "retopology_uv_and_pbr_materials", "summary": "Non-destructive UV channel 0/1 manager preserving trim UVs while packing unique hero islands at locked texel density." },
+    { "index": 21, "id": "procedural-pbr-and-signage-foundry", "origin": "v2_new", "phase": 2, "domain": "retopology_uv_and_pbr_materials", "summary": "GPU Cycles/procedural 4K PBR material & real typographic/vector emissive neon sign + LED billboard generator." },
+
+    { "index": 22, "id": "humanoid-character-and-garment-builder", "origin": "v2_new", "phase": 3, "domain": "skeletal_animation_ik_and_locomotion", "summary": "Modular articulated tactical/urban humanoid character, layered wet-sheen outerwear, backpack, and gear attachments." },
+    { "index": 23, "id": "skeletal-rigging-and-weight-solver", "origin": "v2_new", "phase": 3, "domain": "skeletal_animation_ik_and_locomotion", "summary": "UE5 Mannequin / glTF-compatible 56-bone skeleton, heat-diffusion skinning validator, twist bones, and secondary gear bones." },
+    { "index": 24, "id": "procedural-locomotion-and-ik-animator", "origin": "v2_new", "phase": 3, "domain": "skeletal_animation_ik_and_locomotion", "summary": "Cyclic Idle/Walk/Jog/Sprint/Vault clip synthesizer, 2-bone Foot IK solver, and glTF/FBX multi-clip NLA exporter." },
+    { "index": 25, "id": "third-person-camera-and-traversal", "origin": "v2_new", "phase": 3, "domain": "skeletal_animation_ik_and_locomotion", "summary": "Over-the-shoulder spring-arm camera with whisker collision avoidance, velocity BlendSpace, stamina, and curb/obstacle vaulting." },
+
+    { "index": 26, "id": "threejs-webgpu-and-ssr-pipeline", "origin": "v2_new", "phase": 4, "domain": "threejs_webgl_and_webgpu_rendering", "summary": "WebGL2/WebGPU renderer with Screen-Space Reflections, planar puddle reflections, runtime parallax cubemap shader, and CSM shadows." },
+    { "index": 27, "id": "ue5-lumen-and-material-pipeline", "origin": "v2_new", "phase": 4, "domain": "unreal_engine_cpp_gameplay_and_rendering", "summary": "Calibrated UE5.8 Lumen GI/Reflections, UV-slot-aware ORM/parallax/clearcoat master materials, and overcast twilight sky." },
+    { "index": 28, "id": "photoreal-interior-lighting-architect", "origin": "v2_new", "phase": 4, "domain": "threejs_webgl_and_webgpu_rendering", "summary": "Walkable multi-room architectural interior kit, IES/area light portals, interactive doors/switches/inspectables (Benchmark 5)." },
+
+    { "index": 29, "id": "raycast-vehicle-dynamics-and-drift", "origin": "v2_new", "phase": 5, "domain": "vehicle_dynamics_npc_ai_and_game_systems", "summary": "4-wheel spring-damper raycast suspension, Pacejka-lite lateral/longitudinal slip, 6-speed gearbox, drift assist, and scrape solver." },
+    { "index": 30, "id": "reactive-vehicle-vfx-and-audio", "origin": "v2_new", "phase": 5, "domain": "vehicle_dynamics_npc_ai_and_game_systems", "summary": "Barrier scrape spark showers, twin afterburner exhaust flames, hydroplaning tire spray, skid marks, and multi-harmonic engine synthesis." },
+    { "index": 31, "id": "npc-crowd-and-racer-ai", "origin": "v2_new", "phase": 5, "domain": "vehicle_dynamics_npc_ai_and_game_systems", "summary": "Racing-line rubber-band/overtake AI opponents, pedestrian sidewalk avoidance steering, and spatial navgrid." },
+    { "index": 32, "id": "diegetic-and-telemetry-hud-studio", "origin": "v2_new", "phase": 5, "domain": "vehicle_dynamics_npc_ai_and_game_systems", "summary": "Compact reference-matched HUDs: circular tachometer/kmh/Lap/Pos/Delta for racing and top compass + bottom-left bars for action." },
+
+    { "index": 33, "id": "ue5-cpp-gameplay-module-generator", "origin": "v2_new", "phase": 6, "domain": "unreal_engine_cpp_gameplay_and_rendering", "summary": "UnrealBuildTool C++ module generator for custom Character, ChaosVehicle, GameMode, HUD, and automated PIE test gauntlets." },
+    { "index": 34, "id": "native-cpp-cmake-game-engine", "origin": "v2_new", "phase": 6, "domain": "standalone_native_cpp_development", "summary": "Zero-cloud CMake + MSVC/Clang native C++20 3D game template (PBR + shadow mapping + glTF loader + rigid-body/vehicle gameplay + headless frame dump)." },
+
+    { "index": 35, "id": "spline-road-and-viaduct-network", "origin": "v2_new", "phase": 7, "domain": "terrain_biomes_roads_and_streaming", "summary": "Closed-circuit & arterial Catmull-Rom road ribbons, intersections, lane markings, Jersey barriers, elevated rail viaducts, and holographic gates." },
+    { "index": 36, "id": "open-world-terrain-and-cell-streamer", "origin": "v2_new", "phase": 7, "domain": "terrain_biomes_roads_and_streaming", "summary": "Hydraulic-eroded heightfield terrain, biome splatting, HLOD proxy generator, and async spatial grid chunk streaming (WebGL/WebGPU + UE5 World Partition)." }
+  ]
+}

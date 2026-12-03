@@ -1,0 +1,76 @@
+{
+  "schema_version": "2.0.0",
+  "probed_at_utc": "2026-12-03T09:50:04.613808+00:00",
+  "os": {
+    "system": "Windows",
+    "release": "11",
+    "version": "10.0.26300",
+    "machine": "AMD64"
+  },
+  "cpu": {
+    "model": "AMD Ryzen 5 5600X 6-Core Processor",
+    "logical_cores": 12
+  },
+  "memory": {
+    "total_gb": 15.93,
+    "available_gb": 4.79
+  },
+  "gpus": [
+    {
+      "name": "NVIDIA GeForce RTX 3070 Ti",
+      "driver_version": "32.0.16.1088",
+      "vram_gb": 8.0
+    }
+  ],
+  "python": {
+    "executable": "~\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "version": "3.14.5",
+    "optional_packages": {
+      "PIL": true,
+      "numpy": true,
+      "scipy": false,
+      "cv2": false,
+      "playwright": true,
+      "pytest": true
+    }
+  },
+  "node": {
+    "node_version": "v26.8.2",
+    "npm_version": "11.19.1"
+  },
+  "engines": {
+    "blender": {
+      "installed": true,
+      "executable": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe",
+      "version": "Blender 5.3.0"
+    },
+    "unreal_engine": {
+      "installed": true,
+      "editor_cmd": "C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe",
+      "version": "5.8.1",
+      "changelist": 56057345
+    }
+  },
+  "cpp_toolchains": {
+    "msvc_cl": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+    "clangxx": null,
+    "gxx": null,
+    "cmake": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+    "ninja": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja\\ninja.exe",
+    "vulkan_sdk": null
+  },
+  "media_and_browser": {
+    "ffmpeg": "~\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.0-full_build\\bin\\ffmpeg.EXE",
+    "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "msedge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "playwright_python": true
+  },
+  "readiness": {
+    "local_first_compliant": true,
+    "can_build_blender_assets": true,
+    "can_run_webgl_benchmarks": true,
+    "can_run_ue5_benchmarks": true,
+    "can_compile_native_cpp": true,
+    "can_record_gameplay_video": true
+  }
+}

@@ -1,0 +1,387 @@
+{
+  "generated_utc": "2026-12-03T09:45:22.364131+00:00",
+  "baseline_source": "V1 benchmark table in README.md at commit 7401cac (Blender 5.3, Ryzen 5 5600X, 8 Blender threads)",
+  "hardware": {
+    "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
+    "gpus": [
+      "NVIDIA GeForce RTX 3070 Ti"
+    ],
+    "blender": "Blender 5.3.0"
+  },
+  "staging_dir": ".\\workspace\\phase1_v1_repro\\asset_rebuild",
+  "assets_attempted": 13,
+  "assets_built": 13,
+  "assets_failed": [],
+  "geometry_reproduced_exactly": [
+    "alley_tenement_north",
+    "alley_warehouse_south",
+    "alley_road_deck",
+    "alley_sidewalk_curb",
+    "horizon_skyline_cluster",
+    "alley_flank_shells",
+    "alley_overhead_connectors",
+    "concrete_barrier",
+    "alley_trash_cans",
+    "industrial_barrel",
+    "street_utility_box",
+    "chainlink_fence_section",
+    "alley_street_lamp"
+  ],
+  "geometry_differs": [],
+  "total_factory_seconds": 959.29,
+  "v1_total_factory_seconds_same_assets": 678.63,
+  "notes": "PBR textures come from the local .cache/ Poly Haven cache; a clean machine downloads them first.",
+  "assets": [
+    {
+      "id": "alley_tenement_north",
+      "tex_res": "4k",
+      "exit_code": 0,
+      "process_wall_s": 310.99,
+      "command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\workspace\\rainy_alley\\generators\\gen_alley_tenement_north.py --out .\\workspace\\phase1_v1_repro\\asset_rebuild\\alley_tenement_north\\alley_tenement_north.glb --asset-name alley_tenement_north --lods 3 --collision convex --tri-budget 24000 --dimensions 8.4 6.0 10.82 --tex-res 4k",
+      "status": "built",
+      "triangles_lod0_lod1_lod2": [
+        22590,
+        11294,
+        4518
+      ],
+      "v1_triangles_lod0_lod1_lod2": [
+        22590,
+        11294,
+        4518
+      ],
+      "triangles_match_v1": true,
+      "dimensions_m": [
+        8.400001,
+        6.0,
+        10.820001
+      ],
+      "factory_seconds": 308.434,
+      "v1_factory_seconds": 167.58,
+      "collision_triangles": 48
+    },
+    {
+      "id": "alley_warehouse_south",
+      "tex_res": "4k",
+      "exit_code": 0,
+      "process_wall_s": 256.47,
+      "command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\workspace\\rainy_alley\\generators\\gen_alley_warehouse_south.py --out .\\workspace\\phase1_v1_repro\\asset_rebuild\\alley_warehouse_south\\alley_warehouse_south.glb --asset-name alley_warehouse_south --lods 3 --collision convex --tri-budget 24000 --dimensions 8.0 6.0 7.52 --tex-res 4k",
+      "status": "built",
+      "triangles_lod0_lod1_lod2": [
+        20934,
+        10466,
+        4186
+      ],
+      "v1_triangles_lod0_lod1_lod2": [
+        20934,
+        10466,
+        4186
+      ],
+      "triangles_match_v1": true,
+      "dimensions_m": [
+        8.0,
+        6.0,
+        7.52
+      ],
+      "factory_seconds": 252.719,
+      "v1_factory_seconds": 159.43,
+      "collision_triangles": 48
+    },
+    {
+      "id": "alley_road_deck",
+      "tex_res": "4k",
+      "exit_code": 0,
+      "process_wall_s": 90.47,
+      "command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\workspace\\rainy_alley\\generators\\gen_alley_road_deck.py --out .\\workspace\\phase1_v1_repro\\asset_rebuild\\alley_road_deck\\alley_road_deck.glb --asset-name alley_road_deck --lods 3 --collision convex --tri-budget 4000 --dimensions 24.0 4.6 0.0814 --tex-res 4k",
+      "status": "built",
+      "triangles_lod0_lod1_lod2": [
+        1680,
+        840,
+        336
+      ],
+      "v1_triangles_lod0_lod1_lod2": [
+        1680,
+        840,
+        336
+      ],
+      "triangles_match_v1": true,
+      "dimensions_m": [
+        24.0,
+        4.6,
+        0.081358
+      ],
+      "factory_seconds": 81.025,
+      "v1_factory_seconds": 40.41,
+      "collision_triangles": 18
+    },
+    {
+      "id": "alley_sidewalk_curb",
+      "tex_res": "2k",
+      "exit_code": 0,
+      "process_wall_s": 66.28,
+      "command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\workspace\\rainy_alley\\generators\\gen_alley_sidewalk_curb.py --out .\\workspace\\phase1_v1_repro\\asset_rebuild\\alley_sidewalk_curb\\alley_sidewalk_curb.glb --asset-name alley_sidewalk_curb --lods 3 --collision convex --tri-budget 8000 --dimensions 23.992 4.803 0.154 --tex-res 2k",
+      "status": "built",
+      "triangles_lod0_lod1_lod2": [
+        4688,
+        2344,
+        936
+      ],
+      "v1_triangles_lod0_lod1_lod2": [
+        4688,
+        2344,
+        936
+      ],
+      "triangles_match_v1": true,
+      "dimensions_m": [
+        23.991999,
+        4.803,
+        0.154
+      ],
+      "factory_seconds": 62.669,
+      "v1_factory_seconds": 46.24,
+      "collision_triangles": 46
+    },
+    {
+      "id": "horizon_skyline_cluster",
+      "tex_res": "1k",
+      "exit_code": 0,
+      "process_wall_s": 5.37,
+      "command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\workspace\\rainy_alley\\generators\\gen_horizon_skyline_cluster.py --out .\\workspace\\phase1_v1_repro\\asset_rebuild\\horizon_skyline_cluster\\horizon_skyline_cluster.glb --asset-name horizon_skyline_cluster --lods 3 --collision convex --tri-budget 4000 --dimensions 85.589 21.9677 52.4537 --tex-res 1k",
+      "status": "built",
+      "triangles_lod0_lod1_lod2": [
+        540,
+        245,
+        72
+      ],
+      "v1_triangles_lod0_lod1_lod2": [
+        540,
+        245,
+        72
+      ],
+      "triangles_match_v1": true,
+      "dimensions_m": [
+        85.58902,
+        21.967676,
+        52.453712
+      ],
+      "factory_seconds": 2.709,
+      "v1_factory_seconds": 2.03,
+      "collision_triangles": 22
+    },
+    {
+      "id": "alley_flank_shells",
+      "tex_res": "1k",
+      "exit_code": 0,
+      "process_wall_s": 5.21,
+      "command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\workspace\\rainy_alley\\generators\\gen_alley_flank_shells.py --out .\\workspace\\phase1_v1_repro\\asset_rebuild\\alley_flank_shells\\alley_flank_shells.glb --asset-name alley_flank_shells --lods 3 --collision convex --tri-budget 2000 --dimensions 20.8387 6.2717 18.1849 --tex-res 1k",
+      "status": "built",
+      "triangles_lod0_lod1_lod2": [
+        72,
+        34,
+        9
+      ],
+      "v1_triangles_lod0_lod1_lod2": [
+        72,
+        34,
+        9
+      ],
+      "triangles_match_v1": true,
+      "dimensions_m": [
+        20.838743,
+        6.271669,
+        18.184887
+      ],
+      "factory_seconds": 2.444,
+      "v1_factory_seconds": 1.7,
+      "collision_triangles": 22
+    },
+    {
+      "id": "alley_overhead_connectors",
+      "tex_res": "2k",
+      "exit_code": 0,
+      "process_wall_s": 26.32,
+      "command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\workspace\\rainy_alley\\generators\\gen_alley_overhead_connectors.py --out .\\workspace\\phase1_v1_repro\\asset_rebuild\\alley_overhead_connectors\\alley_overhead_connectors.glb --asset-name alley_overhead_connectors --lods 3 --collision convex --tri-budget 12000 --dimensions 12.348 7.1 5.9144 --tex-res 2k",
+      "status": "built",
+      "triangles_lod0_lod1_lod2": [
+        7320,
+        3660,
+        1464
+      ],
+      "v1_triangles_lod0_lod1_lod2": [
+        7320,
+        3660,
+        1464
+      ],
+      "triangles_match_v1": true,
+      "dimensions_m": [
+        12.348001,
+        7.1,
+        5.914373
+      ],
+      "factory_seconds": 23.494,
+      "v1_factory_seconds": 19.96,
+      "collision_triangles": 48
+    },
+    {
+      "id": "concrete_barrier",
+      "tex_res": "2k",
+      "exit_code": 0,
+      "process_wall_s": 41.07,
+      "command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\workspace\\rainy_alley\\generators\\gen_concrete_barrier.py --out .\\workspace\\phase1_v1_repro\\asset_rebuild\\concrete_barrier\\concrete_barrier.glb --asset-name concrete_barrier --lods 3 --collision convex --tri-budget 10000 --dimensions 1.5454 0.6387 0.831 --tex-res 2k",
+      "status": "built",
+      "triangles_lod0_lod1_lod2": [
+        8529,
+        4264,
+        1705
+      ],
+      "v1_triangles_lod0_lod1_lod2": [
+        8529,
+        4264,
+        1705
+      ],
+      "triangles_match_v1": true,
+      "dimensions_m": [
+        1.545328,
+        0.638741,
+        0.831704
+      ],
+      "factory_seconds": 39.072,
+      "v1_factory_seconds": 36.19,
+      "collision_triangles": 48
+    },
+    {
+      "id": "alley_trash_cans",
+      "tex_res": "2k",
+      "exit_code": 0,
+      "process_wall_s": 40.27,
+      "command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\workspace\\rainy_alley\\generators\\gen_alley_trash_cans.py --out .\\workspace\\phase1_v1_repro\\asset_rebuild\\alley_trash_cans\\alley_trash_cans.glb --asset-name alley_trash_cans --lods 3 --collision convex --tri-budget 11000 --dimensions 1.778 0.5563 0.9062 --tex-res 2k",
+      "status": "built",
+      "triangles_lod0_lod1_lod2": [
+        9486,
+        4742,
+        1897
+      ],
+      "v1_triangles_lod0_lod1_lod2": [
+        9486,
+        4742,
+        1897
+      ],
+      "triangles_match_v1": true,
+      "dimensions_m": [
+        1.77801,
+        0.555849,
+        0.90617
+      ],
+      "factory_seconds": 38.225,
+      "v1_factory_seconds": 35.33,
+      "collision_triangles": 48
+    },
+    {
+      "id": "industrial_barrel",
+      "tex_res": "2k",
+      "exit_code": 0,
+      "process_wall_s": 31.07,
+      "command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\workspace\\rainy_alley\\generators\\gen_industrial_barrel.py --out .\\workspace\\phase1_v1_repro\\asset_rebuild\\industrial_barrel\\industrial_barrel.glb --asset-name industrial_barrel --lods 3 --collision convex --tri-budget 2000 --dimensions 0.6339 0.6386 0.9305 --tex-res 2k",
+      "status": "built",
+      "triangles_lod0_lod1_lod2": [
+        1473,
+        736,
+        293
+      ],
+      "v1_triangles_lod0_lod1_lod2": [
+        1473,
+        736,
+        293
+      ],
+      "triangles_match_v1": true,
+      "dimensions_m": [
+        0.633943,
+        0.6386,
+        0.930474
+      ],
+      "factory_seconds": 29.007,
+      "v1_factory_seconds": 26.57,
+      "collision_triangles": 46
+    },
+    {
+      "id": "street_utility_box",
+      "tex_res": "2k",
+      "exit_code": 0,
+      "process_wall_s": 42.19,
+      "command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\workspace\\rainy_alley\\generators\\gen_street_utility_box.py --out .\\workspace\\phase1_v1_repro\\asset_rebuild\\street_utility_box\\street_utility_box.glb --asset-name street_utility_box --lods 3 --collision convex --tri-budget 7000 --dimensions 0.92 0.432 1.1203 --tex-res 2k",
+      "status": "built",
+      "triangles_lod0_lod1_lod2": [
+        6268,
+        3134,
+        1253
+      ],
+      "v1_triangles_lod0_lod1_lod2": [
+        6268,
+        3134,
+        1253
+      ],
+      "triangles_match_v1": true,
+      "dimensions_m": [
+        0.92,
+        0.432,
+        1.120333
+      ],
+      "factory_seconds": 39.842,
+      "v1_factory_seconds": 35.77,
+      "collision_triangles": 48
+    },
+    {
+      "id": "chainlink_fence_section",
+      "tex_res": "2k",
+      "exit_code": 0,
+      "process_wall_s": 35.69,
+      "command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\workspace\\rainy_alley\\generators\\gen_chainlink_fence_section.py --out .\\workspace\\phase1_v1_repro\\asset_rebuild\\chainlink_fence_section\\chainlink_fence_section.glb --asset-name chainlink_fence_section --lods 3 --collision convex --tri-budget 16000 --dimensions 2.1335 0.1494 2.5229 --tex-res 2k",
+      "status": "built",
+      "triangles_lod0_lod1_lod2": [
+        14612,
+        8370,
+        8370
+      ],
+      "v1_triangles_lod0_lod1_lod2": [
+        14612,
+        8370,
+        8370
+      ],
+      "triangles_match_v1": true,
+      "dimensions_m": [
+        2.133463,
+        0.149411,
+        2.522913
+      ],
+      "factory_seconds": 33.107,
+      "v1_factory_seconds": 28.91,
+      "collision_triangles": 48
+    },
+    {
+      "id": "alley_street_lamp",
+      "tex_res": "2k",
+      "exit_code": 0,
+      "process_wall_s": 48.57,
+      "command": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\workspace\\rainy_alley\\generators\\gen_alley_street_lamp.py --out .\\workspace\\phase1_v1_repro\\asset_rebuild\\alley_street_lamp\\alley_street_lamp.glb --asset-name alley_street_lamp --lods 3 --collision convex --tri-budget 11500 --dimensions 0.7043 0.3865 3.8706 --tex-res 2k",
+      "status": "built",
+      "triangles_lod0_lod1_lod2": [
+        10100,
+        5049,
+        2020
+      ],
+      "v1_triangles_lod0_lod1_lod2": [
+        10100,
+        5049,
+        2020
+      ],
+      "triangles_match_v1": true,
+      "dimensions_m": [
+        0.704355,
+        0.38598,
+        3.870531
+      ],
+      "factory_seconds": 46.544,
+      "v1_factory_seconds": 78.51,
+      "collision_triangles": 38
+    }
+  ]
+}

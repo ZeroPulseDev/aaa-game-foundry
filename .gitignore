@@ -3,3 +3,4 @@
 __pycache__/
 workspace/
 HANDOFF.md
+.pytest_cache/

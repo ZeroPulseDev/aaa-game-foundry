@@ -1,0 +1,50 @@
+{
+  "skill_id": "multi-engine-benchmark-harness",
+  "version": "2.0.0",
+  "domain": "orchestration_and_validation",
+  "phase_introduced": 1,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Execute hardware-probed reproducible benchmarks, capture unedited gameplay video, enforce 85/100 + independent-review gates, and compare A/B runs.",
+    "deterministic_outputs": [
+      "benchmarks/v2/v1_baseline_repro/benchmark_report.json (schema-valid; timings and FPS vary per run)"
+    ],
+    "max_runtime_s": 1800
+  },
+  "dependencies": {
+    "engines": [
+      "blender",
+      "webgl",
+      "ue5",
+      "native_cpp20"
+    ],
+    "tools": [
+      "python>=3.10",
+      "node>=20.19",
+      "playwright",
+      "ffmpeg"
+    ],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": [
+    "skills/multi-engine-benchmark-harness/scripts/run_benchmark.py"
+  ],
+  "input_schema": "foundry/schemas/hardware_manifest.schema.json",
+  "output_schema": "foundry/schemas/benchmark_report.schema.json",
+  "examples": [
+    "python skills/multi-engine-benchmark-harness/scripts/run_benchmark.py list",
+    "python skills/multi-engine-benchmark-harness/scripts/run_benchmark.py reproduce-v1 --agent-id AGENT_ID --model-family \"<model and tool>\"",
+    "python skills/multi-engine-benchmark-harness/scripts/run_benchmark.py retest --previous qa_attempt1.json --current qa_attempt2.json --history qa_history.json"
+  ],
+  "rejection_criteria": [
+    "Broken build, fake gameplay implementation, invalid critical assets, or unreproducible outputs.",
+    "Weighted total below 85/100, realism/fidelity/gameplay below 80/100, or missing distinct independent review."
+  ],
+  "automated_tests": [
+    "tests/test_phase1_foundry.py::test_weighted_scoring_gates_and_independent_review_requirement",
+    "tests/test_phase1_foundry.py::test_ab_comparison_harness_validates_paired_runs",
+    "tests/test_phase1_foundry.py::test_unmeasured_categories_block_acceptance_without_estimates",
+    "tests/test_phase1_foundry.py::test_qa_retest_tracks_resolution_and_regressions",
+    "tests/test_phase1_foundry.py::test_ab_comparison_rejects_unequal_conditions"
+  ]
+}

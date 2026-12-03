@@ -1,0 +1,341 @@
+{
+  "spec_id": "showcase_urban_action_v2",
+  "schema_version": "2.0.0",
+  "source_asset": "assets/showcase_urban_action.gif",
+  "source_sha256": "18e5402b691990d7be45927610cf9ebe663664c1ec8bdb993a51cbcfff168261",
+  "target_benchmark_id": "bm03_urban_action",
+  "extracted_frames": [
+    {
+      "frame_index": 0,
+      "timestamp_s": 0.0,
+      "role": "sequence_start",
+      "path": "frames/frame_000.png",
+      "luminance_mean": 0.187,
+      "motion_delta_prev": 0.0
+    },
+    {
+      "frame_index": 6,
+      "timestamp_s": 0.6,
+      "role": "uniform_interval_sample",
+      "path": "frames/frame_006.png",
+      "luminance_mean": 0.1939,
+      "motion_delta_prev": 10.011
+    },
+    {
+      "frame_index": 12,
+      "timestamp_s": 1.2,
+      "role": "uniform_interval_sample",
+      "path": "frames/frame_012.png",
+      "luminance_mean": 0.1988,
+      "motion_delta_prev": 8.572
+    },
+    {
+      "frame_index": 13,
+      "timestamp_s": 1.3,
+      "role": "peak_optical_motion",
+      "path": "frames/frame_013.png",
+      "luminance_mean": 0.1998,
+      "motion_delta_prev": 10.83
+    },
+    {
+      "frame_index": 17,
+      "timestamp_s": 1.7,
+      "role": "uniform_interval_sample",
+      "path": "frames/frame_017.png",
+      "luminance_mean": 0.2054,
+      "motion_delta_prev": 8.628
+    },
+    {
+      "frame_index": 23,
+      "timestamp_s": 2.3,
+      "role": "uniform_interval_sample",
+      "path": "frames/frame_023.png",
+      "luminance_mean": 0.2106,
+      "motion_delta_prev": 10.279
+    },
+    {
+      "frame_index": 29,
+      "timestamp_s": 2.9,
+      "role": "sequence_end",
+      "path": "frames/frame_029.png",
+      "luminance_mean": 0.2198,
+      "motion_delta_prev": 8.748
+    }
+  ],
+  "contact_sheet": "showcase_urban_action_contact_sheet.png",
+  "measured_visual_properties": {
+    "media_telemetry": {
+      "width_px": 640,
+      "height_px": 360,
+      "aspect_ratio": 1.7778,
+      "frame_count": 30,
+      "total_duration_ms": 3000,
+      "mean_frame_duration_ms": 100.0,
+      "effective_fps": 10.0,
+      "mean_frame_delta_rgb_0_255": 9.279,
+      "max_frame_delta_rgb_0_255": 10.83,
+      "upper_half_motion_rgb_0_255": 8.449,
+      "lower_half_motion_rgb_0_255": 10.108
+    },
+    "luminance_and_contrast": {
+      "luminance_mean": 0.2025,
+      "luminance_std": 0.1461,
+      "luminance_p05": 0.0434,
+      "luminance_p25": 0.095,
+      "luminance_p50": 0.1675,
+      "luminance_p75": 0.2506,
+      "luminance_p95": 0.5324,
+      "luminance_p99": 0.7102,
+      "contrast_ratio_p95_over_p05": 12.263,
+      "specular_highlight_fraction_gt_085": 0.00361,
+      "deep_shadow_fraction_lt_008": 0.14581,
+      "upper_third_sky_canopy_lum_mean": 0.2215,
+      "lower_third_road_lum_mean": 0.165,
+      "lower_third_road_lum_std": 0.1043
+    },
+    "color_and_chromaticity": {
+      "channel_means_rgb": [
+        0.2144,
+        0.1986,
+        0.2057
+      ],
+      "blue_dominance_ratio": 0.9962,
+      "cyan_neon_pixel_fraction": 0.00122,
+      "magenta_neon_pixel_fraction": 0.00075,
+      "warm_amber_pixel_fraction": 0.00023,
+      "dominant_swatches": [
+        {
+          "hex": "#373135",
+          "pixel_fraction": 0.2692
+        },
+        {
+          "hex": "#262121",
+          "pixel_fraction": 0.1879
+        },
+        {
+          "hex": "#0F0E0E",
+          "pixel_fraction": 0.1585
+        },
+        {
+          "hex": "#4A474B",
+          "pixel_fraction": 0.1482
+        },
+        {
+          "hex": "#1A1819",
+          "pixel_fraction": 0.1278
+        },
+        {
+          "hex": "#807C7D",
+          "pixel_fraction": 0.1084
+        }
+      ]
+    },
+    "spatial_frequency_and_reflections": {
+      "overall_edge_density_gt_008": 0.03457,
+      "upper_third_edge_density": 0.04179,
+      "mid_band_facade_edge_density": 0.04027,
+      "lower_third_road_edge_density": 0.0239,
+      "lower_third_vertical_streak_anisotropy": 0.7188
+    },
+    "composition": {
+      "framing": "Third-person over-the-shoulder corridor framing with strong 1-point linear perspective.",
+      "vanishing_point_normalized": [
+        0.46,
+        0.45
+      ],
+      "protagonist_bbox_normalized": [
+        0.25,
+        0.37,
+        0.49,
+        0.99
+      ],
+      "protagonist_screen_occupancy_fraction": 0.148,
+      "sky_opening_width_fraction": 0.14
+    },
+    "geometry": {
+      "visible_building_heights_floors": [
+        4,
+        6
+      ],
+      "facade_elements_observed": [
+        "iron_fire_escape_stairs_and_landings",
+        "window_mounted_hvac_units",
+        "corrugated_rollup_metal_shutter",
+        "recessed_concrete_lintel_portals",
+        "storefront_awnings_and_mullion_windows",
+        "slotted_cast_iron_steam_grate",
+        "raised_granite_curbs_and_sidewalk_slabs",
+        "sagging_multi_strand_overhead_utility_wires"
+      ],
+      "foreground_props_observed": [
+        "tipped_rusty_steel_drum_with_white_stripe",
+        "wooden_slat_crate",
+        "tied_black_and_white_trash_bags",
+        "cardboard_boxes_and_trash_bins",
+        "distant_fire_hydrant_and_utility_poles"
+      ]
+    },
+    "materials": {
+      "wet_asphalt": "Dark heterogeneous asphalt with irregular standing-water puddles, patched cracks, and wet micro-roughness transitions.",
+      "character_garments": "Dark charcoal hooded tactical jacket with damp shoulder specular sheen, matte woven MOLLE backpack and belt pouches.",
+      "masonry_and_concrete": "Weathered dark red-brown brick upper stories over soot-stained poured concrete ground-floor piers and rusted steel shutters."
+    },
+    "lighting": {
+      "time_of_day": "Overcast rainy dusk / twilight (cool diffuse sky dome, not pitch-black midnight).",
+      "key_sources": [
+        "diffuse_overcast_skylight_zenith_strip",
+        "warm_tungsten_storefront_interiors",
+        "magenta_and_cyan_vertical_blade_neon_signs",
+        "distant_warm_sodium_streetlights"
+      ]
+    },
+    "reflections": {
+      "road_puddle_mirroring": "High-contrast local reflections of pink/magenta, electric-cyan, and warm-amber signage directly aligned below their world-space X positions on wet puddles.",
+      "vertical_streak_distortion": "Reflections exhibit vertical elongation and ripple breakup across damp asphalt aggregate."
+    },
+    "atmosphere": {
+      "aerial_perspective": "Cool grey-blue atmospheric haze softening distant multi-block apartments past ~60 m.",
+      "steam_plume": "Dense volumetric white-grey steam billowing upward from right-side street grate (x=0.58..0.85, y=0.28..0.90) with turbulent puff advection."
+    },
+    "camera_behavior": {
+      "projection": "Perspective third-person follow camera (~58 deg vertical FOV) offset slightly left of street centerline behind character's right/center shoulder.",
+      "motion": "Continuous forward dolly coupled with subtle vertical/lateral stride bob."
+    },
+    "animation": {
+      "character_motion": "Cyclic forward tactical jog (~2.8-3.4 Hz step cadence) with counter-rotating elbow swing, torso lean, hip oscillation, and backpack/pouch secondary motion.",
+      "environmental_motion": "Advecting turbulent grate steam plume and shifting puddle specular reflections as viewpoint advances."
+    },
+    "hud": {
+      "top_compass_bar": {
+        "bbox_normalized": [
+          0.39,
+          0.03,
+          0.61,
+          0.07
+        ],
+        "elements": [
+          "horizontal_compass_hairline",
+          "waypoint_shield_marker"
+        ]
+      },
+      "bottom_left_status_bars": {
+        "bbox_normalized": [
+          0.025,
+          0.895,
+          0.175,
+          0.95
+        ],
+        "elements": [
+          "cyan_primary_health_bar",
+          "warm_cream_secondary_stamina_bar",
+          "micro_status_icons"
+        ]
+      },
+      "total_hud_screen_fraction": 0.018
+    },
+    "environment_density": {
+      "distinct_building_silhouettes_visible": 8,
+      "active_neon_sign_clusters": 7,
+      "street_clutter_clusters": 6,
+      "background_depth_layers": 3
+    },
+    "observable_gameplay": {
+      "core_verb": "Third-person urban tactical traversal through a dense rain-soaked city street toward a compass waypoint."
+    }
+  },
+  "inferred_production_requirements": {
+    "composition": {
+      "corridor_length_m": [
+        60.0,
+        120.0
+      ],
+      "street_carriageway_width_m": [
+        5.5,
+        7.5
+      ],
+      "sidewalk_width_m": [
+        2.2,
+        3.2
+      ]
+    },
+    "geometry": {
+      "hero_character_poly_budget": [
+        35000,
+        75000
+      ],
+      "modular_facade_kit_variants_min": 4,
+      "unique_street_clutter_props_min": 10,
+      "real_3d_neon_glyph_signage": true
+    },
+    "materials": {
+      "trim_sheet_and_unique_hybrid": "4K trim/ORM + vertex-color dampness for modular facades, unique 2K/4K PBR + cloth/wet-sheen roughness map for character, multi-layer puddle blend shader for asphalt."
+    },
+    "lighting": {
+      "sky_dome": "Physically calibrated overcast twilight HDRI/sky atmosphere (neutral-cool #7A8A99 zenith, zero oversaturated royal-blue sky).",
+      "local_lights": "Shadow-casting warm storefront SpotLights + rect/point neon bounce lights with distance culling."
+    },
+    "reflections": {
+      "webgl_webgpu": "Screen-Space Reflections (SSR) or planar puddle render target blended by puddle roughness mask (static PMREM alone is insufficient).",
+      "ue5": "Lumen Reflections with hit-lighting / screen traces enabled on translucent/opaque wet road material."
+    },
+    "atmosphere": {
+      "volumetric_fog": "Exponential height fog with overcast twilight scattering + GPU multi-puff lit steam flipbook/fluid emitter anchored to street grates."
+    },
+    "camera_behavior": {
+      "controller": "Spring-arm third-person camera with capsule whisker collision avoidance, velocity lag, and subtle stride-synced spring bob."
+    },
+    "animation": {
+      "skeleton": "Humanoid skeleton (>=52 deform bones) with Idle, Walk, Jog, Sprint, Jump/Vault animations, root/pelvis stabilization, and 2-bone Foot IK on curbs/props."
+    },
+    "hud": {
+      "design_rule": "Compact diegetic/minimalist HUD occupying <= 4% of viewport area: top compass + objective waypoint, bottom-left health/stamina bars, optional toggleable debug telemetry."
+    },
+    "environment_density": {
+      "dressing_rule": "Continuous multi-block streetscape with cross-street horizon buildings, fire escapes, AC units, roll-up shutters, recessed storefronts with parallax/3D interiors, and physics-enabled props."
+    },
+    "observable_gameplay": {
+      "interactive_systems": [
+        "third_person_wasd_camera_relative_locomotion",
+        "sprint_stamina_consumption_and_regeneration",
+        "vault_or_jump_and_prop_collision_response",
+        "compass_waypoint_navigation_and_interactable_objectives"
+      ]
+    }
+  },
+  "qa_thresholds": {
+    "luminance_mean_range": [
+      0.12,
+      0.3
+    ],
+    "luminance_std_min": 0.1,
+    "contrast_p95_p05_min": 6.5,
+    "edge_density_min": 0.025,
+    "lower_third_reflection_std_min": 0.075,
+    "max_blue_channel_dominance_ratio": 1.45,
+    "max_hud_screen_fraction": 0.06,
+    "min_temporal_frame_delta_on_input": 2.5
+  },
+  "provenance": {
+    "computed_by": "foundry/reference/gif_extractor.py",
+    "measured_visual_properties": {
+      "media_telemetry": "computed",
+      "luminance_and_contrast": "computed",
+      "color_and_chromaticity": "computed",
+      "spatial_frequency_and_reflections": "computed",
+      "composition": "manual_observation",
+      "geometry": "manual_observation",
+      "materials": "manual_observation",
+      "lighting": "manual_observation",
+      "reflections": "manual_observation",
+      "atmosphere": "manual_observation",
+      "camera_behavior": "manual_observation",
+      "animation": "manual_observation",
+      "hud": "manual_observation",
+      "environment_density": "manual_observation",
+      "observable_gameplay": "manual_observation"
+    },
+    "manual_observation_author": "Phase 1 auditing agent, from the extracted frames; not independently verified",
+    "inferred_production_requirements": "design_target_inferred_from_reference",
+    "qa_thresholds": "derived_from_computed_metrics_with_tolerance"
+  }
+}

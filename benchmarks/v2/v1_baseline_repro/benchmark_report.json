@@ -1,0 +1,850 @@
+{
+  "schema_version": "2.0.0",
+  "benchmark_id": "v1_rainy_alley_baseline",
+  "benchmark_title": "V1 Rainy Alley Showcase — Clean Baseline Reproduction & V2 Gap Evaluation",
+  "condition": "v1_baseline_reproduction",
+  "timestamp_utc": "2026-12-03T09:49:08.240595+00:00",
+  "agent_identification": {
+    "agent_id": "claude-code-phase1-audit",
+    "model_family": "Claude Opus 5.5 via Claude Code desktop",
+    "framework_version": "2.0.0-phase1",
+    "git_branch": "v2-dev",
+    "git_commit": "82468c3"
+  },
+  "execution_budget": {
+    "wall_clock_budget_s": 1800.0,
+    "wall_clock_elapsed_s": 81.62,
+    "token_budget": null,
+    "tokens_used_status": "host_managed_phase1_audit"
+  },
+  "hardware_and_dependencies": {
+    "schema_version": "2.0.0",
+    "probed_at_utc": "2026-12-03T09:47:48.138414+00:00",
+    "os": {
+      "system": "Windows",
+      "release": "11",
+      "version": "10.0.26300",
+      "machine": "AMD64"
+    },
+    "cpu": {
+      "model": "AMD Ryzen 5 5600X 6-Core Processor",
+      "logical_cores": 12
+    },
+    "memory": {
+      "total_gb": 15.93,
+      "available_gb": 6.59
+    },
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 3070 Ti",
+        "driver_version": "32.0.16.1088",
+        "vram_gb": 8.0
+      }
+    ],
+    "python": {
+      "executable": "~\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "version": "3.14.5",
+      "optional_packages": {
+        "PIL": true,
+        "numpy": true,
+        "scipy": false,
+        "cv2": false,
+        "playwright": true,
+        "pytest": true
+      }
+    },
+    "node": {
+      "node_version": "v26.8.2",
+      "npm_version": "11.19.1"
+    },
+    "engines": {
+      "blender": {
+        "installed": true,
+        "executable": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe",
+        "version": "Blender 5.3.0"
+      },
+      "unreal_engine": {
+        "installed": true,
+        "editor_cmd": "C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe",
+        "version": "5.8.1",
+        "changelist": 56057345
+      }
+    },
+    "cpp_toolchains": {
+      "msvc_cl": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+      "clangxx": null,
+      "gxx": null,
+      "cmake": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+      "ninja": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja\\ninja.exe",
+      "vulkan_sdk": null
+    },
+    "media_and_browser": {
+      "ffmpeg": "~\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.0-full_build\\bin\\ffmpeg.EXE",
+      "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "msedge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "playwright_python": true
+    },
+    "readiness": {
+      "local_first_compliant": true,
+      "can_build_blender_assets": true,
+      "can_run_webgl_benchmarks": true,
+      "can_run_ue5_benchmarks": true,
+      "can_compile_native_cpp": true,
+      "can_record_gameplay_video": true
+    }
+  },
+  "build_commands": [
+    "~\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe .\\skills\\aaa-game-director\\scripts\\validate_manifest.py .\\workspace\\rainy_alley\\scene_manifest_webgl.json --check-generators",
+    "~\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe .\\skills\\aaa-game-director\\scripts\\validate_manifest.py .\\workspace\\rainy_alley\\scene_manifest_ue5.json --check-generators",
+    "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\blender_factory.py -- --script .\\examples\\smoke-test\\gen_cyber_crate.py --out .\\workspace\\phase1_v1_repro\\smoke\\cyber_crate.glb --lods 3 --collision convex --texture-size 512",
+    "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe --background --python-exit-code 1 --python .\\skills\\aaa-game-director\\scripts\\visual_qa_sheet.py -- --input .\\workspace\\phase1_v1_repro\\smoke\\cyber_crate.glb --out .\\benchmarks\\v2\\v1_baseline_repro\\repro_smoke_cyber_crate_qa.png --size 512 --expected-lods 3 --require-collision",
+    "~\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe .\\skills\\aaa-game-director\\scripts\\webgl_scaffold.py --manifest .\\workspace\\rainy_alley\\scene_manifest_webgl.json --out .\\workspace\\phase1_v1_repro\\rainy_alley_repro\\webgl_build",
+    "python -m foundry.benchmarks.webgl_runtime_verifier --webgl-dir .\\workspace\\phase1_v1_repro\\rainy_alley_repro\\webgl_build --out-dir .\\workspace\\phase1_v1_repro\\runtime_capture --duration 6 --perf-window 8",
+    "python -m foundry.benchmarks.v1_asset_rebuild --out benchmarks/v2/v1_baseline_repro/asset_rebuild.json"
+  ],
+  "source_artifacts": [
+    {
+      "path": "benchmarks/v2/v1_baseline_repro/asset_rebuild.json",
+      "sha256": "aa554e5fcb89a1154e1e2e3538bd5ea199e3b780a8cc9d16fbd5259e612f24e5",
+      "bytes": 18242
+    },
+    {
+      "path": "benchmarks/v2/v1_baseline_repro/comparison_ue5_vs_urban_action.png",
+      "sha256": "3043da5fefe6573c3f9e64502c1564330ca0b0a59cf67f5c0f51ddb61fc27fd1",
+      "bytes": 1084744
+    },
+    {
+      "path": "benchmarks/v2/v1_baseline_repro/comparison_webgl_vs_street_racer.png",
+      "sha256": "884bb5f4d1b8a575968d6386e090cc5924332ddf9292697f01b60b6958228d23",
+      "bytes": 1201820
+    },
+    {
+      "path": "benchmarks/v2/v1_baseline_repro/comparison_webgl_vs_urban_action.png",
+      "sha256": "ba1afcb6b920bb7cde544b4293b404f92f967c4b682d4899ea95577d0141d8b0",
+      "bytes": 1137712
+    },
+    {
+      "path": "benchmarks/v2/v1_baseline_repro/hardware_manifest.json",
+      "sha256": "6a0c7c70d2c7614c642d7fd80ec74500e919ff716887e75a92030b9fa9e81273",
+      "bytes": 2502
+    },
+    {
+      "path": "benchmarks/v2/v1_baseline_repro/repro_smoke_cyber_crate_qa.png",
+      "sha256": "b21942dcb5eb7c9959b7939315cefbb2aad18d17b35aa5a44f297a58e5ff58cf",
+      "bytes": 1100793
+    },
+    {
+      "path": "benchmarks/v2/v1_baseline_repro/skill_audit.json",
+      "sha256": "05c6755c030368d8f7b044ea25a985a514e3c616a78e807ec3378e216ffc1419",
+      "bytes": 14638
+    },
+    {
+      "path": "benchmarks/v2/v1_baseline_repro/v1_published_asset_baseline.json",
+      "sha256": "c46d0b4f8ff1110d2bf1ebd34fe9de09a3757f4f6883979c00bfed5349c2f80a",
+      "bytes": 2320
+    },
+    {
+      "path": "benchmarks/v2/v1_baseline_repro/webgl_runtime_gameplay_active.png",
+      "sha256": "3e92027d28431806cc0fb29d6e41910917be348d8abe77f1e2ebd59f4d2cd547",
+      "bytes": 376051
+    },
+    {
+      "path": "benchmarks/v2/v1_baseline_repro/webgl_runtime_initial.png",
+      "sha256": "18fb26f5f5b799402cd2a192e41055efe51c15b0acc3bd1a5aab3a59b47a50a7",
+      "bytes": 986619
+    },
+    {
+      "path": "benchmarks/v2/v1_baseline_repro/webgl_unedited_gameplay.mp4",
+      "sha256": "805933e1487d93d403e3eb9ac89e2f34af801c736bab03ae574aa8bd9665a31c",
+      "bytes": 3697296
+    },
+    {
+      "path": "benchmarks/v2/v1_baseline_repro/webgl_v1_playtest_complete.png",
+      "sha256": "61ffe8b0b21eed1c706012451a70c2e442d4d28a1979bec33cc355bab63a9e6c",
+      "bytes": 953575
+    }
+  ],
+  "runtime_screenshots": [
+    "benchmarks/v2/v1_baseline_repro/webgl_runtime_initial.png",
+    "benchmarks/v2/v1_baseline_repro/webgl_runtime_gameplay_active.png",
+    "benchmarks/v2/v1_baseline_repro/webgl_v1_playtest_complete.png"
+  ],
+  "gameplay_capture": {
+    "captured": true,
+    "unedited_realtime": true,
+    "path": "benchmarks/v2/v1_baseline_repro/webgl_unedited_gameplay.mp4",
+    "duration_s": 6.02,
+    "frame_count": 63,
+    "inputs_dispatched": [
+      "MouseClick(640,360)",
+      "KeyDown(KeyW)",
+      "KeyDown(ShiftLeft)",
+      "KeyPress(KeyE)",
+      "KeyPress(Space)",
+      "OrbitDrag(640->720)",
+      "KeyUp(ShiftLeft)",
+      "KeyUp(KeyW)"
+    ]
+  },
+  "performance_telemetry": {
+    "engine": "threejs_webgl2",
+    "measurement_window": "8.0s of live WASD input with no screenshot capture",
+    "webgl_renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti (0x00002482) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "webgl_vendor": "Google Inc. (NVIDIA)",
+    "software_renderer": false,
+    "frame_samples": 493,
+    "fps_mean": 59.76,
+    "fps_min": 20.0,
+    "fps_p01_low": 59.52,
+    "frame_time_ms_p95": 16.8,
+    "during_screenshot_capture": {
+      "samples": 374,
+      "fps_mean": 59.37,
+      "fps_min": 14.99,
+      "fps_p01_low": 55.56,
+      "frame_time_ms_p95": 16.8
+    },
+    "live_triangles": 314292,
+    "draw_calls": 57,
+    "console_errors": 3
+  },
+  "task": {
+    "prompt_sha256": "cc83b76857a1a8b4c6885e6792e030e91e54502b2c9c5d4a3bc03dc5605425a9",
+    "reference_spec": "references/urban_action/reference_spec.json"
+  },
+  "reference_qa": [
+    {
+      "reference_spec_id": "showcase_urban_action_v2",
+      "target_benchmark_id": "bm03_urban_action",
+      "engine_screenshot": ".\\benchmarks\\v2\\v1_baseline_repro\\webgl_runtime_initial.png",
+      "comparison_sheet": ".\\benchmarks\\v2\\v1_baseline_repro\\comparison_webgl_vs_urban_action.png",
+      "fidelity_score": 78.43,
+      "passed_gate_80": false,
+      "engine_frame_metrics": {
+        "path": ".\\benchmarks\\v2\\v1_baseline_repro\\webgl_runtime_initial.png",
+        "width_px": 1280,
+        "height_px": 720,
+        "luminance_mean": 0.2655,
+        "luminance_std": 0.1979,
+        "luminance_p05": 0.0624,
+        "luminance_p50": 0.2018,
+        "luminance_p95": 0.6785,
+        "contrast_ratio_p95_over_p05": 10.868,
+        "specular_highlight_fraction_gt_085": 0.01368,
+        "deep_shadow_fraction_lt_008": 0.09973,
+        "channel_means_rgb": [
+          0.3061,
+          0.2568,
+          0.2313
+        ],
+        "blue_dominance_ratio": 0.8217,
+        "overall_edge_density_gt_008": 0.0568,
+        "mid_band_facade_edge_density": 0.0458,
+        "lower_third_road_lum_std": 0.1787,
+        "lower_third_vertical_streak_anisotropy": 0.923,
+        "hero_zone_edge_density": 0.03011,
+        "hero_vs_flank_edge_ratio": 0.914
+      },
+      "temporal_sequence_metrics": {
+        "sequence_length": 63,
+        "mean_frame_delta_rgb_0_255": 13.452,
+        "max_frame_delta_rgb_0_255": 32.177,
+        "frozen_frame_pairs": 0
+      },
+      "checks": [
+        {
+          "id": "interactive_authenticity",
+          "critical": true,
+          "passed": true,
+          "measured": "video=0,teleport=0",
+          "target": "video=0,teleport=0",
+          "weight": 0.16,
+          "score": 100.0,
+          "remediation": "Replace prerecorded video or instant step-loop teleportation with real-time frame-stepped controller input.",
+          "target_module": "skills/aaa-game-director/scripts/webgl_scaffold.py"
+        },
+        {
+          "id": "twilight_exposure_envelope",
+          "critical": false,
+          "passed": true,
+          "measured": "0.266",
+          "target": "[0.12..0.30]",
+          "weight": 0.12,
+          "score": 100.0,
+          "remediation": "Calibrate overcast twilight skylight & auto-exposure bias so streets are readable without pitch-black crush or overexposure.",
+          "target_module": "art_direction.lighting / PostProcessVolume"
+        },
+        {
+          "id": "dynamic_range_contrast",
+          "critical": false,
+          "passed": true,
+          "measured": "c=10.9,std=0.198",
+          "target": "c>=6.5,std>=0.1",
+          "weight": 0.12,
+          "score": 100.0,
+          "remediation": "Add local storefront/neon lights and deepen ambient occlusion so emissive highlights contrast against wet shadow pockets.",
+          "target_module": "cinematic-atmosphere-and-fx"
+        },
+        {
+          "id": "chromatic_sky_balance",
+          "critical": true,
+          "passed": true,
+          "measured": "B/RG=0.82",
+          "target": "<=1.45",
+          "weight": 0.14,
+          "score": 100.0,
+          "remediation": "Diagnose the UE5 colour cast: check that imported materials sample the baked atlas, then SkyAtmosphere/DirectionalLight tint and auto-exposure. Root cause not yet confirmed.",
+          "target_module": "skills/aaa-game-director/scripts/ue5_headless_import.py"
+        },
+        {
+          "id": "architectural_microdetail",
+          "critical": false,
+          "passed": true,
+          "measured": "0.0568",
+          "target": ">=0.0250 (ref 0.0346)",
+          "weight": 0.14,
+          "score": 100.0,
+          "remediation": "Replace low-texel Smart-UV single-mesh bakes with 4K shared ORM trim sheets, fire escapes, AC units, shutters, and dense street clutter.",
+          "target_module": "trim-sheet-and-orm-baker / arch_kit.py"
+        },
+        {
+          "id": "wet_puddle_local_reflections",
+          "critical": false,
+          "passed": false,
+          "measured": "std=0.179,ssr=0",
+          "target": "std>=0.075,ssr=1 (ref 0.104)",
+          "weight": 0.12,
+          "score": 75.0,
+          "remediation": "Enable WebGL2/WebGPU Screen-Space Reflections (SSR) or planar puddle render target so local storefront/gate neon mirrors accurately on asphalt.",
+          "target_module": "cinematic-atmosphere-and-fx / road_shader"
+        },
+        {
+          "id": "hero_subject_and_animation",
+          "critical": true,
+          "passed": false,
+          "measured": "present=0",
+          "target": "rigged_third_person_character",
+          "weight": 0.12,
+          "score": 0.0,
+          "remediation": "Add rigged third-person character with cyclic jog/sprint BlendSpace, Foot IK, and over-shoulder spring-arm camera.",
+          "target_module": "skeletal-locomotion / automotive-surface-engineering"
+        },
+        {
+          "id": "hud_fidelity_and_compactness",
+          "critical": false,
+          "passed": false,
+          "measured": "area=0.154,widgets=unverified",
+          "target": "area<=0.060,widgets=1",
+          "weight": 0.08,
+          "score": 17.9,
+          "remediation": "Replace large upper-left debug overlay card with compact top compass hairline + bottom-left health/stamina bars.",
+          "target_module": "hud-and-telemetry-ui"
+        }
+      ],
+      "remediation_plan": [
+        {
+          "priority": "P1",
+          "check_id": "wet_puddle_local_reflections",
+          "measured": "std=0.179,ssr=0",
+          "target": "std>=0.075,ssr=1 (ref 0.104)",
+          "target_module": "cinematic-atmosphere-and-fx / road_shader",
+          "directive": "Enable WebGL2/WebGPU Screen-Space Reflections (SSR) or planar puddle render target so local storefront/gate neon mirrors accurately on asphalt."
+        },
+        {
+          "priority": "P0",
+          "check_id": "hero_subject_and_animation",
+          "measured": "present=0",
+          "target": "rigged_third_person_character",
+          "target_module": "skeletal-locomotion / automotive-surface-engineering",
+          "directive": "Add rigged third-person character with cyclic jog/sprint BlendSpace, Foot IK, and over-shoulder spring-arm camera."
+        },
+        {
+          "priority": "P1",
+          "check_id": "hud_fidelity_and_compactness",
+          "measured": "area=0.154,widgets=unverified",
+          "target": "area<=0.060,widgets=1",
+          "target_module": "hud-and-telemetry-ui",
+          "directive": "Replace large upper-left debug overlay card with compact top compass hairline + bottom-left health/stamina bars."
+        }
+      ]
+    },
+    {
+      "reference_spec_id": "showcase_urban_action_v2",
+      "target_benchmark_id": "bm03_urban_action",
+      "engine_screenshot": ".\\benchmarks\\rainy-alley-showcase\\ue5_dusk_alley.png",
+      "comparison_sheet": ".\\benchmarks\\v2\\v1_baseline_repro\\comparison_ue5_vs_urban_action.png",
+      "fidelity_score": 54.8,
+      "passed_gate_80": false,
+      "engine_frame_metrics": {
+        "path": ".\\benchmarks\\rainy-alley-showcase\\ue5_dusk_alley.png",
+        "width_px": 1920,
+        "height_px": 1080,
+        "luminance_mean": 0.2911,
+        "luminance_std": 0.2161,
+        "luminance_p05": 0.0471,
+        "luminance_p50": 0.2386,
+        "luminance_p95": 0.8007,
+        "contrast_ratio_p95_over_p05": 16.989,
+        "specular_highlight_fraction_gt_085": 0.03442,
+        "deep_shadow_fraction_lt_008": 0.09049,
+        "channel_means_rgb": [
+          0.1733,
+          0.2989,
+          0.5607
+        ],
+        "blue_dominance_ratio": 2.3749,
+        "overall_edge_density_gt_008": 0.02609,
+        "mid_band_facade_edge_density": 0.0224,
+        "lower_third_road_lum_std": 0.2132,
+        "lower_third_vertical_streak_anisotropy": 0.8972,
+        "hero_zone_edge_density": 0.02963,
+        "hero_vs_flank_edge_ratio": 3.726
+      },
+      "temporal_sequence_metrics": {
+        "sequence_length": 0,
+        "mean_frame_delta_rgb_0_255": 0.0,
+        "max_frame_delta_rgb_0_255": 0.0,
+        "frozen_frame_pairs": 0
+      },
+      "checks": [
+        {
+          "id": "interactive_authenticity",
+          "critical": true,
+          "passed": false,
+          "measured": "video=0,teleport=1",
+          "target": "video=0,teleport=0",
+          "weight": 0.16,
+          "score": 0.0,
+          "remediation": "Replace prerecorded video or instant step-loop teleportation with real-time frame-stepped controller input.",
+          "target_module": "skills/aaa-game-director/scripts/webgl_scaffold.py"
+        },
+        {
+          "id": "twilight_exposure_envelope",
+          "critical": false,
+          "passed": true,
+          "measured": "0.291",
+          "target": "[0.12..0.30]",
+          "weight": 0.12,
+          "score": 100.0,
+          "remediation": "Calibrate overcast twilight skylight & auto-exposure bias so streets are readable without pitch-black crush or overexposure.",
+          "target_module": "art_direction.lighting / PostProcessVolume"
+        },
+        {
+          "id": "dynamic_range_contrast",
+          "critical": false,
+          "passed": true,
+          "measured": "c=17.0,std=0.216",
+          "target": "c>=6.5,std>=0.1",
+          "weight": 0.12,
+          "score": 100.0,
+          "remediation": "Add local storefront/neon lights and deepen ambient occlusion so emissive highlights contrast against wet shadow pockets.",
+          "target_module": "cinematic-atmosphere-and-fx"
+        },
+        {
+          "id": "chromatic_sky_balance",
+          "critical": true,
+          "passed": false,
+          "measured": "B/RG=2.37",
+          "target": "<=1.45",
+          "weight": 0.14,
+          "score": 0.0,
+          "remediation": "Diagnose the UE5 colour cast: check that imported materials sample the baked atlas, then SkyAtmosphere/DirectionalLight tint and auto-exposure. Root cause not yet confirmed.",
+          "target_module": "skills/aaa-game-director/scripts/ue5_headless_import.py"
+        },
+        {
+          "id": "architectural_microdetail",
+          "critical": false,
+          "passed": true,
+          "measured": "0.0261",
+          "target": ">=0.0250 (ref 0.0346)",
+          "weight": 0.14,
+          "score": 100.0,
+          "remediation": "Replace low-texel Smart-UV single-mesh bakes with 4K shared ORM trim sheets, fire escapes, AC units, shutters, and dense street clutter.",
+          "target_module": "trim-sheet-and-orm-baker / arch_kit.py"
+        },
+        {
+          "id": "wet_puddle_local_reflections",
+          "critical": false,
+          "passed": true,
+          "measured": "std=0.213,ssr=1",
+          "target": "std>=0.075,ssr=1 (ref 0.104)",
+          "weight": 0.12,
+          "score": 100.0,
+          "remediation": "Enable WebGL2/WebGPU Screen-Space Reflections (SSR) or planar puddle render target so local storefront/gate neon mirrors accurately on asphalt.",
+          "target_module": "cinematic-atmosphere-and-fx / road_shader"
+        },
+        {
+          "id": "hero_subject_and_animation",
+          "critical": true,
+          "passed": false,
+          "measured": "present=0",
+          "target": "rigged_third_person_character",
+          "weight": 0.12,
+          "score": 0.0,
+          "remediation": "Add rigged third-person character with cyclic jog/sprint BlendSpace, Foot IK, and over-shoulder spring-arm camera.",
+          "target_module": "skeletal-locomotion / automotive-surface-engineering"
+        },
+        {
+          "id": "hud_fidelity_and_compactness",
+          "critical": false,
+          "passed": false,
+          "measured": "area=0.000,widgets=0",
+          "target": "area<=0.060,widgets=1",
+          "weight": 0.08,
+          "score": 60.0,
+          "remediation": "Replace large upper-left debug overlay card with compact top compass hairline + bottom-left health/stamina bars.",
+          "target_module": "hud-and-telemetry-ui"
+        }
+      ],
+      "remediation_plan": [
+        {
+          "priority": "P0",
+          "check_id": "interactive_authenticity",
+          "measured": "video=0,teleport=1",
+          "target": "video=0,teleport=0",
+          "target_module": "skills/aaa-game-director/scripts/webgl_scaffold.py",
+          "directive": "Replace prerecorded video or instant step-loop teleportation with real-time frame-stepped controller input."
+        },
+        {
+          "priority": "P0",
+          "check_id": "chromatic_sky_balance",
+          "measured": "B/RG=2.37",
+          "target": "<=1.45",
+          "target_module": "skills/aaa-game-director/scripts/ue5_headless_import.py",
+          "directive": "Diagnose the UE5 colour cast: check that imported materials sample the baked atlas, then SkyAtmosphere/DirectionalLight tint and auto-exposure. Root cause not yet confirmed."
+        },
+        {
+          "priority": "P0",
+          "check_id": "hero_subject_and_animation",
+          "measured": "present=0",
+          "target": "rigged_third_person_character",
+          "target_module": "skeletal-locomotion / automotive-surface-engineering",
+          "directive": "Add rigged third-person character with cyclic jog/sprint BlendSpace, Foot IK, and over-shoulder spring-arm camera."
+        },
+        {
+          "priority": "P1",
+          "check_id": "hud_fidelity_and_compactness",
+          "measured": "area=0.000,widgets=0",
+          "target": "area<=0.060,widgets=1",
+          "target_module": "hud-and-telemetry-ui",
+          "directive": "Replace large upper-left debug overlay card with compact top compass hairline + bottom-left health/stamina bars."
+        }
+      ]
+    },
+    {
+      "reference_spec_id": "showcase_street_racer_v2",
+      "target_benchmark_id": "bm02_street_racing",
+      "engine_screenshot": ".\\benchmarks\\v2\\v1_baseline_repro\\webgl_runtime_initial.png",
+      "comparison_sheet": ".\\benchmarks\\v2\\v1_baseline_repro\\comparison_webgl_vs_street_racer.png",
+      "fidelity_score": 79.15,
+      "passed_gate_80": false,
+      "engine_frame_metrics": {
+        "path": ".\\benchmarks\\v2\\v1_baseline_repro\\webgl_runtime_initial.png",
+        "width_px": 1280,
+        "height_px": 720,
+        "luminance_mean": 0.2655,
+        "luminance_std": 0.1979,
+        "luminance_p05": 0.0624,
+        "luminance_p50": 0.2018,
+        "luminance_p95": 0.6785,
+        "contrast_ratio_p95_over_p05": 10.868,
+        "specular_highlight_fraction_gt_085": 0.01368,
+        "deep_shadow_fraction_lt_008": 0.09973,
+        "channel_means_rgb": [
+          0.3061,
+          0.2568,
+          0.2313
+        ],
+        "blue_dominance_ratio": 0.8217,
+        "overall_edge_density_gt_008": 0.0568,
+        "mid_band_facade_edge_density": 0.0458,
+        "lower_third_road_lum_std": 0.1787,
+        "lower_third_vertical_streak_anisotropy": 0.923,
+        "hero_zone_edge_density": 0.03011,
+        "hero_vs_flank_edge_ratio": 0.914
+      },
+      "temporal_sequence_metrics": {
+        "sequence_length": 63,
+        "mean_frame_delta_rgb_0_255": 13.452,
+        "max_frame_delta_rgb_0_255": 32.177,
+        "frozen_frame_pairs": 0
+      },
+      "checks": [
+        {
+          "id": "interactive_authenticity",
+          "critical": true,
+          "passed": true,
+          "measured": "video=0,teleport=0",
+          "target": "video=0,teleport=0",
+          "weight": 0.16,
+          "score": 100.0,
+          "remediation": "Replace prerecorded video or instant step-loop teleportation with real-time frame-stepped controller input.",
+          "target_module": "skills/aaa-game-director/scripts/webgl_scaffold.py"
+        },
+        {
+          "id": "twilight_exposure_envelope",
+          "critical": false,
+          "passed": true,
+          "measured": "0.266",
+          "target": "[0.16..0.38]",
+          "weight": 0.12,
+          "score": 100.0,
+          "remediation": "Calibrate overcast twilight skylight & auto-exposure bias so streets are readable without pitch-black crush or overexposure.",
+          "target_module": "art_direction.lighting / PostProcessVolume"
+        },
+        {
+          "id": "dynamic_range_contrast",
+          "critical": false,
+          "passed": true,
+          "measured": "c=10.9,std=0.198",
+          "target": "c>=6.0,std>=0.12",
+          "weight": 0.12,
+          "score": 100.0,
+          "remediation": "Add local storefront/neon lights and deepen ambient occlusion so emissive highlights contrast against wet shadow pockets.",
+          "target_module": "cinematic-atmosphere-and-fx"
+        },
+        {
+          "id": "chromatic_sky_balance",
+          "critical": true,
+          "passed": true,
+          "measured": "B/RG=0.82",
+          "target": "<=1.40",
+          "weight": 0.14,
+          "score": 100.0,
+          "remediation": "Diagnose the UE5 colour cast: check that imported materials sample the baked atlas, then SkyAtmosphere/DirectionalLight tint and auto-exposure. Root cause not yet confirmed.",
+          "target_module": "skills/aaa-game-director/scripts/ue5_headless_import.py"
+        },
+        {
+          "id": "architectural_microdetail",
+          "critical": false,
+          "passed": true,
+          "measured": "0.0568",
+          "target": ">=0.0450 (ref 0.0768)",
+          "weight": 0.14,
+          "score": 100.0,
+          "remediation": "Replace low-texel Smart-UV single-mesh bakes with 4K shared ORM trim sheets, fire escapes, AC units, shutters, and dense street clutter.",
+          "target_module": "trim-sheet-and-orm-baker / arch_kit.py"
+        },
+        {
+          "id": "wet_puddle_local_reflections",
+          "critical": false,
+          "passed": false,
+          "measured": "std=0.179,ssr=0",
+          "target": "std>=0.110,ssr=1 (ref 0.175)",
+          "weight": 0.12,
+          "score": 75.0,
+          "remediation": "Enable WebGL2/WebGPU Screen-Space Reflections (SSR) or planar puddle render target so local storefront/gate neon mirrors accurately on asphalt.",
+          "target_module": "cinematic-atmosphere-and-fx / road_shader"
+        },
+        {
+          "id": "hero_subject_and_animation",
+          "critical": true,
+          "passed": false,
+          "measured": "present=0",
+          "target": "sculpted_4wheel_sports_coupe",
+          "weight": 0.12,
+          "score": 0.0,
+          "remediation": "Build Class-A widebody sports coupe with clearcoat paint, rotating wheels, chase camera, barrier sparks, and tire spray.",
+          "target_module": "skeletal-locomotion / automotive-surface-engineering"
+        },
+        {
+          "id": "hud_fidelity_and_compactness",
+          "critical": false,
+          "passed": false,
+          "measured": "area=0.154,widgets=unverified",
+          "target": "area<=0.080,widgets=1",
+          "weight": 0.08,
+          "score": 26.9,
+          "remediation": "Implement bottom-right circular RPM tachometer + digital km/h + gear indicator and top Lap/Pos/Delta race header.",
+          "target_module": "hud-and-telemetry-ui"
+        }
+      ],
+      "remediation_plan": [
+        {
+          "priority": "P1",
+          "check_id": "wet_puddle_local_reflections",
+          "measured": "std=0.179,ssr=0",
+          "target": "std>=0.110,ssr=1 (ref 0.175)",
+          "target_module": "cinematic-atmosphere-and-fx / road_shader",
+          "directive": "Enable WebGL2/WebGPU Screen-Space Reflections (SSR) or planar puddle render target so local storefront/gate neon mirrors accurately on asphalt."
+        },
+        {
+          "priority": "P0",
+          "check_id": "hero_subject_and_animation",
+          "measured": "present=0",
+          "target": "sculpted_4wheel_sports_coupe",
+          "target_module": "skeletal-locomotion / automotive-surface-engineering",
+          "directive": "Build Class-A widebody sports coupe with clearcoat paint, rotating wheels, chase camera, barrier sparks, and tire spray."
+        },
+        {
+          "priority": "P1",
+          "check_id": "hud_fidelity_and_compactness",
+          "measured": "area=0.154,widgets=unverified",
+          "target": "area<=0.080,widgets=1",
+          "target_module": "hud-and-telemetry-ui",
+          "directive": "Implement bottom-right circular RPM tachometer + digital km/h + gear indicator and top Lap/Pos/Delta race header."
+        }
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "code": "V1_UE5_COLOUR_CAST",
+      "severity": "critical",
+      "component": "skills/aaa-game-director/scripts/ue5_headless_import.py",
+      "summary": "The preserved UE5 capture is flooded blue and surfaces read as untextured. Root cause not yet diagnosed (material binding, sky light and exposure are all candidates).",
+      "evidence": "benchmarks/rainy-alley-showcase/ue5_dusk_alley.png blue dominance B/RG=2.37 vs reference limit <=1.45",
+      "verified_by": "reference_qa"
+    },
+    {
+      "code": "V1_WEBGL_CONSOLE_ERRORS",
+      "severity": "minor",
+      "component": "skills/aaa-game-director/scripts/webgl_scaffold.py",
+      "summary": "3 console errors during load and play.",
+      "evidence": "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:32602/favicon.ico",
+      "verified_by": "runtime_measurement"
+    },
+    {
+      "code": "V1_NO_SKINNED_CHARACTER",
+      "severity": "critical",
+      "component": "skills/aaa-game-director/scripts/auto_rig.py",
+      "summary": "The runtime scene has no skinned mesh, so there is no visible character, locomotion or IK as in showcase_urban_action.gif. The game is first-person only.",
+      "evidence": "scene_probe: 142 meshes, 0 skinned",
+      "verified_by": "runtime_measurement"
+    },
+    {
+      "code": "V1_NO_VEHICLE_ASSET",
+      "severity": "critical",
+      "component": "skills/gameplay-physics-and-audio/templates/webgl_physics_controller.js",
+      "summary": "No vehicle mesh or wheels exist in the runtime scene; arcade_vehicle mode moves an invisible camera. Nothing in the pipeline produces a car comparable to showcase_street_racer.gif.",
+      "evidence": "scene_probe: vehicle-named nodes 0, wheel-named nodes 0",
+      "verified_by": "runtime_measurement"
+    },
+    {
+      "code": "V1_NO_RUNTIME_PARALLAX_SHADER",
+      "severity": "major",
+      "component": "skills/aaa-game-director/scripts/blender_factory.py",
+      "summary": "Parallax interiors are baked to a flat emission texture on export, and neither runtime builder assigns a parallax shader, so windows show no interior depth in WebGL or UE5.",
+      "evidence": "blender_factory.py:231 bakes EMIT; no 'parallax' reference in webgl_scaffold.py or ue5_headless_import.py",
+      "verified_by": "static_code_inspection"
+    },
+    {
+      "code": "V1_HARDCODED_CORRIDOR_SUPPORT_HEIGHT",
+      "severity": "major",
+      "component": "skills/gameplay-physics-and-audio/templates/webgl_physics_controller.js",
+      "summary": "Ground height is hard-coded for one straight corridor (sidewalk where |z| > 2.32), so curbs, ramps and any other street layout are wrong.",
+      "evidence": "webgl_physics_controller.js:124-126 getSupportY() returns Math.abs(z) > 2.32 ? 0.15 : 0.0",
+      "verified_by": "static_code_inspection"
+    },
+    {
+      "code": "V1_VEHICLE_CAMERA_IGNORES_HEADING",
+      "severity": "major",
+      "component": "skills/gameplay-physics-and-audio/templates/webgl_physics_controller.js",
+      "summary": "In arcade_vehicle mode the heading only moves the body; the camera never follows it, so steering does not turn the view.",
+      "evidence": "vehicleHeading is referenced only at webgl_physics_controller.js:57, 483 and 487",
+      "verified_by": "static_code_inspection"
+    },
+    {
+      "code": "V1_UE5_PLAYTEST_IS_COLLISION_SWEEP",
+      "severity": "major",
+      "component": "skills/aaa-game-director/scripts/ue5_headless_import.py",
+      "summary": "The UE5 'playtest' sweeps a capsule between checkpoints and captures a still; no gameplay runs and no gameplay video is produced.",
+      "evidence": "ue5_headless_import.py:548-568 walk_route() uses capsule_trace_single_for_objects",
+      "verified_by": "static_code_inspection"
+    }
+  ],
+  "scoring_and_acceptance": {
+    "weights": {
+      "visual_realism": 0.25,
+      "reference_fidelity": 0.2,
+      "gameplay_functionality": 0.2,
+      "geometry_and_topology": 0.15,
+      "runtime_performance": 0.1,
+      "build_reproducibility": 0.1
+    },
+    "raw_objective_scores": {
+      "visual_realism": null,
+      "reference_fidelity": 78.68,
+      "gameplay_functionality": null,
+      "geometry_and_topology": null,
+      "runtime_performance": 84.72,
+      "build_reproducibility": 100.0
+    },
+    "effective_scores": {
+      "visual_realism": null,
+      "reference_fidelity": 78.68,
+      "gameplay_functionality": null,
+      "geometry_and_topology": null,
+      "runtime_performance": 84.72,
+      "build_reproducibility": 100.0
+    },
+    "weighted_total": null,
+    "best_case_weighted_total": 94.21,
+    "unmeasured_categories": [
+      "visual_realism",
+      "gameplay_functionality",
+      "geometry_and_topology"
+    ],
+    "measured_weight_fraction": 0.4,
+    "overall_minimum_required": 85.0,
+    "individual_minimums_required": {
+      "visual_realism": 80.0,
+      "reference_fidelity": 80.0,
+      "gameplay_functionality": 80.0
+    },
+    "auto_fail": false,
+    "auto_fail_reasons": [],
+    "threshold_failures": [
+      "reference_fidelity 78.68 < 80.0"
+    ],
+    "review_gate_failures": [
+      "missing_independent_visual_review"
+    ],
+    "independent_review": {
+      "verified_distinct_reviewer": false,
+      "reviewer_id": null,
+      "visual_realism_score": null,
+      "reference_fidelity_score": null,
+      "notes": "No independent review supplied."
+    },
+    "accepted": false,
+    "verdict": "REJECTED_BELOW_QUALITY_BAR",
+    "score_provenance": {
+      "visual_realism": "unscored: subjective, requires an independent reviewer",
+      "reference_fidelity": "measured: 0.65 * QA(webgl vs urban_action) + 0.35 * QA(webgl vs street_racer)",
+      "gameplay_functionality": "unscored: no gameplay test suite against the V2 benchmark targets yet (Phase 5)",
+      "geometry_and_topology": "unscored: no topology validator yet (Phase 2)",
+      "runtime_performance": "measured: 70% mean FPS / 60 + 30% 1%-low FPS / 50, minus 5 per console error (max 20); GPU renderer only",
+      "build_reproducibility": "measured: every rebuild command in this run exited 0. Single machine; a second-machine run is still required"
+    }
+  },
+  "reproduction_details": {
+    "smoke_test_seconds": 13.99,
+    "asset_rebuild_summary": {
+      "assets_attempted": 13,
+      "assets_built": 13,
+      "assets_failed": [],
+      "geometry_reproduced_exactly": [
+        "alley_tenement_north",
+        "alley_warehouse_south",
+        "alley_road_deck",
+        "alley_sidewalk_curb",
+        "horizon_skyline_cluster",
+        "alley_flank_shells",
+        "alley_overhead_connectors",
+        "concrete_barrier",
+        "alley_trash_cans",
+        "industrial_barrel",
+        "street_utility_box",
+        "chainlink_fence_section",
+        "alley_street_lamp"
+      ],
+      "geometry_differs": [],
+      "total_factory_seconds": 959.29,
+      "v1_total_factory_seconds_same_assets": 678.63
+    },
+    "webgl_renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti (0x00002482) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "capture_method": "cdp_page_screencast_with_browser_timestamps",
+    "failed_requests": []
+  }
+}

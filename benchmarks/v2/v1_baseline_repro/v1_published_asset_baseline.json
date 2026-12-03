@@ -1,0 +1,135 @@
+{
+  "source": "V1 benchmark table in README.md at commit 7401cac (Blender 5.3, Ryzen 5 5600X, 8 Blender threads)",
+  "assets": [
+    {
+      "id": "alley_tenement_north",
+      "tex_res": "4k",
+      "triangles": [
+        22590,
+        11294,
+        4518
+      ],
+      "glb_seconds": 167.58
+    },
+    {
+      "id": "alley_warehouse_south",
+      "tex_res": "4k",
+      "triangles": [
+        20934,
+        10466,
+        4186
+      ],
+      "glb_seconds": 159.43
+    },
+    {
+      "id": "alley_road_deck",
+      "tex_res": "4k",
+      "triangles": [
+        1680,
+        840,
+        336
+      ],
+      "glb_seconds": 40.41
+    },
+    {
+      "id": "alley_sidewalk_curb",
+      "tex_res": "2k",
+      "triangles": [
+        4688,
+        2344,
+        936
+      ],
+      "glb_seconds": 46.24
+    },
+    {
+      "id": "horizon_skyline_cluster",
+      "tex_res": "1k",
+      "triangles": [
+        540,
+        245,
+        72
+      ],
+      "glb_seconds": 2.03
+    },
+    {
+      "id": "alley_flank_shells",
+      "tex_res": "1k",
+      "triangles": [
+        72,
+        34,
+        9
+      ],
+      "glb_seconds": 1.7
+    },
+    {
+      "id": "alley_overhead_connectors",
+      "tex_res": "2k",
+      "triangles": [
+        7320,
+        3660,
+        1464
+      ],
+      "glb_seconds": 19.96
+    },
+    {
+      "id": "concrete_barrier",
+      "tex_res": "2k",
+      "triangles": [
+        8529,
+        4264,
+        1705
+      ],
+      "glb_seconds": 36.19
+    },
+    {
+      "id": "alley_trash_cans",
+      "tex_res": "2k",
+      "triangles": [
+        9486,
+        4742,
+        1897
+      ],
+      "glb_seconds": 35.33
+    },
+    {
+      "id": "industrial_barrel",
+      "tex_res": "2k",
+      "triangles": [
+        1473,
+        736,
+        293
+      ],
+      "glb_seconds": 26.57
+    },
+    {
+      "id": "street_utility_box",
+      "tex_res": "2k",
+      "triangles": [
+        6268,
+        3134,
+        1253
+      ],
+      "glb_seconds": 35.77
+    },
+    {
+      "id": "chainlink_fence_section",
+      "tex_res": "2k",
+      "triangles": [
+        14612,
+        8370,
+        8370
+      ],
+      "glb_seconds": 28.91
+    },
+    {
+      "id": "alley_street_lamp",
+      "tex_res": "2k",
+      "triangles": [
+        10100,
+        5049,
+        2020
+      ],
+      "glb_seconds": 78.51
+    }
+  ]
+}

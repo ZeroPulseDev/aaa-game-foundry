@@ -1,0 +1,40 @@
+{
+  "skill_id": "reference-to-game-decomposer",
+  "version": "2.0.0",
+  "domain": "orchestration_and_validation",
+  "phase_introduced": 1,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Extract representative frames, 3x2 contact sheets, and schema-validated reference specifications from showcase GIFs.",
+    "deterministic_outputs": [
+      "references/urban_action/reference_spec.json",
+      "references/street_racer/reference_spec.json"
+    ],
+    "max_runtime_s": 60
+  },
+  "dependencies": {
+    "engines": [],
+    "tools": [
+      "python>=3.10",
+      "Pillow",
+      "numpy"
+    ],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": [
+    "skills/reference-to-game-decomposer/scripts/decompose_reference.py"
+  ],
+  "input_schema": "foundry/schemas/reference_spec.schema.json",
+  "output_schema": "foundry/schemas/reference_spec.schema.json",
+  "examples": [
+    "python skills/reference-to-game-decomposer/scripts/decompose_reference.py --repo-root ."
+  ],
+  "rejection_criteria": [
+    "Fails schema validation against foundry/schemas/reference_spec.schema.json.",
+    "Conflates inferred engine requirements with measured pixel/temporal visual telemetry."
+  ],
+  "automated_tests": [
+    "tests/test_phase1_foundry.py::test_reference_specs_schema_and_measured_vs_inferred_separation",
+    "tests/test_phase1_foundry.py::test_reference_specs_label_provenance_and_reproduce"
+  ]
+}

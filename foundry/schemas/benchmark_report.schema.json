@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AAA Game Foundry V2 Benchmark Evidence Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "benchmark_id",
+    "benchmark_title",
+    "condition",
+    "timestamp_utc",
+    "agent_identification",
+    "execution_budget",
+    "hardware_and_dependencies",
+    "build_commands",
+    "source_artifacts",
+    "runtime_screenshots",
+    "gameplay_capture",
+    "performance_telemetry",
+    "reference_qa",
+    "failures",
+    "scoring_and_acceptance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "benchmark_id": {
+      "type": "string"
+    },
+    "benchmark_title": {
+      "type": "string"
+    },
+    "condition": {
+      "enum": [
+        "with_foundry",
+        "without_foundry",
+        "v1_baseline_reproduction"
+      ]
+    },
+    "timestamp_utc": {
+      "type": "string"
+    },
+    "agent_identification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_id",
+        "model_family",
+        "framework_version",
+        "git_branch",
+        "git_commit"
+      ],
+      "properties": {
+        "agent_id": {
+          "type": "string"
+        },
+        "model_family": {
+          "type": "string"
+        },
+        "framework_version": {
+          "type": "string"
+        },
+        "git_branch": {
+          "type": "string"
+        },
+        "git_commit": {
+          "type": "string"
+        }
+      }
+    },
+    "execution_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wall_clock_budget_s",
+        "wall_clock_elapsed_s",
+        "token_budget",
+        "tokens_used_status"
+      ],
+      "properties": {
+        "wall_clock_budget_s": {
+          "type": "number",
+          "minimum": 1
+        },
+        "wall_clock_elapsed_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "token_budget": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tokens_used_status": {
+          "type": "string"
+        }
+      }
+    },
+    "hardware_and_dependencies": {
+      "type": "object"
+    },
+    "build_commands": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "runtime_screenshots": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gameplay_capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "captured",
+        "unedited_realtime",
+        "path",
+        "duration_s",
+        "frame_count",
+        "inputs_dispatched"
+      ],
+      "properties": {
+        "captured": {
+          "type": "boolean"
+        },
+        "unedited_realtime": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "duration_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "frame_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inputs_dispatched": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "performance_telemetry": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "engine",
+        "fps_mean",
+        "fps_min",
+        "frame_time_ms_p95",
+        "live_triangles",
+        "draw_calls",
+        "console_errors"
+      ],
+      "properties": {
+        "engine": {
+          "type": "string"
+        },
+        "fps_mean": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "fps_min": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "frame_time_ms_p95": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "live_triangles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "draw_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "console_errors": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "reference_qa": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "component",
+          "summary"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "major",
+              "minor"
+            ]
+          },
+          "component": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string",
+            "description": "file:line, measurement or command output that demonstrates the failure"
+          },
+          "verified_by": {
+            "enum": [
+              "runtime_measurement",
+              "static_code_inspection",
+              "reference_qa"
+            ]
+          }
+        }
+      }
+    },
+    "scoring_and_acceptance": {
+      "type": "object"
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prompt_sha256"
+      ],
+      "properties": {
+        "prompt_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "prompt_path": {
+          "type": "string"
+        },
+        "reference_spec": {
+          "type": "string"
+        }
+      }
+    },
+    "reproduction_details": {
+      "type": "object"
+    }
+  }
+}

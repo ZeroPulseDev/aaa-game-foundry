@@ -1,0 +1,361 @@
+{
+  "spec_id": "showcase_street_racer_v2",
+  "schema_version": "2.0.0",
+  "source_asset": "assets/showcase_street_racer.gif",
+  "source_sha256": "1a6fc40f62b85913a85802adde02971590077420de6e8c0978ff5eb3738745f2",
+  "target_benchmark_id": "bm02_street_racing",
+  "extracted_frames": [
+    {
+      "frame_index": 0,
+      "timestamp_s": 0.0,
+      "role": "sequence_start",
+      "path": "frames/frame_000.png",
+      "luminance_mean": 0.2407,
+      "motion_delta_prev": 0.0
+    },
+    {
+      "frame_index": 6,
+      "timestamp_s": 0.6,
+      "role": "uniform_interval_sample",
+      "path": "frames/frame_006.png",
+      "luminance_mean": 0.2806,
+      "motion_delta_prev": 20.654
+    },
+    {
+      "frame_index": 12,
+      "timestamp_s": 1.2,
+      "role": "uniform_interval_sample",
+      "path": "frames/frame_012.png",
+      "luminance_mean": 0.2904,
+      "motion_delta_prev": 21.037
+    },
+    {
+      "frame_index": 17,
+      "timestamp_s": 1.7,
+      "role": "uniform_interval_sample",
+      "path": "frames/frame_017.png",
+      "luminance_mean": 0.2669,
+      "motion_delta_prev": 20.693
+    },
+    {
+      "frame_index": 18,
+      "timestamp_s": 1.8,
+      "role": "peak_optical_motion",
+      "path": "frames/frame_018.png",
+      "luminance_mean": 0.2756,
+      "motion_delta_prev": 24.935
+    },
+    {
+      "frame_index": 23,
+      "timestamp_s": 2.3,
+      "role": "uniform_interval_sample",
+      "path": "frames/frame_023.png",
+      "luminance_mean": 0.2764,
+      "motion_delta_prev": 23.116
+    },
+    {
+      "frame_index": 29,
+      "timestamp_s": 2.9,
+      "role": "sequence_end",
+      "path": "frames/frame_029.png",
+      "luminance_mean": 0.2463,
+      "motion_delta_prev": 15.554
+    }
+  ],
+  "contact_sheet": "showcase_street_racer_contact_sheet.png",
+  "measured_visual_properties": {
+    "media_telemetry": {
+      "width_px": 640,
+      "height_px": 360,
+      "aspect_ratio": 1.7778,
+      "frame_count": 30,
+      "total_duration_ms": 3000,
+      "mean_frame_duration_ms": 100.0,
+      "effective_fps": 10.0,
+      "mean_frame_delta_rgb_0_255": 19.974,
+      "max_frame_delta_rgb_0_255": 24.935,
+      "upper_half_motion_rgb_0_255": 21.935,
+      "lower_half_motion_rgb_0_255": 18.012
+    },
+    "luminance_and_contrast": {
+      "luminance_mean": 0.2713,
+      "luminance_std": 0.1753,
+      "luminance_p05": 0.076,
+      "luminance_p25": 0.1549,
+      "luminance_p50": 0.2266,
+      "luminance_p75": 0.3414,
+      "luminance_p95": 0.6612,
+      "luminance_p99": 0.8567,
+      "contrast_ratio_p95_over_p05": 8.703,
+      "specular_highlight_fraction_gt_085": 0.01203,
+      "deep_shadow_fraction_lt_008": 0.05034,
+      "upper_third_sky_canopy_lum_mean": 0.2655,
+      "lower_third_road_lum_mean": 0.2571,
+      "lower_third_road_lum_std": 0.1755
+    },
+    "color_and_chromaticity": {
+      "channel_means_rgb": [
+        0.2873,
+        0.2676,
+        0.2615
+      ],
+      "blue_dominance_ratio": 0.9424,
+      "cyan_neon_pixel_fraction": 0.00394,
+      "magenta_neon_pixel_fraction": 0.00064,
+      "warm_amber_pixel_fraction": 0.00367,
+      "dominant_swatches": [
+        {
+          "hex": "#342A27",
+          "pixel_fraction": 0.2314
+        },
+        {
+          "hex": "#171A1D",
+          "pixel_fraction": 0.1766
+        },
+        {
+          "hex": "#6C5F5A",
+          "pixel_fraction": 0.1713
+        },
+        {
+          "hex": "#393E44",
+          "pixel_fraction": 0.1608
+        },
+        {
+          "hex": "#59453F",
+          "pixel_fraction": 0.1316
+        },
+        {
+          "hex": "#AA9D90",
+          "pixel_fraction": 0.1283
+        }
+      ]
+    },
+    "spatial_frequency_and_reflections": {
+      "overall_edge_density_gt_008": 0.0768,
+      "upper_third_edge_density": 0.08151,
+      "mid_band_facade_edge_density": 0.09293,
+      "lower_third_road_edge_density": 0.06027,
+      "lower_third_vertical_streak_anisotropy": 0.9328
+    },
+    "composition": {
+      "framing": "Low-angle arcade chase camera trailing a drifting widebody sports coupe along a multi-lane wet urban avenue beneath an elevated concrete viaduct.",
+      "vanishing_point_normalized": [
+        0.56,
+        0.4
+      ],
+      "vehicle_bbox_normalized": [
+        0.25,
+        0.46,
+        0.61,
+        0.84
+      ],
+      "vehicle_screen_occupancy_fraction": 0.118,
+      "elevated_overpass_band_normalized": [
+        0.0,
+        0.08,
+        1.0,
+        0.34
+      ]
+    },
+    "geometry": {
+      "hero_vehicle_features": [
+        "widebody_coupe_fender_flares_and_class_a_haunches",
+        "sculpted_led_l_bar_taillights_and_center_brake_strip",
+        "trunk_lip_spoiler_and_roof_sharkfin_antenna",
+        "rear_diffuser_with_quad_exhaust_tips_and_red_tow_hook",
+        "multi_spoke_deep_dish_alloy_wheels_and_wide_tires",
+        "flush_tinted_rear_and_quarter_glass"
+      ],
+      "world_infrastructure_observed": [
+        "four_lane_crowned_roadway_with_lane_markings",
+        "concrete_jersey_barriers_grey_and_red_white",
+        "steel_w_beam_right_guardrail",
+        "elevated_concrete_viaduct_overpass_with_support_piers",
+        "high_rise_commercial_office_towers_10_to_25_floors",
+        "large_vertical_illuminated_led_billboards",
+        "concentric_cyan_amber_holographic_checkpoint_gate",
+        "animated_chevron_turn_indicator_boards"
+      ]
+    },
+    "materials": {
+      "car_body_paint": "Dark satin/metallic charcoal-black automotive basecoat with crisp clearcoat reflections of city signage and checkpoint neon.",
+      "road_surface": "Rain-slicked multi-lane asphalt with painted white dashed lane lines, double-yellow center divider, specular water film, and darker disturbed tire tracks.",
+      "barriers_and_viaduct": "Weathered precast concrete Jersey barriers and overpass girders with damp streaking."
+    },
+    "lighting": {
+      "time_of_day": "Stormy overcast dusk / early evening urban twilight.",
+      "key_sources": [
+        "cool_overcast_sky_canopy",
+        "crimson_vehicle_led_taillights_and_orange_exhaust_flames",
+        "cyan_and_amber_holographic_checkpoint_arch",
+        "high_luminance_magenta_and_blue_building_billboards",
+        "warm_viaduct_and_street_pole_luminaires"
+      ]
+    },
+    "reflections": {
+      "wet_highway_mirroring": "Sharp elongated reflections of car taillights, twin exhaust flames, barrier sparks, billboards, and the cyan/amber holographic arch across the entire roadway.",
+      "car_clearcoat_and_glass": "Curved fresnel reflections of overhead viaduct soffits and neon billboards sliding across the rear windshield, roof, and quarter panels."
+    },
+    "atmosphere": {
+      "depth_haze": "Cool urban rain mist softening distant skyscrapers behind the elevated viaduct.",
+      "reactive_vehicle_vfx": [
+        "dense_ballistic_gold_orange_barrier_scrape_sparks_f006_to_f023",
+        "twin_blue_orange_afterburner_exhaust_flames",
+        "turbulent_white_hydroplaning_rear_tire_spray_plumes"
+      ]
+    },
+    "camera_behavior": {
+      "projection": "Dynamic chase camera (~68-75 deg FOV) with lateral drift lag, speed push-back, and high-frequency road/collision micro-shake during barrier contact."
+    },
+    "animation": {
+      "vehicle_dynamics": "Counter-steered drift recovery from left-barrier wall-tap into straight-line acceleration toward the center of the checkpoint arch (speed readout rises from 140 to 156 across the clip; the unit is not legible in the GIF, and the still concept frame reads MPH).",
+      "secondary_animation": "High-RPM wheel blur, flickering exhaust backfire cones, scrolling chevron boards, and animated tachometer needle + digital speed readout."
+    },
+    "hud": {
+      "top_race_telemetry": {
+        "bbox_normalized": [
+          0.4,
+          0.03,
+          0.61,
+          0.1
+        ],
+        "elements": [
+          "lap_counter_1_of_3",
+          "race_position_3_of_12",
+          "split_delta_plus_0_42s_to_0_48s"
+        ]
+      },
+      "bottom_right_tachometer": {
+        "bbox_normalized": [
+          0.76,
+          0.71,
+          0.985,
+          0.965
+        ],
+        "elements": [
+          "circular_rpm_dial_with_redline_and_needle",
+          "digital_speed_140_to_156",
+          "gear_indicator_4",
+          "compact_boost_bar"
+        ]
+      },
+      "total_hud_screen_fraction": 0.046
+    },
+    "environment_density": {
+      "distinct_highrise_towers_visible": 9,
+      "elevated_overpass_spans": 2,
+      "illuminated_billboards_and_storefronts": 11,
+      "trackside_guidance_props": 8
+    },
+    "observable_gameplay": {
+      "core_verb": "High-speed arcade street racing with drift slip control, barrier scrape recovery, gear/RPM progression, lap/position tracking, and checkpoint gate traversal."
+    }
+  },
+  "inferred_production_requirements": {
+    "composition": {
+      "circuit_length_m": [
+        800.0,
+        2400.0
+      ],
+      "carriageway_width_m": [
+        12.0,
+        16.0
+      ],
+      "viaduct_clearance_m": [
+        6.5,
+        9.0
+      ]
+    },
+    "geometry": {
+      "hero_vehicle_poly_budget": [
+        45000,
+        90000
+      ],
+      "separate_submeshes_required": [
+        "Body_Shell",
+        "Glass_Canopy",
+        "Taillight_Emissive",
+        "Interior_Cockpit_Tub",
+        "Brake_Caliper_FL_FR_RL_RR",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "spline_track_and_barriers": "Continuous cubic-Bezier/Catmull-Rom road ribbon with UV-mapped lane markings, procedural Jersey barriers, W-beam guardrails, viaducts, and holographic arches."
+    },
+    "materials": {
+      "automotive_clearcoat": "MeshPhysicalMaterial / UE5 ClearCoat shading model (clearcoat=1.0, clearcoatRoughness=0.03-0.06, metallic flake basecoat, tinted glass transmission/fresnel).",
+      "road_shader": "Wet asphalt PBR with lane-paint mask, tire-track roughness trail mask, and planar/SSR reflection lobe."
+    },
+    "lighting": {
+      "dynamic_vehicle_lights": "Projected dual headlights + red brake/taillight point/rect bounce lights + transient orange spark/exhaust point lights illuminating wet asphalt."
+    },
+    "reflections": {
+      "realtime_planar_or_ssr": "Real-time SSR / planar road reflection + dynamic probe/PMREM updates for vehicle clearcoat."
+    },
+    "atmosphere": {
+      "gpu_vehicle_vfx": [
+        "barrier_contact_spark_emitter_with_road_bounce",
+        "wheel_slip_and_speed_driven_hydroplane_spray",
+        "gearshift_and_off_throttle_twin_exhaust_flames"
+      ]
+    },
+    "camera_behavior": {
+      "chase_rig": "Velocity-aligned damped spring chase camera with drift slip-angle framing offset, speed FOV warp (68->78 deg), and impact shake."
+    },
+    "animation": {
+      "wheel_and_suspension": "Per-wheel spin (omega = v / r), front steering yaw (-32..+32 deg), vertical suspension compression travel, and chassis pitch/roll load transfer."
+    },
+    "hud": {
+      "racing_hud": "SVG/Canvas circular tachometer + RPM needle, live speed readout (unit configurable), gear indicator, nitrous/boost gauge, Lap X/N, Pos X/N, and live checkpoint split delta."
+    },
+    "environment_density": {
+      "city_circuit_dressing": "Multi-block downtown skyline + elevated concrete rail overpass + emissive billboards + street trees + directional chevron barriers."
+    },
+    "observable_gameplay": {
+      "interactive_systems": [
+        "four_wheel_raycast_suspension_and_brush_tire_drift_physics",
+        "six_speed_gearbox_rpm_torque_curve_and_boost",
+        "barrier_scrape_impulse_without_dead_stop_snagging",
+        "ai_opponent_racers_lap_timing_and_holographic_checkpoint_gates"
+      ]
+    }
+  },
+  "qa_thresholds": {
+    "luminance_mean_range": [
+      0.16,
+      0.38
+    ],
+    "luminance_std_min": 0.12,
+    "contrast_p95_p05_min": 6.0,
+    "edge_density_min": 0.045,
+    "lower_third_reflection_std_min": 0.11,
+    "max_blue_channel_dominance_ratio": 1.4,
+    "max_hud_screen_fraction": 0.08,
+    "min_temporal_frame_delta_on_input": 5.0
+  },
+  "provenance": {
+    "computed_by": "foundry/reference/gif_extractor.py",
+    "measured_visual_properties": {
+      "media_telemetry": "computed",
+      "luminance_and_contrast": "computed",
+      "color_and_chromaticity": "computed",
+      "spatial_frequency_and_reflections": "computed",
+      "composition": "manual_observation",
+      "geometry": "manual_observation",
+      "materials": "manual_observation",
+      "lighting": "manual_observation",
+      "reflections": "manual_observation",
+      "atmosphere": "manual_observation",
+      "camera_behavior": "manual_observation",
+      "animation": "manual_observation",
+      "hud": "manual_observation",
+      "environment_density": "manual_observation",
+      "observable_gameplay": "manual_observation"
+    },
+    "manual_observation_author": "Phase 1 auditing agent, from the extracted frames; not independently verified",
+    "inferred_production_requirements": "design_target_inferred_from_reference",
+    "qa_thresholds": "derived_from_computed_metrics_with_tolerance"
+  }
+}

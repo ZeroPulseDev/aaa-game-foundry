@@ -1,0 +1,445 @@
+{
+  "total_skill_directories": 12,
+  "v1_preservation_intact": true,
+  "missing_v1_skills": [],
+  "executable_production_skills_count": 3,
+  "production_complete_skill_ids": [
+    "multi-engine-benchmark-harness",
+    "reference-fidelity-qa-gate",
+    "reference-to-game-decomposer"
+  ],
+  "executable_contract_incomplete_skill_ids": [
+    "aaa-game-director",
+    "aaa-vfx-foundry",
+    "gameplay-physics-and-audio",
+    "parallax-interior-baker",
+    "trim-sheet-and-orm-baker",
+    "urban-connector-and-dress",
+    "world-ground-and-road-architect"
+  ],
+  "documentation_only_skills_count": 2,
+  "documentation_only_skill_ids": [
+    "cinematic-atmosphere-and-fx",
+    "photoreal-kitbash-director"
+  ],
+  "v2_target_skill_count": 36,
+  "skills": [
+    {
+      "skill_id": "aaa-game-director",
+      "has_skill_md": true,
+      "python_files": [
+        "skills/aaa-game-director/lib/arch_kit.py",
+        "skills/aaa-game-director/lib/hard_surface.py",
+        "skills/aaa-game-director/lib/weathering_shader.py",
+        "skills/aaa-game-director/scripts/ai_3d_bridge.py",
+        "skills/aaa-game-director/scripts/auto_rig.py",
+        "skills/aaa-game-director/scripts/blender_factory.py",
+        "skills/aaa-game-director/scripts/kitbash_fetcher.py",
+        "skills/aaa-game-director/scripts/pbr_fetcher.py",
+        "skills/aaa-game-director/scripts/render_turntable.py",
+        "skills/aaa-game-director/scripts/ue5_headless_import.py",
+        "skills/aaa-game-director/scripts/validate_manifest.py",
+        "skills/aaa-game-director/scripts/visual_qa_sheet.py",
+        "skills/aaa-game-director/scripts/webgl_scaffold.py"
+      ],
+      "js_templates": [],
+      "cpp_files": [],
+      "json_files": [
+        "skills/aaa-game-director/references/manifest-schema.json"
+      ],
+      "executable_artifact_count": 13,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "executable_contract_incomplete",
+      "v2_contract_verified": false,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": false,
+        "dependency_requirements": false,
+        "executable_implementation": false,
+        "input_output_schemas": false,
+        "examples": false,
+        "rejection_criteria": false,
+        "automated_tests": false
+      },
+      "missing_contract_items": [
+        "execution_contract",
+        "dependency_requirements",
+        "executable_implementation",
+        "input_output_schemas",
+        "examples",
+        "rejection_criteria",
+        "automated_tests"
+      ],
+      "counted_as_production_capability": false
+    },
+    {
+      "skill_id": "aaa-vfx-foundry",
+      "has_skill_md": true,
+      "python_files": [
+        "skills/aaa-vfx-foundry/scripts/vfx_texture_baker.py"
+      ],
+      "js_templates": [
+        "skills/aaa-vfx-foundry/templates/webgl_vfx_system.js"
+      ],
+      "cpp_files": [],
+      "json_files": [],
+      "executable_artifact_count": 2,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "executable_contract_incomplete",
+      "v2_contract_verified": false,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": false,
+        "dependency_requirements": false,
+        "executable_implementation": false,
+        "input_output_schemas": false,
+        "examples": false,
+        "rejection_criteria": false,
+        "automated_tests": false
+      },
+      "missing_contract_items": [
+        "execution_contract",
+        "dependency_requirements",
+        "executable_implementation",
+        "input_output_schemas",
+        "examples",
+        "rejection_criteria",
+        "automated_tests"
+      ],
+      "counted_as_production_capability": false
+    },
+    {
+      "skill_id": "cinematic-atmosphere-and-fx",
+      "has_skill_md": true,
+      "python_files": [],
+      "js_templates": [],
+      "cpp_files": [],
+      "json_files": [],
+      "executable_artifact_count": 0,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "documentation_only",
+      "v2_contract_verified": false,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": false,
+        "dependency_requirements": false,
+        "executable_implementation": false,
+        "input_output_schemas": false,
+        "examples": false,
+        "rejection_criteria": false,
+        "automated_tests": false
+      },
+      "missing_contract_items": [
+        "execution_contract",
+        "dependency_requirements",
+        "executable_implementation",
+        "input_output_schemas",
+        "examples",
+        "rejection_criteria",
+        "automated_tests"
+      ],
+      "counted_as_production_capability": false
+    },
+    {
+      "skill_id": "gameplay-physics-and-audio",
+      "has_skill_md": true,
+      "python_files": [],
+      "js_templates": [
+        "skills/gameplay-physics-and-audio/templates/webgl_game_loop.js",
+        "skills/gameplay-physics-and-audio/templates/webgl_physics_controller.js",
+        "skills/gameplay-physics-and-audio/templates/webgl_spatial_audio.js"
+      ],
+      "cpp_files": [],
+      "json_files": [],
+      "executable_artifact_count": 3,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "executable_contract_incomplete",
+      "v2_contract_verified": false,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": false,
+        "dependency_requirements": false,
+        "executable_implementation": false,
+        "input_output_schemas": false,
+        "examples": false,
+        "rejection_criteria": false,
+        "automated_tests": false
+      },
+      "missing_contract_items": [
+        "execution_contract",
+        "dependency_requirements",
+        "executable_implementation",
+        "input_output_schemas",
+        "examples",
+        "rejection_criteria",
+        "automated_tests"
+      ],
+      "counted_as_production_capability": false
+    },
+    {
+      "skill_id": "multi-engine-benchmark-harness",
+      "has_skill_md": true,
+      "python_files": [
+        "skills/multi-engine-benchmark-harness/scripts/run_benchmark.py"
+      ],
+      "js_templates": [],
+      "cpp_files": [],
+      "json_files": [
+        "skills/multi-engine-benchmark-harness/contract.json"
+      ],
+      "executable_artifact_count": 1,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "production_complete",
+      "v2_contract_verified": true,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": true,
+        "dependency_requirements": true,
+        "executable_implementation": true,
+        "input_output_schemas": true,
+        "examples": true,
+        "rejection_criteria": true,
+        "automated_tests": true
+      },
+      "missing_contract_items": [],
+      "counted_as_production_capability": true
+    },
+    {
+      "skill_id": "parallax-interior-baker",
+      "has_skill_md": true,
+      "python_files": [
+        "skills/parallax-interior-baker/scripts/bake_parallax_room.py"
+      ],
+      "js_templates": [],
+      "cpp_files": [],
+      "json_files": [],
+      "executable_artifact_count": 1,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "executable_contract_incomplete",
+      "v2_contract_verified": false,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": false,
+        "dependency_requirements": false,
+        "executable_implementation": false,
+        "input_output_schemas": false,
+        "examples": false,
+        "rejection_criteria": false,
+        "automated_tests": false
+      },
+      "missing_contract_items": [
+        "execution_contract",
+        "dependency_requirements",
+        "executable_implementation",
+        "input_output_schemas",
+        "examples",
+        "rejection_criteria",
+        "automated_tests"
+      ],
+      "counted_as_production_capability": false
+    },
+    {
+      "skill_id": "photoreal-kitbash-director",
+      "has_skill_md": true,
+      "python_files": [],
+      "js_templates": [],
+      "cpp_files": [],
+      "json_files": [],
+      "executable_artifact_count": 0,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "documentation_only",
+      "v2_contract_verified": false,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": false,
+        "dependency_requirements": false,
+        "executable_implementation": false,
+        "input_output_schemas": false,
+        "examples": false,
+        "rejection_criteria": false,
+        "automated_tests": false
+      },
+      "missing_contract_items": [
+        "execution_contract",
+        "dependency_requirements",
+        "executable_implementation",
+        "input_output_schemas",
+        "examples",
+        "rejection_criteria",
+        "automated_tests"
+      ],
+      "counted_as_production_capability": false
+    },
+    {
+      "skill_id": "reference-fidelity-qa-gate",
+      "has_skill_md": true,
+      "python_files": [
+        "skills/reference-fidelity-qa-gate/scripts/run_reference_qa.py"
+      ],
+      "js_templates": [],
+      "cpp_files": [],
+      "json_files": [
+        "skills/reference-fidelity-qa-gate/contract.json"
+      ],
+      "executable_artifact_count": 1,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "production_complete",
+      "v2_contract_verified": true,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": true,
+        "dependency_requirements": true,
+        "executable_implementation": true,
+        "input_output_schemas": true,
+        "examples": true,
+        "rejection_criteria": true,
+        "automated_tests": true
+      },
+      "missing_contract_items": [],
+      "counted_as_production_capability": true
+    },
+    {
+      "skill_id": "reference-to-game-decomposer",
+      "has_skill_md": true,
+      "python_files": [
+        "skills/reference-to-game-decomposer/scripts/decompose_reference.py"
+      ],
+      "js_templates": [],
+      "cpp_files": [],
+      "json_files": [
+        "skills/reference-to-game-decomposer/contract.json"
+      ],
+      "executable_artifact_count": 1,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "production_complete",
+      "v2_contract_verified": true,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": true,
+        "dependency_requirements": true,
+        "executable_implementation": true,
+        "input_output_schemas": true,
+        "examples": true,
+        "rejection_criteria": true,
+        "automated_tests": true
+      },
+      "missing_contract_items": [],
+      "counted_as_production_capability": true
+    },
+    {
+      "skill_id": "trim-sheet-and-orm-baker",
+      "has_skill_md": true,
+      "python_files": [
+        "skills/trim-sheet-and-orm-baker/scripts/bake_trim_sheet.py",
+        "skills/trim-sheet-and-orm-baker/scripts/trim_uv_mapper.py"
+      ],
+      "js_templates": [],
+      "cpp_files": [],
+      "json_files": [],
+      "executable_artifact_count": 2,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "executable_contract_incomplete",
+      "v2_contract_verified": false,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": false,
+        "dependency_requirements": false,
+        "executable_implementation": false,
+        "input_output_schemas": false,
+        "examples": false,
+        "rejection_criteria": false,
+        "automated_tests": false
+      },
+      "missing_contract_items": [
+        "execution_contract",
+        "dependency_requirements",
+        "executable_implementation",
+        "input_output_schemas",
+        "examples",
+        "rejection_criteria",
+        "automated_tests"
+      ],
+      "counted_as_production_capability": false
+    },
+    {
+      "skill_id": "urban-connector-and-dress",
+      "has_skill_md": true,
+      "python_files": [
+        "skills/urban-connector-and-dress/scripts/build_urban_connectors.py"
+      ],
+      "js_templates": [],
+      "cpp_files": [],
+      "json_files": [],
+      "executable_artifact_count": 1,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "executable_contract_incomplete",
+      "v2_contract_verified": false,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": false,
+        "dependency_requirements": false,
+        "executable_implementation": false,
+        "input_output_schemas": false,
+        "examples": false,
+        "rejection_criteria": false,
+        "automated_tests": false
+      },
+      "missing_contract_items": [
+        "execution_contract",
+        "dependency_requirements",
+        "executable_implementation",
+        "input_output_schemas",
+        "examples",
+        "rejection_criteria",
+        "automated_tests"
+      ],
+      "counted_as_production_capability": false
+    },
+    {
+      "skill_id": "world-ground-and-road-architect",
+      "has_skill_md": true,
+      "python_files": [
+        "skills/world-ground-and-road-architect/scripts/build_street_ground.py"
+      ],
+      "js_templates": [],
+      "cpp_files": [],
+      "json_files": [],
+      "executable_artifact_count": 1,
+      "python_syntax_ok": true,
+      "syntax_errors": [],
+      "classification": "executable_contract_incomplete",
+      "v2_contract_verified": false,
+      "contract_errors": [],
+      "contract_checklist": {
+        "execution_contract": false,
+        "dependency_requirements": false,
+        "executable_implementation": false,
+        "input_output_schemas": false,
+        "examples": false,
+        "rejection_criteria": false,
+        "automated_tests": false
+      },
+      "missing_contract_items": [
+        "execution_contract",
+        "dependency_requirements",
+        "executable_implementation",
+        "input_output_schemas",
+        "examples",
+        "rejection_criteria",
+        "automated_tests"
+      ],
+      "counted_as_production_capability": false
+    }
+  ]
+}

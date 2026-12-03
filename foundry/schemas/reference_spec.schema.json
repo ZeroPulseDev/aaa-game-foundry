@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AAA Game Foundry V2 Reference Specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec_id",
+    "schema_version",
+    "source_asset",
+    "source_sha256",
+    "target_benchmark_id",
+    "extracted_frames",
+    "contact_sheet",
+    "measured_visual_properties",
+    "inferred_production_requirements",
+    "qa_thresholds",
+    "provenance"
+  ],
+  "properties": {
+    "spec_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "provenance": {
+      "type": "object",
+      "required": ["computed_by", "measured_visual_properties", "inferred_production_requirements"],
+      "properties": {
+        "measured_visual_properties": {
+          "type": "object",
+          "additionalProperties": { "enum": ["computed", "manual_observation"] }
+        }
+      }
+    },
+    "schema_version": { "const": "2.0.0" },
+    "source_asset": { "type": "string" },
+    "source_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "target_benchmark_id": { "type": "string" },
+    "extracted_frames": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["frame_index", "timestamp_s", "role", "path", "luminance_mean", "motion_delta_prev"],
+        "properties": {
+          "frame_index": { "type": "integer", "minimum": 0 },
+          "timestamp_s": { "type": "number", "minimum": 0 },
+          "role": { "type": "string" },
+          "path": { "type": "string" },
+          "luminance_mean": { "type": "number", "minimum": 0, "maximum": 1 },
+          "motion_delta_prev": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "contact_sheet": { "type": "string" },
+    "measured_visual_properties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "media_telemetry",
+        "luminance_and_contrast",
+        "color_and_chromaticity",
+        "spatial_frequency_and_reflections",
+        "composition",
+        "geometry",
+        "materials",
+        "lighting",
+        "reflections",
+        "atmosphere",
+        "camera_behavior",
+        "animation",
+        "hud",
+        "environment_density",
+        "observable_gameplay"
+      ],
+      "properties": {
+        "media_telemetry": { "type": "object" },
+        "luminance_and_contrast": { "type": "object" },
+        "color_and_chromaticity": { "type": "object" },
+        "spatial_frequency_and_reflections": { "type": "object" },
+        "composition": { "type": "object" },
+        "geometry": { "type": "object" },
+        "materials": { "type": "object" },
+        "lighting": { "type": "object" },
+        "reflections": { "type": "object" },
+        "atmosphere": { "type": "object" },
+        "camera_behavior": { "type": "object" },
+        "animation": { "type": "object" },
+        "hud": { "type": "object" },
+        "environment_density": { "type": "object" },
+        "observable_gameplay": { "type": "object" }
+      }
+    },
+    "inferred_production_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "composition",
+        "geometry",
+        "materials",
+        "lighting",
+        "reflections",
+        "atmosphere",
+        "camera_behavior",
+        "animation",
+        "hud",
+        "environment_density",
+        "observable_gameplay"
+      ],
+      "properties": {
+        "composition": { "type": "object" },
+        "geometry": { "type": "object" },
+        "materials": { "type": "object" },
+        "lighting": { "type": "object" },
+        "reflections": { "type": "object" },
+        "atmosphere": { "type": "object" },
+        "camera_behavior": { "type": "object" },
+        "animation": { "type": "object" },
+        "hud": { "type": "object" },
+        "environment_density": { "type": "object" },
+        "observable_gameplay": { "type": "object" }
+      }
+    },
+    "qa_thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "luminance_mean_range",
+        "luminance_std_min",
+        "contrast_p95_p05_min",
+        "edge_density_min",
+        "lower_third_reflection_std_min",
+        "max_blue_channel_dominance_ratio",
+        "max_hud_screen_fraction",
+        "min_temporal_frame_delta_on_input"
+      ],
+      "properties": {
+        "luminance_mean_range": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number" }
+        },
+        "luminance_std_min": { "type": "number" },
+        "contrast_p95_p05_min": { "type": "number" },
+        "edge_density_min": { "type": "number" },
+        "lower_third_reflection_std_min": { "type": "number" },
+        "max_blue_channel_dominance_ratio": { "type": "number" },
+        "max_hud_screen_fraction": { "type": "number" },
+        "min_temporal_frame_delta_on_input": { "type": "number" }
+      }
+    }
+  }
+}
