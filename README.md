@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://github.com/ZeroPulseDev"><img src="assets/logo.png" alt="ZeroPulse Foundry logo" width="160"></a>
+</p>
+
 ![AAA Game Foundry by ZeroPulse](assets/banner.jpg)
 
 # AAA Game Foundry
@@ -30,17 +34,17 @@
 
 ### Urban Action
 
-![Target aesthetic: third-person urban action in a rainy neon street](assets/showcase_urban_action.png)
+![Target aesthetic: third-person urban action in a rainy neon street](assets/showcase_urban_action.gif)
 
 Third-person traversal through a rain-soaked block: wet reflective asphalt, weathered brick, neon signage, manhole steam and a compact HUD with compass and waypoint.
 
 ### Arcade Vehicle
 
-![Target aesthetic: arcade street racing on a wet city circuit](assets/showcase_street_racer.png)
+![Target aesthetic: arcade street racing on a wet city circuit](assets/showcase_street_racer.gif)
 
 Arcade drifting under elevated rail: spark showers off the barrier, tyre spray, holographic checkpoint gates and a lap, position and speed HUD.
 
-*These two images are concept targets for the art direction. They are not captures from the pipeline. Real engine output is shown below.*
+*These two animations are AI-generated concept targets for the art direction. They are not captures from the pipeline. Real engine output is shown below.*
 
 ## Verified Engine Benchmarks (Rainy Alley)
 
