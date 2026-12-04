@@ -1,0 +1,124 @@
+"""One runnable example per op (attached to each op contract by ``ops.py``).
+
+An example is a mini recipe: ``setup`` steps build the inputs, then the op runs with ``args``
+(which may reference setup results as ``$id``). ``context`` names demo shapes supplied by
+``DEMO_SHAPES`` (ops whose ``shape`` argument is a callable take it from the recipe context).
+``run_example(name)`` executes it; the regression tests execute every example."""
+
+from __future__ import annotations
+
+import numpy as np
+
+from .recipe import run as run_recipe
+
+
+def _dome(u, v):
+    u, v = np.asarray(u, float), np.asarray(v, float)
+    x, y = u, v
+    z = 0.06 * (1 - (2 * u - 1) ** 2) * (1 - (2 * v - 1) ** 2)
+    return np.stack(np.broadcast_arrays(x, y, z), -1)
+
+
+DEMO_SHAPES = {"dome": _dome}
+
+
+def _rows(n, m, z=None):
+    return [[[i / (n - 1), j / (m - 1), (0.0 if z is None else float(z(i / (n - 1), j / (m - 1))))] for i in range(n)] for j in range(m)]
+
+
+G3 = {"id": "g", "op": "cage.from_rows", "args": {"rows": _rows(3, 3, lambda u, v: 0.05 if (u, v) == (0.5, 0.5) else 0.0),
+                                                   "row_names": ["r0", "r1", "r2"], "tag": "demo"}}
+G5 = {"id": "g5", "op": "cage.from_rows", "args": {"rows": _rows(7, 7, lambda u, v: 0.04 * (1 - (2 * u - 1) ** 2) * (1 - (2 * v - 1) ** 2)),
+                                                    "row_names": [f"r{j}" for j in range(7)], "tag": "demo"}}
+S = {"id": "s", "op": "subd.evaluate", "args": {"mesh": "$g", "levels": 2}}
+SEC = [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]],
+       [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]]
+P = {"id": "p", "op": "nurbs.from_sections", "args": {"sections": SEC, "samples": 6, "degree": 2, "name": "demo"}}
+P2 = {"id": "p2", "op": "nurbs.from_sections", "args": {"sections": [[[x + 1.0, y, z] for x, y, z in s] for s in SEC], "samples": 6, "degree": 2,
+                                                         "name": "demo2"}}
+SQUARE = [[0.35, 0.35], [0.65, 0.35], [0.65, 0.65], [0.35, 0.65]]
+
+
+def _rounded_square(u0=0.3, u1=0.7, r=0.06, n=6):
+    import math
+    pts = []
+    for cx, cy, a0 in ((u1 - r, u0 + r, -90), (u1 - r, u1 - r, 0), (u0 + r, u1 - r, 90), (u0 + r, u0 + r, 180)):
+        for k in range(n + 1):
+            a = math.radians(a0 + 90 * k / n)
+            pts.append([round(cx + r * math.cos(a), 5), round(cy + r * math.sin(a), 5)])
+    return pts
+
+
+ROUNDED_SQUARE = _rounded_square()
+LINE = lambda y, z=0.0: [[0.0, y, z], [0.5, y, z + 0.02], [1.0, y, z]]  # noqa: E731
+
+EXAMPLES = {
+    "assembly.build": {"setup": [G3, S], "args": {"name": "demo", "nodes": [{"name": "a", "mesh": "$s"},
+                                                                            {"name": "b", "mesh": "$s", "translate": [0, 0, 0.2], "materials": ["paint"]}],
+                                                    "interfaces": []}},
+    "cage.crease": {"setup": [G3], "args": {"mesh": "$g", "path": ["r1@0", "r1@1", "r1@2"], "sharpness": 3.0}},
+    "cage.extrude_boundary": {"setup": [G3, {"id": "path", "op": "cage.row_path", "args": {"mesh": "$g", "row": "r0"}}],
+                              "args": {"mesh": "$g", "path": "$path", "offset": [0, 0, -0.03], "segments": 2}},
+    "cage.fit_limit": {"setup": [G5], "args": {"mesh": "$g5", "levels": 2, "iterations": 20}},
+    "cage.fit_surface": {"setup": [G5], "context": ["dome"], "args": {"mesh": "$g5", "shape": "$dome", "levels": 2, "smooth": 0.02}},
+    "cage.from_rows": {"setup": [], "args": {"rows": [[[0, 0, 0], [1, 0, 0]], [[0, 0, 1], [1, 0, 1]]]}},
+    "cage.from_sections": {"setup": [], "args": {"sections": [[[0, 0, 0], [0, 0, 1]], [[1, 0, 0], [1, 0, 1]]], "stations": {"bottom": 0, "mid": 0.5, "top": 1}}},
+    "cage.insert_loop": {"setup": [G3], "args": {"mesh": "$g", "a": "r0@0", "b": "r1@0", "t": 0.5, "name": "loop"}},
+    "cage.move": {"setup": [G5], "args": {"mesh": "$g5", "vertices": ["r3@3"], "delta": [0, 0, 0.01], "radius": 0.3}},
+    "cage.offset_rows": {"setup": [G3], "args": {"mesh": "$g", "rows": ["r1"], "delta": [0, 0, 0.01], "profile": [0, 0.5, 1]}},
+    "cage.open": {"setup": [G5], "args": {"mesh": "$g5", "shape": "cage", "outline_uv": SQUARE, "depth": 0.02, "draft_deg": 6, "lip": 0.01,
+                                          "name": "pocket", "crease_rim": 2.0}},
+    "cage.orient": {"setup": [G3], "args": {"mesh": "$g", "outward": [0, 0, -1]}},
+    "cage.radial_band": {"setup": [], "context": ["dome"],
+                         "args": {"inner_uv": [[0.3, 0.0], [0.35, 0.15], [0.5, 0.22], [0.65, 0.15], [0.7, 0.0]],
+                                  "outer_uv": [[0, 0], [0, 1], [1, 1], [1, 0]], "columns": 9, "row_fracs": [0, 0.4, 1.0], "shape": "$dome",
+                                  "row_names": ["arch", "mid", "border"]}},
+    "cage.row_path": {"setup": [G3], "args": {"mesh": "$g", "row": "r1"}},
+    "cage.set_positions": {"setup": [G3], "args": {"mesh": "$g", "positions": {"r1@1": [0.5, 0.5, 0.1]}}},
+    "cage.set_uv": {"setup": [G3], "args": {"mesh": "$g", "uv": [[i / 2, j / 2] for j in range(3) for i in range(3)]}},
+    "cage.shrinkwrap": {"setup": [G3, S], "args": {"mesh": "$g", "target": "$s", "offset": 0.0}},
+    "cage.solidify": {"setup": [G3], "args": {"mesh": "$g", "thickness": 0.01, "crease_rim": 2.0}},
+    "cage.split_panels": {"setup": [G5], "args": {"mesh": "$g5", "row": "r3", "gap": 0.004, "support": 0.15}},
+    "cage.support_loops": {"setup": [G3], "args": {"mesh": "$g", "row": "r1", "offset": 0.15}},
+    "candidate.gate": {"setup": [G3, S], "args": {"mesh": "$s", "expected_size": [1.0, 1.0, 0.03], "size_tolerance": 0.5}},
+    "candidate.reconstruct": {"setup": [G3, S], "args": {"candidate": "$s", "cage": "$g", "levels": 2, "iterations": 1}},
+    "curve.arc": {"setup": [], "args": {"center": [0, 0, 0], "radius": 0.5, "start_deg": 0, "end_deg": 90, "samples": 16}},
+    "curve.interpolate": {"setup": [], "args": {"points": [[0, 0, 0], [0.5, 0.2, 0], [1, 0, 0]], "samples": 20}},
+    "mesh.join": {"setup": [G3, S], "args": {"meshes": ["$g", "$s"], "weld_tol": 0.0}},
+    "nurbs.align_g1": {"setup": [P, P2], "args": {"a": "$p", "b": "$p2", "a_edge": "v1", "b_edge": "v0", "ratio": 1.0}},
+    "nurbs.blend": {"setup": [], "args": {"curve_a": LINE(0.0), "tangent_a": [[0, 1, 0]] * 3, "curve_b": LINE(1.0, 0.1), "tangent_b": [[0, 1, 0]] * 3,
+                                          "samples": 8}},
+    "nurbs.coons": {"setup": [], "args": {"bottom": LINE(0.0), "top": LINE(1.0), "left": [[0, 0, 0], [0, 0.5, 0.03], [0, 1, 0]],
+                                          "right": [[1, 0, 0], [1, 0.5, 0.03], [1, 1, 0]], "samples": 8}},
+    "nurbs.from_sections": {"setup": [], "args": {"sections": [[[0, 0, 0], [1, 0, 0]], [[0, 0, 1], [1, 0, 1]]], "degree": 1}},
+    "nurbs.gordon": {"setup": [], "args": {"u_curves": [LINE(0.0), LINE(0.5, 0.02), LINE(1.0)],
+                                           "v_curves": [[[0, 0, 0], [0, 0.5, 0.02], [0, 1, 0]], [[0.5, 0, 0.02], [0.5, 0.5, 0.04], [0.5, 1, 0.02]],
+                                                        [[1, 0, 0], [1, 0.5, 0.02], [1, 1, 0]]], "samples": 8}},
+    "nurbs.insert_knot": {"setup": [P], "args": {"surface": "$p", "direction": "u", "t": 0.37}},
+    "nurbs.move_controls": {"setup": [P], "args": {"surface": "$p", "center": [0.5, 0.5, 0.08], "radius": 0.4, "delta": [0, 0, 0.01]}},
+    "nurbs.tessellate": {"setup": [P], "args": {"surface": "$p", "max_edge": 0.05, "max_angle_deg": 5.0, "tag": "demo"}},
+    "nurbs.trimmed_recess": {"setup": [P], "args": {"surface": "$p", "outline_uv": ROUNDED_SQUARE, "depth": 0.02,
+                                                    "draft_deg": 6, "entry_radius": 0.004, "max_edge": 0.03, "tag": "demo", "trim_max_edge": 0.02}},
+    "nurbs.trimmed_return": {"setup": [P], "args": {"surface": "$p", "outline_uv": [[0.3, -0.1], [0.3, 0.3], [0.5, 0.4], [0.7, 0.3], [0.7, -0.1]],
+                                                    "roll_radius": 0.004, "return_depth": 0.02, "max_edge": 0.03, "tag": "demo"}},
+    "procedural.surfacing_panel": {"setup": [], "args": {"kind": "hood", "params": {}, "finished": False}},
+    "procedural.wheel_package": {"setup": [], "args": {"spec_path": "references/phase2b/zp_kestrel_gt_v2/design_spec.json", "corner": "FL"}},
+    "sculpt.brush": {"setup": [G3, S], "args": {"mesh": "$s", "kind": "draw", "center": [0.5, 0.5, 0.03], "radius": 0.3, "strength": 0.004}},
+    "subd.evaluate": {"setup": [G3], "args": {"mesh": "$g", "levels": 2}},
+    "validate.mesh": {"setup": [G3, S], "args": {"mesh": "$s", "threshold_deg": 8.0, "check_self_intersections": True}},
+    "validate.sections": {"setup": [G3, S], "args": {"mesh": "$s", "normal": [1, 0, 0], "offsets": [0.25, 0.5], "step": 0.02}},
+}
+
+
+def attach(registry: dict) -> None:
+    for name, ex in EXAMPLES.items():
+        if name in registry:
+            registry[name].examples = [{"op": name, **ex}]
+
+
+def run_example(name: str) -> dict:
+    ex = EXAMPLES[name]
+    rec = {"recipe": f"example_{name}", "steps": list(ex.get("setup", [])) + [{"id": "result", "op": name, "args": ex["args"]}],
+           "outputs": {"result": "$result"}}
+    ctx = {k: DEMO_SHAPES[k] for k in ex.get("context", [])}
+    return run_recipe(rec, None, ctx)

@@ -322,24 +322,85 @@ class CoupeBody:
         # Edge tags for single-owner boundaries.
         for a, b in (("XF0", "FB"), ("XR0", "XF0"), ("RB", "XR0")):
             L.edge(a, b).tag = "underside"
-        for a, b in (("F38", "K"), ("K", "HC"), ("HC", "LC"), ("R142", "Kr"), ("Kr", "DC"), ("DC", "DT")):
+        # V2 (``panels.tip_split``): the fender and quarter strips end in a pointed tip where the
+        # sloping seam K-HC (Kr-DC) meets the hood (decklid) cut. As one Coons patch that tip gives
+        # a 169 deg corner at K and an 11 deg corner at HC, so the columns next to the seam run
+        # almost parallel to it and the cells there are only ~3 mm wide across it: the panel-gap
+        # shrink folds them (zero-width faces). Split each strip into a rectangle and a tip
+        # triangle; the triangle is three quads around its centroid.
+        #
+        # ``panels.tip_seam_power`` p (V2, optional): the seam from K (Kr) to the hood (deck) corner
+        # follows x(tau) = xK + (xHC - xK) (1 - (1 - tau)^p) instead of a straight parameter line,
+        # so it arrives at the corner square to the hood cut (90 deg in parameter space) and the
+        # fender (quarter) tip is blunt rather than an 11 deg sliver narrower than two panel gaps.
+        tip = bool(pn.get("tip_split"))
+        self._tip_seams = {}
+        if tip:
+            uvK, uvHC, uvKr, uvDC = (L.points[n].copy() for n in ("K", "HC", "Kr", "DC"))
+            pws = pn.get("tip_seam_power", 1.0)
+            pws = pws if isinstance(pws, dict) else {"front": pws, "rear": pws}
+
+            def seam(a, b, tau, end="front"):
+                tau = np.asarray(tau, float)
+                pw = pws[end]
+                if pw == "smoothstep":  # leaves K square to the crease and arrives square to the cut
+                    f = tau * tau * (3 - 2 * tau)
+                else:
+                    f = 1 - (1 - tau) ** float(pw)
+                return np.stack([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * tau], -1)
+            tau_a, tau_b = np.linspace(0, 0.5, 33), np.linspace(0.5, 1, 33)
+            self._tip_seams = {"front": seam(uvK, uvHC, np.linspace(0, 1, 65)), "rear": seam(uvKr, uvDC, np.linspace(0, 1, 65), "rear")}
+            P("KH", uvK[0], T4)
+            uvKH = L.points["KH"]
+            P("MKH", *seam(uvK, uvHC, 0.5)); P("MHK", *(0.5 * (uvHC + uvKH))); P("MKK", *(0.5 * (uvKH + uvK)))  # noqa: E702
+            P("CNF", *((L.points["MKH"] + uvHC + uvKH + uvK) / 4))
+            L.edge("K", "MKH", seam(uvK, uvHC, tau_a))
+            L.edge("MKH", "HC", seam(uvK, uvHC, tau_b))
+            uvBL = L.points["BL4"]
+            P("MKD", *seam(uvKr, uvDC, 0.5, "rear")); P("MDB", *(0.5 * (uvDC + uvBL))); P("MBK", *(0.5 * (uvBL + uvKr)))  # noqa: E702
+            P("CNR", *((L.points["MKD"] + uvDC + uvBL + uvKr) / 4))
+            L.edge("Kr", "MKD", seam(uvKr, uvDC, tau_a, "rear"))
+            L.edge("MKD", "DC", seam(uvKr, uvDC, tau_b, "rear"))
+            panel_edges = (("F38", "K"), ("K", "MKH"), ("MKH", "HC"), ("HC", "LC"), ("R142", "Kr"), ("Kr", "MKD"), ("MKD", "DC"), ("DC", "DT"))
+        else:
+            panel_edges = (("F38", "K"), ("K", "HC"), ("HC", "LC"), ("R142", "Kr"), ("Kr", "DC"), ("DC", "DT"))
+        for a, b in panel_edges:
             L._get(a, b)[0].tag = "panel"
         tb = 0.012  # body target edge length
         tg = 0.020  # glass
+        # V2 (``panels.belt_support_strip`` dt): a strip of rows running along the belt crease
+        # (t = T3 - dt .. T3) across the rear half of the front fender. Without it the fender's
+        # lower-rear patch leaves the crease at the door cut (XF3) along an oblique diagonal, so its
+        # rows cross the crease's rounded band at ~22 deg with long cells. A support loop, not a
+        # density increase: the rows inside the strip run along the crease.
+        bstrip = float(pn.get("belt_support_strip", 0.0)) if cl else 0.0
+        if bstrip:
+            P("XF3b", xfd(T3 - bstrip), T3 - bstrip)
+            P("CXF3b", cxF, T3 - bstrip)
+        x3 = "XF3b" if bstrip else "XF3"
+        cx3 = ["CXF3b", "CXF3"] if bstrip else ["CXF3"]
         # --- lower body
-        L.patch("fF_up_front", ["F90", "F38"], ["F38", "K"], ["CXF3", "K"], ["F90", "CXF3"], "fender_front", tb)
-        L.patch("fF_up_rear", ["F150", "F90"], ["F90", "CXF3"], ["XF3", "CXF3"], ["F150", "XF3"], "fender_front", tb)
+        L.patch("fF_up_front", ["F90", "F38"], ["F38", "K"], ["CXF3", "K"], ["F90"] + cx3, "fender_front", tb)
+        L.patch("fF_up_rear", ["F150", "F90"], ["F90", cx3[0]], [x3, cx3[0]], ["F150", x3], "fender_front", tb)
+        if bstrip:
+            L.patch("fF_belt_strip", ["XF3b", "CXF3b"], ["CXF3b", "CXF3"], ["XF3", "CXF3"], ["XF3b", "XF3"], "fender_front", tb)
         if cl:
             L.patch("fF_low_a", ["XF1", "FT1"], ["FT1", "CAF"], ["CF", "CAF"], ["XF1", "CF"], "fender_front", tb)
-            L.patch("fF_low_b", ["CF", "CAF"], ["CAF", "F150"], ["XF3", "F150"], ["CF", "XF3"], "fender_front", tb)
+            L.patch("fF_low_b", ["CF", "CAF"], ["CAF", "F150"], [x3, "F150"], ["CF", x3], "fender_front", tb)
         else:
             L.patch("fF_low_rear", ["XF1", "FT1"], ["FT1", "F150"], ["XF3", "F150"], ["XF1", "XF3"], "fender_front", tb)
         L.patch("fF_rocker", ["XF0", "FB"], ["FB", "FT1"], ["XF1", "FT1"], ["XF0", "XF1"], "fender_front", tb)
-        L.patch("fF_strip_front", ["CXF3", "K"], ["K", "HC"], ["CXF4", "HC"], ["CXF3", "CXF4"], "fender_front", tb)
+        if tip:
+            L.patch("fF_strip_front", ["CXF3", "K"], ["K", "MKK", "KH"], ["CXF4", "KH"], ["CXF3", "CXF4"], "fender_front", tb)
+            L.patch("fF_tip_a", ["K", "MKH"], ["MKH", "CNF"], ["MKK", "CNF"], ["K", "MKK"], "fender_front", tb)
+            L.patch("fF_tip_b", ["MKH", "HC"], ["HC", "MHK"], ["CNF", "MHK"], ["MKH", "CNF"], "fender_front", tb)
+            L.patch("fF_tip_c", ["CNF", "MHK"], ["MHK", "KH"], ["MKK", "KH"], ["CNF", "MKK"], "fender_front", tb)
+        else:
+            L.patch("fF_strip_front", ["CXF3", "K"], ["K", "HC"], ["CXF4", "HC"], ["CXF3", "CXF4"], "fender_front", tb)
         L.patch("fF_strip_rear", ["XF3", "CXF3"], ["CXF3", "CXF4"], ["XF4", "H4", "CXF4"], ["XF3", "XF4"], "fender_front", tb)
         if cl:
             L.patch("door_a", ["XR1", "XF1"], ["XF1", "CF"], ["CR", "CF"], ["XR1", "CR"], "door", tb)
-            L.patch("door_b", ["CR", "CF"], ["CF", "XF3"], ["XR3", "XF3"], ["CR", "XR3"], "door", tb)
+            L.patch("door_b", ["CR", "CF"], ["CF", "XF3b", "XF3"] if bstrip else ["CF", "XF3"], ["XR3", "XF3"], ["CR", "XR3"], "door", tb)
         else:
             L.patch("door_low", ["XR1", "XF1"], ["XF1", "XF3"], ["XR3", "XF3"], ["XR1", "XR3"], "door", tb)
         L.patch("door_strip", ["XR3", "XF3"], ["XF3", "XF4"], ["XR4", "G4", "A4", "XF4"], ["XR3", "XR4"], "door", tb)
@@ -353,7 +414,13 @@ class CoupeBody:
             L.patch("q_up_front", ["R90", "R30"], ["R30", "XR3"], ["CXR3", "XR3"], ["R90", "CXR3"], "quarter", tb)
             L.patch("q_low_front", ["RT1", "XR1"], ["XR1", "XR3"], ["R30", "XR3"], ["RT1", "R30"], "quarter", tb)
         L.patch("q_rocker", ["RB", "XR0"], ["XR0", "XR1"], ["RT1", "XR1"], ["RB", "RT1"], "quarter", tb)
-        L.patch("q_strip_rear", ["Kr", "CXR3"], ["CXR3", "CXR4"], ["DC", "BL4", "CXR4"], ["Kr", "DC"], "quarter", tb)
+        if tip:
+            L.patch("q_strip_rear", ["Kr", "CXR3"], ["CXR3", "CXR4"], ["BL4", "CXR4"], ["Kr", "MBK", "BL4"], "quarter", tb)
+            L.patch("q_tip_a", ["MKD", "Kr"], ["Kr", "MBK"], ["CNR", "MBK"], ["MKD", "CNR"], "quarter", tb)
+            L.patch("q_tip_b", ["DC", "MKD"], ["MKD", "CNR"], ["MDB", "CNR"], ["DC", "MDB"], "quarter", tb)
+            L.patch("q_tip_c", ["CNR", "MBK"], ["MBK", "BL4"], ["MDB", "BL4"], ["CNR", "MDB"], "quarter", tb)
+        else:
+            L.patch("q_strip_rear", ["Kr", "CXR3"], ["CXR3", "CXR4"], ["DC", "BL4", "CXR4"], ["Kr", "DC"], "quarter", tb)
         L.patch("q_strip_front", ["CXR3", "XR3"], ["XR3", "XR4"], ["CXR4", "D4", "XR4"], ["CXR3", "CXR4"], "quarter", tb)
         # --- upper body and greenhouse
         L.patch("sail", ["BL4", "CXR4", "D4"], ["D4", "DLB", "DLT", "RR5"], ["BL5", "RR5"], ["BL4", "BL5"], "quarter", tb)
@@ -367,8 +434,13 @@ class CoupeBody:
         L.patch("roof", ["RR5", "HD5"], ["HD5", "HD1"], ["RR1", "HD1"], ["RR5", "RR1"], "roof", 0.016)
         L.patch("backlight", ["BL5", "RR5"], ["RR5", "RR1"], ["BL1", "RR1"], ["BL5", "BL1"], "glass_rear", tg)
         L.patch("cowl", ["A4", "XF4", "H4"], ["H4", "H1"], ["WB1", "H1"], ["A4", "A5", "WB1"], "trim_cowl", tb)
-        L.patch("hood", ["H4", "CXF4", "HC"], ["HC", "LC"], ["H1", "LC"], ["H4", "H1"], "hood", 0.014)
-        L.patch("decklid", ["DC", "BL4"], ["BL4", "BL5", "BL1"], ["DT", "BL1"], ["DC", "DT"], "decklid", 0.014)
+        L.patch("hood", ["H4", "CXF4", "KH", "HC"] if tip else ["H4", "CXF4", "HC"], ["HC", "LC"], ["H1", "LC"], ["H4", "H1"], "hood", 0.014)
+        L.patch("decklid", ["DC", "MDB", "BL4"] if tip else ["DC", "BL4"], ["BL4", "BL5", "BL1"], ["DT", "BL1"], ["DC", "DT"], "decklid", 0.014)
+        # V2 (``panels.adaptive_edges``): curvature-adaptive sampling on named layout edges that
+        # cross a designed crease, so the patch rows gather at the crease instead of crossing its
+        # rounded band obliquely with long cells (same segment counts, feature-aligned spacing).
+        for a, b, strength in pn.get("adaptive_edges", []):
+            L._get(a, b)[0].adapt = float(strength)
         self.main_nodes = {k: v.copy() for k, v in L.points.items()}
         self._main_layout = L
         return L
@@ -384,13 +456,16 @@ class CoupeBody:
         pts = L0.points
         sp = self.d["front" if front else "rear"]
         if front:
+            tseam = getattr(self, "_tip_seams", {}).get("front")
             top_uv = [L0._get("LC", "HC")[0].uv[::-1] if ("LC", "HC") in L0.edges else L0.edges[("HC", "LC")].uv[::-1],
+                      tseam[::-1] if tseam is not None else
                       L0.edges[("K", "HC")].uv[::-1] if ("K", "HC") in L0.edges else np.linspace(pts["HC"], pts["K"], 40)]
             fs = self.d["panels"]["front_seam"]
             low_deg = self.arch_angle_at_t(True, 0.0, -60, fs["arch_angle_deg"] - 5)
             side_uv = [self.arc(True, low_deg, fs["arch_angle_deg"], 48), np.linspace(pts["F38"], pts["K"], 40)]
         else:
-            top_uv = [L0.edges[("DC", "DT")].uv[::-1], np.linspace(pts["DC"], pts["Kr"], 40)]
+            tseam = getattr(self, "_tip_seams", {}).get("rear")
+            top_uv = [L0.edges[("DC", "DT")].uv[::-1], tseam[::-1] if tseam is not None else np.linspace(pts["DC"], pts["Kr"], 40)]
             rs = self.d["panels"]["rear_seam"]
             low_deg = self.arch_angle_at_t(False, 0.0, rs["arch_angle_deg"] + 5, 250)
             side_uv = [self.arc(False, low_deg, rs["arch_angle_deg"], 48), np.linspace(pts["R142"], pts["Kr"], 40)]
@@ -482,6 +557,49 @@ class CoupeBody:
             for ln in info["sculpt"].feature_lines():
                 fl.append({"name": ln["name"], "path": np.asarray(ln["path"], float)})
 
+    def _declare_belt_runout(self, L: Layout, front: bool, max_dist: float = 0.002) -> None:
+        """V2 (``layout_v2.belt_runout_line``): the belt crease is designed to run past the seam
+        corner K (Kr) and fade out over the end of the car (``belt.sharpness_x`` falls to 0 at
+        x_end). The end region is filled from boundary curves sampled on the creased body side, so
+        it carries that run-out, at the belt height, while the surface itself turns in plan.
+        Declare it as a feature line: per station x between the seam corner and x_end, the point
+        of the region surface at height ``belt_z(x)`` (outboard side), mapped into (s, w). Stations
+        where no surface point lies within ``max_dist`` of (x, belt_z(x)) end the line. The
+        mapping residuals and the line's extent are recorded in ``self.runout_report``."""
+        bsx = np.asarray(self.d["belt"].get("sharpness_x", []), float)
+        if not len(bsx):
+            return
+        x_seam = float(self.main_nodes["K" if front else "Kr"][0])
+        side = bsx[bsx[:, 0] > x_seam] if front else bsx[bsx[:, 0] < x_seam]
+        zero = side[side[:, 1] <= 0]
+        if not len(zero):
+            return
+        x_end = float(zero[np.argmin(np.abs(zero[:, 0] - x_seam)), 0])
+        xs = np.linspace(x_seam, x_end, 57)
+        ss, ww = np.meshgrid(np.linspace(0, 1, 601), np.linspace(0, 1, 601))
+        su, wu = ss.ravel(), ww.ravel()
+        P = L.surface(su, wu)
+        out = P[:, 1] > 0.3
+        uv, res = [], []
+        for x in xs:
+            bz = float(self.spec.belt_z(x))
+            d = np.hypot(P[:, 0] - x, P[:, 2] - bz)
+            d[~out] = np.inf
+            k = int(np.argmin(d))
+            uv.append((su[k], wu[k]))
+            res.append(float(d[k]))
+        uv, res = np.array(uv), np.array(res)
+        ok = res <= max_dist
+        n = int(np.argmin(ok)) if not ok.all() else len(ok)
+        region = "front" if front else "rear"
+        self.runout_report = getattr(self, "runout_report", {})
+        self.runout_report[region] = {"x_seam": round(x_seam, 4), "x_end": x_end, "stations": int(n), "of": len(xs),
+                                      "max_residual_m": round(float(res[:n].max()), 5) if n else None,
+                                      "declared_to_x": round(float(xs[n - 1]), 4) if n else None,
+                                      "rule": "surface curve at belt_z(x) between the seam corner and belt.sharpness_x = 0"}
+        if n >= 2:
+            self.feature_lines[region].append({"name": "belt_crease_T3_runout", "path": uv[:n]})
+
     @staticmethod
     def _merge_cols(cols, s_corner, min_gap=0.03):
         """Insert the corner column; drop a design column closer than ``min_gap`` to it."""
@@ -518,6 +636,8 @@ class CoupeBody:
         self._grid_layout(L, S, W, wfun, labels, "front_bumper" if front else "rear_bumper",
                           side_tags={"bottom": "underside", "top": "panel", "right": "panel"}, w_arch=info["w_arch"])
         self._declare_end_lines("front" if front else "rear", info, lv)
+        if lv.get("belt_runout_line"):
+            self._declare_belt_runout(L, front)
         if front:
             self.front_info = info
         else:

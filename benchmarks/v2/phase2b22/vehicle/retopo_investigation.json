@@ -1,0 +1,1256 @@
+{
+  "cpu_count": 12,
+  "load_processes": 4,
+  "runs_per_condition": 10,
+  "blender": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe",
+  "conditions": {
+    "isolated": {
+      "runs": [
+        {
+          "wall_s": 4.21,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 4.8,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 4.79,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 3.97,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 3.72,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 4.0,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 3.86,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 3.6,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 3.73,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 3.66,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        }
+      ],
+      "passed": 10,
+      "of": 10,
+      "distinct_artifacts": 1,
+      "wall_s_max": 4.8,
+      "wall_s_median": 3.97
+    },
+    "loaded": {
+      "runs": [
+        {
+          "wall_s": 4.36,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 4.61,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 4.89,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 5.56,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 4.72,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 5.05,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 5.16,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 5.03,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 5.01,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 5.06,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        }
+      ],
+      "passed": 10,
+      "of": 10,
+      "distinct_artifacts": 1,
+      "wall_s_max": 5.56,
+      "wall_s_median": 5.03
+    },
+    "threads1": {
+      "runs": [
+        {
+          "wall_s": 3.99,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 4.01,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 3.7,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 4.02,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 4.52,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        }
+      ],
+      "passed": 5,
+      "of": 5,
+      "distinct_artifacts": 1,
+      "wall_s_max": 4.52,
+      "wall_s_median": 4.01
+    },
+    "loaded_threads1": {
+      "runs": [
+        {
+          "wall_s": 5.34,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 4.88,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 4.52,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 4.79,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        },
+        {
+          "wall_s": 4.72,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 575,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.308,
+          "artifact_sha16": "c95e1051b5e87e8b"
+        }
+      ],
+      "passed": 5,
+      "of": 5,
+      "distinct_artifacts": 1,
+      "wall_s_max": 5.34,
+      "wall_s_median": 4.79
+    },
+    "saturated": {
+      "load_processes": 24,
+      "runs": [
+        {
+          "wall_s": 33.41,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 562,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.331,
+          "artifact_sha16": "2fda0926421a6884"
+        },
+        {
+          "wall_s": 34.51,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 562,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.331,
+          "artifact_sha16": "2fda0926421a6884"
+        },
+        {
+          "wall_s": 31.57,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 562,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.331,
+          "artifact_sha16": "2fda0926421a6884"
+        },
+        {
+          "wall_s": 33.69,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 562,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.331,
+          "artifact_sha16": "2fda0926421a6884"
+        },
+        {
+          "wall_s": 36.94,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 562,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.331,
+          "artifact_sha16": "2fda0926421a6884"
+        },
+        {
+          "wall_s": 23.2,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 562,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.331,
+          "artifact_sha16": "2fda0926421a6884"
+        },
+        {
+          "wall_s": 27.68,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 562,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.331,
+          "artifact_sha16": "2fda0926421a6884"
+        },
+        {
+          "wall_s": 34.62,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 562,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.331,
+          "artifact_sha16": "2fda0926421a6884"
+        },
+        {
+          "wall_s": 25.15,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 562,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.331,
+          "artifact_sha16": "2fda0926421a6884"
+        },
+        {
+          "wall_s": 37.87,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 562,
+          "quad_fraction": 1.0,
+          "self_intersections": null,
+          "p95_mm": 3.331,
+          "artifact_sha16": "2fda0926421a6884"
+        }
+      ],
+      "passed": 10,
+      "of": 10,
+      "distinct_artifacts": 1,
+      "wall_s_max": 37.87,
+      "wall_s_median": 33.69
+    },
+    "pytest_node_saturated": {
+      "load_processes": 24,
+      "runs": [
+        {
+          "wall_s": 126.22,
+          "returncode": 0,
+          "tail": [
+            "1 passed in 107.63s (0:01:47)"
+          ]
+        },
+        {
+          "wall_s": 114.9,
+          "returncode": 0,
+          "tail": [
+            "1 passed in 100.17s (0:01:40)"
+          ]
+        },
+        {
+          "wall_s": 113.86,
+          "returncode": 0,
+          "tail": [
+            "1 passed in 104.33s (0:01:44)"
+          ]
+        },
+        {
+          "wall_s": 108.93,
+          "returncode": 0,
+          "tail": [
+            "1 passed in 96.72s (0:01:36)"
+          ]
+        },
+        {
+          "wall_s": 114.11,
+          "returncode": 0,
+          "tail": [
+            "1 passed in 105.15s (0:01:45)"
+          ]
+        }
+      ],
+      "passed": 5,
+      "of": 5
+    },
+    "exact_isolated": {
+      "load_processes": 0,
+      "runs": [
+        {
+          "wall_s": 4.24,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 4.01,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 4.12,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 4.4,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 4.11,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 3.94,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 3.95,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 4.41,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 4.94,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 4.37,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        }
+      ],
+      "passed": 10,
+      "of": 10,
+      "distinct_vertex_hashes": 1,
+      "distinct_face_hashes": 1,
+      "self_intersections": [
+        0
+      ],
+      "wall_s_max": 4.94,
+      "wall_s_median": 4.24
+    },
+    "exact_saturated": {
+      "load_processes": 24,
+      "runs": [
+        {
+          "wall_s": 36.17,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 37.84,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 35.49,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 33.78,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 34.34,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 30.87,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 35.37,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 36.14,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 39.52,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        },
+        {
+          "wall_s": 37.87,
+          "returncode": 0,
+          "passed_test_assertions": true,
+          "checks": {
+            "quadriflow_finished": true,
+            "quad_fraction_gt_0.95": true,
+            "faces_300_1200": true,
+            "p95_lt_10mm": true,
+            "validation_passed": true
+          },
+          "failed_checks": [],
+          "faces": 511,
+          "quad_fraction": 1.0,
+          "self_intersections": 0,
+          "p95_mm": 3.742,
+          "artifact_sha16": "1bd2ea6ffd3571d3",
+          "vertex_sha16": "9c9a01ff659bd55e",
+          "face_sha16": "4b5e70e0e54720d0"
+        }
+      ],
+      "passed": 10,
+      "of": 10,
+      "distinct_vertex_hashes": 1,
+      "distinct_face_hashes": 1,
+      "self_intersections": [
+        0
+      ],
+      "wall_s_max": 39.52,
+      "wall_s_median": 36.14
+    }
+  },
+  "schema": "aaa-foundry/phase2b22-retopo-investigation/1",
+  "test": "tests/test_phase2a1_remediation.py::test_retopology_succeeds_on_valid_mesh_and_refuses_invalid_input",
+  "analysis": {
+    "runs_total": 65,
+    "runs_passed": 65,
+    "reproduced": false,
+    "determinism": "Identical output in every run and condition: one report fingerprint (faces 575, quad fraction 1.0, p95 3.308 mm) across the first four conditions and saturated; one float32 vertex-position hash and one face-index hash across the exact_* runs (isolated and 24 spinners on 12 logical CPUs). Self-intersections 0 in every exact_* run (all other runs passed validation, which requires 0).",
+    "timing": "No timeout exists in the test or the tool. Median wall time per retopo call: 4.0 s isolated, 5.0 s with 4 spinners, 4.0 s with --threads 1, ~34-36 s with 24 spinners; the full pytest node took 97-108 s under 24 spinners and passed 5/5.",
+    "root_cause": "Not identified. The 2B.2.1 hypothesis (QuadriFlow output not deterministic under CPU load) is refuted for the current code: QuadriFlow is called with seed=0 and its output is bit-identical under load and thread caps, and the BVH self-intersection count on that output is 0 every time. The single 2B.2.1 failure could not be reproduced.",
+    "change": "No threshold, timeout or algorithm change (none justified by measurement). The test's assertion message now includes the measured values of failing checks and the face count, so a recurrence can be diagnosed from the log.",
+    "note": "Field self_intersections in the first four conditions reads a key that does not exist in the report (None); the exact_* runs read it from the validation checks."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AAA Game Foundry hybrid-surface-modeling run report",
+  "type": "object",
+  "required": ["skill", "recipe", "ok", "params", "steps", "outputs", "passed"],
+  "properties": {
+    "skill": { "enum": ["hybrid-surface-modeling"] },
+    "recipe": { "type": "string" },
+    "ok": { "type": "boolean" },
+    "params": { "type": "object" },
+    "steps": { "type": "array", "items": { "type": "object" } },
+    "failed_step": { "type": "string" },
+    "error": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": { "code": { "type": "string" }, "message": { "type": "string" }, "hint": { "type": "string" } }
+    },
+    "repair": { "type": "array", "items": { "type": "object" } },
+    "outputs": { "type": "object" },
+    "validation": { "type": "object" },
+    "interfaces": { "type": "object" },
+    "renders": { "type": "object" },
+    "render_inspection": { "type": "object" },
+    "exports": { "type": "object" },
+    "passed": { "type": "boolean" }
+  }
+}

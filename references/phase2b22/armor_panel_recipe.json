@@ -1,0 +1,1741 @@
+{
+ "schema": "aaa-foundry/modeling-recipe/1",
+ "recipe": "armor_panel_v1",
+ "units": "m",
+ "description": "Robotic forearm guard: tapered curved plate with a creased spine ridge, rear flare, three through vents, a split line separating two panels, 5 mm shell thickness, and a mounting bracket assembled under an interface contract. Built only from Foundry modeling ops (no object-specific engine code).",
+ "params": {
+  "length": 0.42,
+  "r_front": 0.068,
+  "r_rear": 0.085,
+  "flare": 0.012,
+  "spine_height": 0.008,
+  "thickness": 0.005,
+  "gap": 0.003,
+  "preload": -0.0005
+ },
+ "steps": [
+  {
+   "id": "s0",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.0000",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.0000",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.0000",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.0000",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.0000",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.0000",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.0000",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.0000",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.0000",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.0000",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.0000",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.0000)+(flare*0.0000)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s1",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.0625",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.0625",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.0625",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.0625",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.0625",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.0625",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.0625",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.0625",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.0625",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.0625",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.0625",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.0625)+(flare*0.0000)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s2",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.1250",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.1250",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.1250",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.1250",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.1250",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.1250",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.1250",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.1250",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.1250",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.1250",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.1250",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.1250)+(flare*0.0000)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s3",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.1875",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.1875",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.1875",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.1875",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.1875",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.1875",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.1875",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.1875",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.1875",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.1875",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.1875",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.1875)+(flare*0.0000)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s4",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.2500",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.2500",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.2500",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.2500",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.2500",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.2500",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.2500",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.2500",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.2500",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.2500",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.2500",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.2500)+(flare*0.0000)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s5",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.3125",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.3125",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.3125",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.3125",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.3125",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.3125",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.3125",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.3125",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.3125",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.3125",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.3125",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.3125)+(flare*0.0000)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s6",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.3750",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.3750",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.3750",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.3750",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.3750",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.3750",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.3750",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.3750",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.3750",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.3750",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.3750",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.3750)+(flare*0.0000)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s7",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.4375",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.4375",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.4375",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.4375",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.4375",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.4375",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.4375",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.4375",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.4375",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.4375",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.4375",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.4375)+(flare*0.0000)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s8",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.5000",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.5000",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.5000",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.5000",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.5000",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.5000",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.5000",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.5000",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.5000",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.5000",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.5000",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.5000)+(flare*0.0000)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s9",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.5625",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.5625",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.5625",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.5625",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.5625",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.5625",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.5625",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.5625",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.5625",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.5625",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.5625",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.5625)+(flare*0.0000)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s10",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.6250",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.6250",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.6250",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.6250",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.6250",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.6250",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.6250",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.6250",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.6250",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.6250",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.6250",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.6250)+(flare*0.0000)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s11",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.6875",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.6875",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.6875",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.6875",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.6875",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.6875",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.6875",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.6875",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.6875",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.6875",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.6875",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.6875)+(flare*0.0000)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s12",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.7500",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.7500",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.7500",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.7500",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.7500",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.7500",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.7500",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.7500",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.7500",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.7500",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.7500",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.7500)+(flare*0.0278)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s13",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.8125",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.8125",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.8125",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.8125",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.8125",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.8125",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.8125",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.8125",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.8125",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.8125",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.8125",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.8125)+(flare*0.1406)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s14",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.8750",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.8750",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.8750",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.8750",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.8750",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.8750",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.8750",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.8750",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.8750",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.8750",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.8750",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.8750)+(flare*0.3403)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s15",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*0.9375",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*0.9375",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*0.9375",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*0.9375",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*0.9375",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*0.9375",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*0.9375",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*0.9375",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*0.9375",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*0.9375",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*0.9375",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*0.9375)+(flare*0.6267)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "s16",
+   "op": "curve.interpolate",
+   "args": {
+    "points": [
+     [
+      "=length*1.0000",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*sin(radians(-72))",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*cos(radians(-72))"
+     ],
+     [
+      "=length*1.0000",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*sin(radians(-58))",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*cos(radians(-58))"
+     ],
+     [
+      "=length*1.0000",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*sin(radians(-40))",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*cos(radians(-40))"
+     ],
+     [
+      "=length*1.0000",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*sin(radians(-18))",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*cos(radians(-18))"
+     ],
+     [
+      "=length*1.0000",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0.55)*sin(radians(-7))",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0.55)*cos(radians(-7))"
+     ],
+     [
+      "=length*1.0000",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*1.0)*sin(radians(0))",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*1.0)*cos(radians(0))"
+     ],
+     [
+      "=length*1.0000",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0.55)*sin(radians(7))",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0.55)*cos(radians(7))"
+     ],
+     [
+      "=length*1.0000",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*sin(radians(18))",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*cos(radians(18))"
+     ],
+     [
+      "=length*1.0000",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*sin(radians(40))",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*cos(radians(40))"
+     ],
+     [
+      "=length*1.0000",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*sin(radians(58))",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*cos(radians(58))"
+     ],
+     [
+      "=length*1.0000",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*sin(radians(72))",
+      "=((r_front+(r_rear-r_front)*1.0000)+(flare*1.0000)+spine_height*0)*cos(radians(72))"
+     ]
+    ],
+    "samples": 160,
+    "degree": 3
+   }
+  },
+  {
+   "id": "cage0",
+   "op": "cage.from_sections",
+   "args": {
+    "sections": [
+     "$s0",
+     "$s1",
+     "$s2",
+     "$s3",
+     "$s4",
+     "$s5",
+     "$s6",
+     "$s7",
+     "$s8",
+     "$s9",
+     "$s10",
+     "$s11",
+     "$s12",
+     "$s13",
+     "$s14",
+     "$s15",
+     "$s16"
+    ],
+    "stations": {
+     "edge_r": 0.0,
+     "r1": 0.12,
+     "r2": 0.27,
+     "split": 0.4,
+     "spine_lo": 0.46,
+     "spine": 0.5,
+     "spine_hi": 0.54,
+     "f0": 0.6,
+     "f1": 0.66,
+     "f2": 0.72,
+     "f3": 0.78,
+     "f4": 0.84,
+     "r5": 0.92,
+     "edge_l": 1.0
+    },
+    "tag": "guard"
+   }
+  },
+  {
+   "id": "cage1",
+   "op": "cage.orient",
+   "args": {
+    "mesh": "$cage0",
+    "outward": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "cage2",
+   "op": "cage.crease",
+   "args": {
+    "mesh": "$cage1",
+    "path": [
+     "spine@0",
+     "spine@1",
+     "spine@2",
+     "spine@3",
+     "spine@4",
+     "spine@5",
+     "spine@6",
+     "spine@7",
+     "spine@8",
+     "spine@9",
+     "spine@10",
+     "spine@11",
+     "spine@12",
+     "spine@13",
+     "spine@14",
+     "spine@15",
+     "spine@16"
+    ],
+    "sharpness": 3.0
+   }
+  },
+  {
+   "id": "vent0",
+   "op": "cage.open",
+   "args": {
+    "mesh": "$cage2",
+    "shape": "cage",
+    "outline_uv": [
+     [
+      0.4,
+      0.78038
+     ],
+     [
+      0.39829,
+      0.7912
+     ],
+     [
+      0.39332,
+      0.80096
+     ],
+     [
+      0.38557,
+      0.8087
+     ],
+     [
+      0.37582,
+      0.81367
+     ],
+     [
+      0.365,
+      0.81538
+     ],
+     [
+      0.245,
+      0.81538
+     ],
+     [
+      0.23418,
+      0.81367
+     ],
+     [
+      0.22443,
+      0.8087
+     ],
+     [
+      0.21668,
+      0.80096
+     ],
+     [
+      0.21171,
+      0.7912
+     ],
+     [
+      0.21,
+      0.78038
+     ],
+     [
+      0.21,
+      0.60423
+     ],
+     [
+      0.21171,
+      0.59342
+     ],
+     [
+      0.21668,
+      0.58366
+     ],
+     [
+      0.22443,
+      0.57592
+     ],
+     [
+      0.23418,
+      0.57094
+     ],
+     [
+      0.245,
+      0.56923
+     ],
+     [
+      0.365,
+      0.56923
+     ],
+     [
+      0.37582,
+      0.57094
+     ],
+     [
+      0.38557,
+      0.57592
+     ],
+     [
+      0.39332,
+      0.58366
+     ],
+     [
+      0.39829,
+      0.59342
+     ],
+     [
+      0.4,
+      0.60423
+     ]
+    ],
+    "depth": 0.0,
+    "lip": 0.004,
+    "name": "vent0",
+    "crease_rim": 1.5
+   }
+  },
+  {
+   "id": "vent1",
+   "op": "cage.open",
+   "args": {
+    "mesh": "$vent0",
+    "shape": "cage",
+    "outline_uv": [
+     [
+      0.6275,
+      0.78038
+     ],
+     [
+      0.62579,
+      0.7912
+     ],
+     [
+      0.62082,
+      0.80096
+     ],
+     [
+      0.61307,
+      0.8087
+     ],
+     [
+      0.60332,
+      0.81367
+     ],
+     [
+      0.5925,
+      0.81538
+     ],
+     [
+      0.4725,
+      0.81538
+     ],
+     [
+      0.46168,
+      0.81367
+     ],
+     [
+      0.45193,
+      0.8087
+     ],
+     [
+      0.44418,
+      0.80096
+     ],
+     [
+      0.43921,
+      0.7912
+     ],
+     [
+      0.4375,
+      0.78038
+     ],
+     [
+      0.4375,
+      0.60423
+     ],
+     [
+      0.43921,
+      0.59342
+     ],
+     [
+      0.44418,
+      0.58366
+     ],
+     [
+      0.45193,
+      0.57592
+     ],
+     [
+      0.46168,
+      0.57094
+     ],
+     [
+      0.4725,
+      0.56923
+     ],
+     [
+      0.5925,
+      0.56923
+     ],
+     [
+      0.60332,
+      0.57094
+     ],
+     [
+      0.61307,
+      0.57592
+     ],
+     [
+      0.62082,
+      0.58366
+     ],
+     [
+      0.62579,
+      0.59342
+     ],
+     [
+      0.6275,
+      0.60423
+     ]
+    ],
+    "depth": 0.0,
+    "lip": 0.004,
+    "name": "vent1",
+    "crease_rim": 1.5
+   }
+  },
+  {
+   "id": "vent2",
+   "op": "cage.open",
+   "args": {
+    "mesh": "$vent1",
+    "shape": "cage",
+    "outline_uv": [
+     [
+      0.855,
+      0.78038
+     ],
+     [
+      0.85329,
+      0.7912
+     ],
+     [
+      0.84832,
+      0.80096
+     ],
+     [
+      0.84057,
+      0.8087
+     ],
+     [
+      0.83082,
+      0.81367
+     ],
+     [
+      0.82,
+      0.81538
+     ],
+     [
+      0.7,
+      0.81538
+     ],
+     [
+      0.68918,
+      0.81367
+     ],
+     [
+      0.67943,
+      0.8087
+     ],
+     [
+      0.67168,
+      0.80096
+     ],
+     [
+      0.66671,
+      0.7912
+     ],
+     [
+      0.665,
+      0.78038
+     ],
+     [
+      0.665,
+      0.60423
+     ],
+     [
+      0.66671,
+      0.59342
+     ],
+     [
+      0.67168,
+      0.58366
+     ],
+     [
+      0.67943,
+      0.57592
+     ],
+     [
+      0.68918,
+      0.57094
+     ],
+     [
+      0.7,
+      0.56923
+     ],
+     [
+      0.82,
+      0.56923
+     ],
+     [
+      0.83082,
+      0.57094
+     ],
+     [
+      0.84057,
+      0.57592
+     ],
+     [
+      0.84832,
+      0.58366
+     ],
+     [
+      0.85329,
+      0.59342
+     ],
+     [
+      0.855,
+      0.60423
+     ]
+    ],
+    "depth": 0.0,
+    "lip": 0.004,
+    "name": "vent2",
+    "crease_rim": 1.5
+   }
+  },
+  {
+   "id": "split",
+   "op": "cage.split_panels",
+   "args": {
+    "mesh": "$vent2",
+    "row": "split",
+    "gap": "${gap}",
+    "support": 0.15
+   }
+  },
+  {
+   "id": "shell",
+   "op": "cage.solidify",
+   "args": {
+    "mesh": "$split",
+    "thickness": "${thickness}",
+    "crease_rim": 2.0
+   }
+  },
+  {
+   "id": "guard",
+   "op": "subd.evaluate",
+   "args": {
+    "mesh": "$shell",
+    "levels": 2
+   }
+  },
+  {
+   "id": "b0",
+   "op": "cage.from_rows",
+   "args": {
+    "rows": [
+     [
+      [
+       "=length*0.82-0.03",
+       -0.025,
+       "=r_rear-0.02"
+      ],
+      [
+       "=length*0.82",
+       -0.025,
+       "=r_rear-0.02"
+      ],
+      [
+       "=length*0.82+0.03",
+       -0.025,
+       "=r_rear-0.02"
+      ]
+     ],
+     [
+      [
+       "=length*0.82-0.03",
+       0.0,
+       "=r_rear-0.02"
+      ],
+      [
+       "=length*0.82",
+       0.0,
+       "=r_rear-0.02"
+      ],
+      [
+       "=length*0.82+0.03",
+       0.0,
+       "=r_rear-0.02"
+      ]
+     ],
+     [
+      [
+       "=length*0.82-0.03",
+       0.025,
+       "=r_rear-0.02"
+      ],
+      [
+       "=length*0.82",
+       0.025,
+       "=r_rear-0.02"
+      ],
+      [
+       "=length*0.82+0.03",
+       0.025,
+       "=r_rear-0.02"
+      ]
+     ]
+    ],
+    "row_names": [
+     "b_lo",
+     "b_mid",
+     "b_hi"
+    ],
+    "tag": "bracket"
+   }
+  },
+  {
+   "id": "b1",
+   "op": "cage.orient",
+   "args": {
+    "mesh": "$b0",
+    "outward": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "b1s",
+   "op": "cage.shrinkwrap",
+   "args": {
+    "mesh": "$b1",
+    "target": "$guard",
+    "offset": "${preload}"
+   }
+  },
+  {
+   "id": "b2",
+   "op": "cage.solidify",
+   "args": {
+    "mesh": "$b1s",
+    "thickness": 0.004,
+    "crease_rim": 3.0
+   }
+  },
+  {
+   "id": "bracket",
+   "op": "subd.evaluate",
+   "args": {
+    "mesh": "$b2",
+    "levels": 2
+   }
+  },
+  {
+   "id": "check_guard",
+   "op": "validate.mesh",
+   "args": {
+    "mesh": "$guard",
+    "check_self_intersections": true
+   }
+  },
+  {
+   "id": "check_bracket",
+   "op": "validate.mesh",
+   "args": {
+    "mesh": "$bracket",
+    "check_self_intersections": true
+   }
+  },
+  {
+   "id": "asm",
+   "op": "assembly.build",
+   "args": {
+    "name": "forearm_guard",
+    "nodes": [
+     {
+      "name": "guard",
+      "mesh": "$guard",
+      "lane": "B",
+      "materials": [
+       "armor_paint",
+       "armor_inner"
+      ],
+      "provenance": "recipe armor_panel_v1 (cage.from_sections + vents + split + solidify)"
+     },
+     {
+      "name": "bracket",
+      "mesh": "$bracket",
+      "lane": "B",
+      "parent": "guard",
+      "materials": [
+       "bracket_metal"
+      ],
+      "pivot": [
+       "=length*0.82",
+       0.0,
+       "=r_rear"
+      ],
+      "provenance": "recipe armor_panel_v1 (bracket plate, shrinkwrapped to the inner skin)"
+     }
+    ],
+    "interfaces": [
+     {
+      "a": "guard",
+      "b": "bracket",
+      "kind": "seated_contact",
+      "region_min": [
+       "=length*0.82-0.04",
+       -0.035,
+       "=r_rear-0.03"
+      ],
+      "region_max": [
+       "=length*0.82+0.04",
+       0.035,
+       "=r_rear+0.03"
+      ],
+      "max_depth_m": 0.0015,
+      "reason": "bracket plate is seated against the inner skin under the spine (designed preload <= 1.5 mm)"
+     }
+    ]
+   }
+  }
+ ],
+ "outputs": {
+  "guard": "$guard",
+  "bracket": "$bracket",
+  "assembly": "$asm",
+  "cage": "$shell",
+  "check_guard": "$check_guard",
+  "check_bracket": "$check_bracket"
+ }
+}

@@ -1,0 +1,851 @@
+# Foundry modeling operations (generated)
+
+Generated from `foundry/modeling/registry.py` contracts by `python -m foundry modeling-contracts`. Do not edit by hand. The JSON form is `foundry/modeling/contracts.json`.
+
+## Lanes
+
+- **A**: procedural generators (wheels, brakes, rails, roads, package-driven parts)
+- **B**: feature-driven subdivision (control cage, loops, creases, controlled subdivision)
+- **C**: precision patches (B-spline / NURBS, boundary interpolation, blends, trims)
+- **D**: sculpt / optional AI candidate interface (local only, validation-gated)
+- **E**: component assembly (identities, transforms, pivots, materials, provenance, interfaces)
+- **V**: validation and inspection (curvature, topology, continuity, intersections)
+
+## Lane A
+
+### `procedural.surfacing_panel`
+
+Phase 2B.2.1 surfacing-library demonstration panel (layout + sculpt field + recessed openings): door, fender or hood.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `kind` | enum | required | ['door', 'fender', 'hood'] |  |
+| `params` | object | {} |  | keyword parameters of the library function |
+| `finished` | boolean | false |  | rolled-edge finished panel instead of the design surface |
+
+Returns: mesh: panel mesh (lane A)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_LIBRARY` (the library rejects the parameters)
+
+```json
+{"op": "procedural.surfacing_panel", "setup": [], "args": {"kind": "hood", "params": {}, "finished": false}}
+```
+
+### `procedural.wheel_package`
+
+Wheel package (rim, tyre, disc, caliper) of one corner of a vehicle design spec, from the existing generators.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec_path` | string | required |  |  |
+| `corner` | enum | "FL" | ['FL', 'FR', 'RL', 'RR'] |  |
+
+Returns: list: list of meshes, one per component (identities preserved)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SPEC` (spec cannot be loaded)
+
+```json
+{"op": "procedural.wheel_package", "setup": [], "args": {"spec_path": "references/phase2b/zp_kestrel_gt_v2/design_spec.json", "corner": "FL"}}
+```
+
+## Lane B
+
+### `cage.crease`
+
+Mark an edge path (landmarks or indices) with a crease sharpness (OpenSubdiv: >= 10 infinite, 1..9 semi-sharp).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `path` | list | required |  | consecutive vertices (names or indices) along mesh edges |
+| `sharpness` | number | 10 | [0, 10] |  |
+
+Returns: mesh: copy with creases set
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PATH` (two consecutive path vertices are not joined by an edge)
+
+```json
+{"op": "cage.crease", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}], "args": {"mesh": "$g", "path": ["r1@0", "r1@1", "r1@2"], "sharpness": 3.0}}
+```
+
+### `cage.extrude_boundary`
+
+Extrude an open boundary loop (e.g. wheel-arch edge) by a vector or along the surface normal: returns, flanges and lips as real topology.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `path` | list | required |  | boundary vertices in order (names/indices) |
+| `offset` | any | required |  | [dx,dy,dz] for all, or a number = distance along the inward surface normal (negative = outward) |
+| `segments` | integer | 1 | [1, 4] |  |
+| `name` | string | "ext" |  |  |
+| `crease_root` | number | 0 | [0, 10] |  |
+
+Returns: mesh: mesh with segments rows of new quads along the path; landmarks '<name>{k}@i'
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PATH` (path is not along boundary edges)
+
+```json
+{"op": "cage.extrude_boundary", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}, {"id": "path", "op": "cage.row_path", "args": {"mesh": "$g", "row": "r0"}}], "args": {"mesh": "$g", "path": "$path", "offset": [0, 0, -0.03], "segments": 2}}
+```
+
+### `cage.fit_limit`
+
+Fit the cage so its limit surface interpolates target points (one per cage vertex, or the current cage positions) - turns a feature-curve cage into an interpolating surface.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `targets` | any | null |  | (n,3) list or null = current cage vertices |
+| `levels` | integer | 3 | [1, 5] |  |
+| `iterations` | integer | 20 | [1, 60] |  |
+| `fix_boundary` | boolean | false |  |  |
+
+Returns: mesh: fitted cage; meta.fit has the residual history (measured)
+
+Validation: max residual reported; a residual above 1 mm raises E_FIT
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_FIT` (the iteration does not reach 1 mm)
+
+```json
+{"op": "cage.fit_limit", "setup": [{"id": "g5", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.16666666666666666, 0.0, 0.0], [0.3333333333333333, 0.0, 0.0], [0.5, 0.0, 0.0], [0.6666666666666666, 0.0, 0.0], [0.8333333333333334, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.16666666666666666, 0.0], [0.16666666666666666, 0.16666666666666666, 0.012345679012345675], [0.3333333333333333, 0.16666666666666666, 0.019753086419753083], [0.5, 0.16666666666666666, 0.02222222222222222], [0.6666666666666666, 0.16666666666666666, 0.019753086419753083], [0.8333333333333334, 0.16666666666666666, 0.012345679012345675], [1.0, 0.16666666666666666, 0.0]], [[0.0, 0.3333333333333333, 0.0], [0.16666666666666666, 0.3333333333333333, 0.019753086419753083], [0.3333333333333333, 0.3333333333333333, 0.03160493827160494], [0.5, 0.3333333333333333, 0.035555555555555556], [0.6666666666666666, 0.3333333333333333, 0.03160493827160494], [0.8333333333333334, 0.3333333333333333, 0.019753086419753083], [1.0, 0.3333333333333333, 0.0]], [[0.0, 0.5, 0.0], [0.16666666666666666, 0.5, 0.02222222222222222], [0.3333333333333333, 0.5, 0.035555555555555556], [0.5, 0.5, 0.04], [0.6666666666666666, 0.5, 0.035555555555555556], [0.8333333333333334, 0.5, 0.02222222222222222], [1.0, 0.5, 0.0]], [[0.0, 0.6666666666666666, 0.0], [0.16666666666666666, 0.6666666666666666, 0.019753086419753086], [0.3333333333333333, 0.6666666666666666, 0.03160493827160494], [0.5, 0.6666666666666666, 0.035555555555555556], [0.6666666666666666, 0.6666666666666666, 0.03160493827160494], [0.8333333333333334, 0.6666666666666666, 0.019753086419753086], [1.0, 0.6666666666666666, 0.0]], [[0.0, 0.8333333333333334, 0.0], [0.16666666666666666, 0.8333333333333334, 0.012345679012345675], [0.3333333333333333, 0.8333333333333334, 0.019753086419753083], [0.5, 0.8333333333333334, 0.02222222222222222], [0.6666666666666666, 0.8333333333333334, 0.019753086419753083], [0.8333333333333334, 0.8333333333333334, 0.012345679012345675], [1.0, 0.8333333333333334, 0.0]], [[0.0, 1.0, 0.0], [0.16666666666666666, 1.0, 0.0], [0.3333333333333333, 1.0, 0.0], [0.5, 1.0, 0.0], [0.6666666666666666, 1.0, 0.0], [0.8333333333333334, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2", "r3", "r4", "r5", "r6"], "tag": "demo"}}], "args": {"mesh": "$g5", "levels": 2, "iterations": 20}}
+```
+
+### `cage.fit_surface`
+
+Approximating least-squares fit of the subdivision limit surface to a design shape (with a cage-fairness term), over chosen face tags. Preferred over cage.fit_limit when rows are close together: it does not ripple.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `shape` | any | required |  | callable (u,v)->xyz (recipe context) |
+| `levels` | integer | 3 | [1, 4] |  |
+| `smooth` | number | 0.02 | [0, 10] |  |
+| `fit_tags` | list | [] |  | face tags to fit (empty = all) |
+
+Returns: mesh: fitted cage; meta.fit has max / rms deviation (measured)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_UV` (cage has no uv)
+
+```json
+{"op": "cage.fit_surface", "setup": [{"id": "g5", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.16666666666666666, 0.0, 0.0], [0.3333333333333333, 0.0, 0.0], [0.5, 0.0, 0.0], [0.6666666666666666, 0.0, 0.0], [0.8333333333333334, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.16666666666666666, 0.0], [0.16666666666666666, 0.16666666666666666, 0.012345679012345675], [0.3333333333333333, 0.16666666666666666, 0.019753086419753083], [0.5, 0.16666666666666666, 0.02222222222222222], [0.6666666666666666, 0.16666666666666666, 0.019753086419753083], [0.8333333333333334, 0.16666666666666666, 0.012345679012345675], [1.0, 0.16666666666666666, 0.0]], [[0.0, 0.3333333333333333, 0.0], [0.16666666666666666, 0.3333333333333333, 0.019753086419753083], [0.3333333333333333, 0.3333333333333333, 0.03160493827160494], [0.5, 0.3333333333333333, 0.035555555555555556], [0.6666666666666666, 0.3333333333333333, 0.03160493827160494], [0.8333333333333334, 0.3333333333333333, 0.019753086419753083], [1.0, 0.3333333333333333, 0.0]], [[0.0, 0.5, 0.0], [0.16666666666666666, 0.5, 0.02222222222222222], [0.3333333333333333, 0.5, 0.035555555555555556], [0.5, 0.5, 0.04], [0.6666666666666666, 0.5, 0.035555555555555556], [0.8333333333333334, 0.5, 0.02222222222222222], [1.0, 0.5, 0.0]], [[0.0, 0.6666666666666666, 0.0], [0.16666666666666666, 0.6666666666666666, 0.019753086419753086], [0.3333333333333333, 0.6666666666666666, 0.03160493827160494], [0.5, 0.6666666666666666, 0.035555555555555556], [0.6666666666666666, 0.6666666666666666, 0.03160493827160494], [0.8333333333333334, 0.6666666666666666, 0.019753086419753086], [1.0, 0.6666666666666666, 0.0]], [[0.0, 0.8333333333333334, 0.0], [0.16666666666666666, 0.8333333333333334, 0.012345679012345675], [0.3333333333333333, 0.8333333333333334, 0.019753086419753083], [0.5, 0.8333333333333334, 0.02222222222222222], [0.6666666666666666, 0.8333333333333334, 0.019753086419753083], [0.8333333333333334, 0.8333333333333334, 0.012345679012345675], [1.0, 0.8333333333333334, 0.0]], [[0.0, 1.0, 0.0], [0.16666666666666666, 1.0, 0.0], [0.3333333333333333, 1.0, 0.0], [0.5, 1.0, 0.0], [0.6666666666666666, 1.0, 0.0], [0.8333333333333334, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2", "r3", "r4", "r5", "r6"], "tag": "demo"}}], "context": ["dome"], "args": {"mesh": "$g5", "shape": "$dome", "levels": 2, "smooth": 0.02}}
+```
+
+### `cage.from_rows`
+
+Quad cage from rows of control points (each row a polyline with the same count).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `rows` | list | required |  | list of rows; row = list of [x,y,z]; all rows the same length |
+| `row_names` | list | null |  | optional names; landmarks '<row>@<column>' are created |
+| `closed_u` | boolean | false |  | rows are closed loops (cylinder topology) |
+| `tag` | string | "panel" |  | face tag |
+
+Returns: mesh: cage with uv = (column / (n-1), row / (m-1))
+
+Validation: all rows have equal point counts; no zero-area cage faces
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SHAPE` (rows have different counts or < 2 points); `E_DEGENERATE` (a cage face has zero area)
+
+```json
+{"op": "cage.from_rows", "setup": [], "args": {"rows": [[[0, 0, 0], [1, 0, 0]], [[0, 0, 1], [1, 0, 1]]]}}
+```
+
+### `cage.from_sections`
+
+Feature-aligned cage from cross-section curves: each section is resampled at named arc-length stations, so every feature (shoulder, belt...) becomes one cage row.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `sections` | list | required |  | ordered cross-section polylines (each list of [x,y,z]); the cage columns |
+| `stations` | object | required |  | {feature_name: fraction or [fraction per section]}; fractions of section arc length, 0..1 |
+| `tag` | string | "panel" |  |  |
+
+Returns: mesh: cage; rows = stations sorted by mean fraction; landmarks '<feature>@<section>'
+
+Validation: station fractions strictly increase along every section
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_ORDER` (stations cross on some section)
+
+```json
+{"op": "cage.from_sections", "setup": [], "args": {"sections": [[[0, 0, 0], [0, 0, 1]], [[1, 0, 0], [1, 0, 1]]], "stations": {"bottom": 0, "mid": 0.5, "top": 1}}}
+```
+
+### `cage.insert_loop`
+
+Insert an edge loop across the edge ring through edge a-b, at fraction t from a's side.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `a` | any | required |  | vertex index or landmark name |
+| `b` | any | required |  | vertex index or landmark name (a-b must be an edge) |
+| `t` | number | 0.5 | [0.01, 0.99] | split fraction from the a side |
+| `name` | string | "" |  | landmark prefix for the new loop vertices |
+
+Returns: mesh: new mesh; new vertices appended; creases on split edges are inherited
+
+Validation: every ring face is a quad; face count grows by the ring length
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_EDGE` (a-b is not an edge); `E_LANDMARK` (a landmark name is unknown)
+
+```json
+{"op": "cage.insert_loop", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}], "args": {"mesh": "$g", "a": "r0@0", "b": "r1@0", "t": 0.5, "name": "loop"}}
+```
+
+### `cage.move`
+
+Boundary-constrained local edit: move vertices (names/indices) by a delta; neighbours within a radius follow with a C2 falloff; locked vertices never move.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `vertices` | list | required |  |  |
+| `delta` | vec3 | required |  | metres |
+| `radius` | number | 0.0 | [0, ] | falloff radius in metres (0 = only the listed vertices) |
+| `lock_boundary` | boolean | true |  |  |
+| `lock` | list | [] |  | extra locked vertices |
+
+Returns: mesh: edited copy; meta.last_edit reports moved-vertex count
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_LOCKED` (every listed vertex is locked)
+
+```json
+{"op": "cage.move", "setup": [{"id": "g5", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.16666666666666666, 0.0, 0.0], [0.3333333333333333, 0.0, 0.0], [0.5, 0.0, 0.0], [0.6666666666666666, 0.0, 0.0], [0.8333333333333334, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.16666666666666666, 0.0], [0.16666666666666666, 0.16666666666666666, 0.012345679012345675], [0.3333333333333333, 0.16666666666666666, 0.019753086419753083], [0.5, 0.16666666666666666, 0.02222222222222222], [0.6666666666666666, 0.16666666666666666, 0.019753086419753083], [0.8333333333333334, 0.16666666666666666, 0.012345679012345675], [1.0, 0.16666666666666666, 0.0]], [[0.0, 0.3333333333333333, 0.0], [0.16666666666666666, 0.3333333333333333, 0.019753086419753083], [0.3333333333333333, 0.3333333333333333, 0.03160493827160494], [0.5, 0.3333333333333333, 0.035555555555555556], [0.6666666666666666, 0.3333333333333333, 0.03160493827160494], [0.8333333333333334, 0.3333333333333333, 0.019753086419753083], [1.0, 0.3333333333333333, 0.0]], [[0.0, 0.5, 0.0], [0.16666666666666666, 0.5, 0.02222222222222222], [0.3333333333333333, 0.5, 0.035555555555555556], [0.5, 0.5, 0.04], [0.6666666666666666, 0.5, 0.035555555555555556], [0.8333333333333334, 0.5, 0.02222222222222222], [1.0, 0.5, 0.0]], [[0.0, 0.6666666666666666, 0.0], [0.16666666666666666, 0.6666666666666666, 0.019753086419753086], [0.3333333333333333, 0.6666666666666666, 0.03160493827160494], [0.5, 0.6666666666666666, 0.035555555555555556], [0.6666666666666666, 0.6666666666666666, 0.03160493827160494], [0.8333333333333334, 0.6666666666666666, 0.019753086419753086], [1.0, 0.6666666666666666, 0.0]], [[0.0, 0.8333333333333334, 0.0], [0.16666666666666666, 0.8333333333333334, 0.012345679012345675], [0.3333333333333333, 0.8333333333333334, 0.019753086419753083], [0.5, 0.8333333333333334, 0.02222222222222222], [0.6666666666666666, 0.8333333333333334, 0.019753086419753083], [0.8333333333333334, 0.8333333333333334, 0.012345679012345675], [1.0, 0.8333333333333334, 0.0]], [[0.0, 1.0, 0.0], [0.16666666666666666, 1.0, 0.0], [0.3333333333333333, 1.0, 0.0], [0.5, 1.0, 0.0], [0.6666666666666666, 1.0, 0.0], [0.8333333333333334, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2", "r3", "r4", "r5", "r6"], "tag": "demo"}}], "args": {"mesh": "$g5", "vertices": ["r3@3"], "delta": [0, 0, 0.01], "radius": 0.3}}
+```
+
+### `cage.offset_rows`
+
+Offset named cage rows along a direction (e.g. an arch-lip flare or a haunch crown pushed outward) with optional per-column scaling.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `rows` | list | required |  |  |
+| `delta` | vec3 | required |  |  |
+| `profile` | list | null |  | per-column factors (len = columns); default all 1 |
+
+Returns: mesh: copy
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_LANDMARK` (row unknown)
+
+```json
+{"op": "cage.offset_rows", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}], "args": {"mesh": "$g", "rows": ["r1"], "delta": [0, 0, 0.01], "profile": [0, 0.5, 1]}}
+```
+
+### `cage.open`
+
+Controlled opening: cut the cage faces inside a uv outline, route the new edge loop exactly onto the outline, add a support ring and optionally a recess (walls with draft + floor) - all quads.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `shape` | any | required |  | callable or mesh-evaluator name used to place uv -> xyz; use 'cage' to re-place by the cage's own bilinear map |
+| `outline_uv` | polyline2 | required |  | closed outline in the cage uv domain |
+| `depth` | number | 0.0 | [0, 0.5] | recess depth in metres along the inward normal (0 = through hole) |
+| `draft_deg` | number | 6.0 | [0, 45] | wall draft (opening narrows with depth) |
+| `lip` | number | 0.006 | [0, 0.05] | support ring width in metres (tight edge at the aperture) |
+| `floor` | boolean | true |  |  |
+| `name` | string | "open" |  |  |
+| `crease_rim` | number | 0.0 | [0, 10] | crease on the aperture rim loop and the floor loop (crisp outline after subdivision) |
+
+Returns: mesh: mesh with landmarks '<name>_rim@i', '<name>_wall@i', '<name>_floor@i'; meta.opening reports measured depth
+
+Validation: new boundary loop lies on the outline (uv max error reported); recess depth measured from rim to floor
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_EMPTY` (outline contains no faces); `E_TOPOLOGY` (outline touches the panel border or splits the region); `E_UV` (mesh has no uv)
+
+```json
+{"op": "cage.open", "setup": [{"id": "g5", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.16666666666666666, 0.0, 0.0], [0.3333333333333333, 0.0, 0.0], [0.5, 0.0, 0.0], [0.6666666666666666, 0.0, 0.0], [0.8333333333333334, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.16666666666666666, 0.0], [0.16666666666666666, 0.16666666666666666, 0.012345679012345675], [0.3333333333333333, 0.16666666666666666, 0.019753086419753083], [0.5, 0.16666666666666666, 0.02222222222222222], [0.6666666666666666, 0.16666666666666666, 0.019753086419753083], [0.8333333333333334, 0.16666666666666666, 0.012345679012345675], [1.0, 0.16666666666666666, 0.0]], [[0.0, 0.3333333333333333, 0.0], [0.16666666666666666, 0.3333333333333333, 0.019753086419753083], [0.3333333333333333, 0.3333333333333333, 0.03160493827160494], [0.5, 0.3333333333333333, 0.035555555555555556], [0.6666666666666666, 0.3333333333333333, 0.03160493827160494], [0.8333333333333334, 0.3333333333333333, 0.019753086419753083], [1.0, 0.3333333333333333, 0.0]], [[0.0, 0.5, 0.0], [0.16666666666666666, 0.5, 0.02222222222222222], [0.3333333333333333, 0.5, 0.035555555555555556], [0.5, 0.5, 0.04], [0.6666666666666666, 0.5, 0.035555555555555556], [0.8333333333333334, 0.5, 0.02222222222222222], [1.0, 0.5, 0.0]], [[0.0, 0.6666666666666666, 0.0], [0.16666666666666666, 0.6666666666666666, 0.019753086419753086], [0.3333333333333333, 0.6666666666666666, 0.03160493827160494], [0.5, 0.6666666666666666, 0.035555555555555556], [0.6666666666666666, 0.6666666666666666, 0.03160493827160494], [0.8333333333333334, 0.6666666666666666, 0.019753086419753086], [1.0, 0.6666666666666666, 0.0]], [[0.0, 0.8333333333333334, 0.0], [0.16666666666666666, 0.8333333333333334, 0.012345679012345675], [0.3333333333333333, 0.8333333333333334, 0.019753086419753083], [0.5, 0.8333333333333334, 0.02222222222222222], [0.6666666666666666, 0.8333333333333334, 0.019753086419753083], [0.8333333333333334, 0.8333333333333334, 0.012345679012345675], [1.0, 0.8333333333333334, 0.0]], [[0.0, 1.0, 0.0], [0.16666666666666666, 1.0, 0.0], [0.3333333333333333, 1.0, 0.0], [0.5, 1.0, 0.0], [0.6666666666666666, 1.0, 0.0], [0.8333333333333334, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2", "r3", "r4", "r5", "r6"], "tag": "demo"}}], "args": {"mesh": "$g5", "shape": "cage", "outline_uv": [[0.35, 0.35], [0.65, 0.35], [0.65, 0.65], [0.35, 0.65]], "depth": 0.02, "draft_deg": 6, "lip": 0.01, "name": "pocket", "crease_rim": 2.0}}
+```
+
+### `cage.orient`
+
+Make face winding consistent and pointing towards an outward direction (openings recess against the normal).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `outward` | vec3 | required |  |  |
+
+Returns: mesh: copy, possibly flipped
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "cage.orient", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}], "args": {"mesh": "$g", "outward": [0, 0, -1]}}
+```
+
+### `cage.radial_band`
+
+Opening-aligned cage: rows run concentric to an opening curve (arch, cut-out) and blend out to the panel border; columns radiate. Edge loops follow the opening by construction.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `inner_uv` | polyline2 | required |  | opening curve in the design (u,v) domain, ordered; row 0 |
+| `outer_uv` | polyline2 | required |  | panel border path in (u,v) from the column-0 end to the last column end; last row |
+| `columns` | integer | 13 | [3, 200] |  |
+| `row_fracs` | list | required |  | blend fractions 0..1 for each row (0 = opening, 1 = border), increasing |
+| `shape` | any | required |  | callable (u,v)->xyz design shape (from recipe context), evaluated at every cage vertex |
+| `breaks` | list | [] |  | [[inner_fraction, outer_fraction], ...] column alignment (e.g. border corners) |
+| `row_names` | list | null |  |  |
+| `tag` | string | "panel" |  |  |
+
+Returns: mesh: cage; uv set; landmarks '<row>@<column>'
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_ORDER` (row_fracs not increasing in [0,1]); `E_DEGENERATE` (inner and outer touch)
+
+```json
+{"op": "cage.radial_band", "setup": [], "context": ["dome"], "args": {"inner_uv": [[0.3, 0.0], [0.35, 0.15], [0.5, 0.22], [0.65, 0.15], [0.7, 0.0]], "outer_uv": [[0, 0], [0, 1], [1, 1], [1, 0]], "columns": 9, "row_fracs": [0, 0.4, 1.0], "shape": "$dome", "row_names": ["arch", "mid", "border"]}}
+```
+
+### `cage.row_path`
+
+Vertex path of a named cage row (landmarks '<row>@0..n').
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `row` | string | required |  |  |
+
+Returns: list: vertex indices in column order
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_LANDMARK` (no landmarks for that row)
+
+```json
+{"op": "cage.row_path", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}], "args": {"mesh": "$g", "row": "r1"}}
+```
+
+### `cage.set_positions`
+
+Place named landmarks at absolute positions (reference alignment); other vertices unchanged.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `positions` | object | required |  | {landmark or index: [x,y,z]} |
+
+Returns: mesh: copy
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_LANDMARK` (unknown landmark)
+
+```json
+{"op": "cage.set_positions", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}], "args": {"mesh": "$g", "positions": {"r1@1": [0.5, 0.5, 0.1]}}}
+```
+
+### `cage.set_uv`
+
+Attach construction-domain (u, v) coordinates to a cage (one pair per vertex) so outline-based ops (openings, notches) can address it.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `uv` | polyline2 | required |  | (n, 2) values, n = vertex count |
+
+Returns: mesh: copy with uv
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SHAPE` (count differs from the vertex count)
+
+```json
+{"op": "cage.set_uv", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}], "args": {"mesh": "$g", "uv": [[0.0, 0.0], [0.5, 0.0], [1.0, 0.0], [0.0, 0.5], [0.5, 0.5], [1.0, 0.5], [0.0, 1.0], [0.5, 1.0], [1.0, 1.0]]}}
+```
+
+### `cage.shrinkwrap`
+
+Project vertices onto a target mesh (closest point): conform a cage or a candidate to a reference / precision surface.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `target` | mesh | required |  |  |
+| `vertices` | list | null |  | subset (names/indices); default all |
+| `offset` | number | 0.0 |  | keep this distance along the target normal |
+
+Returns: mesh: copy; meta.shrinkwrap reports max displacement
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_EMPTY` (target has no faces)
+
+```json
+{"op": "cage.shrinkwrap", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}, {"id": "s", "op": "subd.evaluate", "args": {"mesh": "$g", "levels": 2}}], "args": {"mesh": "$g", "target": "$s", "offset": 0.0}}
+```
+
+### `cage.solidify`
+
+Give a panel thickness: offset along vertex normals and close the rim (closed shell for game export or wall parts).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `thickness` | number | required | [0.0001, 0.2] | metres, applied inward (against normals) |
+| `crease_rim` | number | 0 | [0, 10] | crease on the rim edges (0 = rounded rim after subdivision) |
+
+Returns: mesh: closed shell (outer, inner reversed, rim quads)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_TOPOLOGY` (input has no boundary)
+
+```json
+{"op": "cage.solidify", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}], "args": {"mesh": "$g", "thickness": 0.01, "crease_rim": 2.0}}
+```
+
+### `cage.split_panels`
+
+Split a cage along a row path into two panels with a shut-line gap; each side gets a support loop so the subdivided edge stays tight.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `row` | string | required |  |  |
+| `gap` | number | 0.004 | [0.0, 0.02] |  |
+| `support` | number | 0.12 | [0.0, 0.45] | support loop offset fraction (0 = none) |
+
+Returns: mesh: one mesh, two face-connected components tagged '<tag>_a' / '<tag>_b'
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_LANDMARK` (row unknown)
+
+```json
+{"op": "cage.split_panels", "setup": [{"id": "g5", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.16666666666666666, 0.0, 0.0], [0.3333333333333333, 0.0, 0.0], [0.5, 0.0, 0.0], [0.6666666666666666, 0.0, 0.0], [0.8333333333333334, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.16666666666666666, 0.0], [0.16666666666666666, 0.16666666666666666, 0.012345679012345675], [0.3333333333333333, 0.16666666666666666, 0.019753086419753083], [0.5, 0.16666666666666666, 0.02222222222222222], [0.6666666666666666, 0.16666666666666666, 0.019753086419753083], [0.8333333333333334, 0.16666666666666666, 0.012345679012345675], [1.0, 0.16666666666666666, 0.0]], [[0.0, 0.3333333333333333, 0.0], [0.16666666666666666, 0.3333333333333333, 0.019753086419753083], [0.3333333333333333, 0.3333333333333333, 0.03160493827160494], [0.5, 0.3333333333333333, 0.035555555555555556], [0.6666666666666666, 0.3333333333333333, 0.03160493827160494], [0.8333333333333334, 0.3333333333333333, 0.019753086419753083], [1.0, 0.3333333333333333, 0.0]], [[0.0, 0.5, 0.0], [0.16666666666666666, 0.5, 0.02222222222222222], [0.3333333333333333, 0.5, 0.035555555555555556], [0.5, 0.5, 0.04], [0.6666666666666666, 0.5, 0.035555555555555556], [0.8333333333333334, 0.5, 0.02222222222222222], [1.0, 0.5, 0.0]], [[0.0, 0.6666666666666666, 0.0], [0.16666666666666666, 0.6666666666666666, 0.019753086419753086], [0.3333333333333333, 0.6666666666666666, 0.03160493827160494], [0.5, 0.6666666666666666, 0.035555555555555556], [0.6666666666666666, 0.6666666666666666, 0.03160493827160494], [0.8333333333333334, 0.6666666666666666, 0.019753086419753086], [1.0, 0.6666666666666666, 0.0]], [[0.0, 0.8333333333333334, 0.0], [0.16666666666666666, 0.8333333333333334, 0.012345679012345675], [0.3333333333333333, 0.8333333333333334, 0.019753086419753083], [0.5, 0.8333333333333334, 0.02222222222222222], [0.6666666666666666, 0.8333333333333334, 0.019753086419753083], [0.8333333333333334, 0.8333333333333334, 0.012345679012345675], [1.0, 0.8333333333333334, 0.0]], [[0.0, 1.0, 0.0], [0.16666666666666666, 1.0, 0.0], [0.3333333333333333, 1.0, 0.0], [0.5, 1.0, 0.0], [0.6666666666666666, 1.0, 0.0], [0.8333333333333334, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2", "r3", "r4", "r5", "r6"], "tag": "demo"}}], "args": {"mesh": "$g5", "row": "r3", "gap": 0.004, "support": 0.15}}
+```
+
+### `cage.support_loops`
+
+Insert support loops on one or both sides of a row path at a fractional offset, tightening the subdivided surface along that line (a controlled radius, not a sharp crease).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `row` | string | required |  | row name whose path gets support |
+| `offset` | number | 0.15 | [0.02, 0.45] | fraction of the neighbouring row spacing |
+| `sides` | enum | "both" | ['both', 'above', 'below'] |  |
+
+Returns: mesh: mesh with 1-2 new loops; landmarks '<row>_sup_above/below@i'
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_EDGE` (the row has no neighbour on the requested side)
+
+```json
+{"op": "cage.support_loops", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}], "args": {"mesh": "$g", "row": "r1", "offset": 0.15}}
+```
+
+### `subd.evaluate`
+
+Evaluate a cage: Catmull-Clark with creases to the given level, limit surface on by default (matches Blender Subdivision Surface, Keep Corners).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `levels` | integer | 3 | [0, 6] |  |
+| `limit` | boolean | true |  |  |
+
+Returns: mesh: evaluated quad mesh; cage vertices keep their indices
+
+Validation: face count = cage faces x 4^levels (for an all-quad cage)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_BUDGET` (result would exceed 2,000,000 faces)
+
+```json
+{"op": "subd.evaluate", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}], "args": {"mesh": "$g", "levels": 2}}
+```
+
+## Lane C
+
+### `curve.arc`
+
+Circular arc in a plane (wheel arches, openings): centre, radius, start/end angle in degrees measured in the plane basis (u, v).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `center` | vec3 | required |  |  |
+| `radius` | number | required | [0.0001, ] |  |
+| `start_deg` | number | required |  |  |
+| `end_deg` | number | required |  |  |
+| `u_axis` | vec3 | [1, 0, 0] |  |  |
+| `v_axis` | vec3 | [0, 0, 1] |  |  |
+| `samples` | integer | 64 | [2, 2000] |  |
+
+Returns: polyline3: (samples, 3)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "curve.arc", "setup": [], "args": {"center": [0, 0, 0], "radius": 0.5, "start_deg": 0, "end_deg": 90, "samples": 16}}
+```
+
+### `curve.interpolate`
+
+Smooth feature curve through points (cubic B-spline, centripetal), sampled as a dense polyline.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `points` | polyline3 | required |  |  |
+| `samples` | integer | 64 | [2, 2000] |  |
+| `degree` | integer | 3 | [1, 5] |  |
+
+Returns: polyline3: (samples, 3) array passing exactly through the points
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "curve.interpolate", "setup": [], "args": {"points": [[0, 0, 0], [0.5, 0.2, 0], [1, 0, 0]], "samples": 20}}
+```
+
+### `nurbs.align_g1`
+
+Make patch B tangent-plane (G1) continuous with patch A across a shared boundary by aligning B's first interior control row with A's last (collinear legs).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `a` | surface | required |  |  |
+| `b` | surface | required |  |  |
+| `a_edge` | enum | required | ['u0', 'u1', 'v0', 'v1'] |  |
+| `b_edge` | enum | required | ['u0', 'u1', 'v0', 'v1'] |  |
+| `ratio` | number | 1.0 | [0.1, 10] | B leg length / A leg length (1 = C1 for equal knot spacing) |
+
+Returns: surface: modified copy of B; boundary rows snapped to A's
+
+Validation: boundary control rows must have equal counts; max control-leg angle after alignment reported (0 by construction)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_COMPAT` (edges have different control counts)
+
+```json
+{"op": "nurbs.align_g1", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}, {"id": "p2", "op": "nurbs.from_sections", "args": {"sections": [[[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]], [[1.5, 0.0, 0.02], [1.5, 0.5, 0.08], [1.5, 1.0, 0.02]], [[2.0, 0.0, 0.0], [2.0, 0.5, 0.05], [2.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo2"}}], "args": {"a": "$p", "b": "$p2", "a_edge": "v1", "b_edge": "v0", "ratio": 1.0}}
+```
+
+### `nurbs.blend`
+
+G1 blend patch between two boundary curves with their cross tangents (fillet / transition): cubic Hermite across, exact tangency to both sides.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `curve_a` | polyline3 | required |  |  |
+| `tangent_a` | polyline3 | required |  | unit cross tangents at curve_a samples, pointing into the blend |
+| `curve_b` | polyline3 | required |  |  |
+| `tangent_b` | polyline3 | required |  | unit cross tangents at curve_b samples, pointing into the blend |
+| `tension` | number | 0.5 | [0.1, 2.0] | leg length as a fraction of the gap |
+| `samples` | integer | 12 | [4, 64] |  |
+| `name` | string | "blend" |  |  |
+
+Returns: surface: degree (3, 3) patch: v=0 on curve_a, v=1 on curve_b
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SHAPE` (curves/tangents have different counts)
+
+```json
+{"op": "nurbs.blend", "setup": [], "args": {"curve_a": [[0.0, 0.0, 0.0], [0.5, 0.0, 0.02], [1.0, 0.0, 0.0]], "tangent_a": [[0, 1, 0], [0, 1, 0], [0, 1, 0]], "curve_b": [[0.0, 1.0, 0.1], [0.5, 1.0, 0.12000000000000001], [1.0, 1.0, 0.1]], "tangent_b": [[0, 1, 0], [0, 1, 0], [0, 1, 0]], "samples": 8}}
+```
+
+### `nurbs.coons`
+
+Bilinearly blended Coons patch from four boundary curves (boundary interpolation), as a B-spline control net.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `bottom` | polyline3 | required |  |  |
+| `top` | polyline3 | required |  |  |
+| `left` | polyline3 | required |  |  |
+| `right` | polyline3 | required |  |  |
+| `samples` | integer | 12 | [4, 64] |  |
+| `degree` | integer | 3 | [1, 3] |  |
+| `name` | string | "coons" |  |  |
+
+Returns: surface: BSplineSurface interpolating the four boundaries
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NETWORK` (boundary corners do not meet (> 2 mm))
+
+```json
+{"op": "nurbs.coons", "setup": [], "args": {"bottom": [[0.0, 0.0, 0.0], [0.5, 0.0, 0.02], [1.0, 0.0, 0.0]], "top": [[0.0, 1.0, 0.0], [0.5, 1.0, 0.02], [1.0, 1.0, 0.0]], "left": [[0, 0, 0], [0, 0.5, 0.03], [0, 1, 0]], "right": [[1, 0, 0], [1, 0.5, 0.03], [1, 1, 0]], "samples": 8}}
+```
+
+### `nurbs.from_sections`
+
+Precision surface interpolating ordered section curves exactly (compatible B-spline skinning).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `sections` | list | required |  | section polylines, ordered across the surface |
+| `samples` | integer | 12 | [4, 64] | control points along each section |
+| `degree` | integer | 3 | [1, 5] |  |
+| `name` | string | "patch" |  |  |
+| `v_params` | any | null |  | explicit parameters for the sections (share them between adjacent patches so common boundaries match exactly) |
+| `u_params` | any | null |  | explicit parameters along the sections |
+
+Returns: surface: BSplineSurface; u along sections, v across them
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_DEGREE` (too few sections for the degree)
+
+```json
+{"op": "nurbs.from_sections", "setup": [], "args": {"sections": [[[0, 0, 0], [1, 0, 0]], [[0, 0, 1], [1, 0, 1]]], "degree": 1}}
+```
+
+### `nurbs.gordon`
+
+Gordon surface through a curve network (u-curves and v-curves meeting at a grid of intersections): exact network interpolation.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `u_curves` | list | required |  | curves running in u, ordered in v |
+| `v_curves` | list | required |  | curves running in v, ordered in u |
+| `samples` | integer | 14 | [4, 64] |  |
+| `degree` | integer | 3 | [1, 3] |  |
+| `name` | string | "gordon" |  |  |
+
+Returns: surface: BSplineSurface (control net from skin(u) + skin(v) - tensor)
+
+Validation: network intersection mismatch reported; > 2 mm raises E_NETWORK
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NETWORK` (u- and v-curves do not meet)
+
+```json
+{"op": "nurbs.gordon", "setup": [], "args": {"u_curves": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.02], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.02], [0.5, 0.5, 0.04], [1.0, 0.5, 0.02]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.02], [1.0, 1.0, 0.0]]], "v_curves": [[[0, 0, 0], [0, 0.5, 0.02], [0, 1, 0]], [[0.5, 0, 0.02], [0.5, 0.5, 0.04], [0.5, 1, 0.02]], [[1, 0, 0], [1, 0.5, 0.02], [1, 1, 0]]], "samples": 8}}
+```
+
+### `nurbs.insert_knot`
+
+Insert a knot (Boehm) in u or v; multiplicity = degree makes a deliberate C0 crease line that can then be shaped by moving its control row.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `surface` | surface | required |  |  |
+| `direction` | enum | required | ['u', 'v'] |  |
+| `t` | number | required | [0.001, 0.999] |  |
+| `multiplicity` | integer | 1 | [1, 3] |  |
+
+Returns: surface: refined copy (shape unchanged until control points move)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_KNOT` (multiplicity exceeds the degree)
+
+```json
+{"op": "nurbs.insert_knot", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p", "direction": "u", "t": 0.37}}
+```
+
+### `nurbs.move_controls`
+
+Direct control-net edit: move control points near a centre by a delta with a C2 falloff (optionally ramped along an axis) - a local, bounded edit of a precision patch.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `surface` | surface | required |  |  |
+| `center` | vec3 | required |  |  |
+| `radius` | number | required | [0.0001, 10] |  |
+| `delta` | vec3 | required |  |  |
+| `ramp_axis` | integer | -1 | [-1, 2] | scale delta linearly along this world axis (-1 = off) |
+| `ramp_range` | list | [0.0, 1.0] |  | [lo, hi] axis coordinates mapped to 0..1 |
+| `falloff_axis` | integer | -1 | [-1, 2] | measure the falloff distance along this axis only (-1 = full 3D) |
+
+Returns: surface: edited copy; .edit_report has moved-point count
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "nurbs.move_controls", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p", "center": [0.5, 0.5, 0.08], "radius": 0.4, "delta": [0, 0, 0.01]}}
+```
+
+### `nurbs.tessellate`
+
+Curvature-aware quad tessellation of a patch (optionally with a trim outline in uv routed exactly as an edge loop).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `surface` | surface | required |  |  |
+| `max_edge` | number | 0.02 | [0.001, 1.0] |  |
+| `max_angle_deg` | number | 4.0 | [0.5, 30] |  |
+| `trim_uv` | any | null |  | closed uv polyline; faces inside are removed and the hole loop lies exactly on it |
+| `tag` | string | "" |  |  |
+| `u_samples` | any | null |  | explicit u parameters (overrides adaptive sampling; share between patches for conforming seams) |
+| `v_samples` | any | null |  | explicit v parameters |
+
+Returns: mesh: quad mesh with uv = surface parameters; meta.tessellation has counts
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_EMPTY` (trim removes nothing)
+
+```json
+{"op": "nurbs.tessellate", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p", "max_edge": 0.05, "max_angle_deg": 5.0, "tag": "demo"}}
+```
+
+### `nurbs.trimmed_recess`
+
+Trimmed precision surface with a recessed opening: the trim loop lies exactly on the outline (edge loop routed onto it), an entry roll leaves the surface tangentially (G1 by construction from the exact surface derivatives), walls are drafted, the floor is the trimmed-out region offset to depth. All quads.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `surface` | surface | required |  |  |
+| `outline_uv` | polyline2 | required |  |  |
+| `depth` | number | required | [0.002, 0.5] |  |
+| `draft_deg` | number | 8.0 | [0, 40] |  |
+| `entry_radius` | number | 0.006 | [0.0005, 0.05] |  |
+| `roll_rows` | integer | 3 | [1, 8] |  |
+| `max_edge` | number | 0.02 | [0.002, 0.2] |  |
+| `max_angle_deg` | number | 4.0 | [0.5, 30] |  |
+| `tag` | string | "" |  |  |
+| `u_samples` | any | null |  |  |
+| `v_samples` | any | null |  |  |
+| `trim_max_edge` | number | null | [0.0005, 0.2] | local density: edge length (m) inside the outline's box (+ margin) for directions whose samples are not given; use densify_params for shared samples |
+| `trim` | enum | "band" | ['band', 'route'] | band: grid untouched, exact rim loop joined by a quad strip (default); route: slide grid vertices onto the outline (older method) |
+
+Returns: mesh: single mesh: surface + roll + walls + floor; meta.recess has measured depth and trim error
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_EMPTY` (outline covers no tessellation cell); `E_TOPOLOGY` (outline touches the surface border); `E_GEOMETRY` (an outline corner radius (estimated on the dense outline) is below 0.4 x the wall offset (entry radius + draft x depth))
+
+```json
+{"op": "nurbs.trimmed_recess", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p", "outline_uv": [[0.64, 0.3], [0.65553, 0.30204], [0.67, 0.30804], [0.68243, 0.31757], [0.69196, 0.33], [0.69796, 0.34447], [0.7, 0.36], [0.7, 0.64], [0.69796, 0.65553], [0.69196, 0.67], [0.68243, 0.68243], [0.67, 0.69196], [0.65553, 0.69796], [0.64, 0.7], [0.36, 0.7], [0.34447, 0.69796], [0.33, 0.69196], [0.31757, 0.68243], [0.30804, 0.67], [0.30204, 0.65553], [0.3, 0.64], [0.3, 0.36], [0.30204, 0.34447], [0.30804, 0.33], [0.31757, 0.31757], [0.33, 0.30804], [0.34447, 0.30204], [0.36, 0.3]], "depth": 0.02, "draft_deg": 6, "entry_radius": 0.004, "max_edge": 0.03, "tag": "demo", "trim_max_edge": 0.02}}
+```
+
+### `nurbs.trimmed_return`
+
+Trim a precision surface by an outline that may cross its border (wheel arch, cut-out) and add a rolled return flange: the roll leaves the surface tangentially (exact derivatives) and turns into a return of given depth.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `surface` | surface | required |  |  |
+| `outline_uv` | polyline2 | required |  |  |
+| `roll_radius` | number | 0.005 | [0.001, 0.05] |  |
+| `return_depth` | number | 0.025 | [0.0, 0.2] |  |
+| `roll_rows` | integer | 3 | [1, 8] |  |
+| `max_edge` | number | 0.02 | [0.002, 0.2] |  |
+| `max_angle_deg` | number | 4.0 | [0.5, 30] |  |
+| `tag` | string | "" |  |  |
+
+Returns: mesh: trimmed surface + roll + return strip; meta.trim reports the trim error
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_EMPTY` (outline covers no tessellation cell)
+
+```json
+{"op": "nurbs.trimmed_return", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p", "outline_uv": [[0.3, -0.1], [0.3, 0.3], [0.5, 0.4], [0.7, 0.3], [0.7, -0.1]], "roll_radius": 0.004, "return_depth": 0.02, "max_edge": 0.03, "tag": "demo"}}
+```
+
+## Lane D
+
+### `candidate.gate`
+
+Validation gate for an external / AI candidate mesh: scale, finiteness, polygon quality, manifoldness, winding and triangle budget. Rejected candidates never enter an assembly.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `expected_size` | vec3 | required |  | expected bounding-box size in metres |
+| `size_tolerance` | number | 0.15 | [0.01, 1.0] |  |
+| `max_triangles` | integer | 200000 | [10, ] |  |
+
+Returns: object: {accepted, reasons[], report}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "candidate.gate", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}, {"id": "s", "op": "subd.evaluate", "args": {"mesh": "$g", "levels": 2}}], "args": {"mesh": "$s", "expected_size": [1.0, 1.0, 0.03], "size_tolerance": 0.5}}
+```
+
+### `candidate.reconstruct`
+
+Rebuild a candidate surface with intentional topology: shrink-wrap a Lane B cage onto it and fit the limit surface to the projected points.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `candidate` | mesh | required |  |  |
+| `cage` | mesh | required |  |  |
+| `levels` | integer | 3 | [1, 4] |  |
+| `iterations` | integer | 4 | [1, 10] |  |
+
+Returns: mesh: fitted cage; meta.reconstruct reports deviation of the limit surface from the candidate
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "candidate.reconstruct", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}, {"id": "s", "op": "subd.evaluate", "args": {"mesh": "$g", "levels": 2}}], "args": {"candidate": "$s", "cage": "$g", "levels": 2, "iterations": 1}}
+```
+
+### `sculpt.brush`
+
+Local sculpt stroke: draw (along normal), flatten (to the local plane), smooth (Laplacian) or pinch (towards the centre line), C2 falloff, tag-masked, boundary locked.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `kind` | enum | required | ['draw', 'flatten', 'smooth', 'pinch'] |  |
+| `center` | vec3 | required |  |  |
+| `radius` | number | required | [0.0001, 5.0] |  |
+| `strength` | number | 0.005 | [-0.2, 0.2] | metres for draw; fraction 0..1 (abs) for flatten/smooth/pinch |
+| `tags` | list | [] |  | only faces with these tags (empty = all) |
+| `iterations` | integer | 1 | [1, 50] |  |
+
+Returns: mesh: copy; meta.sculpt reports max displacement and affected vertices
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_EMPTY` (no vertex inside the brush)
+
+```json
+{"op": "sculpt.brush", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}, {"id": "s", "op": "subd.evaluate", "args": {"mesh": "$g", "levels": 2}}], "args": {"mesh": "$s", "kind": "draw", "center": [0.5, 0.5, 0.03], "radius": 0.3, "strength": 0.004}}
+```
+
+## Lane E
+
+### `assembly.build`
+
+Assemble meshes from any lane into named nodes with transforms, pivots, material slots, provenance and interface contracts; returns the assembly with a measured interface report.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `name` | string | required |  |  |
+| `nodes` | list | required |  | [{name, mesh, lane, translate?, rotate_deg? [x,y,z], scale?, pivot?, materials?, parent?, provenance?}] |
+| `interfaces` | list | [] |  | [{a, b, kind, region_min, region_max, max_depth_m, reason}] |
+
+Returns: object: Assembly (manifest via .manifest(); report in .report)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_DUPLICATE` (two nodes share a name); `E_PARENT` (parent listed after the child or missing)
+
+```json
+{"op": "assembly.build", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}, {"id": "s", "op": "subd.evaluate", "args": {"mesh": "$g", "levels": 2}}], "args": {"name": "demo", "nodes": [{"name": "a", "mesh": "$s"}, {"name": "b", "mesh": "$s", "translate": [0, 0, 0.2], "materials": ["paint"]}], "interfaces": []}}
+```
+
+### `mesh.join`
+
+Join meshes into one (optionally welding coincident vertices, e.g. patches sharing exact boundaries).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `meshes` | list | required |  |  |
+| `weld_tol` | number | 0.0 | [0, ] | 0 = no welding |
+
+Returns: mesh: joined mesh; face tags preserved
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "mesh.join", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}, {"id": "s", "op": "subd.evaluate", "args": {"mesh": "$g", "levels": 2}}], "args": {"meshes": ["$g", "$s"], "weld_tol": 0.0}}
+```
+
+## Lane V
+
+### `validate.mesh`
+
+Full validation report for a mesh: topology, polygon quality, dihedral (sharp edges off declared creases), curvature noise and self-intersections.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `threshold_deg` | number | 8.0 | [1, 45] |  |
+| `check_self_intersections` | boolean | true |  |  |
+
+Returns: object: report dict; 'passed' is true when there are no non-manifold edges, needles, degenerate faces, inconsistent windings or self-intersections
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "validate.mesh", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}, {"id": "s", "op": "subd.evaluate", "args": {"mesh": "$g", "levels": 2}}], "args": {"mesh": "$s", "threshold_deg": 8.0, "check_self_intersections": true}}
+```
+
+### `validate.sections`
+
+Slice a mesh with planes and count curvature sign changes (inflections) along each slice - the curvature-defect measure.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `normal` | vec3 | required |  |  |
+| `offsets` | list | required |  |  |
+| `step` | number | 0.01 | [0.001, 0.2] |  |
+| `k_min` | number | 0.15 | [0, ] | curvature (1/m) below which the sign is ignored |
+
+Returns: object: {sections: [{offset, length_m, inflections, k_range}]}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "validate.sections", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}, {"id": "s", "op": "subd.evaluate", "args": {"mesh": "$g", "levels": 2}}], "args": {"mesh": "$s", "normal": [1, 0, 0], "offsets": [0.25, 0.5], "step": 0.02}}
+```

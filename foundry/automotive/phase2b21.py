@@ -123,7 +123,8 @@ def evaluate_vehicle(spec: DesignSpec, label: str, intersections: bool = True) -
     isect = None
     if intersections:
         t = time.perf_counter()
-        isect = find_intersections(comps)
+        from .interfaces import load_contracts
+        isect = find_intersections(comps, contracts=load_contracts(spec))
         timings["intersections_s"] = round(time.perf_counter() - t, 2)
     defects = [dict(d, region=c["region"], panel=c["label"]) for c in continuity for d in c["defect_examples"]]
     res = {
@@ -202,10 +203,10 @@ def checks(v1: dict, v2: dict, spec2: DesignSpec, exports: dict | None) -> list[
                    and v["max_depth_m"] < need(k)}
         add("V2 opening depth (lamp housing / duct / bezel / exhaust floor >= 25 mm, plate recess >= 15 mm behind aperture)",
             len(shallow), "0 shallow", not shallow, json.dumps(shallow))
-    if v2.get("slivers"):
+    if v2.get("slivers") is not None:
         add("V2 export sliver pass (collapsed sub-0.5 mm edges / dropped zero-width folded faces)",
             [sum(x["collapsed_edges"] for x in v2["slivers"].values()), sum(x["dropped_folded_faces"] for x in v2["slivers"].values())],
-            "reported (not a pass criterion)", True, json.dumps(v2["slivers"]))
+            "reported (not a pass criterion)", True, json.dumps(v2["slivers"]) if v2["slivers"] else "no component needed the pass")
     return out
 
 

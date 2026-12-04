@@ -183,7 +183,9 @@ def test_v2_continuity_regression_guard(built2):
         total += r["defect_candidates"]
         if region == "main" and label == "glass_windshield":
             assert r["defect_candidates"] == 0, r["defect_examples"]  # the 2B.2 windshield / pillar kink is gone
-    assert total <= 5, total  # V1: 107
+        if label in ("fender_front", "front_bumper"):
+            assert r["defect_candidates"] == 0, (label, r["defect_examples"])  # 2B.2.2: fender/cowl edge fixed
+    assert total <= 2, total  # V1: 107; 2B.2.1: 5; 2B.2.2: 2 (rear-bumper corner at Kr, open)
 
 
 def test_v2_declared_character_line_is_a_crease(built2):
@@ -195,6 +197,9 @@ def test_v2_declared_character_line_is_a_crease(built2):
             counts[k] = counts.get(k, 0) + v
     assert counts.get("intended:side_character_line", 0) > 100
     assert counts.get("intended:hood_corner_line", 0) > 0 and counts.get("intended:deck_corner_line", 0) > 0
+    # 2B.2.2: the tip split must not soften the corner creases (curved tip seams took them from
+    # 20 / 20 sharp edges to 6 / 0 and were rejected; see docs/phase2b22_remediation.md)
+    assert counts["intended:hood_corner_line"] >= 20 and counts["intended:deck_corner_line"] >= 20, counts
 
 
 def test_v2_pillar_seams_are_g1(built2):
@@ -239,3 +244,54 @@ def test_v2_no_wheel_or_cabin_interpenetration(built2):
     r = find_intersections(keep)
     bad = [p for p in r["pairs"] if p["a"].startswith("tyre") or p["b"].startswith("tyre")]
     assert not bad, bad
+
+
+# ------------------------------------------------------------------ Phase 2B.2.2 item 7 guards
+def test_v2_finish_needs_no_sliver_pass(built2):
+    """Folds are fixed at the source: the export sliver pass stays on but finds nothing to drop."""
+    _, info = built2
+    sl = info.get("slivers") or {}
+    assert sum(x["dropped_folded_faces"] for x in sl.values()) == 0, sl
+    assert sum(x["collapsed_edges"] for x in sl.values()) == 0, sl
+
+
+def test_v2_panel_finish_turns_no_design_face_over(built2, spec2):
+    _, info = built2
+    gap, rad = spec2.data["panels"]["gap"], spec2.data["panels"]["edge_radius"]
+    flipped = {}
+    for region, label, pm in info["design_panels"]:
+        if label.startswith(("glass", "void:")):
+            continue
+        fin = finish_panel(pm, gap, rad, lambda t: 0.01, fold_guard=True)
+        F = np.asarray(pm.faces)
+        P0, P1 = pm.verts, fin.verts[:len(pm.verts)]
+        a, b, c, d = (P0[F[:, k]] for k in range(4))
+        nrm = np.cross(c - a, d - b)
+        bad = np.zeros(len(F), bool)
+        for i0, i1, i2 in ((0, 1, 2), (0, 2, 3), (0, 1, 3), (1, 2, 3)):
+            t0 = (np.cross(P0[F[:, i1]] - P0[F[:, i0]], P0[F[:, i2]] - P0[F[:, i0]]) * nrm).sum(1)
+            t1 = (np.cross(P1[F[:, i1]] - P1[F[:, i0]], P1[F[:, i2]] - P1[F[:, i0]]) * nrm).sum(1)
+            bad |= (t0 > 0) & (t1 <= 0)
+        if bad.any():
+            flipped[f"{region}:{label}"] = int(bad.sum())
+    assert not flipped, flipped  # 2B.2.1 finish: 58 turned-over design faces (33 on the belt trim)
+
+
+def test_v2_layout_splits_the_tips_and_declares_the_rear_runout(built2):
+    _, info = built2
+    body = info["body"]
+    labels = {l for _, l, _ in info["design_panels"]}
+    assert {"fender_front", "quarter", "hood", "decklid"} <= labels
+    rr = body.runout_report["rear"]
+    assert rr["stations"] == rr["of"] and rr["max_residual_m"] <= 0.002
+    assert any(f["name"] == "belt_crease_T3_runout" for f in body.feature_lines["rear"])
+
+
+def test_v2_intersections_follow_interface_contracts(built2, spec2):
+    from foundry.automotive.interfaces import load_contracts
+    comps, _ = built2
+    r = find_intersections(comps, contracts=load_contracts(spec2))
+    assert r["classification"].startswith("interface contracts")
+    bad = [(p["a"], p["b"], p.get("violations")) for p in r["pairs"] if not p["intended"]]
+    assert not bad and not r["contract_violations"], bad  # 2B.2.1: 21 unintended pairs
+

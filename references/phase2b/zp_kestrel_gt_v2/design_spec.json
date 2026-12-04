@@ -689,7 +689,26 @@
     "arch_flange_depth": 0.012,
     "flange_bisector": true,
     "glass_clear_flange": true,
-    "export_sliver_pass": true
+    "export_sliver_pass": true,
+    "tip_split": true,
+    "belt_support_strip": 0.01,
+    "tip_seam_power": {
+      "front": 1.0,
+      "rear": 1.0
+    },
+    "mirror_snap_tol": 1e-05,
+    "shrink_fold_guard": true,
+    "flange_bisector_glass": true,
+    "flange_seam_clearance": 0.0015,
+    "trim_finish": {
+      "labels": [
+        "trim_belt",
+        "trim_b_pillar",
+        "trim_cowl"
+      ],
+      "edge_radius": 0.0008,
+      "glass_edge_gap": 0.0
+    }
   },
   "front": {
     "center_profile": [
@@ -965,6 +984,7 @@
         ]
       },
       "corner_line_from_w": 0.5,
+      "belt_runout_line": true,
       "sub_panels": {
         "rear_valance": [
           [
@@ -1144,7 +1164,9 @@
       }
     ]
   },
+  "underbody_clear_liners": 0.01,
   "fascia_v2": {
+    "round_corners": true,
     "headlamp": {
       "depth": 0.11,
       "lens_setback": 0.018,
@@ -1196,6 +1218,394 @@
       "front": 0.2,
       "rear": 0.06
     },
-    "lip_inset": 0.02
-  }
+    "lip_inset": 0.02,
+    "liner_bumper_end_trim_deg": 3.0
+  },
+  "interfaces": [
+    {
+      "name": "brake_disc~caliper",
+      "a": "brake_disc_??",
+      "b": "caliper_??",
+      "kind": "seated",
+      "region": {
+        "type": "wheel_band",
+        "r": [
+          0.1394,
+          0.2316
+        ],
+        "half_width": 0.039
+      },
+      "max_depth_m": 0.0629,
+      "reason": "caliper modelled straddling the disc (wheel package simplification)",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 408 hits over 4 pairs, max depth 57.15 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "side_skirt~sill",
+      "a": "side_skirt_?",
+      "b": "sill_?",
+      "kind": "bonded",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          -0.6689,
+          0.8192,
+          0.1137
+        ],
+        "hi": [
+          0.6477,
+          0.8585,
+          0.1421
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0134,
+      "reason": "skirt blade root bonded into the sill (embedded by design)",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 632 hits over 2 pairs, max depth 12.17 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "side_skirt~fender_front",
+      "a": "side_skirt_?",
+      "b": "fender_front_?",
+      "kind": "bonded",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          0.6313,
+          0.8266,
+          0.116
+        ],
+        "hi": [
+          0.9818,
+          0.8698,
+          0.1493
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0136,
+      "reason": "skirt blade root bonded into the sill line (embedded by design)",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 212 hits over 2 pairs, max depth 12.30 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "side_skirt~quarter",
+      "a": "side_skirt_?",
+      "b": "quarter_?",
+      "kind": "bonded",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          -0.9696,
+          0.8245,
+          0.1167
+        ],
+        "hi": [
+          -0.6527,
+          0.8742,
+          0.1557
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0136,
+      "reason": "skirt blade root bonded into the sill line (embedded by design)",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 192 hits over 2 pairs, max depth 12.33 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "mirror~door",
+      "a": "mirror_?",
+      "b": "door_?",
+      "kind": "bonded",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          0.3849,
+          0.8251,
+          0.832
+        ],
+        "hi": [
+          0.4284,
+          0.8855,
+          0.8606
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.012,
+      "reason": "mirror arm root mounted into the door skin",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 76 hits over 2 pairs, max depth 10.83 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "mirror_glass~mirror",
+      "a": "mirror_glass_?",
+      "b": "mirror_?",
+      "kind": "seated",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          0.3015,
+          0.8819,
+          0.9156
+        ],
+        "hi": [
+          0.3215,
+          1.0081,
+          0.9744
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.006,
+      "reason": "mirror glass seated in the pod",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 80 hits over 2 pairs, max depth 5.41 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "door_handle~door",
+      "a": "door_handle_?",
+      "b": "door_?",
+      "kind": "seated",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          -0.5479,
+          0.9002,
+          0.7838
+        ],
+        "hi": [
+          -0.4624,
+          0.9289,
+          0.8292
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0025,
+      "reason": "flush handle seated in the door skin (handle pocket not modelled: logged)",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 72 hits over 2 pairs, max depth 2.25 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "headlamp_housing~headlamp_lens",
+      "a": "headlamp_?_housing",
+      "b": "headlamp_?_lens",
+      "kind": "seated",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          1.7088,
+          0.4706,
+          0.5144
+        ],
+        "hi": [
+          2.1417,
+          0.9119,
+          0.5879
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0155,
+      "reason": "lens seated on the housing walls",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 25 hits over 2 pairs, max depth 14.03 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "taillamp_housing~taillamp_lens",
+      "a": "taillamp_?_housing",
+      "b": "taillamp_?_lens",
+      "kind": "seated",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          -2.1825,
+          0.0431,
+          0.7399
+        ],
+        "hi": [
+          -1.7755,
+          0.9213,
+          0.9534
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0008,
+      "reason": "lens seated on the housing walls",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 16 hits over 2 pairs, max depth 0.65 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "headlamp_housing~headlamp_projectors",
+      "a": "headlamp_?_housing",
+      "b": "headlamp_?_projectors",
+      "kind": "seated",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          1.9413,
+          0.5812,
+          0.5175
+        ],
+        "hi": [
+          2.0738,
+          0.7236,
+          0.5424
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0104,
+      "reason": "projector bowls mounted through the housing floor",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 68 hits over 2 pairs, max depth 9.39 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "grille_bezel~grille_back_mesh",
+      "a": "grille_bezel",
+      "b": "grille_back_mesh",
+      "kind": "seated",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          2.1127,
+          -0.01,
+          0.2462
+        ],
+        "hi": [
+          2.2,
+          0.3682,
+          0.3641
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0044,
+      "reason": "grille mesh / slats mounted in the bezel",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 216 hits over 1 pairs, max depth 3.95 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "grille_bezel~grille_slats",
+      "a": "grille_bezel",
+      "b": "grille_slats",
+      "kind": "seated",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          2.1842,
+          0.117,
+          0.192
+        ],
+        "hi": [
+          2.2322,
+          0.1568,
+          0.3542
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0118,
+      "reason": "grille mesh / slats mounted in the bezel",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 18 hits over 1 pairs, max depth 10.64 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "intake_duct~intake_mesh",
+      "a": "intake_?_duct",
+      "b": "intake_?_mesh",
+      "kind": "seated",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          1.8428,
+          0.506,
+          0.2583
+        ],
+        "hi": [
+          2.0585,
+          0.7686,
+          0.4325
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0047,
+      "reason": "mesh mounted in the duct",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 60 hits over 2 pairs, max depth 4.27 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "intake_duct~intake_blades",
+      "a": "intake_?_duct",
+      "b": "intake_?_blades",
+      "kind": "seated",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          1.9281,
+          0.6127,
+          0.3567
+        ],
+        "hi": [
+          2.0943,
+          0.7945,
+          0.4135
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0094,
+      "reason": "blades mounted between the duct walls",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 34 hits over 2 pairs, max depth 8.53 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "exhaust_recess~exhaust_tips",
+      "a": "exhaust_?_recess",
+      "b": "exhaust_?_tips",
+      "kind": "through_mount",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          -2.0556,
+          0.5372,
+          0.3564
+        ],
+        "hi": [
+          -1.9296,
+          0.7159,
+          0.44
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0254,
+      "reason": "tips pass through the recess floor (mounted)",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 360 hits over 2 pairs, max depth 23.09 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "rear_diffuser~diffuser_strakes",
+      "a": "rear_diffuser",
+      "b": "diffuser_strakes",
+      "kind": "bonded",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          -2.101,
+          -0.01,
+          0.13
+        ],
+        "hi": [
+          -1.7491,
+          0.4108,
+          0.2635
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0107,
+      "reason": "strakes mounted on the diffuser ramp",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 161 hits over 1 pairs, max depth 9.71 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    },
+    {
+      "name": "underbody_centre~diffuser_strakes",
+      "a": "underbody_centre",
+      "b": "diffuser_strakes",
+      "kind": "bonded",
+      "region": {
+        "type": "aabb",
+        "lo": [
+          -1.8338,
+          -0.01,
+          0.125
+        ],
+        "hi": [
+          -1.7482,
+          0.4108,
+          0.145
+        ],
+        "mirror_y": true
+      },
+      "max_depth_m": 0.0103,
+      "reason": "strakes mounted to the floor",
+      "derivation": "measured on the Phase 2B.2.2 V2 build: 26 hits over 1 pairs, max depth 9.35 mm; region = hit extent + 10 mm, depth limit = max x 1.1"
+    }
+  ]
 }

@@ -90,12 +90,35 @@ def intended_reason(a: str, b: str):
     return None
 
 
+def _hit_record(s0, s1, e0, e1, a, b, c, seg_comp, tri_comp) -> dict:
+    """Crossing point and local penetration depth of one segment/triangle hit. The depth is the
+    shorter of the two parts of the crossing *mesh edge* measured along the pierced triangle's
+    normal: how far that edge of one part pokes through the other part's surface."""
+    n = np.cross(b - a, c - a)
+    n = n / max(np.linalg.norm(n), 1e-30)
+    d0, d1 = float((s0 - a) @ n), float((s1 - a) @ n)
+    t = d0 / (d0 - d1) if d0 != d1 else 0.5
+    x = s0 + (s1 - s0) * t
+    depth = min(abs(float((e0 - a) @ n)), abs(float((e1 - a) @ n)))
+    return {"p": x, "depth": depth, "seg_comp": seg_comp, "tri_comp": tri_comp}
+
+
 def find_intersections(comps, cell: float = 0.03, eps: float = 1e-4, chunk: int = 2_000_000,
-                       categories: set | None = None) -> dict:
-    """Returns {"pairs": [{a, b, hits, intended, reason, example_m}], "unintended_pairs": n, ...}."""
+                       categories: set | None = None, contracts: list | None = None, record: bool = True,
+                       return_hits: bool = False) -> dict:
+    """Returns {"pairs": [{a, b, hits, intended, reason, example_m, max_depth_m, ...}],
+    "unintended_pairs": n, ...}.
+
+    Classification (Phase 2B.2.2): a pair is *intended* only when an interface contract
+    (:mod:`foundry.automotive.interfaces`) covers it and every one of its hits lies inside the
+    contract's region with a penetration depth within the contract's limit. A covered pair with any
+    hit outside the region or deeper than allowed is reported as a contract violation (unintended),
+    with the counts. ``contracts=None`` uses :data:`interfaces.CONTRACTS`."""
+    from . import interfaces as IF
+    contracts = IF.CONTRACTS if contracts is None else contracts
     comps = [c for c in comps if categories is None or c.category in categories]
     names = [c.name for c in comps]
-    V, T, TO, S0, S1, SO = [], [], [], [], [], []
+    V, T, TO, S0, S1, SO, E0, E1 = [], [], [], [], [], [], [], []
     off = 0
     for ci, c in enumerate(comps):
         v = np.asarray(c.verts, float)
@@ -118,11 +141,14 @@ def find_intersections(comps, cell: float = 0.03, eps: float = 1e-4, chunk: int 
         S0.append(a0)
         S1.append(a1)
         SO.append(np.full(len(a0), ci))
+        E0.append(p0[rep])
+        E1.append(p1[rep])
         off += len(v)
     V = np.vstack(V)
     T = np.vstack(T)
     TO = np.concatenate(TO)
     S0, S1, SO = np.vstack(S0), np.vstack(S1), np.concatenate(SO)
+    E0, E1 = np.vstack(E0), np.vstack(E1)
     A, B, C = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]
     lo = np.floor((np.minimum(np.minimum(A, B), C) - cell / 2) / cell).astype(np.int64)
     hi = np.floor((np.maximum(np.maximum(A, B), C) + cell / 2) / cell).astype(np.int64)
@@ -151,6 +177,7 @@ def find_intersections(comps, cell: float = 0.03, eps: float = 1e-4, chunk: int 
     cnt = r_i - l_i
     hits = {}
     examples = {}
+    hit_log: dict = {}
     s_idx = np.nonzero(cnt)[0]
     # chunk over segments so that the expanded pair arrays stay bounded
     csum = np.cumsum(cnt[s_idx])
@@ -175,12 +202,29 @@ def find_intersections(comps, cell: float = 0.03, eps: float = 1e-4, chunk: int 
                 hits[(pa, pb)] = hits.get((pa, pb), 0) + 1
                 if (pa, pb) not in examples:
                     examples[(pa, pb)] = [round(float(x), 3) for x in (S0[s_] + S1[s_]) / 2]
+                if record:
+                    hit_log.setdefault((pa, pb), []).append(_hit_record(S0[s_], S1[s_], E0[s_], E1[s_], A[t_], B[t_], C[t_],
+                                                                         int(SO[s_]), int(TO[t_])))
         start = end
     pairs = []
     for (a, b), n in sorted(hits.items(), key=lambda kv: -kv[1]):
-        why = intended_reason(names[a], names[b])
-        pairs.append({"a": names[a], "b": names[b], "hits": int(n), "intended": why is not None, "reason": why,
-                      "example_m": examples[(a, b)]})
+        log = hit_log.get((a, b), [])
+        pts = np.array([h["p"] for h in log]).reshape(-1, 3)
+        dep = np.array([h["depth"] for h in log])
+        rec = {"a": names[a], "b": names[b], "hits": int(n), "example_m": examples[(a, b)],
+               "max_depth_m": round(float(dep.max()), 5) if len(dep) else None,
+               "hit_aabb_m": [np.round(pts.min(0), 4).tolist(), np.round(pts.max(0), 4).tolist()] if len(pts) else None}
+        if return_hits:
+            rec["_points"], rec["_depths"] = pts, dep
+        verdict = IF.classify(names[a], names[b], pts, dep, contracts) if record else None
+        if verdict is None:
+            rec.update(intended=False, reason=None, contract=None)
+        else:
+            rec.update(verdict)
+        pairs.append(rec)
     return {"components": len(comps), "segments_tested": int(len(S0)), "triangles": int(len(T)), "cell_m": cell,
             "pairs": pairs, "unintended_pairs": sum(1 for p in pairs if not p["intended"]),
-            "intended_pairs": sum(1 for p in pairs if p["intended"]), "label": "measured (mesh segment/triangle tests)"}
+            "intended_pairs": sum(1 for p in pairs if p["intended"]),
+            "contract_violations": sum(1 for p in pairs if p.get("contract") and not p["intended"]),
+            "classification": "interface contracts (foundry/automotive/interfaces.py): region + max penetration depth",
+            "label": "measured (mesh segment/triangle tests)"}

@@ -318,10 +318,20 @@ def orient_outward(pm: PanelMesh, outward_hint: Callable[[np.ndarray], np.ndarra
         pm.faces = pm.faces[:, ::-1].copy()
 
 
-def mirror_weld(pm: PanelMesh, tol: float = 1e-6) -> PanelMesh:
-    """Mirror a half panel across y = 0 and weld vertices on the plane (centre-crossing panels)."""
+def mirror_weld(pm: PanelMesh, tol: float = 1e-6, snap: bool = False) -> PanelMesh:
+    """Mirror a half panel across y = 0 and weld vertices on the plane (centre-crossing panels).
+
+    ``snap`` (V2): the half panel's *boundary* vertices within ``tol`` of the plane are moved onto
+    it exactly before welding. Sculpt displacement along a smoothed normal can drift the
+    symmetry-plane boundary by up to ~1e-6 m; vertices that miss the weld tolerance leave a
+    zero-width slit along the plane that the panel finish then rolls into folded faces."""
     v, f = pm.verts, pm.faces
     n = len(v)
+    if snap:
+        v = v.copy()
+        bnd0 = boundary_vertices(np.asarray(f), n)
+        near = bnd0 & (np.abs(v[:, 1]) < tol)
+        v[near, 1] = 0.0
     on = np.abs(v[:, 1]) < tol
     mv = v * [1, -1, 1]
     remap = np.arange(n) + n
@@ -345,9 +355,52 @@ def mirror_copy(pm: PanelMesh, label: str) -> PanelMesh:
     return PanelMesh(label, pm.verts * [1, -1, 1], faces, pm.uv.copy(), pm.boundary_tag.copy(), dict(pm.meta, mirrored="copy"))
 
 
+FOLD_KEEP = 0.02
+
+
+def _guard_folds(v, v2, faces, n, bverts, shrink, keep: float = None, passes: int = 24):
+    keep = FOLD_KEEP if keep is None else keep
+    F = np.asarray(faces)
+    moved = np.zeros(len(v), bool)
+    moved[bverts] = np.linalg.norm(v2[bverts] - v[bverts], axis=1) > 0
+    fidx = np.nonzero(moved[F].any(1))[0]
+    if not len(fidx):
+        return v2, {"guarded_vertices": 0}
+    Fi = F[fidx]
+
+    def area_vec(P, Q):
+        a, b, c, d = (P[Q[:, k]] for k in range(4))
+        return 0.5 * np.cross(c - a, d - b)
+    a0 = area_vec(v, Fi)
+    a0n = np.linalg.norm(a0, axis=1)
+    nrm = a0 / np.maximum(a0n[:, None], 1e-30)
+    disp = v2 - v
+    scale = np.ones(len(v))
+    guarded = set()
+    for _ in range(passes):
+        cur = v + disp * scale[:, None]
+        a1 = (area_vec(cur, Fi) * nrm).sum(1)
+        # also every triangle of the quad (either diagonal) must keep its orientation
+        bad = a1 < keep * a0n
+        for d0, d1, d2 in ((0, 1, 2), (0, 2, 3), (0, 1, 3), (1, 2, 3)):
+            t = 0.5 * (np.cross(cur[Fi[:, d1]] - cur[Fi[:, d0]], cur[Fi[:, d2]] - cur[Fi[:, d0]]) * nrm).sum(1)
+            t0 = 0.5 * (np.cross(v[Fi[:, d1]] - v[Fi[:, d0]], v[Fi[:, d2]] - v[Fi[:, d0]]) * nrm).sum(1)
+            bad |= (t0 > 0) & (t < keep * t0)  # only triangles that were positive in the design
+        if not bad.any():
+            break
+        vs = np.unique(Fi[bad].ravel())
+        vs = vs[moved[vs]]
+        scale[vs] *= 0.5
+        guarded.update(int(i) for i in vs)
+    kept = [float(shrink[i] * scale[i]) for i in guarded]
+    return v + disp * scale[:, None], {"guarded_vertices": len(guarded),
+                                       "min_kept_shrink_m": round(min(kept), 5) if kept else None}
+
+
 def finish_panel(pm: PanelMesh, gap: float, radius: float, depth_for: Callable[[str], float], keep_open: Callable[[np.ndarray], np.ndarray] | None = None,
                  roll_segments: int = 3, flange_normal: Callable[[np.ndarray], np.ndarray | None] | None = None,
-                 flange_scale: Callable[[np.ndarray], np.ndarray] | None = None) -> PanelMesh:
+                 flange_scale: Callable[[np.ndarray], np.ndarray] | None = None, fold_guard: bool = False,
+                 gap_for: Callable[[str], float] | None = None, seam_clearance: float = 0.0) -> PanelMesh:
     """Shrink the panel's boundary by half the panel gap plus the edge radius, then roll the edge
     under with a quarter-round of ``radius`` and a return flange whose depth depends on what the
     neighbour across the boundary is (another panel, an opening, nothing).
@@ -357,7 +410,20 @@ def finish_panel(pm: PanelMesh, gap: float, radius: float, depth_for: Callable[[
     against (e.g. the seam bisector of this panel and its neighbour, so neighbouring flanges stay
     parallel instead of converging and crossing at convex seams); NaN rows keep the panel's own
     normal. ``flange_scale(p)`` (V2, optional): per boundary position, a factor on the flange
-    depth (short flanges where three or more panels meet, so their flanges cannot cross)."""
+    depth (short flanges where three or more panels meet, so their flanges cannot cross).
+    ``fold_guard`` (V2, optional): after the shrink, any face touching a moved boundary vertex
+    must keep at least ``FOLD_KEEP`` of its design area and its orientation; where it would not
+    (cells narrower across the boundary than the shrink, e.g. inside an acute panel tip), the
+    shrink of that vertex is halved until it does. The local gap is then narrower than nominal;
+    the number of guarded vertices and the smallest kept shrink are recorded in ``meta``.
+    ``gap_for(tag)`` (V2, optional): the shut-line gap per boundary tag (the neighbour across the
+    boundary) instead of one ``gap`` for every boundary, e.g. no gap against glass, which is
+    bonded into its aperture and carries its own clearance.
+    ``seam_clearance`` (V2, optional, with ``flange_normal``): every roll and flange point of a
+    boundary vertex that has a neighbour across the seam is kept at least ``seam_clearance / 2``
+    on this panel's side of the seam plane (through the design boundary, containing the boundary
+    tangent and the seam bisector). Where the seam runs over a sharp crest the two panels' bisector
+    flanges otherwise converge and overlap behind the shut line."""
     v = pm.verts.copy()
     f = pm.faces
     n = vertex_normals(v, f)
@@ -389,7 +455,8 @@ def finish_panel(pm: PanelMesh, gap: float, radius: float, depth_for: Callable[[
             c = float(np.clip(np.dot(e1, e2), -1, 1))
             mit = min(2.0, 1.0 / max(0.5, np.sqrt((1 + c) / 2)))
         inward[i] = d
-        shrink[i] = (gap / 2 + radius) * mit
+        g = gap if gap_for is None else gap_for(str(pm.boundary_tag[i]) if pm.boundary_tag[i] else "open")
+        shrink[i] = (g / 2 + radius) * mit
     v2 = v + inward * shrink[:, None]
     # Do not let the shrink cross the next row: clamp by the distance to the interior neighbour.
     nbr: dict = {}
@@ -405,6 +472,9 @@ def finish_panel(pm: PanelMesh, gap: float, radius: float, depth_for: Callable[[
             dmin = min(np.linalg.norm(v[j] - v[i]) for j in inner)
             if shrink[i] > 0.6 * dmin:
                 v2[i] = v[i] + inward[i] * 0.6 * dmin
+    guard_info = None
+    if fold_guard:
+        v2, guard_info = _guard_folds(v, v2, f, n, bverts, shrink)
     verts = [v2]
     faces = [f]
     tags = pm.boundary_tag
@@ -420,6 +490,9 @@ def finish_panel(pm: PanelMesh, gap: float, radius: float, depth_for: Callable[[
         fb = flange_normal(v[bverts])
         ok = np.all(np.isfinite(fb), axis=1)
         nf[np.array(bverts)[ok]] = fb[ok]
+    has_nb = np.zeros(len(v), bool)
+    if flange_normal is not None:
+        has_nb[np.array(bverts)[ok]] = True
     fs = np.ones(len(v))
     if flange_scale is not None:
         fs[np.array(bverts)] = flange_scale(v[bverts])
@@ -436,6 +509,21 @@ def finish_panel(pm: PanelMesh, gap: float, radius: float, depth_for: Callable[[
                 p = base + out * radius * np.sin(ang) - n[i] * radius * (1 - np.cos(ang))
             else:
                 p = base + out * radius - n[i] * radius - nf[i] * depth_for(str(tags[i]) if tags[i] else "open") * fs[i]
+            if seam_clearance > 0 and has_nb[i] and i in nxt and i in prv:
+                # One seam plane per adjacent boundary edge (they differ at a panel corner, where
+                # the boundary turns and a single averaged tangent would put the plane askew).
+                e_in, e_out = unit(v[i] - v[prv[i]]), unit(v[nxt[i]] - v[i])
+                tangents = [unit(e_in + e_out)] if np.dot(e_in, e_out) > 0.7 else [e_in, e_out]
+                for tg in tangents:
+                    m = np.cross(tg, nf[i])
+                    if np.linalg.norm(m) < 1e-9:
+                        continue
+                    m = unit(m)
+                    if np.dot(m, inward[i]) < 0:
+                        m = -m
+                    dd = float(np.dot(p - v[i], m))
+                    if dd < seam_clearance / 2:
+                        p = p + m * (seam_clearance / 2 - dd)
             new[i] = nv + len(pts)
             pts.append(p)
         if pts:
@@ -461,6 +549,8 @@ def finish_panel(pm: PanelMesh, gap: float, radius: float, depth_for: Callable[[
     out = PanelMesh(pm.label, np.vstack(verts), flist, pm.uv, np.concatenate([tags, np.full(nv - len(v2), "", dtype=object)]),
                     dict(pm.meta, gap=gap, edge_radius=radius))
     out.meta["flange_rings"] = len(rings)
+    if guard_info is not None:
+        out.meta["fold_guard"] = guard_info
     # Degenerate strip quads (where a fixed vertex meets a moved one) collapse to triangles; keep
     # them as quads with a repeated vertex removed downstream.
     return out

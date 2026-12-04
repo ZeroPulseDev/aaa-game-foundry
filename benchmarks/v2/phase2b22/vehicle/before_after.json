@@ -1,0 +1,42 @@
+{
+ "components": {
+  "phase2b21": 90,
+  "phase2b22": 90
+ },
+ "faces": {
+  "phase2b21": 303916,
+  "phase2b22": 297082
+ },
+ "needles": {
+  "phase2b21": 0,
+  "phase2b22": 0
+ },
+ "defect_candidates": {
+  "phase2b21": 5,
+  "phase2b22": 2
+ },
+ "mirror_crease_deg": {
+  "phase2b21": 0.85,
+  "phase2b22": 0.85
+ },
+ "width_delta_mm": {
+  "phase2b21": 0.2,
+  "phase2b22": 0.2
+ },
+ "wheel_clearance_m": {
+  "phase2b21": 0.0118,
+  "phase2b22": 0.0119
+ },
+ "ground_min_z_m": {
+  "phase2b21": 0.115,
+  "phase2b22": 0.115
+ },
+ "unintended_pairs": {
+  "phase2b21": 21,
+  "phase2b22": 0
+ },
+ "fender_coverage_min_m": {
+  "phase2b21": 0.0092,
+  "phase2b22": 0.0088
+ }
+}

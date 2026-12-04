@@ -4,7 +4,9 @@
     "benchmarks/v2/v1_baseline_repro/benchmark_report.json",
     "Phase 2A pipeline evidence",
     "Phase 2A.2 / 2B.2 evidence (benchmarks/v2/phase2a2, benchmarks/v2/phase2b)",
-    "Phase 2B.2.1 evidence (benchmarks/v2/phase2b21)"
+    "Phase 2B.2.1 evidence (benchmarks/v2/phase2b21)",
+    "Phase 2B.2.2 item 7 evidence (benchmarks/v2/phase2b22/vehicle)",
+    "Phase 2B.2.2 engine benchmark (benchmarks/v2/phase2b22)"
   ],
   "items": [
     {
@@ -307,9 +309,9 @@
       "area": "phase2a1",
       "status": "open",
       "severity": "minor",
-      "summary": "test_retopology_succeeds_on_valid_mesh_and_refuses_invalid_input failed once (self_intersections) in the Phase 2B.2.1 full-suite run while another CPU-heavy job ran, then passed 4 of 4 isolated reruns; no code it exercises changed in 2B.2.1. QuadriFlow output appears not to be fully deterministic.",
-      "evidence": "pytest run during Phase 2B.2.1 (117 passed, 1 failed; isolated reruns 4/4 pass)",
-      "planned_fix": "Pin QuadriFlow seed/threads or make the self-intersection check tolerance-aware"
+      "summary": "test_retopology_succeeds_on_valid_mesh_and_refuses_invalid_input failed once (self_intersections) in the Phase 2B.2.1 full-suite run while another CPU-heavy job ran. Phase 2B.2.2 could not reproduce it: 65/65 passes across isolated, 4 spinners, --threads 1, both, 24 spinners on 12 CPUs, and the real pytest node under 24 spinners; QuadriFlow (seed=0) output is bit-identical in every run (one vertex and one face hash) with 0 self-intersections, so the 'non-deterministic under load' hypothesis is refuted. Root cause unknown.",
+      "evidence": "benchmarks/v2/phase2b22/vehicle/retopo_investigation.json; docs/phase2b22_remediation.md",
+      "planned_fix": "None justified by measurement. The assertion now reports the measured values of failing checks; if it recurs, diagnose from that log (input mesh and self-intersection count) before changing thresholds."
     },
     {
       "id": "P2B_CONT_END_REGION_CORNERS",
@@ -382,36 +384,39 @@
       "area": "phase2b21",
       "status": "open",
       "severity": "minor",
-      "summary": "4 rear-bumper edges of 8.4-10.6 deg at the top of the rear seam (x -1.72..-1.75 m): the rear region's top corner sits on the belt-crease landmark and the top strip is the rolled shoulder below it. Extra rows and crease fading only moved the fold (2-6 candidates).",
-      "evidence": "benchmarks/v2/phase2b21/phase2b21_summary.json",
+      "summary": "2 rear-bumper edges of 10.58 and 9.84 deg at the seam corner Kr (x -1.72..-1.73 m): the T3 belt crease ends exactly at the Gordon end region's top corner, which has no twist control. Phase 2B.2.2 declared the crease run-out into the tail as a feature line (surface curve at belt_z(x), residual <= 0.91 mm at 57/57 stations), which accounts for the other two 2B.2.1 edges (9.09, 8.44 deg); the corner edges are off that line and stay candidates. Tried: curved rear seam powers 1.6 / 2.5 / smoothstep (4 candidates, taillamp-void defects), extra rows, crease fading (2-6 candidates).",
+      "evidence": "benchmarks/v2/phase2b22/vehicle/vehicle_validation_v2.json; docs/phase2b22_remediation.md",
       "planned_fix": "Corner-compatible Gordon blending (twist control) or a G1 band along the rear region's top boundary"
     },
     {
       "id": "P2B21_FENDER_COWL_EDGE",
       "area": "phase2b21",
-      "status": "open",
+      "status": "resolved",
       "severity": "minor",
       "summary": "One fender edge of 8.04 deg near the cowl (x 0.595 m), just above the 8 deg threshold.",
       "evidence": "benchmarks/v2/phase2b21/phase2b21_summary.json",
-      "planned_fix": "Local fairing of the fender/cowl corner"
+      "planned_fix": "Local fairing of the fender/cowl corner",
+      "resolution": "Root cause: rows of patch fF_low_b crossed the T3 belt-crease band obliquely near XF3. A thin support row below the crease (panels.belt_support_strip = 0.01; 0.008/0.012/0.02 also give 0) aligns the rows with it. Measured: fender_front 0 defect candidates (was one 8.04 deg edge), 8 deg threshold unchanged. Evidence: benchmarks/v2/phase2b22/vehicle/vehicle_validation_v2.json; docs/phase2b22_remediation.md"
     },
     {
       "id": "P2B21_FLANGE_CORNER_INTERSECTIONS",
       "area": "phase2b21",
-      "status": "open",
+      "status": "resolved",
       "severity": "major",
       "summary": "21 unintended intersection pairs remain, all flange-to-flange or flange-to-glass contacts at multi-panel corners inside the body: windshield header corner (75/side), deck corner (44, 5), A-pillar foot where the belt-trim strip is narrower than a flange (36, 24, 18, 14, 20), liner ends (8, 3, 3). V1 had 54 pairs.",
       "evidence": "benchmarks/v2/phase2b21/vehicle_validation_v2.json (intersections)",
-      "planned_fix": "Neighbour-aware flange trimming at corners; limit flange depth by the neighbouring panel's width"
+      "planned_fix": "Neighbour-aware flange trimming at corners; limit flange depth by the neighbouring panel's width",
+      "resolution": "All 21 pairs were modelling errors and were removed in geometry, none whitelisted: glass in the seam bisector (pillars/windshield), seam-plane clearance for roll and flange points with per-edge planes at corners (decklid, quarter, door, pillars, side glass), the orientation guard and narrow-trim finish (belt and cowl trims), floor rows scaled clear of the liners, liner arcs trimmed at the bumper ends. Intersections are now classified by explicit interface contracts (foundry/automotive/interfaces.py; region + max depth). Measured: 0 unintended pairs, 32 intended, 0 contract violations. Evidence: benchmarks/v2/phase2b22/vehicle/vehicle_validation_v2.json; docs/phase2b22_remediation.md"
     },
     {
       "id": "P2B21_FOLDED_TIPS",
       "area": "phase2b21",
-      "status": "open",
+      "status": "resolved",
       "severity": "minor",
       "summary": "The export sliver pass dropped 10 zero-width folded faces (fender tip 4, quarter 2, plate recess 2, plate 2) and collapsed 4 sub-0.5 mm roll edges, so GLB/FBX have 0 needles; the dropped folds leave sub-millimetre cracks at those tips.",
       "evidence": "benchmarks/v2/phase2b21/phase2b21_summary.json (checks: export sliver pass)",
-      "planned_fix": "Fix the converging rows at the fender/hood-corner tip in the layout"
+      "planned_fix": "Fix the converging rows at the fender/hood-corner tip in the layout",
+      "resolution": "Fixed at the source in Phase 2B.2.2 (V2 spec keys): acute tip patches split into three patches around node KH (panels.tip_split, straight seams), mirror-plane boundary snapped before welding (panels.mirror_snap_tol), an orientation guard on the boundary shrink (panels.shrink_fold_guard; tips keep >= 0.89 mm of the 3.55 mm shrink), and rounded rim offsets for recess floors (fascia_v2.round_corners; the plate-recess floor had two coincident vertices). Measured: 0 needles before the sliver pass (was 8 components), 0 design faces turned over by the finish (was 58, newly found), and the sliver pass, kept enabled, collapses 0 edges and drops 0 faces (was 4 / 10). Evidence: benchmarks/v2/phase2b22/vehicle/vehicle_validation_v2.json; docs/phase2b22_remediation.md"
     },
     {
       "id": "P2B21_HANDLE_POCKET",
@@ -466,6 +471,96 @@
       "summary": "Found in the V1 baseline (kept unchanged): wheel-arch liners touch/intersect the tyres even at rest (clearance 0.0 mm), the front tyre sits 17-31 mm outboard of the arch lip, and the side-skirt blade is at 93 mm against a 115 mm stated ground clearance. Fixed in V2 only.",
       "evidence": "benchmarks/v2/phase2b21/vehicle_validation_v1.json (stance)",
       "planned_fix": "Superseded by V2 if accepted"
+    },
+    {
+      "id": "P2B22_LANE_A_INTAKE_FOLDS",
+      "area": "phase2b22",
+      "status": "open",
+      "severity": "major",
+      "summary": "Lane A (current library) intake is invalid: 21 self-intersections and 33 overlapping triangle pairs after GLB re-import; the library opening is a straight-edged quad with no corner radii and its corner walls fold. Reference RMS 2.112 mm (max 14.692 mm).",
+      "evidence": "benchmarks/v2/phase2b22/component_benchmark.json",
+      "planned_fix": "Replace recessed_opening in the vehicle library with nurbs.trimmed_recess (rounded metric outline) or cage.open"
+    },
+    {
+      "id": "P2B22_LANE_A_HOOD_OFF_CREASE",
+      "area": "phase2b22",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Lane A hood has 160 edges sharper than 8 deg that are not on a declared crease (a bend row next to the declared crease); curvature-noise p95 3.8228 1/m.",
+      "evidence": "benchmarks/v2/phase2b22/component_benchmark.json",
+      "planned_fix": "Crease-aligned rows in the displacement grid, or build the hood in Lane C"
+    },
+    {
+      "id": "P2B22_LANE_A_NO_PARAMETRIC_VARIANT",
+      "area": "phase2b22",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Lane A cannot rebuild a dimension variant from the spec without code changes (functions hardcode the shape); the variant is an affine scale, so the fender arch radius does not follow the spec.",
+      "evidence": "benchmarks/v2/phase2b22/component_benchmark.json",
+      "planned_fix": "Expose library dimensions as op parameters, or retire Lane A for body panels"
+    },
+    {
+      "id": "P2B22_LANE_B_SOFT_CREASES",
+      "area": "phase2b22",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Lane B hood creases are softer than the intent (reference RMS 1.017 mm, max 1.796 mm) and the Lane B door shows zebra disturbance around the handle opening (manually observed in the zebra renders, not measured).",
+      "evidence": "benchmarks/v2/phase2b22/component_benchmark.json; benchmarks/v2/phase2b22/renders/*_B_zebra_*.png",
+      "planned_fix": "Higher crease sharpness with paired support loops, or a Lane C patch for creased sections"
+    },
+    {
+      "id": "P2B22_TRIM_BAND_ZEBRA_STEPS",
+      "area": "phase2b22",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Lane C trimmed recess: the band that joins the untouched B-spline grid to the exact rim loop shows stepped zebra reflections near the rim, and the local trim density boundary is visible in the wireframe (manually observed, not measured).",
+      "evidence": "benchmarks/v2/phase2b22/renders/intake_C_zebra_v0.png, intake_C_wire_v0.png",
+      "planned_fix": "Conforming trim tessellation (constrained triangulation in uv) instead of the staircase band"
+    },
+    {
+      "id": "P2B22_TRIM_FINE_DENSITY_FOLDS",
+      "area": "phase2b22",
+      "status": "open",
+      "severity": "minor",
+      "summary": "A synthetic 6 mm-radius rounded slot tessellated at trim_max_edge 4 mm produced 8 floor self-crossings; the benchmark door (6 mm) and intake (9 mm) densities are clean. The Jacobi floor relaxation does not guarantee a fold-free floor.",
+      "evidence": "manual probe during Phase 2B.2.2 (not in the benchmark)",
+      "planned_fix": "Fold-checked floor relaxation (reject steps that flip a triangle) and a regression test at 4 mm"
+    },
+    {
+      "id": "P2B22_RECESS_CORNER_PRECONDITION",
+      "area": "phase2b22",
+      "status": "open",
+      "severity": "minor",
+      "summary": "nurbs.trimmed_recess rejects outlines whose rim radius is below 0.4 x the floor offset (E_GEOMETRY with a repair hint) instead of building sharp-cornered recesses; sharp corners need a mitred wall which is not implemented.",
+      "evidence": "tests/test_modeling_core.py; tests/test_modeling_skill.py",
+      "planned_fix": "Mitred corner walls for sharp outlines"
+    },
+    {
+      "id": "P2B22_ARMOR_VENT_FACETING",
+      "area": "phase2b22",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Generalization demo: the three armor vents are cage openings of 3x4 cells and read faceted at level 2 (manually observed).",
+      "evidence": "benchmarks/v2/phase2b22/generalization/armor_default_clay_v0.png",
+      "planned_fix": "Lane C trimmed recess on a fitted patch, or one more support row around each vent"
+    },
+    {
+      "id": "P2B22_GUARDED_SHUT_LINE_NARROWING",
+      "area": "phase2b22",
+      "status": "open",
+      "severity": "minor",
+      "summary": "The orientation guard that stopped the panel finish turning faces over halves the boundary shrink locally, so the shut line is narrower than the nominal 3.55 mm where it acts: fender and quarter tips 0.89 mm (39 / 36 vertices), pillars 0.44 mm, belt trim 0.40 mm, cowl trim 0.32 mm. Not yet checked visually or for assembly clearance.",
+      "evidence": "docs/phase2b22_remediation.md (item 1); benchmarks/v2/phase2b22/vehicle/vehicle_validation_v2.json",
+      "planned_fix": "Layout cells wide enough for the full shrink at tips and trims (wider trim strips, or a tip layout that does not need the guard)"
+    },
+    {
+      "id": "P2B22_CONTRACTS_DERIVED_FROM_BUILD",
+      "area": "phase2b22",
+      "status": "open",
+      "severity": "minor",
+      "summary": "The 17 V2 interface contracts (region + max depth) were derived from the final build by make_contracts.py, starting from the former INTENDED_CONTACT name patterns. They catch contacts that move or deepen but do not prove today's intended contacts are correct by design.",
+      "evidence": "docs/phase2b22_remediation.md (item 3); foundry/automotive/interfaces.py",
+      "planned_fix": "Author contracts from the design spec (part interfaces declared before geometry) and review each against the drawings"
     }
   ]
 }

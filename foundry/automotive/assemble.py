@@ -166,14 +166,22 @@ def build_body(spec: DesignSpec, timings: dict | None = None) -> tuple[list[Comp
         for pm in pms:
             orient_outward(pm, outward_hint)
         meshed.append((L, pms))
-    flange_normal = _seam_bisector([pm for _, pms in meshed for pm in pms if not pm.label.startswith(("glass", "void:"))])         if spec.data["panels"].get("flange_bisector") else None
+    # V2 ``panels.flange_bisector_glass``: glazing takes part in the seam bisector, so a panel's
+    # return flange against a glass edge runs along the bisector of the two surfaces instead of
+    # diving under the glass along the panel's own normal (at the rail / pillar creases).
+    excl = ("void:",) if spec.data["panels"].get("flange_bisector_glass") else ("glass", "void:")
+    flange_normal = _seam_bisector([pm for _, pms in meshed for pm in pms if not pm.label.startswith(excl)])         if spec.data["panels"].get("flange_bisector") else None
+    # V2 ``panels.trim_finish``: black trim parts (seals, cowl, B-pillar applique) get a crisp
+    # moulded edge radius, and every panel takes ``glass_edge_gap`` against glazing.
+    tf = spec.data["panels"].get("trim_finish")
     for L, pms in meshed:
         for pm in pms:
             pm.meta["surface"] = L.surface  # lets inserts sample the exact design surface
             design_panels.append((L.name, pm.label, pm))
             centre = pm.label in CENTRE_LABELS
             if centre:
-                pm = mirror_weld(pm)
+                snap_tol = spec.data["panels"].get("mirror_snap_tol")
+                pm = mirror_weld(pm, tol=snap_tol, snap=True) if snap_tol else mirror_weld(pm)
             if pm.label.startswith("void:"):
                 voids.setdefault(pm.label, []).append(pm)
                 if not centre:
@@ -190,8 +198,17 @@ def build_body(spec: DesignSpec, timings: dict | None = None) -> tuple[list[Comp
                 else:
                     fin = finish_panel(pm, gap * 0.6, 0.001, lambda tag: 0.004)
             else:
-                fin = finish_panel(pm, gap, rad, depth_for, flange_normal=flange_normal,
-                                   flange_scale=flange_normal.scale if flange_normal is not None else None)
+                trim = bool(tf) and pm.label in tf.get("labels", ())
+                gfor = None
+                if tf:
+                    gg = float(tf.get("glass_edge_gap", gap))
+                    gfor = (lambda tag, _g=gap, _gg=gg: _gg if tag.startswith("glass") else _g)
+                fin = finish_panel(pm, gap, float(tf["edge_radius"]) if trim else rad, depth_for, flange_normal=flange_normal,
+                                   flange_scale=flange_normal.scale if flange_normal is not None else None,
+                                   fold_guard=bool(spec.data["panels"].get("shrink_fold_guard")), gap_for=gfor,
+                                   seam_clearance=float(spec.data["panels"].get("flange_seam_clearance", 0.0)))
+                if "fold_guard" in fin.meta:
+                    report.setdefault("fold_guard", {})[pm.label] = fin.meta["fold_guard"]
             mat = MATERIAL_FOR.get(pm.label, "paint")
             cat = "glass" if glass else ("trim" if mat != "paint" else "body_panel")
             if centre:
@@ -367,6 +384,10 @@ def liners_v2(spec: DesignSpec, body, panels: list) -> list[Component]:
         else:
             a0 = body.arch_angle_at_t(False, 0.0, 30, -80)
             a1 = body.arch_angle_at_t(False, 0.0, 150, 250)
+        # V2 ``suspension.liner_bumper_end_trim_deg``: the tub stops this many degrees short of
+        # the arch's rocker-level end on the bumper side, where the front lip / rear valance
+        # underside closes the arch (the tub end otherwise runs through that underside).
+        a1 += (1.0 if front else -1.0) * float(sus.get("liner_bumper_end_trim_deg", 0.0))
         uv = body.arc(front, a0, a1, 72)
         rim = body.S(uv[:, 0], uv[:, 1])
         gap_in = sus["liner_inboard_gap"]["front" if front else "rear"]
@@ -451,6 +472,19 @@ def liners_and_floor(spec: DesignSpec, body, panels: list | None = None) -> list
     xs = np.linspace(-1.95, 2.0, 40)
     ys = np.linspace(-0.60, 0.60, 13)
     v = np.array([[x, y, 0.135] for y in ys for x in xs])
+    clear = spec.data.get("underbody_clear_liners")
+    if clear and spec.data.get("suspension"):
+        # V2: the floor pan stops at the wheel tubs instead of running through them: between the
+        # arch ends its half-width is held inboard of the liner's inner wall by ``clear``.
+        sus = spec.data["suspension"]
+        for front in (True, False):
+            cx, _, R = spec.arch(front)
+            tire = spec.tire_f if front else spec.tire_r
+            track = spec.pk["track_front" if front else "track_rear"]
+            y_in = track / 2 - tire.width / 2 - sus["liner_inboard_gap"]["front" if front else "rear"]
+            lim = y_in - float(clear)
+            m = np.abs(v[:, 0] - cx) <= R + 0.06
+            v[m, 1] = v[m, 1] * min(1.0, lim / 0.60)  # scale the rows (no collapsed faces)
     out.append(_comp("underbody_centre", "underbody", "underbody", (v, P.flip_faces(P.grid_faces(len(ys), len(xs))))))
     xs2 = np.linspace(-0.92, 0.92, 24)
     for sgn, nm in ((1, "L"), (-1, "R")):

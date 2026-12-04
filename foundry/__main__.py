@@ -8,6 +8,8 @@ from foundry.automotive import phase2b, phase2b21
 from foundry.benchmarks import harness
 from foundry.core import hardware_probe
 from foundry.geometry import pipeline as geometry_pipeline
+from foundry.modeling import phase2b22
+from foundry.modeling import registry as modeling_registry
 from foundry.qa import reference_visual_qa
 from foundry.reference import gif_extractor, phase2a2
 from foundry.skills import contracts
@@ -24,6 +26,8 @@ COMMANDS = {
     "phase2a2": phase2a2.main,
     "phase2b": phase2b.main,
     "phase2b21": phase2b21.main,
+    "phase2b22": phase2b22.main,
+    "modeling-contracts": modeling_registry.main,
 }
 
 

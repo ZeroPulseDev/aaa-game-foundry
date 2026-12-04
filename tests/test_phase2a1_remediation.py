@@ -181,7 +181,10 @@ def test_retopology_succeeds_on_valid_mesh_and_refuses_invalid_input(tmp_path):
     assert r["quadriflow_finished"] and r["quad_fraction"] > 0.95
     assert 300 < r["faces"] < 1200, "face count must follow the target, not the input"
     assert r["deviation_from_source"]["p95_mm"] < 10.0
-    assert r["validation"]["passed"], r["validation"]["failed_checks"]
+    # On failure, report the measured values (not only the check names) so an intermittent failure
+    # can be diagnosed from the log (P2A1_RETOPO_TEST_INTERMITTENT; see docs/phase2b22_remediation.md).
+    assert r["validation"]["passed"], {"failed": r["validation"]["failed_checks"], "faces": r["faces"],
+                                       "checks": [c for c in r["validation"].get("checks", []) if c.get("status") == "fail"]}
     # A non-manifold input (a cube with a fin face on one edge) must be refused, not returned unchanged.
     expr2 = ("import bpy, bmesh; bpy.ops.wm.read_factory_settings(use_empty=True); "
              "bpy.ops.mesh.primitive_cube_add(); o=bpy.context.active_object; o.name='Sheet'; "

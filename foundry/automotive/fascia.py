@@ -82,7 +82,7 @@ def fascia_parts_v2(spec, voids: dict, rim_inset: float) -> tuple[list, dict]:
             side = "" if len(pms) == 1 else ("_L" if k == 0 else "_R")
             nm = f"{kind}{side}"
             o = recessed_opening(pm.verts, pm.faces, depth=c["depth"], entry_radius=c["entry_radius"], rim_inset=rim_inset,
-                                 draft=c["draft"])
+                                 draft=c["draft"], round_corners=bool(cfg.get("round_corners")))
             W, wf = o["walls"]
             fv, ff = o["floor"]
             rep[nm] = {"depth_m": c["depth"], "entry_radius_m": c["entry_radius"], "draft": c["draft"], "rim_vertices": len(o["rim_loop"])}

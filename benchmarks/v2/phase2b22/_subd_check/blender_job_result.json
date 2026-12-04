@@ -1,0 +1,26 @@
+{
+  "subd_check": [
+    {
+      "key": "fender_B",
+      "verts": 11753,
+      "faces": 11520
+    },
+    {
+      "key": "hood_B",
+      "verts": 9417,
+      "faces": 9216
+    },
+    {
+      "key": "door_B",
+      "verts": 10809,
+      "faces": 10624
+    },
+    {
+      "key": "intake_B",
+      "verts": 16337,
+      "faces": 16128
+    }
+  ],
+  "renders": {},
+  "exports": {}
+}

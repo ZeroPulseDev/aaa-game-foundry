@@ -1,0 +1,367 @@
+{
+  "subd_check": [],
+  "renders": {
+    "fender_A": {
+      "clay_v0": "fender_A_clay_v0.png",
+      "clay_v1": "fender_A_clay_v1.png",
+      "zebra_v0": "fender_A_zebra_v0.png",
+      "zebra_v1": "fender_A_zebra_v1.png",
+      "wire_v0": "fender_A_wire_v0.png",
+      "wire_v1": "fender_A_wire_v1.png"
+    },
+    "fender_B": {
+      "clay_v0": "fender_B_clay_v0.png",
+      "clay_v1": "fender_B_clay_v1.png",
+      "zebra_v0": "fender_B_zebra_v0.png",
+      "zebra_v1": "fender_B_zebra_v1.png",
+      "wire_v0": "fender_B_wire_v0.png",
+      "wire_v1": "fender_B_wire_v1.png",
+      "cage_v0": "fender_B_cage_v0.png",
+      "cage_v1": "fender_B_cage_v1.png"
+    },
+    "fender_C": {
+      "clay_v0": "fender_C_clay_v0.png",
+      "clay_v1": "fender_C_clay_v1.png",
+      "zebra_v0": "fender_C_zebra_v0.png",
+      "zebra_v1": "fender_C_zebra_v1.png",
+      "wire_v0": "fender_C_wire_v0.png",
+      "wire_v1": "fender_C_wire_v1.png",
+      "cage_v0": "fender_C_cage_v0.png",
+      "cage_v1": "fender_C_cage_v1.png"
+    },
+    "hood_A": {
+      "clay_v0": "hood_A_clay_v0.png",
+      "clay_v1": "hood_A_clay_v1.png",
+      "zebra_v0": "hood_A_zebra_v0.png",
+      "zebra_v1": "hood_A_zebra_v1.png",
+      "wire_v0": "hood_A_wire_v0.png",
+      "wire_v1": "hood_A_wire_v1.png"
+    },
+    "hood_B": {
+      "clay_v0": "hood_B_clay_v0.png",
+      "clay_v1": "hood_B_clay_v1.png",
+      "zebra_v0": "hood_B_zebra_v0.png",
+      "zebra_v1": "hood_B_zebra_v1.png",
+      "wire_v0": "hood_B_wire_v0.png",
+      "wire_v1": "hood_B_wire_v1.png",
+      "cage_v0": "hood_B_cage_v0.png",
+      "cage_v1": "hood_B_cage_v1.png"
+    },
+    "hood_C": {
+      "clay_v0": "hood_C_clay_v0.png",
+      "clay_v1": "hood_C_clay_v1.png",
+      "zebra_v0": "hood_C_zebra_v0.png",
+      "zebra_v1": "hood_C_zebra_v1.png",
+      "wire_v0": "hood_C_wire_v0.png",
+      "wire_v1": "hood_C_wire_v1.png",
+      "cage_v0": "hood_C_cage_v0.png",
+      "cage_v1": "hood_C_cage_v1.png"
+    },
+    "door_A": {
+      "clay_v0": "door_A_clay_v0.png",
+      "clay_v1": "door_A_clay_v1.png",
+      "zebra_v0": "door_A_zebra_v0.png",
+      "zebra_v1": "door_A_zebra_v1.png",
+      "wire_v0": "door_A_wire_v0.png",
+      "wire_v1": "door_A_wire_v1.png"
+    },
+    "door_B": {
+      "clay_v0": "door_B_clay_v0.png",
+      "clay_v1": "door_B_clay_v1.png",
+      "zebra_v0": "door_B_zebra_v0.png",
+      "zebra_v1": "door_B_zebra_v1.png",
+      "wire_v0": "door_B_wire_v0.png",
+      "wire_v1": "door_B_wire_v1.png",
+      "cage_v0": "door_B_cage_v0.png",
+      "cage_v1": "door_B_cage_v1.png"
+    },
+    "door_C": {
+      "clay_v0": "door_C_clay_v0.png",
+      "clay_v1": "door_C_clay_v1.png",
+      "zebra_v0": "door_C_zebra_v0.png",
+      "zebra_v1": "door_C_zebra_v1.png",
+      "wire_v0": "door_C_wire_v0.png",
+      "wire_v1": "door_C_wire_v1.png",
+      "cage_v0": "door_C_cage_v0.png",
+      "cage_v1": "door_C_cage_v1.png"
+    },
+    "intake_A": {
+      "clay_v0": "intake_A_clay_v0.png",
+      "clay_v1": "intake_A_clay_v1.png",
+      "zebra_v0": "intake_A_zebra_v0.png",
+      "zebra_v1": "intake_A_zebra_v1.png",
+      "wire_v0": "intake_A_wire_v0.png",
+      "wire_v1": "intake_A_wire_v1.png"
+    },
+    "intake_B": {
+      "clay_v0": "intake_B_clay_v0.png",
+      "clay_v1": "intake_B_clay_v1.png",
+      "zebra_v0": "intake_B_zebra_v0.png",
+      "zebra_v1": "intake_B_zebra_v1.png",
+      "wire_v0": "intake_B_wire_v0.png",
+      "wire_v1": "intake_B_wire_v1.png",
+      "cage_v0": "intake_B_cage_v0.png",
+      "cage_v1": "intake_B_cage_v1.png"
+    },
+    "intake_C": {
+      "clay_v0": "intake_C_clay_v0.png",
+      "clay_v1": "intake_C_clay_v1.png",
+      "zebra_v0": "intake_C_zebra_v0.png",
+      "zebra_v1": "intake_C_zebra_v1.png",
+      "wire_v0": "intake_C_wire_v0.png",
+      "wire_v1": "intake_C_wire_v1.png",
+      "cage_v0": "intake_C_cage_v0.png",
+      "cage_v1": "intake_C_cage_v1.png"
+    }
+  },
+  "exports": {
+    "fender_A": {
+      "path": "fender_A.glb",
+      "bytes": 1416072,
+      "objects": {
+        "fender_A_fender": {
+          "triangles_after_reimport": 26552,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 13557,
+            "faces": 13276,
+            "triangles": 26552
+          }
+        }
+      }
+    },
+    "fender_B": {
+      "path": "fender_B.glb",
+      "bytes": 1244900,
+      "objects": {
+        "fender_B_fender": {
+          "triangles_after_reimport": 23040,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 11753,
+            "faces": 11520,
+            "triangles": 23040
+          }
+        }
+      }
+    },
+    "fender_C": {
+      "path": "fender_C.glb",
+      "bytes": 1156000,
+      "objects": {
+        "fender_C_fender": {
+          "triangles_after_reimport": 21446,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 11009,
+            "faces": 10723,
+            "triangles": 21446
+          }
+        }
+      }
+    },
+    "hood_A": {
+      "path": "hood_A.glb",
+      "bytes": 959912,
+      "objects": {
+        "hood_A_hood": {
+          "triangles_after_reimport": 17760,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 9072,
+            "faces": 8880,
+            "triangles": 17760
+          }
+        }
+      }
+    },
+    "hood_B": {
+      "path": "hood_B.glb",
+      "bytes": 995600,
+      "objects": {
+        "hood_B_hood": {
+          "triangles_after_reimport": 18432,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 9417,
+            "faces": 9216,
+            "triangles": 18432
+          }
+        }
+      }
+    },
+    "hood_C": {
+      "path": "hood_C.glb",
+      "bytes": 983144,
+      "objects": {
+        "hood_C_hood": {
+          "triangles_after_reimport": 18200,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 9306,
+            "faces": 9100,
+            "triangles": 18200
+          }
+        }
+      }
+    },
+    "door_A": {
+      "path": "door_A.glb",
+      "bytes": 668920,
+      "objects": {
+        "door_A_door": {
+          "triangles_after_reimport": 11730,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 6044,
+            "faces": 5865,
+            "triangles": 11730
+          }
+        },
+        "door_A_handle_floor": {
+          "triangles_after_reimport": 114,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 80,
+            "faces": 57,
+            "triangles": 114
+          }
+        },
+        "door_A_handle_walls": {
+          "triangles_after_reimport": 528,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 308,
+            "faces": 264,
+            "triangles": 528
+          }
+        }
+      }
+    },
+    "door_B": {
+      "path": "door_B.glb",
+      "bytes": 1147072,
+      "objects": {
+        "door_B_door": {
+          "triangles_after_reimport": 21248,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 10809,
+            "faces": 10624,
+            "triangles": 21248
+          }
+        }
+      }
+    },
+    "door_C": {
+      "path": "door_C.glb",
+      "bytes": 1188260,
+      "objects": {
+        "door_C_door": {
+          "triangles_after_reimport": 22024,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 11217,
+            "faces": 11012,
+            "triangles": 22024
+          }
+        }
+      }
+    },
+    "intake_A": {
+      "path": "intake_A.glb",
+      "bytes": 580812,
+      "objects": {
+        "intake_A_intake": {
+          "triangles_after_reimport": 7868,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 4130,
+            "faces": 3934,
+            "triangles": 7868
+          }
+        },
+        "intake_A_intake_floor": {
+          "triangles_after_reimport": 1480,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 1,
+          "source": {
+            "verts": 798,
+            "faces": 740,
+            "triangles": 1480
+          }
+        },
+        "intake_A_intake_walls": {
+          "triangles_after_reimport": 1368,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 32,
+          "source": {
+            "verts": 798,
+            "faces": 684,
+            "triangles": 1368
+          }
+        }
+      }
+    },
+    "intake_B": {
+      "path": "intake_B.glb",
+      "bytes": 1741388,
+      "objects": {
+        "intake_B_intake": {
+          "triangles_after_reimport": 32256,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 16337,
+            "faces": 16128,
+            "triangles": 32256
+          }
+        }
+      }
+    },
+    "intake_C": {
+      "path": "intake_C.glb",
+      "bytes": 762132,
+      "objects": {
+        "intake_C_intake": {
+          "triangles_after_reimport": 14098,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 7208,
+            "faces": 7049,
+            "triangles": 14098
+          }
+        }
+      }
+    }
+  }
+}

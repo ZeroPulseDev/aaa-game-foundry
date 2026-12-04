@@ -1,0 +1,83 @@
+{
+  "subd_check": [],
+  "renders": {
+    "armor_default": {
+      "clay_v0": "armor_default_clay_v0.png",
+      "clay_v1": "armor_default_clay_v1.png",
+      "zebra_v0": "armor_default_zebra_v0.png",
+      "zebra_v1": "armor_default_zebra_v1.png",
+      "wire_v0": "armor_default_wire_v0.png",
+      "wire_v1": "armor_default_wire_v1.png",
+      "cage_v0": "armor_default_cage_v0.png",
+      "cage_v1": "armor_default_cage_v1.png"
+    },
+    "armor_variant": {
+      "clay_v0": "armor_variant_clay_v0.png",
+      "clay_v1": "armor_variant_clay_v1.png",
+      "zebra_v0": "armor_variant_zebra_v0.png",
+      "zebra_v1": "armor_variant_zebra_v1.png",
+      "wire_v0": "armor_variant_wire_v0.png",
+      "wire_v1": "armor_variant_wire_v1.png",
+      "cage_v0": "armor_variant_cage_v0.png",
+      "cage_v1": "armor_variant_cage_v1.png"
+    }
+  },
+  "exports": {
+    "armor_default": {
+      "path": "armor_default.glb",
+      "bytes": 962944,
+      "objects": {
+        "armor_default_bracket": {
+          "triangles_after_reimport": 512,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 258,
+            "faces": 256,
+            "triangles": 512
+          }
+        },
+        "armor_default_guard": {
+          "triangles_after_reimport": 17664,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 8858,
+            "faces": 8832,
+            "triangles": 17664
+          }
+        }
+      }
+    },
+    "armor_variant": {
+      "path": "armor_variant.glb",
+      "bytes": 957760,
+      "objects": {
+        "armor_variant_bracket": {
+          "triangles_after_reimport": 512,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 258,
+            "faces": 256,
+            "triangles": 512
+          }
+        },
+        "armor_variant_guard": {
+          "triangles_after_reimport": 17664,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 8858,
+            "faces": 8832,
+            "triangles": 17664
+          }
+        }
+      }
+    }
+  }
+}

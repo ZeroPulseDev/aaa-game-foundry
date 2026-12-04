@@ -1,0 +1,437 @@
+{
+  "schema": "aaa-foundry/component-benchmark-spec/1",
+  "design_id": "zp_component_study_v1",
+  "title": "ZP component study: one original sports-coupe flank, four benchmark components",
+  "units": "m",
+  "provenance": "Original design for the Phase 2B.2.2 controlled benchmark. Dimensions follow the Phase 2B.2.1 surfacing-library panels so the current (lane A) method can build the same design without new code. No manufacturer design is reproduced.",
+  "note_frames": "Each component has a local frame matching the library panel: x along the car (u), z up (v), y outward (left side). The hood frame is x forward (v), y across (u), z up.",
+  "components": {
+    "fender": {
+      "summary": "front fender with integrated wheel arch: convex haunch, flared arch lip, rolled return into the wheelhouse",
+      "base": {
+        "length": 1.2,
+        "z0": 0.33,
+        "height": 0.62,
+        "y0": 0.9,
+        "bow": 0.015,
+        "curve": 0.1,
+        "curve_v": 0.35
+      },
+      "arch": {
+        "center_x": 0.6,
+        "center_z": 0.33,
+        "radius": 0.37,
+        "return_depth": 0.025,
+        "roll_radius": 0.005
+      },
+      "features": [
+        {
+          "type": "bump",
+          "name": "haunch",
+          "center_uv": [
+            0.62,
+            0.66
+          ],
+          "radii_m": [
+            0.42,
+            0.2
+          ],
+          "height": 0.024
+        },
+        {
+          "type": "arch_lip",
+          "name": "arch_lip",
+          "radius_offset": 0.015,
+          "width": 0.06,
+          "height": 0.006
+        },
+        {
+          "type": "bump",
+          "name": "fuel_door_dish",
+          "center_uv": [
+            0.87,
+            0.9
+          ],
+          "radii_m": [
+            0.075,
+            0.075
+          ],
+          "height": -0.002
+        }
+      ],
+      "reference_curves": [
+        "arch_edge",
+        "haunch_crown",
+        "section_u0.62",
+        "section_u0.15",
+        "section_u0.90"
+      ],
+      "sections_check": {
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "offsets_frac": [
+          0.1,
+          0.9
+        ],
+        "expected_inflections": 0,
+        "note": "vertical sections clear of the arch: a convex panel, no intended inflection"
+      },
+      "edit": {
+        "name": "haunch +8 mm",
+        "feature": "haunch",
+        "delta_height": 0.008,
+        "probe_uv": [
+          0.62,
+          0.66
+        ]
+      },
+      "variant": {
+        "length": 1.32,
+        "height": 0.6,
+        "arch": {
+          "center_x": 0.66,
+          "radius": 0.4
+        }
+      }
+    },
+    "hood": {
+      "summary": "sculpted hood section: crowned panel, central power bulge, two lengthwise feature creases",
+      "base": {
+        "length": 1.1,
+        "width": 1.5,
+        "z0": 0.74,
+        "crown": 0.055,
+        "rise": 0.075,
+        "rise2": 0.02
+      },
+      "features": [
+        {
+          "type": "bump",
+          "name": "power_bulge",
+          "center_uv": [
+            0.5,
+            0.58
+          ],
+          "radii_m": [
+            0.24,
+            0.42
+          ],
+          "height": 0.016
+        },
+        {
+          "type": "crease_u",
+          "name": "hood_crease_R",
+          "u": 0.14,
+          "lip": 0.002,
+          "above_width": 0.06,
+          "depth": 0.004,
+          "below_width": 0.12,
+          "facing": -1
+        },
+        {
+          "type": "crease_u",
+          "name": "hood_crease_L",
+          "u": 0.86,
+          "lip": 0.002,
+          "above_width": 0.06,
+          "depth": 0.004,
+          "below_width": 0.12,
+          "facing": 1
+        }
+      ],
+      "reference_curves": [
+        "crease_R",
+        "crease_L",
+        "section_v0.30",
+        "section_v0.58",
+        "section_v0.85",
+        "centre_line"
+      ],
+      "sections_check": {
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "offsets_frac": [
+          0.3,
+          0.7
+        ],
+        "expected_inflections": 0,
+        "note": "lengthwise sections through the bulge flanks: crown + bulge are both convex along x"
+      },
+      "edit": {
+        "name": "bulge +6 mm",
+        "feature": "power_bulge",
+        "delta_height": 0.006,
+        "probe_uv": [
+          0.5,
+          0.58
+        ]
+      },
+      "variant": {
+        "length": 1.0,
+        "width": 1.4
+      }
+    },
+    "door": {
+      "summary": "concave door panel with shoulder line: tumblehome, shoulder crease over a concave scallop, rocker ridge, recessed handle pocket",
+      "base": {
+        "length": 1.1,
+        "z0": 0.25,
+        "height": 0.7,
+        "y0": 0.885,
+        "bow": 0.022,
+        "curve": 0.1,
+        "curve_v": 0.45,
+        "tumble": 0.05,
+        "tumble_v": 0.62
+      },
+      "features": [
+        {
+          "type": "crease_line",
+          "name": "shoulder",
+          "v0": 0.62,
+          "rise": 0.04,
+          "lip": 0.0028,
+          "above_width": 0.05,
+          "depth": 0.009,
+          "below_width": 0.2
+        },
+        {
+          "type": "ridge_v",
+          "name": "rocker_ridge",
+          "v": 0.16,
+          "width": 0.07,
+          "height": 0.004
+        }
+      ],
+      "handle": {
+        "u0": 0.6,
+        "u1": 0.8,
+        "dv0": 0.075,
+        "dv1": 0.125,
+        "depth": 0.022,
+        "corner_frac": 0.3
+      },
+      "reference_curves": [
+        "shoulder_line",
+        "section_u0.30",
+        "section_u0.50",
+        "section_u0.90"
+      ],
+      "sections_check": {
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "offsets_frac": [
+          0.3,
+          0.45
+        ],
+        "expected_inflections": 1,
+        "note": "vertical sections: convex above the shoulder, concave scallop below -> exactly one intended curvature sign change (the shoulder crease itself is excluded as a declared line)"
+      },
+      "edit": {
+        "name": "shoulder line rear end +15 mm",
+        "feature": "shoulder",
+        "delta_z_rear": 0.015,
+        "probe_uv": [
+          0.95,
+          0.66
+        ]
+      },
+      "variant": {
+        "length": 1.25,
+        "height": 0.66
+      }
+    },
+    "intake": {
+      "summary": "recessed aero intake in a rear-quarter side panel: raked rounded outline, drafted walls, floor, tangent entry roll",
+      "base": {
+        "length": 0.9,
+        "z0": 0.3,
+        "height": 0.6,
+        "y0": 0.9,
+        "bow": 0.02,
+        "curve": 0.09,
+        "curve_v": 0.4
+      },
+      "outline_uv": [
+        [
+          0.22,
+          0.36
+        ],
+        [
+          0.7,
+          0.4
+        ],
+        [
+          0.66,
+          0.7
+        ],
+        [
+          0.24,
+          0.74
+        ]
+      ],
+      "corner_radius_uv": 0.06,
+      "recess": {
+        "depth": 0.07,
+        "draft_deg": 8.0,
+        "entry_radius": 0.006
+      },
+      "reference_curves": [
+        "outline",
+        "section_v0.20",
+        "section_v0.90"
+      ],
+      "sections_check": {
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "offsets_frac": [
+          0.08,
+          0.92
+        ],
+        "expected_inflections": 0,
+        "note": "vertical sections ahead of / behind the intake: a convex panel"
+      },
+      "edit": {
+        "name": "intake depth +15 mm",
+        "feature": "recess",
+        "delta_depth": 0.015
+      },
+      "variant": {
+        "length": 1.0,
+        "height": 0.56
+      },
+      "features": []
+    }
+  },
+  "cameras": {
+    "fender": [
+      [
+        [
+          1.25,
+          3.0,
+          0.95
+        ],
+        [
+          0.6,
+          0.88,
+          0.62
+        ],
+        50
+      ],
+      [
+        [
+          2.6,
+          2.0,
+          1.3
+        ],
+        [
+          0.55,
+          0.88,
+          0.6
+        ],
+        50
+      ]
+    ],
+    "hood": [
+      [
+        [
+          2.7,
+          1.3,
+          1.85
+        ],
+        [
+          0.55,
+          0.0,
+          0.8
+        ],
+        50
+      ],
+      [
+        [
+          0.55,
+          2.3,
+          1.15
+        ],
+        [
+          0.55,
+          0.0,
+          0.8
+        ],
+        50
+      ]
+    ],
+    "door": [
+      [
+        [
+          0.55,
+          3.0,
+          0.75
+        ],
+        [
+          0.55,
+          0.88,
+          0.6
+        ],
+        50
+      ],
+      [
+        [
+          2.3,
+          2.3,
+          1.05
+        ],
+        [
+          0.5,
+          0.88,
+          0.6
+        ],
+        50
+      ]
+    ],
+    "intake": [
+      [
+        [
+          0.45,
+          2.6,
+          0.62
+        ],
+        [
+          0.45,
+          0.88,
+          0.6
+        ],
+        50
+      ],
+      [
+        [
+          1.9,
+          2.0,
+          0.95
+        ],
+        [
+          0.45,
+          0.88,
+          0.6
+        ],
+        50
+      ]
+    ]
+  },
+  "lanes": {
+    "A": "current procedural method: analytic base + sculpt-field displacement + patch layout + recessed_opening (Phase 2B.2.1 library, unchanged)",
+    "B": "feature-driven subdivision: cage rows on feature lines, creases / support loops, controlled opening, limit-surface fit, Catmull-Clark level 3",
+    "C": "hybrid precision surfaces: B-spline patches through feature-aligned sections, C0 crease seams between patches, exact trims, tangent entry rolls / returns, curvature-adaptive tessellation"
+  }
+}

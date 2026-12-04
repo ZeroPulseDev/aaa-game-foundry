@@ -1,0 +1,2243 @@
+{
+ "schema": "aaa-foundry/phase2b22-component-benchmark/1",
+ "spec": "references/phase2b22/component_benchmark_spec.json",
+ "labels": {
+  "measured": "computed from generated geometry or Blender re-import in this run",
+  "manually_reviewed": "visual judgement with its basis; not a measurement"
+ },
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu_count": 12,
+  "python": "3.14.5",
+  "ram_gb": 15.9
+ },
+ "components": {
+  "fender": {
+   "summary": "front fender with integrated wheel arch: convex haunch, flared arch lip, rolled return into the wheelhouse",
+   "lanes": {
+    "A": {
+     "triangles": 26552,
+     "faces": 13276,
+     "quality": {
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.06229
+     },
+     "topology": {
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "interior_poles": 0,
+      "quads": 13276,
+      "faces": 13276,
+      "tris": 0,
+      "ngons": 0,
+      "quad_ratio": 1.0
+     },
+     "continuity": {
+      "sharp_off_declared": 0,
+      "max_dihedral_deg": 5.071,
+      "p99_dihedral_deg": 3.945,
+      "examples": [],
+      "declared_vertices": 560,
+      "patch_seams": []
+     },
+     "reference_agreement": {
+      "curves": {
+       "arch_edge": {
+        "max_mm": 0.01,
+        "rms_mm": 0.003
+       },
+       "haunch_crown": {
+        "max_mm": 0.027,
+        "rms_mm": 0.01
+       },
+       "section_u0.62": {
+        "max_mm": 0.068,
+        "rms_mm": 0.02
+       },
+       "section_u0.15": {
+        "max_mm": 0.029,
+        "rms_mm": 0.008
+       },
+       "section_u0.90": {
+        "max_mm": 0.019,
+        "rms_mm": 0.006
+       }
+      },
+      "max_mm": 0.068,
+      "rms_mm": 0.009
+     },
+     "curvature_defects": {
+      "sections": [
+       {
+        "offset_m": 0.12,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         0.468,
+         0.594
+        ]
+       },
+       {
+        "offset_m": 1.08,
+        "measured_inflections": 2,
+        "intent_inflections": 2,
+        "k_range_measured": [
+         -0.702,
+         1.049
+        ]
+       }
+      ],
+      "excess_inflections": 0,
+      "k_min_per_m": 0.25,
+      "step_m": 0.01,
+      "plane_normal": [
+       1,
+       0,
+       0
+      ],
+      "note": "vertical sections clear of the arch: a convex panel, no intended inflection"
+     },
+     "curvature_noise": {
+      "mean_curvature_noise_p95_per_m": 0.2426,
+      "max_per_m": 1.8589,
+      "H_range_per_m": [
+       -4.798,
+       7.958
+      ],
+      "sampled_vertices": 12447
+     },
+     "self_intersections": {
+      "hits": 0,
+      "examples": [],
+      "label": "measured (edge/triangle, non-adjacent)"
+     },
+     "valid": true,
+     "construction_s": 12.695,
+     "construction_cpu_s": 9.906,
+     "control": {
+      "layout_nodes": 33,
+      "patches": 20,
+      "sculpt_features": 3
+     },
+     "edit": {
+      "edit": "haunch +8 mm",
+      "supported": true,
+      "metric": "normal displacement at the probe point",
+      "requested_m": 0.008,
+      "achieved_m": 0.00799,
+      "changed_area_fraction": 0.2467,
+      "rebuild_s": 6.807,
+      "valid_after_edit": true,
+      "how": {
+       "op": "parameter change + rebuild",
+       "inputs_changed": 1
+      }
+     },
+     "reusability": {
+      "variant": {
+       "length": 1.32,
+       "height": 0.6,
+       "arch": {
+        "center_x": 0.66,
+        "radius": 0.4
+       }
+      },
+      "how": "affine scale of the default (base forms are module constants in the library; no parametric rebuild without code changes)",
+      "build_s": 5.754,
+      "valid": true,
+      "reference_agreement": {
+       "max_mm": 7.035,
+       "rms_mm": 1.978
+      },
+      "arch_radius_target_m": 0.4,
+      "arch_radius_measured_m": 0.4254
+     },
+     "export": {
+      "glb_bytes": 1416072,
+      "triangles_source": 26552,
+      "triangles_reimport": 26552,
+      "triangles_match": true,
+      "non_manifold_or_zero_area": 0,
+      "bvh_self_overlap_pairs": 0
+     }
+    },
+    "B": {
+     "triangles": 23040,
+     "faces": 11520,
+     "quality": {
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.04112
+     },
+     "topology": {
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "interior_poles": 0,
+      "quads": 11520,
+      "faces": 11520,
+      "tris": 0,
+      "ngons": 0,
+      "quad_ratio": 1.0
+     },
+     "continuity": {
+      "sharp_off_declared": 0,
+      "max_dihedral_deg": 25.589,
+      "p99_dihedral_deg": 2.79,
+      "examples": [],
+      "declared_vertices": 1141,
+      "patch_seams": []
+     },
+     "reference_agreement": {
+      "curves": {
+       "arch_edge": {
+        "max_mm": 0.367,
+        "rms_mm": 0.177
+       },
+       "haunch_crown": {
+        "max_mm": 0.333,
+        "rms_mm": 0.188
+       },
+       "section_u0.62": {
+        "max_mm": 0.233,
+        "rms_mm": 0.088
+       },
+       "section_u0.15": {
+        "max_mm": 0.626,
+        "rms_mm": 0.158
+       },
+       "section_u0.90": {
+        "max_mm": 0.864,
+        "rms_mm": 0.216
+       }
+      },
+      "max_mm": 0.864,
+      "rms_mm": 0.178
+     },
+     "curvature_defects": {
+      "sections": [
+       {
+        "offset_m": 0.12,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         -0.717,
+         -0.223
+        ]
+       },
+       {
+        "offset_m": 1.08,
+        "measured_inflections": 1,
+        "intent_inflections": 2,
+        "k_range_measured": [
+         -0.494,
+         1.175
+        ]
+       }
+      ],
+      "excess_inflections": 0,
+      "k_min_per_m": 0.25,
+      "step_m": 0.01,
+      "plane_normal": [
+       1,
+       0,
+       0
+      ],
+      "note": "vertical sections clear of the arch: a convex panel, no intended inflection"
+     },
+     "curvature_noise": {
+      "mean_curvature_noise_p95_per_m": 0.4439,
+      "max_per_m": 48.1028,
+      "H_range_per_m": [
+       -291.074,
+       5.754
+      ],
+      "sampled_vertices": 8321
+     },
+     "self_intersections": {
+      "hits": 0,
+      "examples": [],
+      "label": "measured (edge/triangle, non-adjacent)"
+     },
+     "valid": true,
+     "construction_s": 10.819,
+     "construction_cpu_s": 10.688,
+     "control": {
+      "cage_vertices": 210,
+      "cage_faces": 180,
+      "creased_edges": 20
+     },
+     "edit": {
+      "edit": "haunch +8 mm",
+      "supported": true,
+      "metric": "normal displacement at the probe point",
+      "requested_m": 0.008,
+      "achieved_m": 0.00688,
+      "changed_area_fraction": 0.2463,
+      "rebuild_s": 14.005,
+      "valid_after_edit": true,
+      "how": {
+       "op": "cage.move",
+       "inputs_changed": 1,
+       "vertices_moved": 58
+      }
+     },
+     "reusability": {
+      "variant": {
+       "length": 1.32,
+       "height": 0.6,
+       "arch": {
+        "center_x": 0.66,
+        "radius": 0.4
+       }
+      },
+      "how": "same recipe builder rebuilt from the variant spec",
+      "build_s": 14.135,
+      "valid": true,
+      "reference_agreement": {
+       "max_mm": 2.158,
+       "rms_mm": 0.294
+      },
+      "arch_radius_target_m": 0.4,
+      "arch_radius_measured_m": 0.3997
+     },
+     "recipe": "benchmarks/v2/phase2b22/recipes/fender_laneB.json",
+     "recipe_steps": 7,
+     "fit": {
+      "evaluated_vertices_fitted": 9177,
+      "max_dev_m": 0.003793,
+      "rms_dev_m": 0.000196,
+      "p95_dev_m": 0.000374,
+      "smooth": 0.02,
+      "iterations": 4,
+      "rms_history_m": [
+       0.0002286,
+       0.0002136,
+       0.0002034,
+       0.0001964
+      ],
+      "label": "measured: distance from fitted evaluated vertices to the design shape surface"
+     },
+     "export": {
+      "glb_bytes": 1244900,
+      "triangles_source": 23040,
+      "triangles_reimport": 23040,
+      "triangles_match": true,
+      "non_manifold_or_zero_area": 0,
+      "bvh_self_overlap_pairs": 0
+     }
+    },
+    "C": {
+     "triangles": 21446,
+     "faces": 10723,
+     "quality": {
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.04729
+     },
+     "topology": {
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "interior_poles": 146,
+      "quads": 10723,
+      "faces": 10723,
+      "tris": 0,
+      "ngons": 0,
+      "quad_ratio": 1.0
+     },
+     "continuity": {
+      "sharp_off_declared": 0,
+      "max_dihedral_deg": 5.07,
+      "p99_dihedral_deg": 2.657,
+      "examples": [],
+      "declared_vertices": 642,
+      "patch_seams": []
+     },
+     "reference_agreement": {
+      "curves": {
+       "arch_edge": {
+        "max_mm": 0.833,
+        "rms_mm": 0.25
+       },
+       "haunch_crown": {
+        "max_mm": 0.175,
+        "rms_mm": 0.071
+       },
+       "section_u0.62": {
+        "max_mm": 0.115,
+        "rms_mm": 0.041
+       },
+       "section_u0.15": {
+        "max_mm": 0.356,
+        "rms_mm": 0.126
+       },
+       "section_u0.90": {
+        "max_mm": 0.187,
+        "rms_mm": 0.091
+       }
+      },
+      "max_mm": 0.833,
+      "rms_mm": 0.167
+     },
+     "curvature_defects": {
+      "sections": [
+       {
+        "offset_m": 0.12,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         -0.636,
+         -0.415
+        ]
+       },
+       {
+        "offset_m": 1.08,
+        "measured_inflections": 2,
+        "intent_inflections": 2,
+        "k_range_measured": [
+         -0.982,
+         0.582
+        ]
+       }
+      ],
+      "excess_inflections": 0,
+      "k_min_per_m": 0.25,
+      "step_m": 0.01,
+      "plane_normal": [
+       1,
+       0,
+       0
+      ],
+      "note": "vertical sections clear of the arch: a convex panel, no intended inflection"
+     },
+     "curvature_noise": {
+      "mean_curvature_noise_p95_per_m": 0.2169,
+      "max_per_m": 3.8138,
+      "H_range_per_m": [
+       -9.47,
+       4.03
+      ],
+      "sampled_vertices": 9031
+     },
+     "self_intersections": {
+      "hits": 0,
+      "examples": [],
+      "label": "measured (edge/triangle, non-adjacent)"
+     },
+     "valid": true,
+     "construction_s": 1.66,
+     "construction_cpu_s": 1.516,
+     "control": {
+      "patches": 1,
+      "control_points": 702,
+      "degrees": [
+       [
+        3,
+        3
+       ]
+      ]
+     },
+     "edit": {
+      "edit": "haunch +8 mm",
+      "supported": true,
+      "metric": "normal displacement at the probe point",
+      "requested_m": 0.008,
+      "achieved_m": 0.00765,
+      "changed_area_fraction": 0.2383,
+      "rebuild_s": 1.273,
+      "valid_after_edit": true,
+      "how": {
+       "op": "nurbs.move_controls",
+       "inputs_changed": 1,
+       "patches_edited": 1
+      }
+     },
+     "reusability": {
+      "variant": {
+       "length": 1.32,
+       "height": 0.6,
+       "arch": {
+        "center_x": 0.66,
+        "radius": 0.4
+       }
+      },
+      "how": "same recipe builder rebuilt from the variant spec",
+      "build_s": 1.438,
+      "valid": true,
+      "reference_agreement": {
+       "max_mm": 4.057,
+       "rms_mm": 0.601
+      },
+      "arch_radius_target_m": 0.4,
+      "arch_radius_measured_m": 0.399
+     },
+     "recipe": "benchmarks/v2/phase2b22/recipes/fender_laneC.json",
+     "recipe_steps": 2,
+     "export": {
+      "glb_bytes": 1156000,
+      "triangles_source": 21446,
+      "triangles_reimport": 21446,
+      "triangles_match": true,
+      "non_manifold_or_zero_area": 0,
+      "bvh_self_overlap_pairs": 0
+     }
+    }
+   }
+  },
+  "hood": {
+   "summary": "sculpted hood section: crowned panel, central power bulge, two lengthwise feature creases",
+   "lanes": {
+    "A": {
+     "triangles": 17760,
+     "faces": 8880,
+     "quality": {
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.24957
+     },
+     "topology": {
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "interior_poles": 0,
+      "quads": 8880,
+      "faces": 8880,
+      "tris": 0,
+      "ngons": 0,
+      "quad_ratio": 1.0
+     },
+     "continuity": {
+      "sharp_off_declared": 160,
+      "max_dihedral_deg": 20.042,
+      "p99_dihedral_deg": 8.123,
+      "examples": [
+       [
+        8.12,
+        [
+         0.0068,
+         -0.5276,
+         0.7669
+        ]
+       ],
+       [
+        8.12,
+        [
+         0.0203,
+         -0.5276,
+         0.7678
+        ]
+       ],
+       [
+        8.12,
+        [
+         0.0337,
+         -0.5276,
+         0.7687
+        ]
+       ],
+       [
+        8.12,
+        [
+         0.0471,
+         -0.5276,
+         0.7696
+        ]
+       ]
+      ],
+      "declared_vertices": 540,
+      "patch_seams": []
+     },
+     "reference_agreement": {
+      "curves": {
+       "crease_R": {
+        "max_mm": 0.001,
+        "rms_mm": 0.0
+       },
+       "crease_L": {
+        "max_mm": 0.001,
+        "rms_mm": 0.0
+       },
+       "section_v0.30": {
+        "max_mm": 0.363,
+        "rms_mm": 0.039
+       },
+       "section_v0.58": {
+        "max_mm": 0.379,
+        "rms_mm": 0.041
+       },
+       "section_v0.85": {
+        "max_mm": 0.364,
+        "rms_mm": 0.04
+       },
+       "centre_line": {
+        "max_mm": 0.057,
+        "rms_mm": 0.028
+       }
+      },
+      "max_mm": 0.379,
+      "rms_mm": 0.032
+     },
+     "curvature_defects": {
+      "sections": [
+       {
+        "offset_m": -0.3,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         -0.045,
+         -0.028
+        ]
+       },
+       {
+        "offset_m": 0.3,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         -0.045,
+         -0.028
+        ]
+       }
+      ],
+      "excess_inflections": 0,
+      "k_min_per_m": 0.25,
+      "step_m": 0.01,
+      "plane_normal": [
+       0,
+       1,
+       0
+      ],
+      "note": "lengthwise sections through the bulge flanks: crown + bulge are both convex along x"
+     },
+     "curvature_noise": {
+      "mean_curvature_noise_p95_per_m": 3.8228,
+      "max_per_m": 8.5617,
+      "H_range_per_m": [
+       -13.754,
+       5.543
+      ],
+      "sampled_vertices": 8316
+     },
+     "self_intersections": {
+      "hits": 0,
+      "examples": [],
+      "label": "measured (edge/triangle, non-adjacent)"
+     },
+     "valid": true,
+     "construction_s": 0.39,
+     "construction_cpu_s": 0.391,
+     "control": {
+      "layout_nodes": 48,
+      "patches": 33,
+      "sculpt_features": 3
+     },
+     "edit": {
+      "edit": "bulge +6 mm",
+      "supported": true,
+      "metric": "normal displacement at the probe point",
+      "requested_m": 0.006,
+      "achieved_m": 0.00598,
+      "changed_area_fraction": 0.1081,
+      "rebuild_s": 0.305,
+      "valid_after_edit": true,
+      "how": {
+       "op": "parameter change + rebuild",
+       "inputs_changed": 1
+      }
+     },
+     "reusability": {
+      "variant": {
+       "length": 1.0,
+       "width": 1.4
+      },
+      "how": "affine scale of the default (base forms are module constants in the library; no parametric rebuild without code changes)",
+      "build_s": 0.301,
+      "valid": true,
+      "reference_agreement": {
+       "max_mm": 1.366,
+       "rms_mm": 0.413
+      }
+     },
+     "export": {
+      "glb_bytes": 959912,
+      "triangles_source": 17760,
+      "triangles_reimport": 17760,
+      "triangles_match": true,
+      "non_manifold_or_zero_area": 0,
+      "bvh_self_overlap_pairs": 0
+     }
+    },
+    "B": {
+     "triangles": 18432,
+     "faces": 9216,
+     "quality": {
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.16242
+     },
+     "topology": {
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "interior_poles": 0,
+      "quads": 9216,
+      "faces": 9216,
+      "tris": 0,
+      "ngons": 0,
+      "quad_ratio": 1.0
+     },
+     "continuity": {
+      "sharp_off_declared": 0,
+      "max_dihedral_deg": 3.615,
+      "p99_dihedral_deg": 1.764,
+      "examples": [],
+      "declared_vertices": 542,
+      "patch_seams": []
+     },
+     "reference_agreement": {
+      "curves": {
+       "crease_R": {
+        "max_mm": 1.796,
+        "rms_mm": 1.76
+       },
+       "crease_L": {
+        "max_mm": 1.796,
+        "rms_mm": 1.76
+       },
+       "section_v0.30": {
+        "max_mm": 1.54,
+        "rms_mm": 0.531
+       },
+       "section_v0.58": {
+        "max_mm": 1.458,
+        "rms_mm": 0.509
+       },
+       "section_v0.85": {
+        "max_mm": 1.533,
+        "rms_mm": 0.53
+       },
+       "centre_line": {
+        "max_mm": 0.364,
+        "rms_mm": 0.185
+       }
+      },
+      "max_mm": 1.796,
+      "rms_mm": 1.017
+     },
+     "curvature_defects": {
+      "sections": [
+       {
+        "offset_m": -0.3,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         0.007,
+         0.072
+        ]
+       },
+       {
+        "offset_m": 0.3,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         -0.072,
+         -0.007
+        ]
+       }
+      ],
+      "excess_inflections": 0,
+      "k_min_per_m": 0.25,
+      "step_m": 0.01,
+      "plane_normal": [
+       0,
+       1,
+       0
+      ],
+      "note": "lengthwise sections through the bulge flanks: crown + bulge are both convex along x"
+     },
+     "curvature_noise": {
+      "mean_curvature_noise_p95_per_m": 0.362,
+      "max_per_m": 2.4105,
+      "H_range_per_m": [
+       -4.809,
+       0.862
+      ],
+      "sampled_vertices": 8625
+     },
+     "self_intersections": {
+      "hits": 0,
+      "examples": [],
+      "label": "measured (edge/triangle, non-adjacent)"
+     },
+     "valid": true,
+     "construction_s": 11.823,
+     "construction_cpu_s": 11.594,
+     "control": {
+      "cage_vertices": 170,
+      "cage_faces": 144,
+      "creased_edges": 18
+     },
+     "edit": {
+      "edit": "bulge +6 mm",
+      "supported": true,
+      "metric": "normal displacement at the probe point",
+      "requested_m": 0.006,
+      "achieved_m": 0.00491,
+      "changed_area_fraction": 0.1404,
+      "rebuild_s": 11.015,
+      "valid_after_edit": true,
+      "how": {
+       "op": "cage.move",
+       "inputs_changed": 1,
+       "vertices_moved": 21
+      }
+     },
+     "reusability": {
+      "variant": {
+       "length": 1.0,
+       "width": 1.4
+      },
+      "how": "same recipe builder rebuilt from the variant spec",
+      "build_s": 13.437,
+      "valid": true,
+      "reference_agreement": {
+       "max_mm": 1.657,
+       "rms_mm": 0.928
+      }
+     },
+     "recipe": "benchmarks/v2/phase2b22/recipes/hood_laneB.json",
+     "recipe_steps": 7,
+     "fit": {
+      "evaluated_vertices_fitted": 9417,
+      "max_dev_m": 0.001629,
+      "rms_dev_m": 0.000544,
+      "p95_dev_m": 0.001325,
+      "smooth": 0.02,
+      "iterations": 4,
+      "rms_history_m": [
+       0.0005451,
+       0.0005441,
+       0.000544,
+       0.0005439
+      ],
+      "label": "measured: distance from fitted evaluated vertices to the design shape surface"
+     },
+     "export": {
+      "glb_bytes": 995600,
+      "triangles_source": 18432,
+      "triangles_reimport": 18432,
+      "triangles_match": true,
+      "non_manifold_or_zero_area": 0,
+      "bvh_self_overlap_pairs": 0
+     }
+    },
+    "C": {
+     "triangles": 18200,
+     "faces": 9100,
+     "quality": {
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.11435
+     },
+     "topology": {
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "interior_poles": 0,
+      "quads": 9100,
+      "faces": 9100,
+      "tris": 0,
+      "ngons": 0,
+      "quad_ratio": 1.0
+     },
+     "continuity": {
+      "sharp_off_declared": 0,
+      "max_dihedral_deg": 20.665,
+      "p99_dihedral_deg": 2.134,
+      "examples": [],
+      "declared_vertices": 666,
+      "patch_seams": [
+       {
+        "tags": [
+         "hood_centre",
+         "hood_side_R"
+        ],
+        "edges": 65,
+        "max_deg": 20.665,
+        "max_uncreased_deg": 20.665
+       },
+       {
+        "tags": [
+         "hood_centre",
+         "hood_side_L"
+        ],
+        "edges": 65,
+        "max_deg": 20.66,
+        "max_uncreased_deg": 20.66
+       }
+      ]
+     },
+     "reference_agreement": {
+      "curves": {
+       "crease_R": {
+        "max_mm": 0.001,
+        "rms_mm": 0.001
+       },
+       "crease_L": {
+        "max_mm": 0.001,
+        "rms_mm": 0.001
+       },
+       "section_v0.30": {
+        "max_mm": 0.41,
+        "rms_mm": 0.083
+       },
+       "section_v0.58": {
+        "max_mm": 0.402,
+        "rms_mm": 0.084
+       },
+       "section_v0.85": {
+        "max_mm": 0.41,
+        "rms_mm": 0.083
+       },
+       "centre_line": {
+        "max_mm": 0.068,
+        "rms_mm": 0.024
+       }
+      },
+      "max_mm": 0.41,
+      "rms_mm": 0.064
+     },
+     "curvature_defects": {
+      "sections": [
+       {
+        "offset_m": -0.3,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         0.017,
+         0.054
+        ]
+       },
+       {
+        "offset_m": 0.3,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         0.017,
+         0.055
+        ]
+       }
+      ],
+      "excess_inflections": 0,
+      "k_min_per_m": 0.25,
+      "step_m": 0.01,
+      "plane_normal": [
+       0,
+       1,
+       0
+      ],
+      "note": "lengthwise sections through the bulge flanks: crown + bulge are both convex along x"
+     },
+     "curvature_noise": {
+      "mean_curvature_noise_p95_per_m": 0.1667,
+      "max_per_m": 16.7516,
+      "H_range_per_m": [
+       -4.456,
+       30.613
+      ],
+      "sampled_vertices": 8494
+     },
+     "self_intersections": {
+      "hits": 0,
+      "examples": [],
+      "label": "measured (edge/triangle, non-adjacent)"
+     },
+     "valid": true,
+     "construction_s": 0.357,
+     "construction_cpu_s": 0.344,
+     "control": {
+      "patches": 3,
+      "control_points": 630,
+      "degrees": [
+       [
+        3,
+        3
+       ]
+      ]
+     },
+     "edit": {
+      "edit": "bulge +6 mm",
+      "supported": true,
+      "metric": "normal displacement at the probe point",
+      "requested_m": 0.006,
+      "achieved_m": 0.00554,
+      "changed_area_fraction": 0.1186,
+      "rebuild_s": 0.341,
+      "valid_after_edit": true,
+      "how": {
+       "op": "nurbs.move_controls",
+       "inputs_changed": 1,
+       "patches_edited": 3
+      }
+     },
+     "reusability": {
+      "variant": {
+       "length": 1.0,
+       "width": 1.4
+      },
+      "how": "same recipe builder rebuilt from the variant spec",
+      "build_s": 0.31,
+      "valid": true,
+      "reference_agreement": {
+       "max_mm": 0.284,
+       "rms_mm": 0.046
+      }
+     },
+     "recipe": "benchmarks/v2/phase2b22/recipes/hood_laneC.json",
+     "recipe_steps": 7,
+     "export": {
+      "glb_bytes": 983144,
+      "triangles_source": 18200,
+      "triangles_reimport": 18200,
+      "triangles_match": true,
+      "non_manifold_or_zero_area": 0,
+      "bvh_self_overlap_pairs": 0
+     }
+    }
+   }
+  },
+  "door": {
+   "summary": "concave door panel with shoulder line: tumblehome, shoulder crease over a concave scallop, rocker ridge, recessed handle pocket",
+   "lanes": {
+    "A": {
+     "triangles": 12372,
+     "faces": 6186,
+     "quality": {
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.04794
+     },
+     "topology": {
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "interior_poles": 0,
+      "quads": 6186,
+      "faces": 6186,
+      "tris": 0,
+      "ngons": 0,
+      "quad_ratio": 1.0
+     },
+     "continuity": {
+      "sharp_off_declared": 0,
+      "max_dihedral_deg": 29.975,
+      "p99_dihedral_deg": 5.963,
+      "examples": [],
+      "declared_vertices": 451,
+      "patch_seams": []
+     },
+     "reference_agreement": {
+      "curves": {
+       "shoulder_line": {
+        "max_mm": 0.003,
+        "rms_mm": 0.001
+       },
+       "section_u0.30": {
+        "max_mm": 0.212,
+        "rms_mm": 0.035
+       },
+       "section_u0.50": {
+        "max_mm": 0.13,
+        "rms_mm": 0.031
+       },
+       "section_u0.90": {
+        "max_mm": 0.131,
+        "rms_mm": 0.032
+       }
+      },
+      "max_mm": 0.212,
+      "rms_mm": 0.026
+     },
+     "curvature_defects": {
+      "sections": [
+       {
+        "offset_m": 0.33,
+        "measured_inflections": 8,
+        "intent_inflections": 8,
+        "k_range_measured": [
+         -8.621,
+         26.322
+        ]
+       },
+       {
+        "offset_m": 0.495,
+        "measured_inflections": 8,
+        "intent_inflections": 8,
+        "k_range_measured": [
+         -8.22,
+         48.975
+        ]
+       }
+      ],
+      "excess_inflections": 0,
+      "k_min_per_m": 0.25,
+      "step_m": 0.01,
+      "plane_normal": [
+       1,
+       0,
+       0
+      ],
+      "note": "vertical sections: convex above the shoulder, concave scallop below -> exactly one intended curvature sign change (the shoulder crease itself is excluded as a declared line)"
+     },
+     "curvature_noise": {
+      "mean_curvature_noise_p95_per_m": 6.4881,
+      "max_per_m": 13.5966,
+      "H_range_per_m": [
+       -4.537,
+       23.784
+      ],
+      "sampled_vertices": 5332
+     },
+     "self_intersections": {
+      "hits": 0,
+      "examples": [],
+      "label": "measured (edge/triangle, non-adjacent)"
+     },
+     "valid": true,
+     "construction_s": 3.153,
+     "construction_cpu_s": 3.031,
+     "control": {
+      "layout_nodes": 20,
+      "patches": 12,
+      "sculpt_features": 2
+     },
+     "edit": {
+      "edit": "shoulder line rear end +15 mm",
+      "supported": true,
+      "metric": "shoulder-line height shift in the section x = 1.045 m (requested = delta x u_probe, linear ramp)",
+      "requested_m": 0.014249999999999999,
+      "achieved_m": 0.015,
+      "changed_area_fraction": 0.1587,
+      "rebuild_s": 3.218,
+      "valid_after_edit": true,
+      "how": {
+       "op": "parameter change + rebuild",
+       "inputs_changed": 1
+      }
+     },
+     "reusability": {
+      "variant": {
+       "length": 1.25,
+       "height": 0.66
+      },
+      "how": "affine scale of the default (base forms are module constants in the library; no parametric rebuild without code changes)",
+      "build_s": 2.614,
+      "valid": true,
+      "reference_agreement": {
+       "max_mm": 0.617,
+       "rms_mm": 0.158
+      }
+     },
+     "export": {
+      "glb_bytes": 668920,
+      "triangles_source": 12372,
+      "triangles_reimport": 12372,
+      "triangles_match": true,
+      "non_manifold_or_zero_area": 0,
+      "bvh_self_overlap_pairs": 0
+     }
+    },
+    "B": {
+     "triangles": 21248,
+     "faces": 10624,
+     "quality": {
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.01319
+     },
+     "topology": {
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "interior_poles": 8,
+      "quads": 10624,
+      "faces": 10624,
+      "tris": 0,
+      "ngons": 0,
+      "quad_ratio": 1.0
+     },
+     "continuity": {
+      "sharp_off_declared": 0,
+      "max_dihedral_deg": 22.348,
+      "p99_dihedral_deg": 5.966,
+      "examples": [],
+      "declared_vertices": 810,
+      "patch_seams": []
+     },
+     "reference_agreement": {
+      "curves": {
+       "shoulder_line": {
+        "max_mm": 0.711,
+        "rms_mm": 0.324
+       },
+       "section_u0.30": {
+        "max_mm": 0.571,
+        "rms_mm": 0.222
+       },
+       "section_u0.50": {
+        "max_mm": 0.57,
+        "rms_mm": 0.233
+       },
+       "section_u0.90": {
+        "max_mm": 0.78,
+        "rms_mm": 0.264
+       }
+      },
+      "max_mm": 0.78,
+      "rms_mm": 0.272
+     },
+     "curvature_defects": {
+      "sections": [
+       {
+        "offset_m": 0.33,
+        "measured_inflections": 7,
+        "intent_inflections": 8,
+        "k_range_measured": [
+         -12.244,
+         28.573
+        ]
+       },
+       {
+        "offset_m": 0.495,
+        "measured_inflections": 7,
+        "intent_inflections": 8,
+        "k_range_measured": [
+         -9.839,
+         44.153
+        ]
+       }
+      ],
+      "excess_inflections": 0,
+      "k_min_per_m": 0.25,
+      "step_m": 0.01,
+      "plane_normal": [
+       1,
+       0,
+       0
+      ],
+      "note": "vertical sections: convex above the shoulder, concave scallop below -> exactly one intended curvature sign change (the shoulder crease itself is excluded as a declared line)"
+     },
+     "curvature_noise": {
+      "mean_curvature_noise_p95_per_m": 2.3023,
+      "max_per_m": 43.2257,
+      "H_range_per_m": [
+       -84.091,
+       9.148
+      ],
+      "sampled_vertices": 7116
+     },
+     "self_intersections": {
+      "hits": 0,
+      "examples": [],
+      "label": "measured (edge/triangle, non-adjacent)"
+     },
+     "valid": true,
+     "construction_s": 9.506,
+     "construction_cpu_s": 9.469,
+     "control": {
+      "cage_vertices": 190,
+      "cage_faces": 166,
+      "creased_edges": 34
+     },
+     "edit": {
+      "edit": "shoulder line rear end +15 mm",
+      "supported": true,
+      "metric": "shoulder-line height shift in the section x = 1.045 m (requested = delta x u_probe, linear ramp)",
+      "requested_m": 0.014249999999999999,
+      "achieved_m": 0.01416,
+      "changed_area_fraction": 0.1621,
+      "rebuild_s": 10.495,
+      "valid_after_edit": true,
+      "how": {
+       "op": "cage.set_positions (shoulder band, linear ramp)",
+       "inputs_changed": 1,
+       "vertices_moved": 99
+      }
+     },
+     "reusability": {
+      "variant": {
+       "length": 1.25,
+       "height": 0.66
+      },
+      "how": "same recipe builder rebuilt from the variant spec",
+      "build_s": 16.735,
+      "valid": true,
+      "reference_agreement": {
+       "max_mm": 0.817,
+       "rms_mm": 0.298
+      }
+     },
+     "recipe": "benchmarks/v2/phase2b22/recipes/door_laneB.json",
+     "recipe_steps": 8,
+     "fit": {
+      "evaluated_vertices_fitted": 8040,
+      "max_dev_m": 0.001617,
+      "rms_dev_m": 0.000227,
+      "p95_dev_m": 0.000452,
+      "smooth": 0.02,
+      "iterations": 4,
+      "rms_history_m": [
+       0.0002451,
+       0.0002318,
+       0.0002293,
+       0.000227
+      ],
+      "label": "measured: distance from fitted evaluated vertices to the design shape surface"
+     },
+     "export": {
+      "glb_bytes": 1147072,
+      "triangles_source": 21248,
+      "triangles_reimport": 21248,
+      "triangles_match": true,
+      "non_manifold_or_zero_area": 0,
+      "bvh_self_overlap_pairs": 0
+     }
+    },
+    "C": {
+     "triangles": 22024,
+     "faces": 11012,
+     "quality": {
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.01826
+     },
+     "topology": {
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "interior_poles": 24,
+      "quads": 11012,
+      "faces": 11012,
+      "tris": 0,
+      "ngons": 0,
+      "quad_ratio": 1.0
+     },
+     "continuity": {
+      "sharp_off_declared": 0,
+      "max_dihedral_deg": 32.789,
+      "p99_dihedral_deg": 1.98,
+      "examples": [],
+      "declared_vertices": 831,
+      "patch_seams": [
+       {
+        "tags": [
+         "door_lower",
+         "door_upper"
+        ],
+        "edges": 110,
+        "max_deg": 32.789,
+        "max_uncreased_deg": 32.789
+       }
+      ]
+     },
+     "reference_agreement": {
+      "curves": {
+       "shoulder_line": {
+        "max_mm": 0.005,
+        "rms_mm": 0.002
+       },
+       "section_u0.30": {
+        "max_mm": 0.147,
+        "rms_mm": 0.031
+       },
+       "section_u0.50": {
+        "max_mm": 0.115,
+        "rms_mm": 0.028
+       },
+       "section_u0.90": {
+        "max_mm": 0.191,
+        "rms_mm": 0.054
+       }
+      },
+      "max_mm": 0.191,
+      "rms_mm": 0.032
+     },
+     "curvature_defects": {
+      "sections": [
+       {
+        "offset_m": 0.33,
+        "measured_inflections": 7,
+        "intent_inflections": 8,
+        "k_range_measured": [
+         -26.673,
+         8.811
+        ]
+       },
+       {
+        "offset_m": 0.495,
+        "measured_inflections": 7,
+        "intent_inflections": 8,
+        "k_range_measured": [
+         -49.402,
+         8.525
+        ]
+       }
+      ],
+      "excess_inflections": 0,
+      "k_min_per_m": 0.25,
+      "step_m": 0.01,
+      "plane_normal": [
+       1,
+       0,
+       0
+      ],
+      "note": "vertical sections: convex above the shoulder, concave scallop below -> exactly one intended curvature sign change (the shoulder crease itself is excluded as a declared line)"
+     },
+     "curvature_noise": {
+      "mean_curvature_noise_p95_per_m": 0.135,
+      "max_per_m": 36.0722,
+      "H_range_per_m": [
+       -67.254,
+       4.52
+      ],
+      "sampled_vertices": 9372
+     },
+     "self_intersections": {
+      "hits": 0,
+      "examples": [],
+      "label": "measured (edge/triangle, non-adjacent)"
+     },
+     "valid": true,
+     "construction_s": 2.236,
+     "construction_cpu_s": 2.141,
+     "control": {
+      "patches": 2,
+      "control_points": 480,
+      "degrees": [
+       [
+        3,
+        3
+       ]
+      ]
+     },
+     "edit": {
+      "edit": "shoulder line rear end +15 mm",
+      "supported": true,
+      "metric": "shoulder-line height shift in the section x = 1.045 m (requested = delta x u_probe, linear ramp)",
+      "requested_m": 0.014249999999999999,
+      "achieved_m": 0.01315,
+      "changed_area_fraction": 0.071,
+      "rebuild_s": 2.179,
+      "valid_after_edit": true,
+      "how": {
+       "op": "nurbs.move_controls",
+       "inputs_changed": 1,
+       "patches_edited": 2
+      }
+     },
+     "reusability": {
+      "variant": {
+       "length": 1.25,
+       "height": 0.66
+      },
+      "how": "same recipe builder rebuilt from the variant spec",
+      "build_s": 2.062,
+      "valid": true,
+      "reference_agreement": {
+       "max_mm": 0.178,
+       "rms_mm": 0.029
+      }
+     },
+     "recipe": "benchmarks/v2/phase2b22/recipes/door_laneC.json",
+     "recipe_steps": 5,
+     "export": {
+      "glb_bytes": 1188260,
+      "triangles_source": 22024,
+      "triangles_reimport": 22024,
+      "triangles_match": true,
+      "non_manifold_or_zero_area": 0,
+      "bvh_self_overlap_pairs": 0
+     }
+    }
+   }
+  },
+  "intake": {
+   "summary": "recessed aero intake in a rear-quarter side panel: raked rounded outline, drafted walls, floor, tangent entry roll",
+   "lanes": {
+    "A": {
+     "triangles": 10716,
+     "faces": 5358,
+     "quality": {
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.03576
+     },
+     "topology": {
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "interior_poles": 0,
+      "quads": 5358,
+      "faces": 5358,
+      "tris": 0,
+      "ngons": 0,
+      "quad_ratio": 1.0
+     },
+     "continuity": {
+      "sharp_off_declared": 0,
+      "max_dihedral_deg": 0.328,
+      "p99_dihedral_deg": 0.327,
+      "examples": [],
+      "declared_vertices": 392,
+      "patch_seams": []
+     },
+     "reference_agreement": {
+      "curves": {
+       "outline": {
+        "max_mm": 14.692,
+        "rms_mm": 3.54
+       },
+       "section_v0.20": {
+        "max_mm": 0.011,
+        "rms_mm": 0.008
+       },
+       "section_v0.90": {
+        "max_mm": 0.01,
+        "rms_mm": 0.007
+       }
+      },
+      "max_mm": 14.692,
+      "rms_mm": 2.112
+     },
+     "curvature_defects": {
+      "sections": [
+       {
+        "offset_m": 0.072,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         0.47,
+         0.542
+        ]
+       },
+       {
+        "offset_m": 0.828,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         0.467,
+         0.542
+        ]
+       }
+      ],
+      "excess_inflections": 0,
+      "k_min_per_m": 0.25,
+      "step_m": 0.01,
+      "plane_normal": [
+       1,
+       0,
+       0
+      ],
+      "note": "vertical sections ahead of / behind the intake: a convex panel"
+     },
+     "curvature_noise": {
+      "mean_curvature_noise_p95_per_m": 0.0001,
+      "max_per_m": 0.0824,
+      "H_range_per_m": [
+       0.215,
+       0.437
+      ],
+      "sampled_vertices": 3350
+     },
+     "self_intersections": {
+      "hits": 21,
+      "examples": [
+       [
+        0.2072,
+        0.9491,
+        0.5264
+       ],
+       [
+        0.2072,
+        0.9495,
+        0.5266
+       ],
+       [
+        0.2084,
+        0.962,
+        0.5283
+       ],
+       [
+        0.2084,
+        0.962,
+        0.5283
+       ],
+       [
+        0.2106,
+        0.9835,
+        0.5313
+       ],
+       [
+        0.2114,
+        0.9835,
+        0.5314
+       ],
+       [
+        0.2234,
+        0.946,
+        0.7365
+       ],
+       [
+        0.2244,
+        0.9513,
+        0.7362
+       ],
+       [
+        0.2246,
+        0.9535,
+        0.7361
+       ],
+       [
+        0.2263,
+        0.9751,
+        0.735
+       ]
+      ],
+      "label": "measured (edge/triangle, non-adjacent)"
+     },
+     "valid": false,
+     "construction_s": 0.211,
+     "construction_cpu_s": 0.219,
+     "control": {
+      "layout_nodes": 16,
+      "patches": 9,
+      "sculpt_features": 0,
+      "note": "the library's openings are layout cells: the raked outline is approximated by a straight-edged quad (no corner radii)"
+     },
+     "edit": {
+      "edit": "intake depth +15 mm",
+      "supported": true,
+      "metric": "recess floor depth change",
+      "requested_m": 0.015,
+      "achieved_m": 0.01383,
+      "changed_area_fraction": 0.1319,
+      "rebuild_s": 0.299,
+      "valid_after_edit": true,
+      "how": {
+       "op": "parameter change + rebuild",
+       "inputs_changed": 1
+      }
+     },
+     "reusability": {
+      "variant": {
+       "length": 1.0,
+       "height": 0.56
+      },
+      "how": "affine scale of the default (base forms are module constants in the library; no parametric rebuild without code changes)",
+      "build_s": 0.242,
+      "valid": true,
+      "reference_agreement": {
+       "max_mm": 13.375,
+       "rms_mm": 2.063
+      }
+     },
+     "export": {
+      "glb_bytes": 580812,
+      "triangles_source": 10716,
+      "triangles_reimport": 10716,
+      "triangles_match": true,
+      "non_manifold_or_zero_area": 0,
+      "bvh_self_overlap_pairs": 33
+     }
+    },
+    "B": {
+     "triangles": 32256,
+     "faces": 16128,
+     "quality": {
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.02273
+     },
+     "topology": {
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "interior_poles": 20,
+      "quads": 16128,
+      "faces": 16128,
+      "tris": 0,
+      "ngons": 0,
+      "quad_ratio": 1.0
+     },
+     "continuity": {
+      "sharp_off_declared": 0,
+      "max_dihedral_deg": 42.596,
+      "p99_dihedral_deg": 1.593,
+      "examples": [],
+      "declared_vertices": 790,
+      "patch_seams": []
+     },
+     "reference_agreement": {
+      "curves": {
+       "outline": {
+        "max_mm": 3.52,
+        "rms_mm": 1.824
+       },
+       "section_v0.20": {
+        "max_mm": 0.103,
+        "rms_mm": 0.055
+       },
+       "section_v0.90": {
+        "max_mm": 0.052,
+        "rms_mm": 0.018
+       }
+      },
+      "max_mm": 3.52,
+      "rms_mm": 1.089
+     },
+     "curvature_defects": {
+      "sections": [
+       {
+        "offset_m": 0.072,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         -0.659,
+         -0.195
+        ]
+       },
+       {
+        "offset_m": 0.828,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         0.2,
+         0.659
+        ]
+       }
+      ],
+      "excess_inflections": 0,
+      "k_min_per_m": 0.25,
+      "step_m": 0.01,
+      "plane_normal": [
+       1,
+       0,
+       0
+      ],
+      "note": "vertical sections ahead of / behind the intake: a convex panel"
+     },
+     "curvature_noise": {
+      "mean_curvature_noise_p95_per_m": 0.0776,
+      "max_per_m": 251.0287,
+      "H_range_per_m": [
+       -1746.33,
+       1.272
+      ],
+      "sampled_vertices": 7047
+     },
+     "self_intersections": {
+      "hits": 0,
+      "examples": [],
+      "label": "measured (edge/triangle, non-adjacent)"
+     },
+     "valid": true,
+     "construction_s": 19.225,
+     "construction_cpu_s": 18.562,
+     "control": {
+      "cage_vertices": 279,
+      "cage_faces": 252,
+      "creased_edges": 56
+     },
+     "edit": {
+      "edit": "intake depth +15 mm",
+      "supported": true,
+      "metric": "recess floor depth change",
+      "requested_m": 0.015,
+      "achieved_m": 0.01371,
+      "changed_area_fraction": 0.1295,
+      "rebuild_s": 15.971,
+      "valid_after_edit": true,
+      "how": {
+       "op": "parameter change + rebuild",
+       "inputs_changed": 1
+      }
+     },
+     "reusability": {
+      "variant": {
+       "length": 1.0,
+       "height": 0.56
+      },
+      "how": "same recipe builder rebuilt from the variant spec",
+      "build_s": 21.758,
+      "valid": true,
+      "reference_agreement": {
+       "max_mm": 3.438,
+       "rms_mm": 1.074
+      }
+     },
+     "recipe": "benchmarks/v2/phase2b22/recipes/intake_laneB.json",
+     "recipe_steps": 6,
+     "fit": {
+      "evaluated_vertices_fitted": 8320,
+      "max_dev_m": 0.000428,
+      "rms_dev_m": 5.4e-05,
+      "p95_dev_m": 0.0001,
+      "smooth": 0.02,
+      "iterations": 4,
+      "rms_history_m": [
+       0.0001771,
+       0.0001064,
+       7.01e-05,
+       5.44e-05
+      ],
+      "label": "measured: distance from fitted evaluated vertices to the design shape surface"
+     },
+     "export": {
+      "glb_bytes": 1741388,
+      "triangles_source": 32256,
+      "triangles_reimport": 32256,
+      "triangles_match": true,
+      "non_manifold_or_zero_area": 0,
+      "bvh_self_overlap_pairs": 0
+     }
+    },
+    "C": {
+     "triangles": 14098,
+     "faces": 7049,
+     "quality": {
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.03289
+     },
+     "topology": {
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "interior_poles": 84,
+      "quads": 7049,
+      "faces": 7049,
+      "tris": 0,
+      "ngons": 0,
+      "quad_ratio": 1.0
+     },
+     "continuity": {
+      "sharp_off_declared": 0,
+      "max_dihedral_deg": 0.307,
+      "p99_dihedral_deg": 0.307,
+      "examples": [],
+      "declared_vertices": 504,
+      "patch_seams": []
+     },
+     "reference_agreement": {
+      "curves": {
+       "outline": {
+        "max_mm": 2.923,
+        "rms_mm": 1.502
+       },
+       "section_v0.20": {
+        "max_mm": 0.007,
+        "rms_mm": 0.005
+       },
+       "section_v0.90": {
+        "max_mm": 0.009,
+        "rms_mm": 0.007
+       }
+      },
+      "max_mm": 2.923,
+      "rms_mm": 0.896
+     },
+     "curvature_defects": {
+      "sections": [
+       {
+        "offset_m": 0.072,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         -0.538,
+         -0.457
+        ]
+       },
+       {
+        "offset_m": 0.828,
+        "measured_inflections": 0,
+        "intent_inflections": 0,
+        "k_range_measured": [
+         -0.538,
+         -0.457
+        ]
+       }
+      ],
+      "excess_inflections": 0,
+      "k_min_per_m": 0.25,
+      "step_m": 0.01,
+      "plane_normal": [
+       1,
+       0,
+       0
+      ],
+      "note": "vertical sections ahead of / behind the intake: a convex panel"
+     },
+     "curvature_noise": {
+      "mean_curvature_noise_p95_per_m": 0.0004,
+      "max_per_m": 0.1218,
+      "H_range_per_m": [
+       -0.762,
+       -0.231
+      ],
+      "sampled_vertices": 4310
+     },
+     "self_intersections": {
+      "hits": 0,
+      "examples": [],
+      "label": "measured (edge/triangle, non-adjacent)"
+     },
+     "valid": true,
+     "construction_s": 3.037,
+     "construction_cpu_s": 2.969,
+     "control": {
+      "patches": 1,
+      "control_points": 240,
+      "degrees": [
+       [
+        3,
+        3
+       ]
+      ]
+     },
+     "edit": {
+      "edit": "intake depth +15 mm",
+      "supported": true,
+      "metric": "recess floor depth change",
+      "requested_m": 0.015,
+      "achieved_m": 0.01354,
+      "changed_area_fraction": 0.1331,
+      "rebuild_s": 2.936,
+      "valid_after_edit": true,
+      "how": {
+       "op": "parameter change + rebuild",
+       "inputs_changed": 1
+      }
+     },
+     "reusability": {
+      "variant": {
+       "length": 1.0,
+       "height": 0.56
+      },
+      "how": "same recipe builder rebuilt from the variant spec",
+      "build_s": 3.223,
+      "valid": true,
+      "reference_agreement": {
+       "max_mm": 2.923,
+       "rms_mm": 0.899
+      }
+     },
+     "recipe": "benchmarks/v2/phase2b22/recipes/intake_laneC.json",
+     "recipe_steps": 2,
+     "export": {
+      "glb_bytes": 762132,
+      "triangles_source": 14098,
+      "triangles_reimport": 14098,
+      "triangles_match": true,
+      "non_manifold_or_zero_area": 0,
+      "bvh_self_overlap_pairs": 0
+     }
+    }
+   }
+  }
+ },
+ "python_peak_rss_mb": 464.8,
+ "subd_cross_check": {
+  "ok": true,
+  "levels": 3,
+  "seconds": 6.4,
+  "cages": {
+   "fender_B": {
+    "numpy_verts": 11753,
+    "blender_verts": 11753,
+    "max_dist_m": 3e-07,
+    "rms_dist_m": 1e-07,
+    "max_rel_to_size": 2e-07,
+    "creased_edges": 20
+   },
+   "hood_B": {
+    "numpy_verts": 9417,
+    "blender_verts": 9417,
+    "max_dist_m": 3e-07,
+    "rms_dist_m": 1e-07,
+    "max_rel_to_size": 1e-07,
+    "creased_edges": 18
+   },
+   "door_B": {
+    "numpy_verts": 10809,
+    "blender_verts": 10809,
+    "max_dist_m": 3e-07,
+    "rms_dist_m": 1e-07,
+    "max_rel_to_size": 2e-07,
+    "creased_edges": 34
+   },
+   "intake_B": {
+    "numpy_verts": 16337,
+    "blender_verts": 16337,
+    "max_dist_m": 3e-07,
+    "rms_dist_m": 1e-07,
+    "max_rel_to_size": 3e-07,
+    "creased_edges": 56
+   }
+  }
+ },
+ "blender": {
+  "ok": true,
+  "seconds": 40.3
+ },
+ "exports": {
+  "fender_A": {
+   "path": "fender_A.glb",
+   "bytes": 1416072,
+   "objects": {
+    "fender_A_fender": {
+     "triangles_after_reimport": 26552,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 13557,
+      "faces": 13276,
+      "triangles": 26552
+     }
+    }
+   }
+  },
+  "fender_B": {
+   "path": "fender_B.glb",
+   "bytes": 1244900,
+   "objects": {
+    "fender_B_fender": {
+     "triangles_after_reimport": 23040,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 11753,
+      "faces": 11520,
+      "triangles": 23040
+     }
+    }
+   }
+  },
+  "fender_C": {
+   "path": "fender_C.glb",
+   "bytes": 1156000,
+   "objects": {
+    "fender_C_fender": {
+     "triangles_after_reimport": 21446,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 11009,
+      "faces": 10723,
+      "triangles": 21446
+     }
+    }
+   }
+  },
+  "hood_A": {
+   "path": "hood_A.glb",
+   "bytes": 959912,
+   "objects": {
+    "hood_A_hood": {
+     "triangles_after_reimport": 17760,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 9072,
+      "faces": 8880,
+      "triangles": 17760
+     }
+    }
+   }
+  },
+  "hood_B": {
+   "path": "hood_B.glb",
+   "bytes": 995600,
+   "objects": {
+    "hood_B_hood": {
+     "triangles_after_reimport": 18432,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 9417,
+      "faces": 9216,
+      "triangles": 18432
+     }
+    }
+   }
+  },
+  "hood_C": {
+   "path": "hood_C.glb",
+   "bytes": 983144,
+   "objects": {
+    "hood_C_hood": {
+     "triangles_after_reimport": 18200,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 9306,
+      "faces": 9100,
+      "triangles": 18200
+     }
+    }
+   }
+  },
+  "door_A": {
+   "path": "door_A.glb",
+   "bytes": 668920,
+   "objects": {
+    "door_A_door": {
+     "triangles_after_reimport": 11730,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 6044,
+      "faces": 5865,
+      "triangles": 11730
+     }
+    },
+    "door_A_handle_floor": {
+     "triangles_after_reimport": 114,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 80,
+      "faces": 57,
+      "triangles": 114
+     }
+    },
+    "door_A_handle_walls": {
+     "triangles_after_reimport": 528,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 308,
+      "faces": 264,
+      "triangles": 528
+     }
+    }
+   }
+  },
+  "door_B": {
+   "path": "door_B.glb",
+   "bytes": 1147072,
+   "objects": {
+    "door_B_door": {
+     "triangles_after_reimport": 21248,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 10809,
+      "faces": 10624,
+      "triangles": 21248
+     }
+    }
+   }
+  },
+  "door_C": {
+   "path": "door_C.glb",
+   "bytes": 1188260,
+   "objects": {
+    "door_C_door": {
+     "triangles_after_reimport": 22024,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 11217,
+      "faces": 11012,
+      "triangles": 22024
+     }
+    }
+   }
+  },
+  "intake_A": {
+   "path": "intake_A.glb",
+   "bytes": 580812,
+   "objects": {
+    "intake_A_intake": {
+     "triangles_after_reimport": 7868,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 4130,
+      "faces": 3934,
+      "triangles": 7868
+     }
+    },
+    "intake_A_intake_floor": {
+     "triangles_after_reimport": 1480,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 1,
+     "source": {
+      "verts": 798,
+      "faces": 740,
+      "triangles": 1480
+     }
+    },
+    "intake_A_intake_walls": {
+     "triangles_after_reimport": 1368,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 32,
+     "source": {
+      "verts": 798,
+      "faces": 684,
+      "triangles": 1368
+     }
+    }
+   }
+  },
+  "intake_B": {
+   "path": "intake_B.glb",
+   "bytes": 1741388,
+   "objects": {
+    "intake_B_intake": {
+     "triangles_after_reimport": 32256,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 16337,
+      "faces": 16128,
+      "triangles": 32256
+     }
+    }
+   }
+  },
+  "intake_C": {
+   "path": "intake_C.glb",
+   "bytes": 762132,
+   "objects": {
+    "intake_C_intake": {
+     "triangles_after_reimport": 14098,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 7208,
+      "faces": 7049,
+      "triangles": 14098
+     }
+    }
+   }
+  }
+ },
+ "montages": {
+  "fender_v0": "fender_v0.png",
+  "fender_v1": "fender_v1.png",
+  "hood_v0": "hood_v0.png",
+  "hood_v1": "hood_v1.png",
+  "door_v0": "door_v0.png",
+  "door_v1": "door_v1.png",
+  "intake_v0": "intake_v0.png",
+  "intake_v1": "intake_v1.png"
+ },
+ "total_s": 580.4
+}

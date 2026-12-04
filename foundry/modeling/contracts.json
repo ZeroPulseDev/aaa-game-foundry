@@ -1,0 +1,6281 @@
+{
+  "schema": "aaa-foundry/modeling-ops/1",
+  "lanes": {
+    "A": "procedural generators (wheels, brakes, rails, roads, package-driven parts)",
+    "B": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+    "C": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+    "D": "sculpt / optional AI candidate interface (local only, validation-gated)",
+    "E": "component assembly (identities, transforms, pivots, materials, provenance, interfaces)",
+    "V": "validation and inspection (curvature, topology, continuity, intersections)"
+  },
+  "operations": [
+    {
+      "name": "assembly.build",
+      "lane": "E",
+      "lane_description": "component assembly (identities, transforms, pivots, materials, provenance, interfaces)",
+      "summary": "Assemble meshes from any lane into named nodes with transforms, pivots, material slots, provenance and interface contracts; returns the assembly with a measured interface report.",
+      "params": {
+        "name": {
+          "type": "string"
+        },
+        "nodes": {
+          "type": "list",
+          "min_items": 1,
+          "doc": "[{name, mesh, lane, translate?, rotate_deg? [x,y,z], scale?, pivot?, materials?, parent?, provenance?}]"
+        },
+        "interfaces": {
+          "type": "list",
+          "default": [],
+          "doc": "[{a, b, kind, region_min, region_max, max_depth_m, reason}]"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "Assembly (manifest via .manifest(); report in .report)"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_DUPLICATE",
+          "when": "two nodes share a name",
+          "hint": "names are identities; make them unique"
+        },
+        {
+          "code": "E_PARENT",
+          "when": "parent listed after the child or missing",
+          "hint": "list parents first"
+        }
+      ],
+      "examples": [
+        {
+          "op": "assembly.build",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            },
+            {
+              "id": "s",
+              "op": "subd.evaluate",
+              "args": {
+                "mesh": "$g",
+                "levels": 2
+              }
+            }
+          ],
+          "args": {
+            "name": "demo",
+            "nodes": [
+              {
+                "name": "a",
+                "mesh": "$s"
+              },
+              {
+                "name": "b",
+                "mesh": "$s",
+                "translate": [
+                  0,
+                  0,
+                  0.2
+                ],
+                "materials": [
+                  "paint"
+                ]
+              }
+            ],
+            "interfaces": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.crease",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Mark an edge path (landmarks or indices) with a crease sharpness (OpenSubdiv: >= 10 infinite, 1..9 semi-sharp).",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "path": {
+          "type": "list",
+          "min_items": 2,
+          "doc": "consecutive vertices (names or indices) along mesh edges"
+        },
+        "sharpness": {
+          "type": "number",
+          "min": 0,
+          "max": 10,
+          "default": 10
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "copy with creases set"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_PATH",
+          "when": "two consecutive path vertices are not joined by an edge",
+          "hint": "use cage.path_between to route the path"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.crease",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g",
+            "path": [
+              "r1@0",
+              "r1@1",
+              "r1@2"
+            ],
+            "sharpness": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.extrude_boundary",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Extrude an open boundary loop (e.g. wheel-arch edge) by a vector or along the surface normal: returns, flanges and lips as real topology.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "path": {
+          "type": "list",
+          "min_items": 2,
+          "doc": "boundary vertices in order (names/indices)"
+        },
+        "offset": {
+          "type": "any",
+          "doc": "[dx,dy,dz] for all, or a number = distance along the inward surface normal (negative = outward)"
+        },
+        "segments": {
+          "type": "integer",
+          "min": 1,
+          "max": 4,
+          "default": 1
+        },
+        "name": {
+          "type": "string",
+          "default": "ext"
+        },
+        "crease_root": {
+          "type": "number",
+          "min": 0,
+          "max": 10,
+          "default": 0
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "mesh with segments rows of new quads along the path; landmarks '<name>{k}@i'"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_PATH",
+          "when": "path is not along boundary edges",
+          "hint": "use mesh boundary vertices in order"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.extrude_boundary",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            },
+            {
+              "id": "path",
+              "op": "cage.row_path",
+              "args": {
+                "mesh": "$g",
+                "row": "r0"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g",
+            "path": "$path",
+            "offset": [
+              0,
+              0,
+              -0.03
+            ],
+            "segments": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.fit_limit",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Fit the cage so its limit surface interpolates target points (one per cage vertex, or the current cage positions) - turns a feature-curve cage into an interpolating surface.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "targets": {
+          "type": "any",
+          "default": null,
+          "doc": "(n,3) list or null = current cage vertices"
+        },
+        "levels": {
+          "type": "integer",
+          "min": 1,
+          "max": 5,
+          "default": 3
+        },
+        "iterations": {
+          "type": "integer",
+          "min": 1,
+          "max": 60,
+          "default": 20
+        },
+        "fix_boundary": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "fitted cage; meta.fit has the residual history (measured)"
+      },
+      "validation": [
+        "max residual reported; a residual above 1 mm raises E_FIT"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_FIT",
+          "when": "the iteration does not reach 1 mm",
+          "hint": "add cage rows near high curvature or reduce creases"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.fit_limit",
+          "setup": [
+            {
+              "id": "g5",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.16666666666666666,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.16666666666666666,
+                      0.012345679012345675
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.16666666666666666,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.5,
+                      0.16666666666666666,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.16666666666666666,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.16666666666666666,
+                      0.012345679012345675
+                    ],
+                    [
+                      1.0,
+                      0.16666666666666666,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.3333333333333333,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.3333333333333333,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.3333333333333333,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.5,
+                      0.3333333333333333,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.3333333333333333,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.3333333333333333,
+                      0.019753086419753083
+                    ],
+                    [
+                      1.0,
+                      0.3333333333333333,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.5,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.5,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.04
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.5,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.5,
+                      0.02222222222222222
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.6666666666666666,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.6666666666666666,
+                      0.019753086419753086
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.6666666666666666,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.5,
+                      0.6666666666666666,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.6666666666666666,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.6666666666666666,
+                      0.019753086419753086
+                    ],
+                    [
+                      1.0,
+                      0.6666666666666666,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.8333333333333334,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.8333333333333334,
+                      0.012345679012345675
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.8333333333333334,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.5,
+                      0.8333333333333334,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.8333333333333334,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.8333333333333334,
+                      0.012345679012345675
+                    ],
+                    [
+                      1.0,
+                      0.8333333333333334,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.3333333333333333,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.6666666666666666,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.8333333333333334,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2",
+                  "r3",
+                  "r4",
+                  "r5",
+                  "r6"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g5",
+            "levels": 2,
+            "iterations": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.fit_surface",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Approximating least-squares fit of the subdivision limit surface to a design shape (with a cage-fairness term), over chosen face tags. Preferred over cage.fit_limit when rows are close together: it does not ripple.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "shape": {
+          "type": "any",
+          "doc": "callable (u,v)->xyz (recipe context)"
+        },
+        "levels": {
+          "type": "integer",
+          "min": 1,
+          "max": 4,
+          "default": 3
+        },
+        "smooth": {
+          "type": "number",
+          "min": 0,
+          "max": 10,
+          "default": 0.02
+        },
+        "fit_tags": {
+          "type": "list",
+          "default": [],
+          "doc": "face tags to fit (empty = all)"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "fitted cage; meta.fit has max / rms deviation (measured)"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_UV",
+          "when": "cage has no uv",
+          "hint": "use cage.set_uv"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.fit_surface",
+          "setup": [
+            {
+              "id": "g5",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.16666666666666666,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.16666666666666666,
+                      0.012345679012345675
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.16666666666666666,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.5,
+                      0.16666666666666666,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.16666666666666666,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.16666666666666666,
+                      0.012345679012345675
+                    ],
+                    [
+                      1.0,
+                      0.16666666666666666,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.3333333333333333,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.3333333333333333,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.3333333333333333,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.5,
+                      0.3333333333333333,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.3333333333333333,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.3333333333333333,
+                      0.019753086419753083
+                    ],
+                    [
+                      1.0,
+                      0.3333333333333333,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.5,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.5,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.04
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.5,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.5,
+                      0.02222222222222222
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.6666666666666666,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.6666666666666666,
+                      0.019753086419753086
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.6666666666666666,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.5,
+                      0.6666666666666666,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.6666666666666666,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.6666666666666666,
+                      0.019753086419753086
+                    ],
+                    [
+                      1.0,
+                      0.6666666666666666,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.8333333333333334,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.8333333333333334,
+                      0.012345679012345675
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.8333333333333334,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.5,
+                      0.8333333333333334,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.8333333333333334,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.8333333333333334,
+                      0.012345679012345675
+                    ],
+                    [
+                      1.0,
+                      0.8333333333333334,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.3333333333333333,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.6666666666666666,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.8333333333333334,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2",
+                  "r3",
+                  "r4",
+                  "r5",
+                  "r6"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "context": [
+            "dome"
+          ],
+          "args": {
+            "mesh": "$g5",
+            "shape": "$dome",
+            "levels": 2,
+            "smooth": 0.02
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.from_rows",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Quad cage from rows of control points (each row a polyline with the same count).",
+      "params": {
+        "rows": {
+          "type": "list",
+          "min_items": 2,
+          "doc": "list of rows; row = list of [x,y,z]; all rows the same length"
+        },
+        "row_names": {
+          "type": "list",
+          "default": null,
+          "doc": "optional names; landmarks '<row>@<column>' are created"
+        },
+        "closed_u": {
+          "type": "boolean",
+          "default": false,
+          "doc": "rows are closed loops (cylinder topology)"
+        },
+        "tag": {
+          "type": "string",
+          "default": "panel",
+          "doc": "face tag"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "cage with uv = (column / (n-1), row / (m-1))"
+      },
+      "validation": [
+        "all rows have equal point counts",
+        "no zero-area cage faces"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SHAPE",
+          "when": "rows have different counts or < 2 points",
+          "hint": "resample rows to one count"
+        },
+        {
+          "code": "E_DEGENERATE",
+          "when": "a cage face has zero area",
+          "hint": "separate coincident control points"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.from_rows",
+          "setup": [],
+          "args": {
+            "rows": [
+              [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0,
+                  1
+                ]
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.from_sections",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Feature-aligned cage from cross-section curves: each section is resampled at named arc-length stations, so every feature (shoulder, belt...) becomes one cage row.",
+      "params": {
+        "sections": {
+          "type": "list",
+          "min_items": 2,
+          "doc": "ordered cross-section polylines (each list of [x,y,z]); the cage columns"
+        },
+        "stations": {
+          "type": "object",
+          "doc": "{feature_name: fraction or [fraction per section]}; fractions of section arc length, 0..1"
+        },
+        "tag": {
+          "type": "string",
+          "default": "panel"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "cage; rows = stations sorted by mean fraction; landmarks '<feature>@<section>'"
+      },
+      "validation": [
+        "station fractions strictly increase along every section"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_ORDER",
+          "when": "stations cross on some section",
+          "hint": "make station fractions monotonic"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.from_sections",
+          "setup": [],
+          "args": {
+            "sections": [
+              [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  1
+                ]
+              ]
+            ],
+            "stations": {
+              "bottom": 0,
+              "mid": 0.5,
+              "top": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.insert_loop",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Insert an edge loop across the edge ring through edge a-b, at fraction t from a's side.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "a": {
+          "type": "any",
+          "doc": "vertex index or landmark name"
+        },
+        "b": {
+          "type": "any",
+          "doc": "vertex index or landmark name (a-b must be an edge)"
+        },
+        "t": {
+          "type": "number",
+          "min": 0.01,
+          "max": 0.99,
+          "default": 0.5,
+          "doc": "split fraction from the a side"
+        },
+        "name": {
+          "type": "string",
+          "default": "",
+          "doc": "landmark prefix for the new loop vertices"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "new mesh; new vertices appended; creases on split edges are inherited"
+      },
+      "validation": [
+        "every ring face is a quad",
+        "face count grows by the ring length"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_EDGE",
+          "when": "a-b is not an edge",
+          "hint": "pick two adjacent cage vertices"
+        },
+        {
+          "code": "E_LANDMARK",
+          "when": "a landmark name is unknown",
+          "hint": "inspect mesh.landmarks"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.insert_loop",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g",
+            "a": "r0@0",
+            "b": "r1@0",
+            "t": 0.5,
+            "name": "loop"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.move",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Boundary-constrained local edit: move vertices (names/indices) by a delta; neighbours within a radius follow with a C2 falloff; locked vertices never move.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "vertices": {
+          "type": "list",
+          "min_items": 1
+        },
+        "delta": {
+          "type": "vec3",
+          "doc": "metres"
+        },
+        "radius": {
+          "type": "number",
+          "min": 0,
+          "default": 0.0,
+          "doc": "falloff radius in metres (0 = only the listed vertices)"
+        },
+        "lock_boundary": {
+          "type": "boolean",
+          "default": true
+        },
+        "lock": {
+          "type": "list",
+          "default": [],
+          "doc": "extra locked vertices"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "edited copy; meta.last_edit reports moved-vertex count"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_LOCKED",
+          "when": "every listed vertex is locked",
+          "hint": "unlock the boundary or choose interior vertices"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.move",
+          "setup": [
+            {
+              "id": "g5",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.16666666666666666,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.16666666666666666,
+                      0.012345679012345675
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.16666666666666666,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.5,
+                      0.16666666666666666,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.16666666666666666,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.16666666666666666,
+                      0.012345679012345675
+                    ],
+                    [
+                      1.0,
+                      0.16666666666666666,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.3333333333333333,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.3333333333333333,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.3333333333333333,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.5,
+                      0.3333333333333333,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.3333333333333333,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.3333333333333333,
+                      0.019753086419753083
+                    ],
+                    [
+                      1.0,
+                      0.3333333333333333,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.5,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.5,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.04
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.5,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.5,
+                      0.02222222222222222
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.6666666666666666,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.6666666666666666,
+                      0.019753086419753086
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.6666666666666666,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.5,
+                      0.6666666666666666,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.6666666666666666,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.6666666666666666,
+                      0.019753086419753086
+                    ],
+                    [
+                      1.0,
+                      0.6666666666666666,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.8333333333333334,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.8333333333333334,
+                      0.012345679012345675
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.8333333333333334,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.5,
+                      0.8333333333333334,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.8333333333333334,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.8333333333333334,
+                      0.012345679012345675
+                    ],
+                    [
+                      1.0,
+                      0.8333333333333334,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.3333333333333333,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.6666666666666666,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.8333333333333334,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2",
+                  "r3",
+                  "r4",
+                  "r5",
+                  "r6"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g5",
+            "vertices": [
+              "r3@3"
+            ],
+            "delta": [
+              0,
+              0,
+              0.01
+            ],
+            "radius": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.offset_rows",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Offset named cage rows along a direction (e.g. an arch-lip flare or a haunch crown pushed outward) with optional per-column scaling.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "rows": {
+          "type": "list",
+          "min_items": 1
+        },
+        "delta": {
+          "type": "vec3"
+        },
+        "profile": {
+          "type": "list",
+          "default": null,
+          "doc": "per-column factors (len = columns); default all 1"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "copy"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_LANDMARK",
+          "when": "row unknown",
+          "hint": "row names come from the cage builder"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.offset_rows",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g",
+            "rows": [
+              "r1"
+            ],
+            "delta": [
+              0,
+              0,
+              0.01
+            ],
+            "profile": [
+              0,
+              0.5,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.open",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Controlled opening: cut the cage faces inside a uv outline, route the new edge loop exactly onto the outline, add a support ring and optionally a recess (walls with draft + floor) - all quads.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "shape": {
+          "type": "any",
+          "doc": "callable or mesh-evaluator name used to place uv -> xyz; use 'cage' to re-place by the cage's own bilinear map"
+        },
+        "outline_uv": {
+          "type": "polyline2",
+          "min_points": 3,
+          "doc": "closed outline in the cage uv domain"
+        },
+        "depth": {
+          "type": "number",
+          "min": 0,
+          "max": 0.5,
+          "default": 0.0,
+          "doc": "recess depth in metres along the inward normal (0 = through hole)"
+        },
+        "draft_deg": {
+          "type": "number",
+          "min": 0,
+          "max": 45,
+          "default": 6.0,
+          "doc": "wall draft (opening narrows with depth)"
+        },
+        "lip": {
+          "type": "number",
+          "min": 0,
+          "max": 0.05,
+          "default": 0.006,
+          "doc": "support ring width in metres (tight edge at the aperture)"
+        },
+        "floor": {
+          "type": "boolean",
+          "default": true
+        },
+        "name": {
+          "type": "string",
+          "default": "open"
+        },
+        "crease_rim": {
+          "type": "number",
+          "min": 0,
+          "max": 10,
+          "default": 0.0,
+          "doc": "crease on the aperture rim loop and the floor loop (crisp outline after subdivision)"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "mesh with landmarks '<name>_rim@i', '<name>_wall@i', '<name>_floor@i'; meta.opening reports measured depth"
+      },
+      "validation": [
+        "new boundary loop lies on the outline (uv max error reported)",
+        "recess depth measured from rim to floor"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_EMPTY",
+          "when": "outline contains no faces",
+          "hint": "insert loops so the outline covers >= 1 face"
+        },
+        {
+          "code": "E_TOPOLOGY",
+          "when": "outline touches the panel border or splits the region",
+          "hint": "keep the outline inside the panel"
+        },
+        {
+          "code": "E_UV",
+          "when": "mesh has no uv",
+          "hint": "build the cage with cage.from_rows / from_sections"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.open",
+          "setup": [
+            {
+              "id": "g5",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.16666666666666666,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.16666666666666666,
+                      0.012345679012345675
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.16666666666666666,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.5,
+                      0.16666666666666666,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.16666666666666666,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.16666666666666666,
+                      0.012345679012345675
+                    ],
+                    [
+                      1.0,
+                      0.16666666666666666,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.3333333333333333,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.3333333333333333,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.3333333333333333,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.5,
+                      0.3333333333333333,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.3333333333333333,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.3333333333333333,
+                      0.019753086419753083
+                    ],
+                    [
+                      1.0,
+                      0.3333333333333333,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.5,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.5,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.04
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.5,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.5,
+                      0.02222222222222222
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.6666666666666666,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.6666666666666666,
+                      0.019753086419753086
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.6666666666666666,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.5,
+                      0.6666666666666666,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.6666666666666666,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.6666666666666666,
+                      0.019753086419753086
+                    ],
+                    [
+                      1.0,
+                      0.6666666666666666,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.8333333333333334,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.8333333333333334,
+                      0.012345679012345675
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.8333333333333334,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.5,
+                      0.8333333333333334,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.8333333333333334,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.8333333333333334,
+                      0.012345679012345675
+                    ],
+                    [
+                      1.0,
+                      0.8333333333333334,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.3333333333333333,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.6666666666666666,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.8333333333333334,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2",
+                  "r3",
+                  "r4",
+                  "r5",
+                  "r6"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g5",
+            "shape": "cage",
+            "outline_uv": [
+              [
+                0.35,
+                0.35
+              ],
+              [
+                0.65,
+                0.35
+              ],
+              [
+                0.65,
+                0.65
+              ],
+              [
+                0.35,
+                0.65
+              ]
+            ],
+            "depth": 0.02,
+            "draft_deg": 6,
+            "lip": 0.01,
+            "name": "pocket",
+            "crease_rim": 2.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.orient",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Make face winding consistent and pointing towards an outward direction (openings recess against the normal).",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "outward": {
+          "type": "vec3"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "copy, possibly flipped"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.orient",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g",
+            "outward": [
+              0,
+              0,
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.radial_band",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Opening-aligned cage: rows run concentric to an opening curve (arch, cut-out) and blend out to the panel border; columns radiate. Edge loops follow the opening by construction.",
+      "params": {
+        "inner_uv": {
+          "type": "polyline2",
+          "doc": "opening curve in the design (u,v) domain, ordered; row 0"
+        },
+        "outer_uv": {
+          "type": "polyline2",
+          "doc": "panel border path in (u,v) from the column-0 end to the last column end; last row"
+        },
+        "columns": {
+          "type": "integer",
+          "min": 3,
+          "max": 200,
+          "default": 13
+        },
+        "row_fracs": {
+          "type": "list",
+          "min_items": 2,
+          "doc": "blend fractions 0..1 for each row (0 = opening, 1 = border), increasing"
+        },
+        "shape": {
+          "type": "any",
+          "doc": "callable (u,v)->xyz design shape (from recipe context), evaluated at every cage vertex"
+        },
+        "breaks": {
+          "type": "list",
+          "default": [],
+          "doc": "[[inner_fraction, outer_fraction], ...] column alignment (e.g. border corners)"
+        },
+        "row_names": {
+          "type": "list",
+          "default": null
+        },
+        "tag": {
+          "type": "string",
+          "default": "panel"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "cage; uv set; landmarks '<row>@<column>'"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_ORDER",
+          "when": "row_fracs not increasing in [0,1]",
+          "hint": "e.g. [0, 0.05, 0.15, 0.4, 1]"
+        },
+        {
+          "code": "E_DEGENERATE",
+          "when": "inner and outer touch",
+          "hint": "separate the opening from the border"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.radial_band",
+          "setup": [],
+          "context": [
+            "dome"
+          ],
+          "args": {
+            "inner_uv": [
+              [
+                0.3,
+                0.0
+              ],
+              [
+                0.35,
+                0.15
+              ],
+              [
+                0.5,
+                0.22
+              ],
+              [
+                0.65,
+                0.15
+              ],
+              [
+                0.7,
+                0.0
+              ]
+            ],
+            "outer_uv": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "columns": 9,
+            "row_fracs": [
+              0,
+              0.4,
+              1.0
+            ],
+            "shape": "$dome",
+            "row_names": [
+              "arch",
+              "mid",
+              "border"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.row_path",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Vertex path of a named cage row (landmarks '<row>@0..n').",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "row": {
+          "type": "string"
+        }
+      },
+      "returns": {
+        "type": "list",
+        "doc": "vertex indices in column order"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_LANDMARK",
+          "when": "no landmarks for that row",
+          "hint": "row names come from cage.from_sections stations"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.row_path",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g",
+            "row": "r1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.set_positions",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Place named landmarks at absolute positions (reference alignment); other vertices unchanged.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "positions": {
+          "type": "object",
+          "doc": "{landmark or index: [x,y,z]}"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "copy"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_LANDMARK",
+          "when": "unknown landmark",
+          "hint": "inspect mesh.landmarks"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.set_positions",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g",
+            "positions": {
+              "r1@1": [
+                0.5,
+                0.5,
+                0.1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.set_uv",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Attach construction-domain (u, v) coordinates to a cage (one pair per vertex) so outline-based ops (openings, notches) can address it.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "uv": {
+          "type": "polyline2",
+          "doc": "(n, 2) values, n = vertex count"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "copy with uv"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SHAPE",
+          "when": "count differs from the vertex count",
+          "hint": "one (u, v) per vertex, in vertex order"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.set_uv",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g",
+            "uv": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.5,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ],
+              [
+                1.0,
+                0.5
+              ],
+              [
+                0.0,
+                1.0
+              ],
+              [
+                0.5,
+                1.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.shrinkwrap",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Project vertices onto a target mesh (closest point): conform a cage or a candidate to a reference / precision surface.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "target": {
+          "type": "mesh"
+        },
+        "vertices": {
+          "type": "list",
+          "default": null,
+          "doc": "subset (names/indices); default all"
+        },
+        "offset": {
+          "type": "number",
+          "default": 0.0,
+          "doc": "keep this distance along the target normal"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "copy; meta.shrinkwrap reports max displacement"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_EMPTY",
+          "when": "target has no faces",
+          "hint": "evaluate the target first"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.shrinkwrap",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            },
+            {
+              "id": "s",
+              "op": "subd.evaluate",
+              "args": {
+                "mesh": "$g",
+                "levels": 2
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g",
+            "target": "$s",
+            "offset": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.solidify",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Give a panel thickness: offset along vertex normals and close the rim (closed shell for game export or wall parts).",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "thickness": {
+          "type": "number",
+          "min": 0.0001,
+          "max": 0.2,
+          "doc": "metres, applied inward (against normals)"
+        },
+        "crease_rim": {
+          "type": "number",
+          "min": 0,
+          "max": 10,
+          "default": 0,
+          "doc": "crease on the rim edges (0 = rounded rim after subdivision)"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "closed shell (outer, inner reversed, rim quads)"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_TOPOLOGY",
+          "when": "input has no boundary",
+          "hint": "solidify needs an open panel"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.solidify",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g",
+            "thickness": 0.01,
+            "crease_rim": 2.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.split_panels",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Split a cage along a row path into two panels with a shut-line gap; each side gets a support loop so the subdivided edge stays tight.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "row": {
+          "type": "string"
+        },
+        "gap": {
+          "type": "number",
+          "min": 0.0,
+          "max": 0.02,
+          "default": 0.004
+        },
+        "support": {
+          "type": "number",
+          "min": 0.0,
+          "max": 0.45,
+          "default": 0.12,
+          "doc": "support loop offset fraction (0 = none)"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "one mesh, two face-connected components tagged '<tag>_a' / '<tag>_b'"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_LANDMARK",
+          "when": "row unknown",
+          "hint": "rows come from cage stations"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.split_panels",
+          "setup": [
+            {
+              "id": "g5",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.16666666666666666,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.16666666666666666,
+                      0.012345679012345675
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.16666666666666666,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.5,
+                      0.16666666666666666,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.16666666666666666,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.16666666666666666,
+                      0.012345679012345675
+                    ],
+                    [
+                      1.0,
+                      0.16666666666666666,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.3333333333333333,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.3333333333333333,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.3333333333333333,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.5,
+                      0.3333333333333333,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.3333333333333333,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.3333333333333333,
+                      0.019753086419753083
+                    ],
+                    [
+                      1.0,
+                      0.3333333333333333,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.5,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.5,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.04
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.5,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.5,
+                      0.02222222222222222
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.6666666666666666,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.6666666666666666,
+                      0.019753086419753086
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.6666666666666666,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.5,
+                      0.6666666666666666,
+                      0.035555555555555556
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.6666666666666666,
+                      0.03160493827160494
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.6666666666666666,
+                      0.019753086419753086
+                    ],
+                    [
+                      1.0,
+                      0.6666666666666666,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.8333333333333334,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      0.8333333333333334,
+                      0.012345679012345675
+                    ],
+                    [
+                      0.3333333333333333,
+                      0.8333333333333334,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.5,
+                      0.8333333333333334,
+                      0.02222222222222222
+                    ],
+                    [
+                      0.6666666666666666,
+                      0.8333333333333334,
+                      0.019753086419753083
+                    ],
+                    [
+                      0.8333333333333334,
+                      0.8333333333333334,
+                      0.012345679012345675
+                    ],
+                    [
+                      1.0,
+                      0.8333333333333334,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.16666666666666666,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.3333333333333333,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.6666666666666666,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.8333333333333334,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2",
+                  "r3",
+                  "r4",
+                  "r5",
+                  "r6"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g5",
+            "row": "r3",
+            "gap": 0.004,
+            "support": 0.15
+          }
+        }
+      ]
+    },
+    {
+      "name": "cage.support_loops",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Insert support loops on one or both sides of a row path at a fractional offset, tightening the subdivided surface along that line (a controlled radius, not a sharp crease).",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "row": {
+          "type": "string",
+          "doc": "row name whose path gets support"
+        },
+        "offset": {
+          "type": "number",
+          "min": 0.02,
+          "max": 0.45,
+          "default": 0.15,
+          "doc": "fraction of the neighbouring row spacing"
+        },
+        "sides": {
+          "type": "enum",
+          "enum": [
+            "both",
+            "above",
+            "below"
+          ],
+          "default": "both"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "mesh with 1-2 new loops; landmarks '<row>_sup_above/below@i'"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_EDGE",
+          "when": "the row has no neighbour on the requested side",
+          "hint": "use sides='above' or 'below'"
+        }
+      ],
+      "examples": [
+        {
+          "op": "cage.support_loops",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g",
+            "row": "r1",
+            "offset": 0.15
+          }
+        }
+      ]
+    },
+    {
+      "name": "candidate.gate",
+      "lane": "D",
+      "lane_description": "sculpt / optional AI candidate interface (local only, validation-gated)",
+      "summary": "Validation gate for an external / AI candidate mesh: scale, finiteness, polygon quality, manifoldness, winding and triangle budget. Rejected candidates never enter an assembly.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "expected_size": {
+          "type": "vec3",
+          "doc": "expected bounding-box size in metres"
+        },
+        "size_tolerance": {
+          "type": "number",
+          "min": 0.01,
+          "max": 1.0,
+          "default": 0.15
+        },
+        "max_triangles": {
+          "type": "integer",
+          "min": 10,
+          "default": 200000
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{accepted, reasons[], report}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "candidate.gate",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            },
+            {
+              "id": "s",
+              "op": "subd.evaluate",
+              "args": {
+                "mesh": "$g",
+                "levels": 2
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$s",
+            "expected_size": [
+              1.0,
+              1.0,
+              0.03
+            ],
+            "size_tolerance": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "candidate.reconstruct",
+      "lane": "D",
+      "lane_description": "sculpt / optional AI candidate interface (local only, validation-gated)",
+      "summary": "Rebuild a candidate surface with intentional topology: shrink-wrap a Lane B cage onto it and fit the limit surface to the projected points.",
+      "params": {
+        "candidate": {
+          "type": "mesh"
+        },
+        "cage": {
+          "type": "mesh"
+        },
+        "levels": {
+          "type": "integer",
+          "min": 1,
+          "max": 4,
+          "default": 3
+        },
+        "iterations": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "default": 4
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "fitted cage; meta.reconstruct reports deviation of the limit surface from the candidate"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "candidate.reconstruct",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            },
+            {
+              "id": "s",
+              "op": "subd.evaluate",
+              "args": {
+                "mesh": "$g",
+                "levels": 2
+              }
+            }
+          ],
+          "args": {
+            "candidate": "$s",
+            "cage": "$g",
+            "levels": 2,
+            "iterations": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "curve.arc",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Circular arc in a plane (wheel arches, openings): centre, radius, start/end angle in degrees measured in the plane basis (u, v).",
+      "params": {
+        "center": {
+          "type": "vec3"
+        },
+        "radius": {
+          "type": "number",
+          "min": 0.0001
+        },
+        "start_deg": {
+          "type": "number"
+        },
+        "end_deg": {
+          "type": "number"
+        },
+        "u_axis": {
+          "type": "vec3",
+          "default": [
+            1,
+            0,
+            0
+          ]
+        },
+        "v_axis": {
+          "type": "vec3",
+          "default": [
+            0,
+            0,
+            1
+          ]
+        },
+        "samples": {
+          "type": "integer",
+          "min": 2,
+          "max": 2000,
+          "default": 64
+        }
+      },
+      "returns": {
+        "type": "polyline3",
+        "doc": "(samples, 3)"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "curve.arc",
+          "setup": [],
+          "args": {
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "radius": 0.5,
+            "start_deg": 0,
+            "end_deg": 90,
+            "samples": 16
+          }
+        }
+      ]
+    },
+    {
+      "name": "curve.interpolate",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Smooth feature curve through points (cubic B-spline, centripetal), sampled as a dense polyline.",
+      "params": {
+        "points": {
+          "type": "polyline3",
+          "min_points": 2
+        },
+        "samples": {
+          "type": "integer",
+          "min": 2,
+          "max": 2000,
+          "default": 64
+        },
+        "degree": {
+          "type": "integer",
+          "min": 1,
+          "max": 5,
+          "default": 3
+        }
+      },
+      "returns": {
+        "type": "polyline3",
+        "doc": "(samples, 3) array passing exactly through the points"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "curve.interpolate",
+          "setup": [],
+          "args": {
+            "points": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0.5,
+                0.2,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ],
+            "samples": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "mesh.join",
+      "lane": "E",
+      "lane_description": "component assembly (identities, transforms, pivots, materials, provenance, interfaces)",
+      "summary": "Join meshes into one (optionally welding coincident vertices, e.g. patches sharing exact boundaries).",
+      "params": {
+        "meshes": {
+          "type": "list",
+          "min_items": 1
+        },
+        "weld_tol": {
+          "type": "number",
+          "min": 0,
+          "default": 0.0,
+          "doc": "0 = no welding"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "joined mesh; face tags preserved"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "mesh.join",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            },
+            {
+              "id": "s",
+              "op": "subd.evaluate",
+              "args": {
+                "mesh": "$g",
+                "levels": 2
+              }
+            }
+          ],
+          "args": {
+            "meshes": [
+              "$g",
+              "$s"
+            ],
+            "weld_tol": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "nurbs.align_g1",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Make patch B tangent-plane (G1) continuous with patch A across a shared boundary by aligning B's first interior control row with A's last (collinear legs).",
+      "params": {
+        "a": {
+          "type": "surface"
+        },
+        "b": {
+          "type": "surface"
+        },
+        "a_edge": {
+          "type": "enum",
+          "enum": [
+            "u0",
+            "u1",
+            "v0",
+            "v1"
+          ]
+        },
+        "b_edge": {
+          "type": "enum",
+          "enum": [
+            "u0",
+            "u1",
+            "v0",
+            "v1"
+          ]
+        },
+        "ratio": {
+          "type": "number",
+          "min": 0.1,
+          "max": 10,
+          "default": 1.0,
+          "doc": "B leg length / A leg length (1 = C1 for equal knot spacing)"
+        }
+      },
+      "returns": {
+        "type": "surface",
+        "doc": "modified copy of B; boundary rows snapped to A's"
+      },
+      "validation": [
+        "boundary control rows must have equal counts",
+        "max control-leg angle after alignment reported (0 by construction)"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_COMPAT",
+          "when": "edges have different control counts",
+          "hint": "build both patches with the same samples"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nurbs.align_g1",
+          "setup": [
+            {
+              "id": "p",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo"
+              }
+            },
+            {
+              "id": "p2",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      1.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      1.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      1.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      2.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      2.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      2.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo2"
+              }
+            }
+          ],
+          "args": {
+            "a": "$p",
+            "b": "$p2",
+            "a_edge": "v1",
+            "b_edge": "v0",
+            "ratio": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "nurbs.blend",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "G1 blend patch between two boundary curves with their cross tangents (fillet / transition): cubic Hermite across, exact tangency to both sides.",
+      "params": {
+        "curve_a": {
+          "type": "polyline3"
+        },
+        "tangent_a": {
+          "type": "polyline3",
+          "doc": "unit cross tangents at curve_a samples, pointing into the blend"
+        },
+        "curve_b": {
+          "type": "polyline3"
+        },
+        "tangent_b": {
+          "type": "polyline3",
+          "doc": "unit cross tangents at curve_b samples, pointing into the blend"
+        },
+        "tension": {
+          "type": "number",
+          "min": 0.1,
+          "max": 2.0,
+          "default": 0.5,
+          "doc": "leg length as a fraction of the gap"
+        },
+        "samples": {
+          "type": "integer",
+          "min": 4,
+          "max": 64,
+          "default": 12
+        },
+        "name": {
+          "type": "string",
+          "default": "blend"
+        }
+      },
+      "returns": {
+        "type": "surface",
+        "doc": "degree (3, 3) patch: v=0 on curve_a, v=1 on curve_b"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SHAPE",
+          "when": "curves/tangents have different counts",
+          "hint": "sample both sides with the same count"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nurbs.blend",
+          "setup": [],
+          "args": {
+            "curve_a": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.5,
+                0.0,
+                0.02
+              ],
+              [
+                1.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "tangent_a": [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "curve_b": [
+              [
+                0.0,
+                1.0,
+                0.1
+              ],
+              [
+                0.5,
+                1.0,
+                0.12000000000000001
+              ],
+              [
+                1.0,
+                1.0,
+                0.1
+              ]
+            ],
+            "tangent_b": [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "samples": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "nurbs.coons",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Bilinearly blended Coons patch from four boundary curves (boundary interpolation), as a B-spline control net.",
+      "params": {
+        "bottom": {
+          "type": "polyline3"
+        },
+        "top": {
+          "type": "polyline3"
+        },
+        "left": {
+          "type": "polyline3"
+        },
+        "right": {
+          "type": "polyline3"
+        },
+        "samples": {
+          "type": "integer",
+          "min": 4,
+          "max": 64,
+          "default": 12
+        },
+        "degree": {
+          "type": "integer",
+          "min": 1,
+          "max": 3,
+          "default": 3
+        },
+        "name": {
+          "type": "string",
+          "default": "coons"
+        }
+      },
+      "returns": {
+        "type": "surface",
+        "doc": "BSplineSurface interpolating the four boundaries"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NETWORK",
+          "when": "boundary corners do not meet (> 2 mm)",
+          "hint": "close the boundary loop"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nurbs.coons",
+          "setup": [],
+          "args": {
+            "bottom": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.5,
+                0.0,
+                0.02
+              ],
+              [
+                1.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "top": [
+              [
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.5,
+                1.0,
+                0.02
+              ],
+              [
+                1.0,
+                1.0,
+                0.0
+              ]
+            ],
+            "left": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0.5,
+                0.03
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "right": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0.5,
+                0.03
+              ],
+              [
+                1,
+                1,
+                0
+              ]
+            ],
+            "samples": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "nurbs.from_sections",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Precision surface interpolating ordered section curves exactly (compatible B-spline skinning).",
+      "params": {
+        "sections": {
+          "type": "list",
+          "min_items": 2,
+          "doc": "section polylines, ordered across the surface"
+        },
+        "samples": {
+          "type": "integer",
+          "min": 4,
+          "max": 64,
+          "default": 12,
+          "doc": "control points along each section"
+        },
+        "degree": {
+          "type": "integer",
+          "min": 1,
+          "max": 5,
+          "default": 3
+        },
+        "name": {
+          "type": "string",
+          "default": "patch"
+        },
+        "v_params": {
+          "type": "any",
+          "default": null,
+          "doc": "explicit parameters for the sections (share them between adjacent patches so common boundaries match exactly)"
+        },
+        "u_params": {
+          "type": "any",
+          "default": null,
+          "doc": "explicit parameters along the sections"
+        }
+      },
+      "returns": {
+        "type": "surface",
+        "doc": "BSplineSurface; u along sections, v across them"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_DEGREE",
+          "when": "too few sections for the degree",
+          "hint": "add sections or lower degree"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nurbs.from_sections",
+          "setup": [],
+          "args": {
+            "sections": [
+              [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0,
+                  1
+                ]
+              ]
+            ],
+            "degree": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "nurbs.gordon",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Gordon surface through a curve network (u-curves and v-curves meeting at a grid of intersections): exact network interpolation.",
+      "params": {
+        "u_curves": {
+          "type": "list",
+          "min_items": 2,
+          "doc": "curves running in u, ordered in v"
+        },
+        "v_curves": {
+          "type": "list",
+          "min_items": 2,
+          "doc": "curves running in v, ordered in u"
+        },
+        "samples": {
+          "type": "integer",
+          "min": 4,
+          "max": 64,
+          "default": 14
+        },
+        "degree": {
+          "type": "integer",
+          "min": 1,
+          "max": 3,
+          "default": 3
+        },
+        "name": {
+          "type": "string",
+          "default": "gordon"
+        }
+      },
+      "returns": {
+        "type": "surface",
+        "doc": "BSplineSurface (control net from skin(u) + skin(v) - tensor)"
+      },
+      "validation": [
+        "network intersection mismatch reported; > 2 mm raises E_NETWORK"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NETWORK",
+          "when": "u- and v-curves do not meet",
+          "hint": "make curve end points / crossings coincide"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nurbs.gordon",
+          "setup": [],
+          "args": {
+            "u_curves": [
+              [
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.5,
+                  0.0,
+                  0.02
+                ],
+                [
+                  1.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              [
+                [
+                  0.0,
+                  0.5,
+                  0.02
+                ],
+                [
+                  0.5,
+                  0.5,
+                  0.04
+                ],
+                [
+                  1.0,
+                  0.5,
+                  0.02
+                ]
+              ],
+              [
+                [
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.5,
+                  1.0,
+                  0.02
+                ],
+                [
+                  1.0,
+                  1.0,
+                  0.0
+                ]
+              ]
+            ],
+            "v_curves": [
+              [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0.5,
+                  0.02
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0,
+                  0.02
+                ],
+                [
+                  0.5,
+                  0.5,
+                  0.04
+                ],
+                [
+                  0.5,
+                  1,
+                  0.02
+                ]
+              ],
+              [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0.5,
+                  0.02
+                ],
+                [
+                  1,
+                  1,
+                  0
+                ]
+              ]
+            ],
+            "samples": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "nurbs.insert_knot",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Insert a knot (Boehm) in u or v; multiplicity = degree makes a deliberate C0 crease line that can then be shaped by moving its control row.",
+      "params": {
+        "surface": {
+          "type": "surface"
+        },
+        "direction": {
+          "type": "enum",
+          "enum": [
+            "u",
+            "v"
+          ]
+        },
+        "t": {
+          "type": "number",
+          "min": 0.001,
+          "max": 0.999
+        },
+        "multiplicity": {
+          "type": "integer",
+          "min": 1,
+          "max": 3,
+          "default": 1
+        }
+      },
+      "returns": {
+        "type": "surface",
+        "doc": "refined copy (shape unchanged until control points move)"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_KNOT",
+          "when": "multiplicity exceeds the degree",
+          "hint": "use multiplicity <= degree"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nurbs.insert_knot",
+          "setup": [
+            {
+              "id": "p",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo"
+              }
+            }
+          ],
+          "args": {
+            "surface": "$p",
+            "direction": "u",
+            "t": 0.37
+          }
+        }
+      ]
+    },
+    {
+      "name": "nurbs.move_controls",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Direct control-net edit: move control points near a centre by a delta with a C2 falloff (optionally ramped along an axis) - a local, bounded edit of a precision patch.",
+      "params": {
+        "surface": {
+          "type": "surface"
+        },
+        "center": {
+          "type": "vec3"
+        },
+        "radius": {
+          "type": "number",
+          "min": 0.0001,
+          "max": 10
+        },
+        "delta": {
+          "type": "vec3"
+        },
+        "ramp_axis": {
+          "type": "integer",
+          "min": -1,
+          "max": 2,
+          "default": -1,
+          "doc": "scale delta linearly along this world axis (-1 = off)"
+        },
+        "ramp_range": {
+          "type": "list",
+          "default": [
+            0.0,
+            1.0
+          ],
+          "doc": "[lo, hi] axis coordinates mapped to 0..1"
+        },
+        "falloff_axis": {
+          "type": "integer",
+          "min": -1,
+          "max": 2,
+          "default": -1,
+          "doc": "measure the falloff distance along this axis only (-1 = full 3D)"
+        }
+      },
+      "returns": {
+        "type": "surface",
+        "doc": "edited copy; .edit_report has moved-point count"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nurbs.move_controls",
+          "setup": [
+            {
+              "id": "p",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo"
+              }
+            }
+          ],
+          "args": {
+            "surface": "$p",
+            "center": [
+              0.5,
+              0.5,
+              0.08
+            ],
+            "radius": 0.4,
+            "delta": [
+              0,
+              0,
+              0.01
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "nurbs.tessellate",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Curvature-aware quad tessellation of a patch (optionally with a trim outline in uv routed exactly as an edge loop).",
+      "params": {
+        "surface": {
+          "type": "surface"
+        },
+        "max_edge": {
+          "type": "number",
+          "min": 0.001,
+          "max": 1.0,
+          "default": 0.02
+        },
+        "max_angle_deg": {
+          "type": "number",
+          "min": 0.5,
+          "max": 30,
+          "default": 4.0
+        },
+        "trim_uv": {
+          "type": "any",
+          "default": null,
+          "doc": "closed uv polyline; faces inside are removed and the hole loop lies exactly on it"
+        },
+        "tag": {
+          "type": "string",
+          "default": ""
+        },
+        "u_samples": {
+          "type": "any",
+          "default": null,
+          "doc": "explicit u parameters (overrides adaptive sampling; share between patches for conforming seams)"
+        },
+        "v_samples": {
+          "type": "any",
+          "default": null,
+          "doc": "explicit v parameters"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "quad mesh with uv = surface parameters; meta.tessellation has counts"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_EMPTY",
+          "when": "trim removes nothing",
+          "hint": "check the outline is in surface uv"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nurbs.tessellate",
+          "setup": [
+            {
+              "id": "p",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo"
+              }
+            }
+          ],
+          "args": {
+            "surface": "$p",
+            "max_edge": 0.05,
+            "max_angle_deg": 5.0,
+            "tag": "demo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "nurbs.trimmed_recess",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Trimmed precision surface with a recessed opening: the trim loop lies exactly on the outline (edge loop routed onto it), an entry roll leaves the surface tangentially (G1 by construction from the exact surface derivatives), walls are drafted, the floor is the trimmed-out region offset to depth. All quads.",
+      "params": {
+        "surface": {
+          "type": "surface"
+        },
+        "outline_uv": {
+          "type": "polyline2",
+          "min_points": 3
+        },
+        "depth": {
+          "type": "number",
+          "min": 0.002,
+          "max": 0.5
+        },
+        "draft_deg": {
+          "type": "number",
+          "min": 0,
+          "max": 40,
+          "default": 8.0
+        },
+        "entry_radius": {
+          "type": "number",
+          "min": 0.0005,
+          "max": 0.05,
+          "default": 0.006
+        },
+        "roll_rows": {
+          "type": "integer",
+          "min": 1,
+          "max": 8,
+          "default": 3
+        },
+        "max_edge": {
+          "type": "number",
+          "min": 0.002,
+          "max": 0.2,
+          "default": 0.02
+        },
+        "max_angle_deg": {
+          "type": "number",
+          "min": 0.5,
+          "max": 30,
+          "default": 4.0
+        },
+        "tag": {
+          "type": "string",
+          "default": ""
+        },
+        "u_samples": {
+          "type": "any",
+          "default": null
+        },
+        "v_samples": {
+          "type": "any",
+          "default": null
+        },
+        "trim_max_edge": {
+          "type": "number",
+          "min": 0.0005,
+          "max": 0.2,
+          "default": null,
+          "doc": "local density: edge length (m) inside the outline's box (+ margin) for directions whose samples are not given; use densify_params for shared samples"
+        },
+        "trim": {
+          "type": "enum",
+          "enum": [
+            "band",
+            "route"
+          ],
+          "default": "band",
+          "doc": "band: grid untouched, exact rim loop joined by a quad strip (default); route: slide grid vertices onto the outline (older method)"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "single mesh: surface + roll + walls + floor; meta.recess has measured depth and trim error"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_EMPTY",
+          "when": "outline covers no tessellation cell",
+          "hint": "lower max_edge or enlarge the outline"
+        },
+        {
+          "code": "E_TOPOLOGY",
+          "when": "outline touches the surface border",
+          "hint": "keep the outline inside (0,1)^2"
+        },
+        {
+          "code": "E_GEOMETRY",
+          "when": "an outline corner radius (estimated on the dense outline) is below 0.4 x the wall offset (entry radius + draft x depth)",
+          "hint": "round the outline corners (benchmark_design.rounded_outline_metric) or reduce draft / entry radius"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nurbs.trimmed_recess",
+          "setup": [
+            {
+              "id": "p",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo"
+              }
+            }
+          ],
+          "args": {
+            "surface": "$p",
+            "outline_uv": [
+              [
+                0.64,
+                0.3
+              ],
+              [
+                0.65553,
+                0.30204
+              ],
+              [
+                0.67,
+                0.30804
+              ],
+              [
+                0.68243,
+                0.31757
+              ],
+              [
+                0.69196,
+                0.33
+              ],
+              [
+                0.69796,
+                0.34447
+              ],
+              [
+                0.7,
+                0.36
+              ],
+              [
+                0.7,
+                0.64
+              ],
+              [
+                0.69796,
+                0.65553
+              ],
+              [
+                0.69196,
+                0.67
+              ],
+              [
+                0.68243,
+                0.68243
+              ],
+              [
+                0.67,
+                0.69196
+              ],
+              [
+                0.65553,
+                0.69796
+              ],
+              [
+                0.64,
+                0.7
+              ],
+              [
+                0.36,
+                0.7
+              ],
+              [
+                0.34447,
+                0.69796
+              ],
+              [
+                0.33,
+                0.69196
+              ],
+              [
+                0.31757,
+                0.68243
+              ],
+              [
+                0.30804,
+                0.67
+              ],
+              [
+                0.30204,
+                0.65553
+              ],
+              [
+                0.3,
+                0.64
+              ],
+              [
+                0.3,
+                0.36
+              ],
+              [
+                0.30204,
+                0.34447
+              ],
+              [
+                0.30804,
+                0.33
+              ],
+              [
+                0.31757,
+                0.31757
+              ],
+              [
+                0.33,
+                0.30804
+              ],
+              [
+                0.34447,
+                0.30204
+              ],
+              [
+                0.36,
+                0.3
+              ]
+            ],
+            "depth": 0.02,
+            "draft_deg": 6,
+            "entry_radius": 0.004,
+            "max_edge": 0.03,
+            "tag": "demo",
+            "trim_max_edge": 0.02
+          }
+        }
+      ]
+    },
+    {
+      "name": "nurbs.trimmed_return",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Trim a precision surface by an outline that may cross its border (wheel arch, cut-out) and add a rolled return flange: the roll leaves the surface tangentially (exact derivatives) and turns into a return of given depth.",
+      "params": {
+        "surface": {
+          "type": "surface"
+        },
+        "outline_uv": {
+          "type": "polyline2",
+          "min_points": 3
+        },
+        "roll_radius": {
+          "type": "number",
+          "min": 0.001,
+          "max": 0.05,
+          "default": 0.005
+        },
+        "return_depth": {
+          "type": "number",
+          "min": 0.0,
+          "max": 0.2,
+          "default": 0.025
+        },
+        "roll_rows": {
+          "type": "integer",
+          "min": 1,
+          "max": 8,
+          "default": 3
+        },
+        "max_edge": {
+          "type": "number",
+          "min": 0.002,
+          "max": 0.2,
+          "default": 0.02
+        },
+        "max_angle_deg": {
+          "type": "number",
+          "min": 0.5,
+          "max": 30,
+          "default": 4.0
+        },
+        "tag": {
+          "type": "string",
+          "default": ""
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "trimmed surface + roll + return strip; meta.trim reports the trim error"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_EMPTY",
+          "when": "outline covers no tessellation cell",
+          "hint": "lower max_edge or enlarge the outline"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nurbs.trimmed_return",
+          "setup": [
+            {
+              "id": "p",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo"
+              }
+            }
+          ],
+          "args": {
+            "surface": "$p",
+            "outline_uv": [
+              [
+                0.3,
+                -0.1
+              ],
+              [
+                0.3,
+                0.3
+              ],
+              [
+                0.5,
+                0.4
+              ],
+              [
+                0.7,
+                0.3
+              ],
+              [
+                0.7,
+                -0.1
+              ]
+            ],
+            "roll_radius": 0.004,
+            "return_depth": 0.02,
+            "max_edge": 0.03,
+            "tag": "demo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "procedural.surfacing_panel",
+      "lane": "A",
+      "lane_description": "procedural generators (wheels, brakes, rails, roads, package-driven parts)",
+      "summary": "Phase 2B.2.1 surfacing-library demonstration panel (layout + sculpt field + recessed openings): door, fender or hood.",
+      "params": {
+        "kind": {
+          "type": "enum",
+          "enum": [
+            "door",
+            "fender",
+            "hood"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "default": {},
+          "doc": "keyword parameters of the library function"
+        },
+        "finished": {
+          "type": "boolean",
+          "default": false,
+          "doc": "rolled-edge finished panel instead of the design surface"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "panel mesh (lane A)"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_LIBRARY",
+          "when": "the library rejects the parameters",
+          "hint": "see foundry/automotive/surfacing/examples.py"
+        }
+      ],
+      "examples": [
+        {
+          "op": "procedural.surfacing_panel",
+          "setup": [],
+          "args": {
+            "kind": "hood",
+            "params": {},
+            "finished": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "procedural.wheel_package",
+      "lane": "A",
+      "lane_description": "procedural generators (wheels, brakes, rails, roads, package-driven parts)",
+      "summary": "Wheel package (rim, tyre, disc, caliper) of one corner of a vehicle design spec, from the existing generators.",
+      "params": {
+        "spec_path": {
+          "type": "string"
+        },
+        "corner": {
+          "type": "enum",
+          "enum": [
+            "FL",
+            "FR",
+            "RL",
+            "RR"
+          ],
+          "default": "FL"
+        }
+      },
+      "returns": {
+        "type": "list",
+        "doc": "list of meshes, one per component (identities preserved)"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SPEC",
+          "when": "spec cannot be loaded",
+          "hint": "pass a DesignSpec JSON path"
+        }
+      ],
+      "examples": [
+        {
+          "op": "procedural.wheel_package",
+          "setup": [],
+          "args": {
+            "spec_path": "references/phase2b/zp_kestrel_gt_v2/design_spec.json",
+            "corner": "FL"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sculpt.brush",
+      "lane": "D",
+      "lane_description": "sculpt / optional AI candidate interface (local only, validation-gated)",
+      "summary": "Local sculpt stroke: draw (along normal), flatten (to the local plane), smooth (Laplacian) or pinch (towards the centre line), C2 falloff, tag-masked, boundary locked.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "kind": {
+          "type": "enum",
+          "enum": [
+            "draw",
+            "flatten",
+            "smooth",
+            "pinch"
+          ]
+        },
+        "center": {
+          "type": "vec3"
+        },
+        "radius": {
+          "type": "number",
+          "min": 0.0001,
+          "max": 5.0
+        },
+        "strength": {
+          "type": "number",
+          "min": -0.2,
+          "max": 0.2,
+          "default": 0.005,
+          "doc": "metres for draw; fraction 0..1 (abs) for flatten/smooth/pinch"
+        },
+        "tags": {
+          "type": "list",
+          "default": [],
+          "doc": "only faces with these tags (empty = all)"
+        },
+        "iterations": {
+          "type": "integer",
+          "min": 1,
+          "max": 50,
+          "default": 1
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "copy; meta.sculpt reports max displacement and affected vertices"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_EMPTY",
+          "when": "no vertex inside the brush",
+          "hint": "move the centre onto the surface or increase the radius"
+        }
+      ],
+      "examples": [
+        {
+          "op": "sculpt.brush",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            },
+            {
+              "id": "s",
+              "op": "subd.evaluate",
+              "args": {
+                "mesh": "$g",
+                "levels": 2
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$s",
+            "kind": "draw",
+            "center": [
+              0.5,
+              0.5,
+              0.03
+            ],
+            "radius": 0.3,
+            "strength": 0.004
+          }
+        }
+      ]
+    },
+    {
+      "name": "subd.evaluate",
+      "lane": "B",
+      "lane_description": "feature-driven subdivision (control cage, loops, creases, controlled subdivision)",
+      "summary": "Evaluate a cage: Catmull-Clark with creases to the given level, limit surface on by default (matches Blender Subdivision Surface, Keep Corners).",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "levels": {
+          "type": "integer",
+          "min": 0,
+          "max": 6,
+          "default": 3
+        },
+        "limit": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "evaluated quad mesh; cage vertices keep their indices"
+      },
+      "validation": [
+        "face count = cage faces x 4^levels (for an all-quad cage)"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "result would exceed 2,000,000 faces",
+          "hint": "lower levels"
+        }
+      ],
+      "examples": [
+        {
+          "op": "subd.evaluate",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$g",
+            "levels": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "validate.mesh",
+      "lane": "V",
+      "lane_description": "validation and inspection (curvature, topology, continuity, intersections)",
+      "summary": "Full validation report for a mesh: topology, polygon quality, dihedral (sharp edges off declared creases), curvature noise and self-intersections.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "threshold_deg": {
+          "type": "number",
+          "min": 1,
+          "max": 45,
+          "default": 8.0
+        },
+        "check_self_intersections": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "report dict; 'passed' is true when there are no non-manifold edges, needles, degenerate faces, inconsistent windings or self-intersections"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "validate.mesh",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            },
+            {
+              "id": "s",
+              "op": "subd.evaluate",
+              "args": {
+                "mesh": "$g",
+                "levels": 2
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$s",
+            "threshold_deg": 8.0,
+            "check_self_intersections": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "validate.sections",
+      "lane": "V",
+      "lane_description": "validation and inspection (curvature, topology, continuity, intersections)",
+      "summary": "Slice a mesh with planes and count curvature sign changes (inflections) along each slice - the curvature-defect measure.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "normal": {
+          "type": "vec3"
+        },
+        "offsets": {
+          "type": "list",
+          "min_items": 1
+        },
+        "step": {
+          "type": "number",
+          "min": 0.001,
+          "max": 0.2,
+          "default": 0.01
+        },
+        "k_min": {
+          "type": "number",
+          "min": 0,
+          "default": 0.15,
+          "doc": "curvature (1/m) below which the sign is ignored"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{sections: [{offset, length_m, inflections, k_range}]}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "validate.sections",
+          "setup": [
+            {
+              "id": "g",
+              "op": "cage.from_rows",
+              "args": {
+                "rows": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "row_names": [
+                  "r0",
+                  "r1",
+                  "r2"
+                ],
+                "tag": "demo"
+              }
+            },
+            {
+              "id": "s",
+              "op": "subd.evaluate",
+              "args": {
+                "mesh": "$g",
+                "levels": 2
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$s",
+            "normal": [
+              1,
+              0,
+              0
+            ],
+            "offsets": [
+              0.25,
+              0.5
+            ],
+            "step": 0.02
+          }
+        }
+      ]
+    }
+  ]
+}

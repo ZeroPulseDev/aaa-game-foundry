@@ -1,0 +1,46 @@
+{
+  "skill_id": "hybrid-surface-modeling",
+  "version": "1.0.0-phase2b22",
+  "domain": "hard_surface_geometry",
+  "phase_introduced": 2,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Build hard-surface parts by composing contract-checked modeling ops in a JSON recipe: choose a construction lane per feature (procedural library, feature-driven subdivision cage, precision B-spline patches with trims, gated local sculpt), run the recipe with machine-readable failure and repair hints, validate geometry and assembly interface contracts, render matched clay/zebra/wire views, inspect the renders objectively and export GLB.",
+    "deterministic_outputs": [
+      "run_report.json (params, step log, per-mesh validation, interface report, render inspection, exports; foundry/schemas/modeling_run_report.schema.json)",
+      "<recipe>_clay_v0.png, <recipe>_zebra_v0.png, <recipe>_wire_v0.png (+ v1) with --render",
+      "<recipe>.glb with --export",
+      "contracts.json + modeling_ops.md with --list-ops"
+    ],
+    "max_runtime_s": 900
+  },
+  "dependencies": {
+    "engines": ["blender>=4.2 (renders and GLB export only; modeling runs without it)"],
+    "tools": ["python>=3.10", "numpy", "pillow"],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": [
+    "skills/hybrid-surface-modeling/scripts/run_recipe.py"
+  ],
+  "input_schema": "foundry/schemas/modeling_recipe.schema.json",
+  "output_schema": "foundry/schemas/modeling_run_report.schema.json",
+  "examples": [
+    "python skills/hybrid-surface-modeling/scripts/run_recipe.py --choose rounded_recess split_line shell_thickness",
+    "python skills/hybrid-surface-modeling/scripts/run_recipe.py --recipe references/phase2b22/armor_panel_recipe.json --out workspace/armor --render --export",
+    "python skills/hybrid-surface-modeling/scripts/run_recipe.py --recipe references/phase2b22/armor_panel_recipe.json --params \"{\\\"length\\\": 0.36, \\\"r_front\\\": 0.058, \\\"r_rear\\\": 0.072}\" --out workspace/armor_small",
+    "python skills/hybrid-surface-modeling/scripts/run_recipe.py --recipe benchmarks/v2/phase2b22/recipes/hood_laneC.json --out workspace/hood_c",
+    "python skills/hybrid-surface-modeling/scripts/run_recipe.py --list-ops --out workspace/ops"
+  ],
+  "rejection_criteria": [
+    "Recipe fails foundry/schemas/modeling_recipe.schema.json or names an op that is not registered: rejected before any step runs, exit code 2, error code E_SCHEMA.",
+    "A step's arguments violate its op contract (type, range, enum, missing) or the op cannot build the request (E_EMPTY, E_TOPOLOGY, E_ORDER, E_UV, E_DEGENERATE, E_INTERNAL...): the recipe stops at that step, exit code 2, the report names failed_step and the op contract's repair hint.",
+    "Any output mesh has non-manifold edges, inconsistent winding, needle or degenerate faces, or self-intersections; or an assembly pair crosses without a matching interface contract or deeper than its declared max depth: exit code 1, passed=false.",
+    "With --render: any render whose object covers < 2 % of the frame, whose object mean luminance is < 0.2 (darkness concealing geometry) or that is > 25 % clipped white: exit code 1."
+  ],
+  "automated_tests": [
+    "tests/test_modeling_skill.py::test_skill_contract_is_production_complete",
+    "tests/test_modeling_skill.py::test_skill_runs_armor_recipe_and_passes",
+    "tests/test_modeling_skill.py::test_skill_rejects_bad_recipes_with_repair_hints",
+    "tests/test_modeling_skill.py::test_choose_method_and_render_inspection"
+  ]
+}

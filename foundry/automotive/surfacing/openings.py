@@ -60,7 +60,15 @@ def _normals(v, faces):
 
 
 def recessed_opening(verts, faces, depth: float, entry_radius: float = 0.003, rim_inset: float = 0.0, draft: float = 0.15,
-                     roll_segments: int = 3, wall_segments: int = 3) -> dict:
+                     roll_segments: int = 3, wall_segments: int = 3, round_corners: bool = False) -> dict:
+    """``round_corners`` (optional): take each rim vertex's inward direction from the rim tangent
+    over an arc-length window of +/- the largest offset used (rim inset + entry radius + draft
+    over the depth), instead of from its two neighbours. At a sharp rim corner the plain
+    construction offsets the vertices next to the corner square to their own edges; once the
+    offset exceeds their distance from the corner they overshoot each other and the inset loop
+    folds (two floor vertices of the plate recess landed on the same point). The windowed
+    direction turns gradually through the corner, so every offset loop rounds it with a radius of
+    at least the offset and cannot fold."""
     v = np.asarray(verts, float)
     faces = [tuple(int(i) for i in f) for f in faces]
     require(depth > 0, "depth must be positive")
@@ -79,6 +87,17 @@ def recessed_opening(verts, faces, depth: float, entry_radius: float = 0.003, ri
     # Make sure "inward" points to the aperture centre.
     if np.mean(((c - rim) * inward).sum(1)) < 0:
         inward = -inward
+    if round_corners:
+        h = rim_inset + entry_radius + draft * (depth - entry_radius)
+        seg = np.linalg.norm(np.roll(rim, -1, 0) - rim, axis=1)
+        sl = np.concatenate([[0.0], np.cumsum(seg)])
+        L = sl[-1]
+        for k in range(m):
+            p_plus = np.interp((sl[k] + h) % L, sl, np.vstack([rim, rim[:1]])[:, 0]), np.interp((sl[k] + h) % L, sl, np.vstack([rim, rim[:1]])[:, 1]),                 np.interp((sl[k] + h) % L, sl, np.vstack([rim, rim[:1]])[:, 2])
+            p_minus = np.interp((sl[k] - h) % L, sl, np.vstack([rim, rim[:1]])[:, 0]), np.interp((sl[k] - h) % L, sl, np.vstack([rim, rim[:1]])[:, 1]),                 np.interp((sl[k] - h) % L, sl, np.vstack([rim, rim[:1]])[:, 2])
+            t = np.array(p_plus) - np.array(p_minus)
+            w = unit(np.cross(rn[k], t))
+            inward[k] = w if np.dot(w, inward[k]) > 0 else -w
     base = rim + inward * rim_inset
     r = entry_radius
 

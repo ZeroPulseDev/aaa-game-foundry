@@ -1,0 +1,497 @@
+{
+ "recipe": "references/phase2b22/armor_panel_recipe.json",
+ "ops_used": [
+  "assembly.build",
+  "cage.crease",
+  "cage.from_rows",
+  "cage.from_sections",
+  "cage.open",
+  "cage.orient",
+  "cage.shrinkwrap",
+  "cage.solidify",
+  "cage.split_panels",
+  "curve.interpolate",
+  "subd.evaluate",
+  "validate.mesh"
+ ],
+ "steps": 34,
+ "engine_changes_for_this_object": "none (recipe data only); generic fixes found while building it are listed in the report",
+ "builds": {
+  "default": {
+   "ok": true,
+   "params": {
+    "length": 0.42,
+    "r_front": 0.068,
+    "r_rear": 0.085,
+    "flare": 0.012,
+    "spine_height": 0.008,
+    "thickness": 0.005,
+    "gap": 0.003,
+    "preload": -0.0005
+   },
+   "build_s": 5.26,
+   "guard": {
+    "topology": {
+     "vertices": 8858,
+     "faces": 8832,
+     "triangles": 17664,
+     "quads": 8832,
+     "tris": 0,
+     "ngons": 0,
+     "creased_edges": 128,
+     "landmarks": 331,
+     "interior_poles": 56,
+     "boundary_loops": 0,
+     "non_manifold_edges": 0,
+     "inconsistent_winding_edges": 0,
+     "quad_ratio": 1.0
+    },
+    "quality": {
+     "faces": 8832,
+     "needles": 0,
+     "degenerate": 0,
+     "worst_area_ratio": 0.0178
+    },
+    "self_intersections": {
+     "hits": 0,
+     "examples": [],
+     "label": "measured (edge/triangle, non-adjacent)"
+    },
+    "passed": true
+   },
+   "bracket": {
+    "topology": {
+     "vertices": 258,
+     "faces": 256,
+     "triangles": 512,
+     "quads": 256,
+     "tris": 0,
+     "ngons": 0,
+     "creased_edges": 64,
+     "landmarks": 9,
+     "interior_poles": 8,
+     "boundary_loops": 0,
+     "non_manifold_edges": 0,
+     "inconsistent_winding_edges": 0,
+     "quad_ratio": 1.0
+    },
+    "quality": {
+     "faces": 256,
+     "needles": 0,
+     "degenerate": 0,
+     "worst_area_ratio": 0.05708
+    },
+    "self_intersections": {
+     "hits": 0,
+     "examples": [],
+     "label": "measured (edge/triangle, non-adjacent)"
+    },
+    "passed": true
+   },
+   "cage": {
+    "vertices": 578,
+    "faces": 552,
+    "creased_edges": 304
+   },
+   "interfaces": {
+    "pairs": [
+     {
+      "a": "guard",
+      "b": "bracket",
+      "crossings": 88,
+      "penetration_m": 0.00071,
+      "status": "intended",
+      "detail": "bracket plate is seated against the inner skin under the spine (designed preload <= 1.5 mm)"
+     }
+    ],
+    "violations": 0,
+    "intended": 1,
+    "label": "measured"
+   },
+   "manifest": {
+    "assembly": "forearm_guard",
+    "nodes": [
+     {
+      "name": "guard",
+      "lane": "B",
+      "parent": null,
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "transform": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "slot0": "armor_paint",
+       "slot1": "armor_inner"
+      },
+      "faces": 8832,
+      "vertices": 8858,
+      "geometry_sha256_16": "a1b4a6f6d12a7c8c",
+      "provenance": {
+       "source": "recipe armor_panel_v1 (cage.from_sections + vents + split + solidify)"
+      }
+     },
+     {
+      "name": "bracket",
+      "lane": "B",
+      "parent": "guard",
+      "pivot": [
+       0.3444,
+       0.0,
+       0.085
+      ],
+      "transform": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "slot0": "bracket_metal"
+      },
+      "faces": 256,
+      "vertices": 258,
+      "geometry_sha256_16": "209e29addde8fd01",
+      "provenance": {
+       "source": "recipe armor_panel_v1 (bracket plate, shrinkwrapped to the inner skin)"
+      }
+     }
+    ],
+    "interfaces": [
+     {
+      "a": "guard",
+      "b": "bracket",
+      "kind": "seated_contact",
+      "region_min": [
+       0.3044,
+       -0.035,
+       0.05500000000000001
+      ],
+      "region_max": [
+       0.38439999999999996,
+       0.035,
+       0.115
+      ],
+      "max_depth_m": 0.0015,
+      "reason": "bracket plate is seated against the inner skin under the spine (designed preload <= 1.5 mm)"
+     }
+    ]
+   }
+  },
+  "variant": {
+   "ok": true,
+   "params": {
+    "length": 0.36,
+    "r_front": 0.058,
+    "r_rear": 0.072,
+    "flare": 0.009,
+    "spine_height": 0.006,
+    "thickness": 0.004,
+    "gap": 0.003,
+    "preload": -0.0005
+   },
+   "build_s": 4.61,
+   "guard": {
+    "topology": {
+     "vertices": 8858,
+     "faces": 8832,
+     "triangles": 17664,
+     "quads": 8832,
+     "tris": 0,
+     "ngons": 0,
+     "creased_edges": 128,
+     "landmarks": 331,
+     "interior_poles": 56,
+     "boundary_loops": 0,
+     "non_manifold_edges": 0,
+     "inconsistent_winding_edges": 0,
+     "quad_ratio": 1.0
+    },
+    "quality": {
+     "faces": 8832,
+     "needles": 0,
+     "degenerate": 0,
+     "worst_area_ratio": 0.01716
+    },
+    "self_intersections": {
+     "hits": 0,
+     "examples": [],
+     "label": "measured (edge/triangle, non-adjacent)"
+    },
+    "passed": true
+   },
+   "bracket": {
+    "topology": {
+     "vertices": 258,
+     "faces": 256,
+     "triangles": 512,
+     "quads": 256,
+     "tris": 0,
+     "ngons": 0,
+     "creased_edges": 64,
+     "landmarks": 9,
+     "interior_poles": 8,
+     "boundary_loops": 0,
+     "non_manifold_edges": 0,
+     "inconsistent_winding_edges": 0,
+     "quad_ratio": 1.0
+    },
+    "quality": {
+     "faces": 256,
+     "needles": 0,
+     "degenerate": 0,
+     "worst_area_ratio": 0.05839
+    },
+    "self_intersections": {
+     "hits": 0,
+     "examples": [],
+     "label": "measured (edge/triangle, non-adjacent)"
+    },
+    "passed": true
+   },
+   "cage": {
+    "vertices": 578,
+    "faces": 552,
+    "creased_edges": 304
+   },
+   "interfaces": {
+    "pairs": [
+     {
+      "a": "guard",
+      "b": "bracket",
+      "crossings": 97,
+      "penetration_m": 0.00093,
+      "status": "intended",
+      "detail": "bracket plate is seated against the inner skin under the spine (designed preload <= 1.5 mm)"
+     }
+    ],
+    "violations": 0,
+    "intended": 1,
+    "label": "measured"
+   },
+   "manifest": {
+    "assembly": "forearm_guard",
+    "nodes": [
+     {
+      "name": "guard",
+      "lane": "B",
+      "parent": null,
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "transform": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "slot0": "armor_paint",
+       "slot1": "armor_inner"
+      },
+      "faces": 8832,
+      "vertices": 8858,
+      "geometry_sha256_16": "2f542c31453eb111",
+      "provenance": {
+       "source": "recipe armor_panel_v1 (cage.from_sections + vents + split + solidify)"
+      }
+     },
+     {
+      "name": "bracket",
+      "lane": "B",
+      "parent": "guard",
+      "pivot": [
+       0.2952,
+       0.0,
+       0.072
+      ],
+      "transform": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "slot0": "bracket_metal"
+      },
+      "faces": 256,
+      "vertices": 258,
+      "geometry_sha256_16": "192271f29edfa9ae",
+      "provenance": {
+       "source": "recipe armor_panel_v1 (bracket plate, shrinkwrapped to the inner skin)"
+      }
+     }
+    ],
+    "interfaces": [
+     {
+      "a": "guard",
+      "b": "bracket",
+      "kind": "seated_contact",
+      "region_min": [
+       0.2552,
+       -0.035,
+       0.041999999999999996
+      ],
+      "region_max": [
+       0.33519999999999994,
+       0.035,
+       0.102
+      ],
+      "max_depth_m": 0.0015,
+      "reason": "bracket plate is seated against the inner skin under the spine (designed preload <= 1.5 mm)"
+     }
+    ]
+   }
+  }
+ },
+ "blender": {
+  "ok": true,
+  "seconds": 23.2
+ },
+ "exports": {
+  "armor_default": {
+   "path": "armor_default.glb",
+   "bytes": 962944,
+   "objects": {
+    "armor_default_bracket": {
+     "triangles_after_reimport": 512,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 258,
+      "faces": 256,
+      "triangles": 512
+     }
+    },
+    "armor_default_guard": {
+     "triangles_after_reimport": 17664,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 8858,
+      "faces": 8832,
+      "triangles": 17664
+     }
+    }
+   }
+  },
+  "armor_variant": {
+   "path": "armor_variant.glb",
+   "bytes": 957760,
+   "objects": {
+    "armor_variant_bracket": {
+     "triangles_after_reimport": 512,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 258,
+      "faces": 256,
+      "triangles": 512
+     }
+    },
+    "armor_variant_guard": {
+     "triangles_after_reimport": 17664,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 8858,
+      "faces": 8832,
+      "triangles": 17664
+     }
+    }
+   }
+  }
+ }
+}

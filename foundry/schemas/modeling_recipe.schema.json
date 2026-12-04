@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AAA Game Foundry modeling recipe (aaa-foundry/modeling-recipe/1)",
+  "type": "object",
+  "required": ["recipe", "steps", "outputs"],
+  "properties": {
+    "schema": { "type": "string" },
+    "recipe": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "units": { "enum": ["m"] },
+    "params": { "type": "object" },
+    "context": { "type": "object" },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "op", "args"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+          "op": { "type": "string", "pattern": "^[a-z]+\\.[a-z_]+$" },
+          "args": { "type": "object" }
+        }
+      }
+    },
+    "outputs": { "type": "object" }
+  }
+}
