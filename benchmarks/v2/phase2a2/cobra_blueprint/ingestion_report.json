@@ -1,0 +1,261 @@
+{
+  "schema": "aaa-foundry/line-drawing-ingestion/1",
+  "source": {
+    "file": "shelby_cobra_blueprint_i_01.svg",
+    "bytes": 96267,
+    "sha256": "e1ee0c5cd24901fd0350409518ff0099b5973128507998240db4a7c20cce43f2",
+    "sha1": "6a26ab2bbe5e4258fe4ae92d1282928ad5da60c4",
+    "format": "svg",
+    "svg_units": "pt",
+    "svg_view_box": [
+      0.0,
+      0.0,
+      1375.0,
+      1375.0
+    ],
+    "stroke_count": 167,
+    "ignored_elements": {
+      "metadata": 1,
+      "defs": 1,
+      "namedview": 1
+    },
+    "texts": [],
+    "raster_transform": {
+      "origin": [
+        76.455391,
+        79.046387
+      ],
+      "px_per_unit": 1.312239735701795,
+      "margin_px": 10
+    },
+    "continuous_tone": false
+  },
+  "provenance": {
+    "id": "cobra_blueprint",
+    "file": "shelby_cobra_blueprint_i_01.svg",
+    "role": "external ingestion and calibration fixture (not a design specification for any ZeroPulse vehicle)",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Shelby_cobra_blueprint_i_01.svg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Shelby_cobra_blueprint_i_01.svg",
+    "author": "Igor Kri\u017eanovskij (Open Clip Art Library), March 2005",
+    "license": "CC0 1.0 / public domain (Commons: PD-OpenClipart, LicenseShortName CC0)",
+    "attribution_required": false,
+    "bytes": 96267,
+    "sha1_commons": "6a26ab2bbe5e4258fe4ae92d1282928ad5da60c4",
+    "sha256": "e1ee0c5cd24901fd0350409518ff0099b5973128507998240db4a7c20cce43f2",
+    "sha1": "6a26ab2bbe5e4258fe4ae92d1282928ad5da60c4",
+    "sha1_matches_commons": true
+  },
+  "notes": [
+    "removed 2 full-width rows and 2 full-height columns (sheet frame/rules)",
+    "no reliable physical scale: dimensions are drawing units only; no physical accuracy is claimed"
+  ],
+  "manual_landmarks_used": [
+    "_note",
+    "nose_direction_in_side_view"
+  ],
+  "mode": "complete_orthographic",
+  "views": [
+    {
+      "index": 0,
+      "label": "top",
+      "confidence": 0.825,
+      "bbox_px": [
+        127,
+        34,
+        1448,
+        592
+      ],
+      "closing_radius_px": 2,
+      "contour_uncertainty_px": 2,
+      "outer_contour_px": 4321,
+      "internal_line_px": 11081,
+      "internal_line_fraction": 0.7193,
+      "scores": {
+        "side": 0.1148,
+        "top": 0.6579,
+        "end": 0.014,
+        "aspect": 2.3649,
+        "mirror_lr": 0.9586,
+        "mirror_tb": 0.9991,
+        "wheel_circles": 0,
+        "stroke_width_px": 2.0
+      },
+      "circles_found": 2
+    },
+    {
+      "index": 1,
+      "label": "side",
+      "confidence": 0.747,
+      "bbox_px": [
+        118,
+        670,
+        1449,
+        1073
+      ],
+      "closing_radius_px": 2,
+      "contour_uncertainty_px": 2,
+      "outer_contour_px": 4429,
+      "internal_line_px": 13153,
+      "internal_line_fraction": 0.7556,
+      "scores": {
+        "side": 0.592,
+        "top": 0.1497,
+        "end": 0.0,
+        "aspect": 3.297,
+        "mirror_lr": 0.8383,
+        "mirror_tb": 0.6313,
+        "wheel_circles": 2,
+        "stroke_width_px": 2.0
+      },
+      "circles_found": 17
+    },
+    {
+      "index": 2,
+      "label": "front",
+      "confidence": 0.6,
+      "bbox_px": [
+        897,
+        1188,
+        1446,
+        1595
+      ],
+      "closing_radius_px": 2,
+      "contour_uncertainty_px": 2,
+      "outer_contour_px": 2150,
+      "internal_line_px": 6787,
+      "internal_line_fraction": 0.761,
+      "scores": {
+        "side": 0.0167,
+        "top": 0.1171,
+        "end": 0.9325,
+        "aspect": 1.348,
+        "mirror_lr": 0.998,
+        "mirror_tb": 0.5481,
+        "wheel_circles": 0,
+        "paired_lamp_circles": true,
+        "stroke_width_px": 2.0
+      },
+      "circles_found": 6
+    },
+    {
+      "index": 3,
+      "label": "rear",
+      "confidence": 0.6,
+      "bbox_px": [
+        124,
+        1191,
+        682,
+        1595
+      ],
+      "closing_radius_px": 2,
+      "contour_uncertainty_px": 2,
+      "outer_contour_px": 2104,
+      "internal_line_px": 4022,
+      "internal_line_fraction": 0.6555,
+      "scores": {
+        "side": 0.0185,
+        "top": 0.1255,
+        "end": 0.9033,
+        "aspect": 1.3802,
+        "mirror_lr": 0.9997,
+        "mirror_tb": 0.5383,
+        "wheel_circles": 0,
+        "paired_lamp_circles": false,
+        "stroke_width_px": 2.0
+      },
+      "circles_found": 0
+    }
+  ],
+  "views_present": [
+    "side",
+    "top",
+    "front",
+    "rear"
+  ],
+  "missing_views": [],
+  "end_view_resolution": {
+    "nose_direction_in_side_view": "right",
+    "projection": "sheet_layout",
+    "evidence": [
+      "front/rear: in a pair of end views exactly one has a symmetric pair of large circles (headlamps); heuristic, confidence 0.6",
+      "nose direction from manual landmark",
+      "end views are not in the side view's row (blueprint sheet layout): projection angle is not defined by placement"
+    ]
+  },
+  "rows": [
+    {
+      "row_center_px": 313,
+      "projection_from_label": null,
+      "nose_direction_deduced": null,
+      "views": [
+        "top"
+      ],
+      "text_label": null,
+      "front_position": null,
+      "rear_position": null
+    },
+    {
+      "row_center_px": 871,
+      "projection_from_label": null,
+      "nose_direction_deduced": null,
+      "views": [
+        "side"
+      ],
+      "text_label": null,
+      "front_position": null,
+      "rear_position": null
+    },
+    {
+      "row_center_px": 1392,
+      "projection_from_label": null,
+      "nose_direction_deduced": null,
+      "views": [
+        "rear",
+        "front"
+      ],
+      "text_label": null,
+      "front_position": null,
+      "rear_position": null
+    }
+  ],
+  "scale": {
+    "status": "unavailable",
+    "reason": "the source gives no physical dimension or drawing scale"
+  },
+  "physical_dimensions_reported": false,
+  "measurements": {
+    "units": "drawing_px",
+    "values": {
+      "side_length": 1330.0,
+      "side_height": 402.0,
+      "wheelbase": 772.0,
+      "wheel_outer_radius": 120.0,
+      "top_length": 1320.0,
+      "top_width": 557.0,
+      "front_width": 548.0,
+      "front_height": 406.0,
+      "rear_width": 557.0,
+      "rear_height": 403.0
+    },
+    "cross_view_consistency": {
+      "side_length_vs_top_length": 0.0075,
+      "top_width_vs_front_width": 0.0162,
+      "top_width_vs_rear_width": 0.0,
+      "side_height_vs_front_height": 0.0099,
+      "side_height_vs_rear_height": 0.0025,
+      "front_width_vs_rear_width": 0.0162
+    }
+  },
+  "independent_validation_views": [
+    "side",
+    "top",
+    "front",
+    "rear"
+  ],
+  "fabricated_views": [],
+  "status": "ingested",
+  "artifacts": {
+    "overlay": "ingestion_overlay.png",
+    "report": "ingestion_report.json"
+  }
+}

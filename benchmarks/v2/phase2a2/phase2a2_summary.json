@@ -1,0 +1,387 @@
+{
+  "schema": "aaa-foundry/phase2a2-summary/1",
+  "public_fixtures": {
+    "cobra_blueprint": {
+      "license": "CC0 1.0 / public domain (Commons: PD-OpenClipart, LicenseShortName CC0)",
+      "mode": "complete_orthographic",
+      "views_present": [
+        "side",
+        "top",
+        "front",
+        "rear"
+      ],
+      "missing_views": [],
+      "view_labels": [
+        [
+          "top",
+          0.825
+        ],
+        [
+          "side",
+          0.747
+        ],
+        [
+          "front",
+          0.6
+        ],
+        [
+          "rear",
+          0.6
+        ]
+      ],
+      "nose_direction": "right",
+      "projection": "sheet_layout",
+      "projection_rows": [
+        {
+          "text_label": null,
+          "projection_from_label": null,
+          "views": [
+            "top"
+          ],
+          "nose_direction_deduced": null
+        },
+        {
+          "text_label": null,
+          "projection_from_label": null,
+          "views": [
+            "side"
+          ],
+          "nose_direction_deduced": null
+        },
+        {
+          "text_label": null,
+          "projection_from_label": null,
+          "views": [
+            "rear",
+            "front"
+          ],
+          "nose_direction_deduced": null
+        }
+      ],
+      "scale": "unavailable",
+      "physical_dimensions_reported": false,
+      "cross_view_consistency": {
+        "side_length_vs_top_length": 0.0075,
+        "top_width_vs_front_width": 0.0162,
+        "top_width_vs_rear_width": 0.0,
+        "side_height_vs_front_height": 0.0099,
+        "side_height_vs_rear_height": 0.0025,
+        "front_width_vs_rear_width": 0.0162
+      }
+    },
+    "cobra_projection": {
+      "license": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)",
+      "mode": "partial_orthographic",
+      "views_present": [
+        "side",
+        "front",
+        "rear"
+      ],
+      "missing_views": [
+        "top"
+      ],
+      "view_labels": [
+        [
+          "side",
+          0.725
+        ],
+        [
+          "front",
+          0.6
+        ],
+        [
+          "rear",
+          0.6
+        ],
+        [
+          "side",
+          0.716
+        ],
+        [
+          "front",
+          0.6
+        ],
+        [
+          "rear",
+          0.6
+        ]
+      ],
+      "nose_direction": "right",
+      "projection": "undetermined",
+      "projection_rows": [
+        {
+          "text_label": "1",
+          "projection_from_label": "first_angle",
+          "views": [
+            "front",
+            "side",
+            "rear"
+          ],
+          "nose_direction_deduced": "right"
+        },
+        {
+          "text_label": "3",
+          "projection_from_label": "third_angle",
+          "views": [
+            "rear",
+            "side",
+            "front"
+          ],
+          "nose_direction_deduced": "right"
+        }
+      ],
+      "scale": "unavailable",
+      "physical_dimensions_reported": false,
+      "cross_view_consistency": {
+        "side_height_vs_front_height": 0.0,
+        "side_height_vs_rear_height": 0.0037,
+        "front_width_vs_rear_width": 0.0113
+      }
+    }
+  },
+  "private_fixtures": {
+    "ref_01.jpg": {
+      "sha256": "1af5b210e1cd105bfe0706eef90b24abac14d9bb51c7d068983777e5187cd940",
+      "mode": "perspective_concept",
+      "continuous_tone": true,
+      "manual_landmarks": false,
+      "views_present": null,
+      "missing_views": [
+        "side",
+        "top",
+        "front",
+        "rear"
+      ],
+      "physical_dimensions_reported": false,
+      "published": "hash and status only"
+    },
+    "ref_02.jpg": {
+      "sha256": "ce41bbb6288b0a6e505d1a77154689ed7578a5e79cca03202ea727ecd4aea5ef",
+      "mode": "complete_orthographic",
+      "continuous_tone": false,
+      "manual_landmarks": true,
+      "views_present": [
+        "side",
+        "top",
+        "front",
+        "rear"
+      ],
+      "missing_views": [],
+      "physical_dimensions_reported": true,
+      "published": "hash and status only",
+      "annotation_checks": {
+        "side_length": {
+          "annotated_mm": 4543,
+          "measured_mm": 4505.6,
+          "error_mm": -37.4,
+          "uncertainty_mm": 81.2,
+          "status": "pass"
+        },
+        "top_length": {
+          "annotated_mm": 4543,
+          "measured_mm": 4481.8,
+          "error_mm": -61.2,
+          "uncertainty_mm": 81.0,
+          "status": "pass"
+        },
+        "top_width": {
+          "annotated_mm": 2161,
+          "measured_mm": 2112.6,
+          "error_mm": -48.4,
+          "uncertainty_mm": 61.9,
+          "status": "pass"
+        },
+        "front_width": {
+          "annotated_mm": 2161,
+          "measured_mm": 2283.5,
+          "error_mm": 122.5,
+          "uncertainty_mm": 63.3,
+          "status": "fail"
+        },
+        "rear_width": {
+          "annotated_mm": 2161,
+          "measured_mm": 2047.4,
+          "error_mm": -113.6,
+          "uncertainty_mm": 61.4,
+          "status": "fail"
+        }
+      },
+      "annotation_scale_spread": 0.1129,
+      "single_consistent_scale": false
+    },
+    "ref_03.jpg": {
+      "sha256": "ee5a17cbaea3a3735a006bb90e23be44ea8812e62558c34cd2bf5b7a7192b07e",
+      "mode": "perspective_concept",
+      "continuous_tone": true,
+      "manual_landmarks": false,
+      "views_present": null,
+      "missing_views": [
+        "side",
+        "top",
+        "front",
+        "rear"
+      ],
+      "physical_dimensions_reported": false,
+      "published": "hash and status only"
+    },
+    "ref_04.jpg": {
+      "sha256": "2e10b6c46118c8eb7500153032eca33f76b1e5d9fa7e10ec799636e7d88c9d54",
+      "mode": "perspective_concept",
+      "continuous_tone": true,
+      "manual_landmarks": false,
+      "views_present": null,
+      "missing_views": [
+        "side",
+        "top",
+        "front",
+        "rear"
+      ],
+      "physical_dimensions_reported": false,
+      "published": "hash and status only"
+    }
+  },
+  "requirements": {
+    "svg_ingestion": "pass",
+    "raster_ingestion": "pass",
+    "outer_contour_and_internal_lines": "pass",
+    "view_identification": "pass",
+    "first_and_third_angle_handling": "pass",
+    "scale_calibration_explicit_units": "pass",
+    "missing_view_detection": "pass",
+    "perspective_concept_mode": "pass",
+    "manual_landmark_correction": "pass",
+    "provenance_license_hashes": "pass",
+    "no_fabricated_views": "pass",
+    "no_physical_accuracy_without_scale": "pass"
+  },
+  "scale_round_trip": {
+    "png": {
+      "mode": "complete_orthographic",
+      "scale_mm_per_px": 6.3,
+      "all_pass": true,
+      "max_abs_error_mm": 5.6,
+      "checks": {
+        "side_length": {
+          "annotated_mm": 4480.0,
+          "measured_mm": 4479.2,
+          "error_mm": -0.8,
+          "uncertainty_mm": 20.4,
+          "status": "pass"
+        },
+        "side_height": {
+          "annotated_mm": 1243.07,
+          "measured_mm": 1241.0,
+          "error_mm": -2.1,
+          "uncertainty_mm": 16.8,
+          "status": "pass"
+        },
+        "top_length": {
+          "annotated_mm": 4480.0,
+          "measured_mm": 4485.6,
+          "error_mm": 5.6,
+          "uncertainty_mm": 20.4,
+          "status": "pass"
+        },
+        "top_width": {
+          "annotated_mm": 1980.24,
+          "measured_mm": 1978.2,
+          "error_mm": -2.0,
+          "uncertainty_mm": 17.6,
+          "status": "pass"
+        },
+        "front_width": {
+          "annotated_mm": 1980.17,
+          "measured_mm": 1977.6,
+          "error_mm": -2.6,
+          "uncertainty_mm": 17.6,
+          "status": "pass"
+        },
+        "front_height": {
+          "annotated_mm": 1235.07,
+          "measured_mm": 1240.5,
+          "error_mm": 5.4,
+          "uncertainty_mm": 16.8,
+          "status": "pass"
+        },
+        "rear_width": {
+          "annotated_mm": 1980.17,
+          "measured_mm": 1977.7,
+          "error_mm": -2.5,
+          "uncertainty_mm": 17.6,
+          "status": "pass"
+        },
+        "rear_height": {
+          "annotated_mm": 1235.07,
+          "measured_mm": 1234.3,
+          "error_mm": -0.8,
+          "uncertainty_mm": 16.8,
+          "status": "pass"
+        }
+      }
+    },
+    "svg": {
+      "mode": "complete_orthographic",
+      "scale_mm_per_px": 5.8125,
+      "all_pass": true,
+      "max_abs_error_mm": 10.1,
+      "checks": {
+        "side_length": {
+          "annotated_mm": 4480.0,
+          "measured_mm": 4481.2,
+          "error_mm": 1.2,
+          "uncertainty_mm": 19.4,
+          "status": "pass"
+        },
+        "side_height": {
+          "annotated_mm": 1243.07,
+          "measured_mm": 1237.9,
+          "error_mm": -5.2,
+          "uncertainty_mm": 15.8,
+          "status": "pass"
+        },
+        "top_length": {
+          "annotated_mm": 4480.0,
+          "measured_mm": 4487.1,
+          "error_mm": 7.1,
+          "uncertainty_mm": 19.4,
+          "status": "pass"
+        },
+        "top_width": {
+          "annotated_mm": 1980.24,
+          "measured_mm": 1976.1,
+          "error_mm": -4.1,
+          "uncertainty_mm": 16.6,
+          "status": "pass"
+        },
+        "front_width": {
+          "annotated_mm": 1980.17,
+          "measured_mm": 1975.7,
+          "error_mm": -4.5,
+          "uncertainty_mm": 16.6,
+          "status": "pass"
+        },
+        "front_height": {
+          "annotated_mm": 1235.07,
+          "measured_mm": 1237.5,
+          "error_mm": 2.4,
+          "uncertainty_mm": 15.8,
+          "status": "pass"
+        },
+        "rear_width": {
+          "annotated_mm": 1980.17,
+          "measured_mm": 1970.1,
+          "error_mm": -10.1,
+          "uncertainty_mm": 16.6,
+          "status": "pass"
+        },
+        "rear_height": {
+          "annotated_mm": 1235.07,
+          "measured_mm": 1231.9,
+          "error_mm": -3.2,
+          "uncertainty_mm": 15.8,
+          "status": "pass"
+        }
+      }
+    }
+  }
+}

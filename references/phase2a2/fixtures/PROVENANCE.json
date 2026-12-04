@@ -1,0 +1,37 @@
+{
+  "schema": "aaa-foundry/reference-provenance/1",
+  "retrieved": "2026-12-03",
+  "fixtures": [
+    {
+      "id": "cobra_blueprint",
+      "file": "shelby_cobra_blueprint_i_01.svg",
+      "role": "external ingestion and calibration fixture (not a design specification for any ZeroPulse vehicle)",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shelby_cobra_blueprint_i_01.svg",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Shelby_cobra_blueprint_i_01.svg",
+      "author": "Igor Križanovskij (Open Clip Art Library), March 2005",
+      "license": "CC0 1.0 / public domain (Commons: PD-OpenClipart, LicenseShortName CC0)",
+      "attribution_required": false,
+      "bytes": 96267,
+      "sha1_commons": "6a26ab2bbe5e4258fe4ae92d1282928ad5da60c4",
+      "sha256": "e1ee0c5cd24901fd0350409518ff0099b5973128507998240db4a7c20cce43f2",
+      "sha1": "6a26ab2bbe5e4258fe4ae92d1282928ad5da60c4",
+      "sha1_matches_commons": true
+    },
+    {
+      "id": "cobra_projection",
+      "file": "projection_shelby_cobra.svg",
+      "role": "secondary first/third-angle projection fixture; derived from cobra_blueprint, so it is NOT independent design evidence",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Projection_shelby_cobra.svg",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Projection_shelby_cobra.svg",
+      "author": "cmglee, Igor Križanovskij",
+      "license": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)",
+      "attribution_required": true,
+      "derived_from": "cobra_blueprint",
+      "bytes": 36551,
+      "sha1_commons": "942fa90a8d0e1a3b737778fc883a1204b812fd77",
+      "sha256": "9b1ebe0be0ca9f6c956b21035f7af9789f9f4ffc4da44e6e99b1bfad93b12432",
+      "sha1": "942fa90a8d0e1a3b737778fc883a1204b812fd77",
+      "sha1_matches_commons": true
+    }
+  ]
+}

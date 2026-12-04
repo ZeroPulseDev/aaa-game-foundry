@@ -2,7 +2,8 @@
   "generated_from": [
     "python -m foundry audit-skills",
     "benchmarks/v2/v1_baseline_repro/benchmark_report.json",
-    "Phase 2A pipeline evidence"
+    "Phase 2A pipeline evidence",
+    "Phase 2A.2 / 2B.2 evidence (benchmarks/v2/phase2a2, benchmarks/v2/phase2b)"
   ],
   "items": [
     {
@@ -172,21 +173,22 @@
     {
       "id": "P2A_END_CAP_PADS",
       "area": "phase2a",
-      "status": "partly_resolved",
+      "status": "resolved",
       "severity": "minor",
       "summary": "Nose and tail are closed by shrinking end rings and a triangle-fan cap; they read as flat pads in the front and rear renders.",
       "evidence": "benchmarks/v2/phase2a/renders/fp01_front.png",
       "planned_fix": "Phase 2B: patch-based nose and tail surfaces",
-      "resolution": "The 104-spoke triangle fan is replaced by a structured, domed quad patch (max vertex valence 6). The nose and tail still read as flat pads in renders; a designed nose and tail are Phase 2B work."
+      "resolution": "Phase 2B.2: designed nose and tail (Gordon surfaces from centre profile, side boundary and plan-swept w-curves) with grille, intakes, headlamps, tail-light bar, plate recess, splitter and diffuser."
     },
     {
       "id": "P2A_SINGLE_SURFACE_BODY",
       "area": "phase2a",
-      "status": "open",
+      "status": "resolved",
       "severity": "major",
       "summary": "The body is one lofted surface: no separate greenhouse, glass, panel gaps, lights or character creases yet.",
       "evidence": "benchmarks/v2/phase2a/renders/fp01_persp_front_left.png",
-      "planned_fix": "Phase 2B automotive surface engineer"
+      "planned_fix": "Phase 2B automotive surface engineer",
+      "resolution": "Phase 2B.2: patch-layout body with 28 main patches plus Gordon nose/tail regions; separate hood, fenders, doors, sills, quarters, roof, decklid, bumpers, glass, trim; 3.5 mm panel gaps with edge rolls and return flanges; lamps, grille, intakes, mirrors, aero. Evidence: benchmarks/v2/phase2b/."
     },
     {
       "id": "P2A_MICRO_FACES",
@@ -201,11 +203,12 @@
     {
       "id": "P2A_SYNTHETIC_REFERENCES",
       "area": "phase2a",
-      "status": "open",
+      "status": "resolved",
       "severity": "minor",
       "summary": "The FP01 reference sheets are drawn from a design intent written for this test, not from an outside blueprint; calibration has not yet been exercised on scanned or photographed drawings.",
       "evidence": "references/phase2a/coupe_fp01/",
-      "planned_fix": "Phase 2B: add an owner-supplied or public-domain blueprint set"
+      "planned_fix": "Phase 2B: add an owner-supplied or public-domain blueprint set",
+      "resolution": "Phase 2A.2: CC0 Shelby Cobra blueprint and the CC BY-SA projection sheet ingested as external fixtures; owner raster targets ingested privately (hash/status only)."
     },
     {
       "id": "P2A_TOP_VIEW_MIRROR",
@@ -255,11 +258,12 @@
     {
       "id": "P2A1_EXTERNAL_REFERENCE_NOT_TESTED",
       "area": "phase2a1",
-      "status": "open",
+      "status": "resolved",
       "severity": "major",
       "summary": "Reference ingestion has not been tested on independently sourced drawings. The best licence-clear candidate found (CC0 Shelby Cobra blueprint, Wikimedia Commons) has top, front and rear views but no side view, and is a line drawing (needs outline filling). Awaiting owner decision before any download.",
       "evidence": "docs/phase2a1_report.md",
-      "planned_fix": "Owner-approved reference set; add line-drawing support and a two-view mode"
+      "planned_fix": "Owner-approved reference set; add line-drawing support and a two-view mode",
+      "resolution": "Phase 2A.2: the Cobra blueprint does contain a side view (the Phase 2A.1 report was wrong); it ingests as complete_orthographic with cross-view consistency within 1.6 %. No physical scale is claimed for it."
     },
     {
       "id": "P2A1_FAIRNESS_COVERAGE",
@@ -296,6 +300,69 @@
       "summary": "The FP01 design intent was revised: the front fender line rose from 0.80 m to 0.855 m at the axle, because the arch builder showed only ~3 cm of fender above the front wheel opening. Reference sheets were regenerated.",
       "evidence": "references/phase2a/coupe_fp01/design_intent.json",
       "planned_fix": "None; recorded for traceability"
+    },
+    {
+      "id": "P2B_CONT_END_REGION_CORNERS",
+      "area": "phase2b",
+      "status": "open",
+      "severity": "major",
+      "summary": "Continuity defect candidates remain in the nose/tail regions: front_bumper 25, rear_bumper 48 edges above 8 deg, concentrated at the panel corners where the side seam meets the top boundary (K / Kr), max 36.8 deg front, 23.9 deg rear. The arch/seam corner no longer propagates across the bumper (fixed: 151 -> 25 and 147 -> 48).",
+      "evidence": "benchmarks/v2/phase2b/exterior_validation.json",
+      "planned_fix": "Corner-compatible Gordon blending (twist-vector control) at the K/Kr corners"
+    },
+    {
+      "id": "P2B_CONT_LAMP_APERTURES",
+      "area": "phase2b",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Headlamp aperture surface has 27 sharp edges (max 30.7 deg) at its outer corner and the taillamp 5 (max 12 deg); these surfaces are replaced by lens/housing parts, but the lens follows them.",
+      "evidence": "benchmarks/v2/phase2b/exterior_validation.json",
+      "planned_fix": "Fair the aperture corner before deriving the lens"
+    },
+    {
+      "id": "P2B_SEAM_PILLAR_COWL",
+      "area": "phase2b",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Normal jump of 10.7 deg across the A-pillar / cowl boundary off any designed crease (windshield-base corner).",
+      "evidence": "benchmarks/v2/phase2b/phase2b_summary.json (exterior.seams)",
+      "planned_fix": "Re-lay the windshield-base corner so the A4-A5 band is not compressed"
+    },
+    {
+      "id": "P2B_THIN_QUADS_WEDGES",
+      "area": "phase2b",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Edge-count balancing compresses rows in wedge patches (A4-A5 0.6 mm spacing, F90-CXF3 1.3 mm). Not needles (worst area ratio 0.00136 > 0.001) but wasteful and fragile.",
+      "evidence": "Layout.solve_counts diagnostics",
+      "planned_fix": "Allow T-junction/triangle transitions or count caps in wedge patches"
+    },
+    {
+      "id": "P2B_WIDTH_OVERSHOOT",
+      "area": "phase2b",
+      "status": "open",
+      "severity": "minor",
+      "summary": "The section field exceeds the spec's widest line (side_max) by about 12 mm per side at the rear haunch, so the measured body width is 1980 mm against 1960 mm in the spec.",
+      "evidence": "benchmarks/v2/phase2b/phase2b_summary.json (exterior.package.width_body)",
+      "planned_fix": "Make the L2 tangent vertical (true extremum) or constrain the Bezier handles"
+    },
+    {
+      "id": "P2B_INTERIOR_PLACEHOLDER",
+      "area": "phase2b",
+      "status": "open",
+      "severity": "major",
+      "summary": "Cabin is eight dark boxes so the glazing shows depth; no interior exists (2B.5 not started by instruction).",
+      "evidence": "cabin_placeholder component",
+      "planned_fix": "Phase 2B.5 after exterior approval"
+    },
+    {
+      "id": "P2B_VISUAL_GAP_TO_TARGETS",
+      "area": "phase2b",
+      "status": "open",
+      "severity": "major",
+      "summary": "Manually reviewed (not measured): the exterior is a clear step from Phase 2A.1 but well short of the owner's visual targets in surface sculpting (flat body sides, little volume change through the doors), stance (tall body side over the wheels) and detail density. Owner acceptance pending.",
+      "evidence": "benchmarks/v2/phase2b/comparisons/, private comparison sheets (not published)",
+      "planned_fix": "Owner direction at the exterior checkpoint"
     }
   ]
 }

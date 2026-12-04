@@ -1,0 +1,30 @@
+{
+  "scale": "1:20",
+  "drawn_extents_mm": {
+    "side_length": 4480.0,
+    "side_height": 1243.07,
+    "top_length": 4480.0,
+    "top_width": 1980.24,
+    "front_width": 1980.17,
+    "front_height": 1235.07,
+    "rear_width": 1980.17,
+    "rear_height": 1235.07
+  },
+  "note": "spec dimensions (length/width/height_mm) are design inputs; drawn_extents_mm are the extents of the lines actually drawn per view (tyres touch below z = 0 by the static deflection; the section field may exceed the spec width slightly) and are what an ingestion round trip must recover",
+  "paper_mm_per_m": 50.0,
+  "raster_px_per_paper_mm": 8,
+  "length_mm": 4480.0,
+  "width_mm": 1960.0,
+  "height_mm": 1235.0,
+  "wheelbase_mm": 2650.0,
+  "side_dim_line_px": [
+    [
+      1120.0,
+      654.0
+    ],
+    [
+      2912.0,
+      654.0
+    ]
+  ]
+}

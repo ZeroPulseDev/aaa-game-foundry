@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import sys
 
+from foundry.automotive import phase2b
 from foundry.benchmarks import harness
 from foundry.core import hardware_probe
 from foundry.geometry import pipeline as geometry_pipeline
 from foundry.qa import reference_visual_qa
-from foundry.reference import gif_extractor
+from foundry.reference import gif_extractor, phase2a2
 from foundry.skills import contracts
 
 
@@ -19,6 +20,9 @@ COMMANDS = {
     "visual-qa": reference_visual_qa.main,
     "benchmark": harness.main,
     "geometry-2a": geometry_pipeline.main,
+    "ingest-reference": phase2a2.ingest_main,
+    "phase2a2": phase2a2.main,
+    "phase2b": phase2b.main,
 }
 
 
