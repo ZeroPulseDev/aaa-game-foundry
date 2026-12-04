@@ -1,0 +1,683 @@
+{
+  "subd_check": [],
+  "renders": {
+    "fender_C": {
+      "clay_v0": "fender_C_clay_v0.png",
+      "clay_v1": "fender_C_clay_v1.png",
+      "zebra_v0": "fender_C_zebra_v0.png",
+      "zebra_v1": "fender_C_zebra_v1.png",
+      "wire_v0": "fender_C_wire_v0.png",
+      "wire_v1": "fender_C_wire_v1.png",
+      "cage_v0": "fender_C_cage_v0.png",
+      "cage_v1": "fender_C_cage_v1.png"
+    },
+    "fender_B": {
+      "clay_v0": "fender_B_clay_v0.png",
+      "clay_v1": "fender_B_clay_v1.png",
+      "zebra_v0": "fender_B_zebra_v0.png",
+      "zebra_v1": "fender_B_zebra_v1.png",
+      "wire_v0": "fender_B_wire_v0.png",
+      "wire_v1": "fender_B_wire_v1.png",
+      "cage_v0": "fender_B_cage_v0.png",
+      "cage_v1": "fender_B_cage_v1.png"
+    },
+    "fender_C_dimensional": {
+      "clay_v0": "fender_C_dimensional_clay_v0.png",
+      "zebra_v0": "fender_C_dimensional_zebra_v0.png"
+    },
+    "fender_B_dimensional": {
+      "clay_v0": "fender_B_dimensional_clay_v0.png",
+      "zebra_v0": "fender_B_dimensional_zebra_v0.png"
+    },
+    "fender_C_layout": {
+      "clay_v0": "fender_C_layout_clay_v0.png",
+      "zebra_v0": "fender_C_layout_zebra_v0.png"
+    },
+    "fender_B_layout": {
+      "clay_v0": "fender_B_layout_clay_v0.png",
+      "zebra_v0": "fender_B_layout_zebra_v0.png"
+    },
+    "door_C": {
+      "clay_v0": "door_C_clay_v0.png",
+      "clay_v1": "door_C_clay_v1.png",
+      "zebra_v0": "door_C_zebra_v0.png",
+      "zebra_v1": "door_C_zebra_v1.png",
+      "wire_v0": "door_C_wire_v0.png",
+      "wire_v1": "door_C_wire_v1.png",
+      "cage_v0": "door_C_cage_v0.png",
+      "cage_v1": "door_C_cage_v1.png"
+    },
+    "door_B": {
+      "clay_v0": "door_B_clay_v0.png",
+      "clay_v1": "door_B_clay_v1.png",
+      "zebra_v0": "door_B_zebra_v0.png",
+      "zebra_v1": "door_B_zebra_v1.png",
+      "wire_v0": "door_B_wire_v0.png",
+      "wire_v1": "door_B_wire_v1.png",
+      "cage_v0": "door_B_cage_v0.png",
+      "cage_v1": "door_B_cage_v1.png"
+    },
+    "door_C_dimensional": {
+      "clay_v0": "door_C_dimensional_clay_v0.png",
+      "zebra_v0": "door_C_dimensional_zebra_v0.png"
+    },
+    "door_B_dimensional": {
+      "clay_v0": "door_B_dimensional_clay_v0.png",
+      "zebra_v0": "door_B_dimensional_zebra_v0.png"
+    },
+    "door_C_layout": {
+      "clay_v0": "door_C_layout_clay_v0.png",
+      "zebra_v0": "door_C_layout_zebra_v0.png"
+    },
+    "door_B_layout": {
+      "clay_v0": "door_B_layout_clay_v0.png",
+      "zebra_v0": "door_B_layout_zebra_v0.png"
+    },
+    "fascia_C": {
+      "clay_v0": "fascia_C_clay_v0.png",
+      "clay_v1": "fascia_C_clay_v1.png",
+      "zebra_v0": "fascia_C_zebra_v0.png",
+      "zebra_v1": "fascia_C_zebra_v1.png",
+      "wire_v0": "fascia_C_wire_v0.png",
+      "wire_v1": "fascia_C_wire_v1.png",
+      "cage_v0": "fascia_C_cage_v0.png",
+      "cage_v1": "fascia_C_cage_v1.png"
+    },
+    "fascia_B": {
+      "clay_v0": "fascia_B_clay_v0.png",
+      "clay_v1": "fascia_B_clay_v1.png",
+      "zebra_v0": "fascia_B_zebra_v0.png",
+      "zebra_v1": "fascia_B_zebra_v1.png",
+      "wire_v0": "fascia_B_wire_v0.png",
+      "wire_v1": "fascia_B_wire_v1.png",
+      "cage_v0": "fascia_B_cage_v0.png",
+      "cage_v1": "fascia_B_cage_v1.png"
+    },
+    "fascia_C_dimensional": {
+      "clay_v0": "fascia_C_dimensional_clay_v0.png",
+      "zebra_v0": "fascia_C_dimensional_zebra_v0.png"
+    },
+    "fascia_B_dimensional": {
+      "clay_v0": "fascia_B_dimensional_clay_v0.png",
+      "zebra_v0": "fascia_B_dimensional_zebra_v0.png"
+    },
+    "fascia_C_layout": {
+      "clay_v0": "fascia_C_layout_clay_v0.png",
+      "zebra_v0": "fascia_C_layout_zebra_v0.png"
+    },
+    "fascia_B_layout": {
+      "clay_v0": "fascia_B_layout_clay_v0.png",
+      "zebra_v0": "fascia_B_layout_zebra_v0.png"
+    },
+    "helmet_B": {
+      "clay_v0": "helmet_B_clay_v0.png",
+      "clay_v1": "helmet_B_clay_v1.png",
+      "zebra_v0": "helmet_B_zebra_v0.png",
+      "zebra_v1": "helmet_B_zebra_v1.png",
+      "wire_v0": "helmet_B_wire_v0.png",
+      "wire_v1": "helmet_B_wire_v1.png",
+      "cage_v0": "helmet_B_cage_v0.png",
+      "cage_v1": "helmet_B_cage_v1.png"
+    },
+    "helmet_B_dimensional": {
+      "clay_v0": "helmet_B_dimensional_clay_v0.png",
+      "zebra_v0": "helmet_B_dimensional_zebra_v0.png"
+    },
+    "helmet_B_layout": {
+      "clay_v0": "helmet_B_layout_clay_v0.png",
+      "zebra_v0": "helmet_B_layout_zebra_v0.png"
+    },
+    "ba_intake_band": {
+      "zebra_v0": "ba_intake_band_zebra_v0.png",
+      "zebra_v1": "ba_intake_band_zebra_v1.png",
+      "wire_v0": "ba_intake_band_wire_v0.png",
+      "wire_v1": "ba_intake_band_wire_v1.png",
+      "clay_v0": "ba_intake_band_clay_v0.png",
+      "clay_v1": "ba_intake_band_clay_v1.png"
+    },
+    "ba_intake_conform": {
+      "zebra_v0": "ba_intake_conform_zebra_v0.png",
+      "zebra_v1": "ba_intake_conform_zebra_v1.png",
+      "wire_v0": "ba_intake_conform_wire_v0.png",
+      "wire_v1": "ba_intake_conform_wire_v1.png",
+      "clay_v0": "ba_intake_conform_clay_v0.png",
+      "clay_v1": "ba_intake_conform_clay_v1.png"
+    },
+    "ba_door_band": {
+      "zebra_v0": "ba_door_band_zebra_v0.png",
+      "zebra_v1": "ba_door_band_zebra_v1.png",
+      "wire_v0": "ba_door_band_wire_v0.png",
+      "wire_v1": "ba_door_band_wire_v1.png",
+      "clay_v0": "ba_door_band_clay_v0.png",
+      "clay_v1": "ba_door_band_clay_v1.png"
+    },
+    "ba_door_conform": {
+      "zebra_v0": "ba_door_conform_zebra_v0.png",
+      "zebra_v1": "ba_door_conform_zebra_v1.png",
+      "wire_v0": "ba_door_conform_wire_v0.png",
+      "wire_v1": "ba_door_conform_wire_v1.png",
+      "clay_v0": "ba_door_conform_clay_v0.png",
+      "clay_v1": "ba_door_conform_clay_v1.png"
+    }
+  },
+  "exports": {
+    "fender_C": {
+      "path": "fender_C.glb",
+      "bytes": 527032,
+      "objects": {
+        "fender_C": {
+          "triangles_after_reimport": 28828,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 14717,
+            "faces": 14628,
+            "triangles": 28828
+          },
+          "normals_vs_source": {
+            "matched_corners": 86484,
+            "p95_deg": 0.0198,
+            "max_deg": 0.0396
+          }
+        }
+      },
+      "renders": [
+        "fender_C_reimport_v0.png"
+      ],
+      "formats": {
+        "glb": {
+          "path": "fender_C.glb",
+          "bytes": 527032,
+          "objects": {
+            "fender_C": {
+              "triangles_after_reimport": 28828,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 0,
+              "source": {
+                "verts": 14717,
+                "faces": 14628,
+                "triangles": 28828
+              },
+              "normals_vs_source": {
+                "matched_corners": 86484,
+                "p95_deg": 0.0198,
+                "max_deg": 0.0396
+              }
+            }
+          },
+          "renders": [
+            "fender_C_reimport_v0.png"
+          ]
+        },
+        "fbx": {
+          "path": "fender_C.fbx",
+          "bytes": 516140,
+          "objects": {
+            "fender_C": {
+              "triangles_after_reimport": 28828,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 0,
+              "source": {
+                "verts": 14717,
+                "faces": 14628,
+                "triangles": 28828
+              },
+              "normals_vs_source": {
+                "matched_corners": 58084,
+                "p95_deg": 0.0,
+                "max_deg": 0.0
+              }
+            }
+          }
+        }
+      }
+    },
+    "fender_B": {
+      "path": "fender_B.glb",
+      "bytes": 587464,
+      "objects": {
+        "fender_B": {
+          "triangles_after_reimport": 32256,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 16377,
+            "faces": 16128,
+            "triangles": 32256
+          },
+          "normals_vs_source": {
+            "matched_corners": 96768,
+            "p95_deg": 0.0198,
+            "max_deg": 0.0343
+          }
+        }
+      },
+      "renders": [
+        "fender_B_reimport_v0.png"
+      ],
+      "formats": {
+        "glb": {
+          "path": "fender_B.glb",
+          "bytes": 587464,
+          "objects": {
+            "fender_B": {
+              "triangles_after_reimport": 32256,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 0,
+              "source": {
+                "verts": 16377,
+                "faces": 16128,
+                "triangles": 32256
+              },
+              "normals_vs_source": {
+                "matched_corners": 96768,
+                "p95_deg": 0.0198,
+                "max_deg": 0.0343
+              }
+            }
+          },
+          "renders": [
+            "fender_B_reimport_v0.png"
+          ]
+        },
+        "fbx": {
+          "path": "fender_B.fbx",
+          "bytes": 604172,
+          "objects": {
+            "fender_B": {
+              "triangles_after_reimport": 32256,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 0,
+              "source": {
+                "verts": 16377,
+                "faces": 16128,
+                "triangles": 32256
+              },
+              "normals_vs_source": {
+                "matched_corners": 64512,
+                "p95_deg": 0.0,
+                "max_deg": 0.0
+              }
+            }
+          }
+        }
+      }
+    },
+    "door_C": {
+      "path": "door_C.glb",
+      "bytes": 365240,
+      "objects": {
+        "door_C": {
+          "triangles_after_reimport": 20006,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 10180,
+            "faces": 10166,
+            "triangles": 20006
+          },
+          "normals_vs_source": {
+            "matched_corners": 60018,
+            "p95_deg": 0.0,
+            "max_deg": 0.0396
+          }
+        }
+      },
+      "renders": [
+        "door_C_reimport_v0.png"
+      ],
+      "formats": {
+        "glb": {
+          "path": "door_C.glb",
+          "bytes": 365240,
+          "objects": {
+            "door_C": {
+              "triangles_after_reimport": 20006,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 0,
+              "source": {
+                "verts": 10180,
+                "faces": 10166,
+                "triangles": 20006
+              },
+              "normals_vs_source": {
+                "matched_corners": 60018,
+                "p95_deg": 0.0,
+                "max_deg": 0.0396
+              }
+            }
+          },
+          "renders": [
+            "door_C_reimport_v0.png"
+          ]
+        },
+        "fbx": {
+          "path": "door_C.fbx",
+          "bytes": 333900,
+          "objects": {
+            "door_C": {
+              "triangles_after_reimport": 20006,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 0,
+              "source": {
+                "verts": 10180,
+                "faces": 10166,
+                "triangles": 20006
+              },
+              "normals_vs_source": {
+                "matched_corners": 40338,
+                "p95_deg": 0.0,
+                "max_deg": 0.0
+              }
+            }
+          }
+        }
+      }
+    },
+    "door_B": {
+      "path": "door_B.glb",
+      "bytes": 475728,
+      "objects": {
+        "door_B": {
+          "triangles_after_reimport": 26112,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 13257,
+            "faces": 13056,
+            "triangles": 26112
+          },
+          "normals_vs_source": {
+            "matched_corners": 78336,
+            "p95_deg": 0.0,
+            "max_deg": 0.0396
+          }
+        }
+      },
+      "renders": [
+        "door_B_reimport_v0.png"
+      ],
+      "formats": {
+        "glb": {
+          "path": "door_B.glb",
+          "bytes": 475728,
+          "objects": {
+            "door_B": {
+              "triangles_after_reimport": 26112,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 0,
+              "source": {
+                "verts": 13257,
+                "faces": 13056,
+                "triangles": 26112
+              },
+              "normals_vs_source": {
+                "matched_corners": 78336,
+                "p95_deg": 0.0,
+                "max_deg": 0.0396
+              }
+            }
+          },
+          "renders": [
+            "door_B_reimport_v0.png"
+          ]
+        },
+        "fbx": {
+          "path": "door_B.fbx",
+          "bytes": 468780,
+          "objects": {
+            "door_B": {
+              "triangles_after_reimport": 26112,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 0,
+              "source": {
+                "verts": 13257,
+                "faces": 13056,
+                "triangles": 26112
+              },
+              "normals_vs_source": {
+                "matched_corners": 52224,
+                "p95_deg": 0.0,
+                "max_deg": 0.0
+              }
+            }
+          }
+        }
+      }
+    },
+    "fascia_C": {
+      "path": "fascia_C.glb",
+      "bytes": 1399524,
+      "objects": {
+        "fascia_C": {
+          "triangles_after_reimport": 77005,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 39025,
+            "faces": 39878,
+            "triangles": 77005
+          },
+          "normals_vs_source": {
+            "matched_corners": 231015,
+            "p95_deg": 0.0,
+            "max_deg": 0.0396
+          }
+        }
+      },
+      "renders": [
+        "fascia_C_reimport_v0.png"
+      ],
+      "formats": {
+        "glb": {
+          "path": "fascia_C.glb",
+          "bytes": 1399524,
+          "objects": {
+            "fascia_C": {
+              "triangles_after_reimport": 77005,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 0,
+              "source": {
+                "verts": 39025,
+                "faces": 39878,
+                "triangles": 77005
+              },
+              "normals_vs_source": {
+                "matched_corners": 231015,
+                "p95_deg": 0.0,
+                "max_deg": 0.0396
+              }
+            }
+          },
+          "renders": [
+            "fascia_C_reimport_v0.png"
+          ]
+        },
+        "fbx": {
+          "path": "fascia_C.fbx",
+          "bytes": 1250396,
+          "objects": {
+            "fascia_C": {
+              "triangles_after_reimport": 77005,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 0,
+              "source": {
+                "verts": 39025,
+                "faces": 39878,
+                "triangles": 77005
+              },
+              "normals_vs_source": {
+                "matched_corners": 156761,
+                "p95_deg": 0.0,
+                "max_deg": 0.0
+              }
+            }
+          }
+        }
+      }
+    },
+    "fascia_B": {
+      "path": "fascia_B.glb",
+      "bytes": 1436284,
+      "objects": {
+        "fascia_B": {
+          "triangles_after_reimport": 79104,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 903,
+          "source": {
+            "verts": 40039,
+            "faces": 39552,
+            "triangles": 79104
+          },
+          "normals_vs_source": {
+            "matched_corners": 237312,
+            "p95_deg": 0.0198,
+            "max_deg": 0.1327
+          }
+        }
+      },
+      "renders": [
+        "fascia_B_reimport_v0.png"
+      ],
+      "formats": {
+        "glb": {
+          "path": "fascia_B.glb",
+          "bytes": 1436284,
+          "objects": {
+            "fascia_B": {
+              "triangles_after_reimport": 79104,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 903,
+              "source": {
+                "verts": 40039,
+                "faces": 39552,
+                "triangles": 79104
+              },
+              "normals_vs_source": {
+                "matched_corners": 237312,
+                "p95_deg": 0.0198,
+                "max_deg": 0.1327
+              }
+            }
+          },
+          "renders": [
+            "fascia_B_reimport_v0.png"
+          ]
+        },
+        "fbx": {
+          "path": "fascia_B.fbx",
+          "bytes": 1465340,
+          "objects": {
+            "fascia_B": {
+              "triangles_after_reimport": 79104,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 484,
+              "source": {
+                "verts": 40039,
+                "faces": 39552,
+                "triangles": 79104
+              },
+              "normals_vs_source": {
+                "matched_corners": 158208,
+                "p95_deg": 0.0,
+                "max_deg": 0.0
+              }
+            }
+          }
+        }
+      }
+    },
+    "helmet_B": {
+      "path": "helmet_B.glb",
+      "bytes": 1572276,
+      "objects": {
+        "helmet_B": {
+          "triangles_after_reimport": 87296,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 846,
+          "source": {
+            "verts": 43650,
+            "faces": 43648,
+            "triangles": 87296
+          },
+          "normals_vs_source": {
+            "matched_corners": 261888,
+            "p95_deg": 0.0198,
+            "max_deg": 0.0396
+          }
+        }
+      },
+      "renders": [
+        "helmet_B_reimport_v0.png"
+      ],
+      "formats": {
+        "glb": {
+          "path": "helmet_B.glb",
+          "bytes": 1572276,
+          "objects": {
+            "helmet_B": {
+              "triangles_after_reimport": 87296,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 846,
+              "source": {
+                "verts": 43650,
+                "faces": 43648,
+                "triangles": 87296
+              },
+              "normals_vs_source": {
+                "matched_corners": 261888,
+                "p95_deg": 0.0198,
+                "max_deg": 0.0396
+              }
+            }
+          },
+          "renders": [
+            "helmet_B_reimport_v0.png"
+          ]
+        },
+        "fbx": {
+          "path": "helmet_B.fbx",
+          "bytes": 1657308,
+          "objects": {
+            "helmet_B": {
+              "triangles_after_reimport": 87296,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 463,
+              "source": {
+                "verts": 43650,
+                "faces": 43648,
+                "triangles": 87296
+              },
+              "normals_vs_source": {
+                "matched_corners": 174592,
+                "p95_deg": 0.0,
+                "max_deg": 0.0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

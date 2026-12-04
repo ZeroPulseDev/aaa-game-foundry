@@ -36,7 +36,18 @@ SEC = [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], 
 P = {"id": "p", "op": "nurbs.from_sections", "args": {"sections": SEC, "samples": 6, "degree": 2, "name": "demo"}}
 P2 = {"id": "p2", "op": "nurbs.from_sections", "args": {"sections": [[[x + 1.0, y, z] for x, y, z in s] for s in SEC], "samples": 6, "degree": 2,
                                                          "name": "demo2"}}
+P3 = {"id": "p3", "op": "nurbs.from_sections", "args": {"sections": [[[x, y + 1.0, z] for x, y, z in s] for s in SEC], "samples": 6, "degree": 2,
+                                                         "name": "demo3"}}
 SQUARE = [[0.35, 0.35], [0.65, 0.35], [0.65, 0.65], [0.35, 0.65]]
+
+
+def _ring(z, r, n=8):
+    import math
+    return [[round(r * math.cos(2 * math.pi * k / n), 6), round(r * math.sin(2 * math.pi * k / n), 6), z] for k in range(n)]
+
+
+RING = {"id": "ring", "op": "cage.from_rows", "args": {"rows": [_ring(0.0, 0.1), _ring(0.05, 0.09), _ring(0.1, 0.06)],
+                                                        "row_names": ["lo", "mid", "hi"], "closed_u": True, "tag": "demo"}}
 
 
 def _rounded_square(u0=0.3, u1=0.7, r=0.06, n=6):
@@ -56,6 +67,9 @@ EXAMPLES = {
     "assembly.build": {"setup": [G3, S], "args": {"name": "demo", "nodes": [{"name": "a", "mesh": "$s"},
                                                                             {"name": "b", "mesh": "$s", "translate": [0, 0, 0.2], "materials": ["paint"]}],
                                                     "interfaces": []}},
+    "cage.cap": {"setup": [RING], "args": {"mesh": "$ring", "row": "hi", "tag": "cap"}},
+    "cage.corner": {"setup": [G3], "args": {"mesh": "$g", "vertices": ["r2@1"]}},
+    "cage.project_uv": {"setup": [G5], "args": {"mesh": "$g5", "points": [[0.4, 0.4, 0.03], [0.6, 0.45, 0.03]], "levels": 2, "tol": 0.02}},
     "cage.crease": {"setup": [G3], "args": {"mesh": "$g", "path": ["r1@0", "r1@1", "r1@2"], "sharpness": 3.0}},
     "cage.extrude_boundary": {"setup": [G3, {"id": "path", "op": "cage.row_path", "args": {"mesh": "$g", "row": "r0"}}],
                               "args": {"mesh": "$g", "path": "$path", "offset": [0, 0, -0.03], "segments": 2}},
@@ -64,6 +78,10 @@ EXAMPLES = {
     "cage.from_rows": {"setup": [], "args": {"rows": [[[0, 0, 0], [1, 0, 0]], [[0, 0, 1], [1, 0, 1]]]}},
     "cage.from_sections": {"setup": [], "args": {"sections": [[[0, 0, 0], [0, 0, 1]], [[1, 0, 0], [1, 0, 1]]], "stations": {"bottom": 0, "mid": 0.5, "top": 1}}},
     "cage.insert_loop": {"setup": [G3], "args": {"mesh": "$g", "a": "r0@0", "b": "r1@0", "t": 0.5, "name": "loop"}},
+    "cage.crease_to_angle": {"setup": [G5], "args": {"mesh": "$g5", "path": ["r3@0", "r3@1", "r3@2", "r3@3", "r3@4", "r3@5", "r3@6"],
+                                                     "target_deg": 1.2, "levels": 2, "tol_deg": 0.1, "quantize": "none"}},
+    "cage.move_to_target": {"setup": [G5], "args": {"mesh": "$g5", "targets": {"r3@3": [0.5, 0.5, 0.06]}, "radius": 0.3, "levels": 2,
+                                                     "lock_boundary": True, "lock": []}},
     "cage.move": {"setup": [G5], "args": {"mesh": "$g5", "vertices": ["r3@3"], "delta": [0, 0, 0.01], "radius": 0.3}},
     "cage.offset_rows": {"setup": [G3], "args": {"mesh": "$g", "rows": ["r1"], "delta": [0, 0, 0.01], "profile": [0, 0.5, 1]}},
     "cage.open": {"setup": [G5], "args": {"mesh": "$g5", "shape": "cage", "outline_uv": SQUARE, "depth": 0.02, "draft_deg": 6, "lip": 0.01,
@@ -83,11 +101,17 @@ EXAMPLES = {
     "candidate.gate": {"setup": [G3, S], "args": {"mesh": "$s", "expected_size": [1.0, 1.0, 0.03], "size_tolerance": 0.5}},
     "candidate.reconstruct": {"setup": [G3, S], "args": {"candidate": "$s", "cage": "$g", "levels": 2, "iterations": 1}},
     "curve.arc": {"setup": [], "args": {"center": [0, 0, 0], "radius": 0.5, "start_deg": 0, "end_deg": 90, "samples": 16}},
+    "curve.closed_spline_uv": {"setup": [], "args": {"points_uv": [[0.3, 0.35], [0.6, 0.3], [0.7, 0.6], [0.4, 0.65]], "samples": 64,
+                                                      "scale_uv": [1.0, 1.0]}},
+    "curve.rounded_outline": {"setup": [], "args": {"corners_uv": SQUARE, "radii_m": [0.0, 0.03, 0.06, 0.03], "scale_uv": [1.0, 1.0], "per_corner": 8}},
+    "curve.surface_metric": {"setup": [P], "args": {"surface": "$p", "lo": [0.3, 0.3], "hi": [0.7, 0.7]}},
     "curve.interpolate": {"setup": [], "args": {"points": [[0, 0, 0], [0.5, 0.2, 0], [1, 0, 0]], "samples": 20}},
     "mesh.join": {"setup": [G3, S], "args": {"meshes": ["$g", "$s"], "weld_tol": 0.0}},
-    "nurbs.align_g1": {"setup": [P, P2], "args": {"a": "$p", "b": "$p2", "a_edge": "v1", "b_edge": "v0", "ratio": 1.0}},
+    "nurbs.align_g1": {"setup": [P, P2], "args": {"a": "$p", "b": "$p2", "a_edge": "v1", "b_edge": "v0", "ratio": 1.0, "free_ends": ["end"],
+                                                  "free_span": 2}},
     "nurbs.blend": {"setup": [], "args": {"curve_a": LINE(0.0), "tangent_a": [[0, 1, 0]] * 3, "curve_b": LINE(1.0, 0.1), "tangent_b": [[0, 1, 0]] * 3,
                                           "samples": 8}},
+    "nurbs.composite": {"setup": [P, P3], "args": {"surfaces": ["$p", "$p3"], "tol": 1e-5, "name": "demo"}},
     "nurbs.coons": {"setup": [], "args": {"bottom": LINE(0.0), "top": LINE(1.0), "left": [[0, 0, 0], [0, 0.5, 0.03], [0, 1, 0]],
                                           "right": [[1, 0, 0], [1, 0.5, 0.03], [1, 1, 0]], "samples": 8}},
     "nurbs.from_sections": {"setup": [], "args": {"sections": [[[0, 0, 0], [1, 0, 0]], [[0, 0, 1], [1, 0, 1]]], "degree": 1}},
@@ -96,9 +120,17 @@ EXAMPLES = {
                                                         [[1, 0, 0], [1, 0.5, 0.02], [1, 1, 0]]], "samples": 8}},
     "nurbs.insert_knot": {"setup": [P], "args": {"surface": "$p", "direction": "u", "t": 0.37}},
     "nurbs.move_controls": {"setup": [P], "args": {"surface": "$p", "center": [0.5, 0.5, 0.08], "radius": 0.4, "delta": [0, 0, 0.01]}},
+    "nurbs.project_uv": {"setup": [P], "args": {"surface": "$p", "points": [[0.4, 0.5, 0.075], [0.6, 0.4, 0.07]], "tol": 0.02}},
+    "nurbs.move_to_target": {"setup": [P], "args": {"surface": "$p", "targets": [{"point": [0.5, 0.5, 0.0715], "target": [0.5, 0.5, 0.08]}],
+                                                    "radius": 0.4}},
+    "nurbs.swap_uv": {"setup": [P], "args": {"surface": "$p"}},
     "nurbs.tessellate": {"setup": [P], "args": {"surface": "$p", "max_edge": 0.05, "max_angle_deg": 5.0, "tag": "demo"}},
     "nurbs.trimmed_recess": {"setup": [P], "args": {"surface": "$p", "outline_uv": ROUNDED_SQUARE, "depth": 0.02,
                                                     "draft_deg": 6, "entry_radius": 0.004, "max_edge": 0.03, "tag": "demo", "trim_max_edge": 0.02}},
+    "nurbs.trimmed_openings": {"setup": [P], "args": {"surface": "$p", "openings": [
+        {"name": "a", "outline_uv": _rounded_square(0.2, 0.42, 0.05), "depth": 0.015, "draft_deg": 6, "entry_radius": 0.003},
+        {"name": "b", "outline_uv": [[x + 0.38, y] for x, y in _rounded_square(0.2, 0.42, 0.05)], "depth": 0.01, "draft_deg": 4, "entry_radius": 0.003,
+         "through": True}], "max_edge": 0.03, "max_angle_deg": 4.0, "trim_max_edge": 0.02, "grade": 0.3, "tag": "demo", "u_samples": None, "v_samples": None}},
     "nurbs.trimmed_return": {"setup": [P], "args": {"surface": "$p", "outline_uv": [[0.3, -0.1], [0.3, 0.3], [0.5, 0.4], [0.7, 0.3], [0.7, -0.1]],
                                                     "roll_radius": 0.004, "return_depth": 0.02, "max_edge": 0.03, "tag": "demo"}},
     "procedural.surfacing_panel": {"setup": [], "args": {"kind": "hood", "params": {}, "finished": False}},

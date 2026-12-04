@@ -46,9 +46,12 @@ def polyline_at(p: np.ndarray, fr: np.ndarray) -> np.ndarray:
 
 def _ref(m: PolyMesh, x) -> int:
     if isinstance(x, str):
-        if x not in m.landmarks:
+        if x not in m.landmarks and x.isdigit():  # JSON object keys are strings: "151" addresses vertex 151
+            x = int(x)
+        elif x not in m.landmarks:
             raise OpError("E_LANDMARK", f"unknown landmark {x!r}", f"known: {sorted(m.landmarks)[:12]}...")
-        return m.landmarks[x]
+        else:
+            return m.landmarks[x]
     i = int(x)
     if not 0 <= i < len(m.verts):
         raise OpError("E_INDEX", f"vertex {i} out of range")
@@ -88,7 +91,7 @@ def from_rows(rows, row_names=None, closed_u=False, tag="panel"):
     areas = [np.linalg.norm(np.cross(V[f[2]] - V[f[0]], V[f[3]] - V[f[1]])) for f in faces]
     if min(areas) < 1e-12:
         raise OpError("E_DEGENERATE", "a cage face has zero area")
-    pm.meta.update(lane="B", op="cage.from_rows")
+    pm.meta.update(lane="B", op="cage.from_rows", closed_u=bool(closed_u))
     return pm
 
 
@@ -237,6 +240,17 @@ def crease(mesh, path, sharpness=10.0):
         m.set_crease(idx, sharpness)
     except ValueError as e:
         raise OpError("E_PATH", str(e)) from None
+    return m
+
+
+@op("cage.corner", "B", "Declare cage vertices as corners (OpenSubdiv vertex sharpness, infinite): the limit surface interpolates them and a boundary curve keeps a sharp turn there, as at a panel-border corner.",
+    params={"mesh": {"type": "mesh"}, "vertices": {"type": "list", "min_items": 1, "doc": "vertex names or indices"}},
+    returns={"type": "mesh", "doc": "copy with the vertices added to mesh.corners"},
+    failure_modes=[{"code": "E_LANDMARK", "when": "a landmark name is unknown", "hint": "inspect mesh.landmarks"}],
+    examples=[{"op": "cage.corner", "args": {"mesh": "$cage", "vertices": ["top@4"]}}])
+def corner(mesh, vertices):
+    m = mesh.copy()
+    m.corners = set(m.corners) | {_ref(m, x) for x in vertices}
     return m
 
 
@@ -598,6 +612,17 @@ def _inside_run(outline: np.ndarray, eps: float = 1e-9) -> np.ndarray:
     return np.vstack([start, run, end])
 
 
+def _uv_centroid(uv: np.ndarray) -> np.ndarray:
+    """Face uv centroid on a cage closed in u (meta closed_u; u in [0, 1) by column): a face across
+    the seam has u values near 0 and near 1; no face spans half the domain, so a u spread > 0.5
+    means the seam and the small values are lifted by 1 before averaging (result wrapped to [0, 1))."""
+    u = uv[:, 0]
+    if np.ptp(u) > 0.5:
+        u = np.where(u < 0.5, u + 1.0, u)
+        return np.array([u.mean() % 1.0, uv[:, 1].mean()])
+    return uv.mean(0)
+
+
 def open_region(m: PolyMesh, outline_uv: np.ndarray, relax: int = 8, band: int = 2):
     """Delete faces whose uv centroid is inside ``outline_uv`` and route the new boundary onto the
     outline. A hole (outline inside the panel) gives a closed loop placed at equal arc length,
@@ -607,7 +632,8 @@ def open_region(m: PolyMesh, outline_uv: np.ndarray, relax: int = 8, band: int =
     which. Requires ``uv``."""
     if m.uv is None:
         raise OpError("E_UV", "opening by outline needs a cage with uv")
-    cen = np.array([m.uv[list(f)].mean(0) for f in m.faces])
+    wrap = bool(m.meta.get("closed_u"))
+    cen = np.array([_uv_centroid(m.uv[list(f)]) if wrap else m.uv[list(f)].mean(0) for f in m.faces])
     inside = _inside(outline_uv, cen)
     if not inside.any():
         raise OpError("E_EMPTY", "outline contains no cage faces", "enlarge the outline or add loops (cage.insert_loop) there")
@@ -773,13 +799,15 @@ def open_band(m: PolyMesh, outline_uv: np.ndarray, margin_cells: float = 0.35):
             "draft_deg": {"type": "number", "min": 0, "max": 45, "default": 6.0, "doc": "wall draft (opening narrows with depth)"},
             "lip": {"type": "number", "min": 0, "max": 0.05, "default": 0.006, "doc": "support ring width in metres (tight edge at the aperture)"},
             "floor": {"type": "boolean", "default": True}, "name": {"type": "string", "default": "open"},
-            "crease_rim": {"type": "number", "min": 0, "max": 10, "default": 0.0, "doc": "crease on the aperture rim loop and the floor loop (crisp outline after subdivision)"}},
+            "crease_rim": {"type": "number", "min": 0, "max": 10, "default": 0.0, "doc": "crease on the aperture rim loop and the floor loop (crisp outline after subdivision)"},
+            "wall_mode": {"type": "enum", "enum": ["mean", "local"], "default": "mean",
+                          "doc": "'mean': walls along one mean inward normal, shrinking toward the centroid (flat-ish panels); 'local': every rim vertex steps along its own inward normal and its in-surface inward direction, and the floor follows the panel (openings that wrap round a curved shell)"}},
     returns={"type": "mesh", "doc": "mesh with landmarks '<name>_rim@i', '<name>_wall@i', '<name>_floor@i'; meta.opening reports measured depth"},
     validation=["new boundary loop lies on the outline (uv max error reported)", "recess depth measured from rim to floor"],
     failure_modes=[{"code": "E_EMPTY", "when": "outline contains no faces", "hint": "insert loops so the outline covers >= 1 face"},
                    {"code": "E_TOPOLOGY", "when": "outline touches the panel border or splits the region", "hint": "keep the outline inside the panel"},
                    {"code": "E_UV", "when": "mesh has no uv", "hint": "build the cage with cage.from_rows / from_sections"}])
-def open_(mesh, shape, outline_uv, depth=0.0, draft_deg=6.0, lip=0.006, floor=True, name="open", crease_rim=0.0):
+def open_(mesh, shape, outline_uv, depth=0.0, draft_deg=6.0, lip=0.006, floor=True, name="open", crease_rim=0.0, wall_mode="mean"):
     out, hole, removed = open_region(mesh, np.asarray(outline_uv, float))
     if depth > 0 and not out.meta.get("opening_closed"):
         raise OpError("E_TOPOLOGY", "a recess needs an outline inside the panel (this one crosses the border)", "use depth 0 for a notch")
@@ -803,8 +831,21 @@ def open_(mesh, shape, outline_uv, depth=0.0, draft_deg=6.0, lip=0.006, floor=Tr
     rows = []
     tan = np.tan(np.radians(draft_deg))
 
+    if wall_mode not in ("mean", "local"):
+        raise OpError("E_PARAM", f"wall_mode must be 'mean' or 'local', got {wall_mode!r}")
+    local = wall_mode == "local"
+    if local:  # per-vertex inward normal; in-surface step toward the centroid within each vertex's tangent plane
+        P0 = out.verts[rim]
+        n_loc = vn[rim] / np.maximum(np.linalg.norm(vn[rim], axis=1, keepdims=True), 1e-30)
+        t_in = cen - P0
+        t_in -= (t_in * n_loc).sum(1, keepdims=True) * n_loc
+        r_loc = np.linalg.norm(t_in, axis=1, keepdims=True)
+        t_in /= np.maximum(r_loc, 1e-30)
+
     def ring_at(dist, shrink):
         P = out.verts[rim]
+        if local:
+            return P - n_loc * dist + t_in * np.minimum(shrink, 0.45 * r_loc)
         radial = P - cen
         radial -= np.outer(radial @ nrm, nrm)
         r = np.linalg.norm(radial, axis=1, keepdims=True)
@@ -853,9 +894,15 @@ def open_(mesh, shape, outline_uv, depth=0.0, draft_deg=6.0, lip=0.006, floor=Tr
             A = np.hstack([out.uv[hole] - uvc, np.ones((len(hole), 1))])
             B = np.array(V)[floor_loop]
             X, *_ = np.linalg.lstsq(A, B, rcond=None)
+            if local:
+                disp = np.array(V)[floor_loop] - out.verts[hole]
             for i in old:
                 remap[i] = len(V)
-                V.append(np.hstack([out.uv[i] - uvc, 1.0]) @ X)
+                if local:  # the floor follows the panel: interior vertices take an inverse-distance blend of the rim -> floor displacements
+                    w = 1.0 / np.maximum(np.linalg.norm(out.uv[hole] - out.uv[i], axis=1), 1e-9) ** 2
+                    V.append(mesh.verts[i] + (w[:, None] * disp).sum(0) / w.sum())
+                else:
+                    V.append(np.hstack([out.uv[i] - uvc, 1.0]) @ X)
                 out.landmarks[f"{name}_floor@{i}"] = remap[i]
             for f in removed:
                 faces.append(tuple(remap[i] for i in f))
@@ -873,7 +920,10 @@ def open_(mesh, shape, outline_uv, depth=0.0, draft_deg=6.0, lip=0.006, floor=Tr
     res = _orient_consistent(res).compact()
     floor_loop = [int(i) for i in range(len(res.verts)) if False] or [res.landmarks.get(f"{name}_wall2@{j}") for j in range(len(rim))]
     rim = [res.landmarks.get(f"{name}_rim@{j}") for j in range(len(rim))]
-    d_meas = float(np.max((res.verts[floor_loop] - res.verts[rim].mean(0)) @ inward))
+    if local:
+        d_meas = float(np.mean(((res.verts[rim] - res.verts[floor_loop]) * n_loc).sum(1)))
+    else:
+        d_meas = float(np.max((res.verts[floor_loop] - res.verts[rim].mean(0)) @ inward))
     res.meta["opening"] = {"kind": "recess", "loop": len(rim), "depth_m": round(d_meas, 5), "draft_deg": draft_deg}
     return res
 
@@ -1109,4 +1159,235 @@ def orient(mesh, outward):
     m = _orient_consistent(mesh)
     if float((m.face_normals().mean(0)) @ np.asarray(outward, float)) < 0:
         m.faces = [tuple(reversed(f)) for f in m.faces]
+    return m
+
+
+# ---------------------------------------------------------------------------------------- feature control (2B.2.3)
+def _falloff(m: PolyMesh, i: int, radius: float, locked: set) -> np.ndarray:
+    w = np.zeros(len(m.verts))
+    if radius > 0:
+        x = np.clip(np.linalg.norm(m.verts - m.verts[i], axis=1) / radius, 0, 1)
+        w = (1 - x * x) ** 3
+    w[i] = 1.0
+    if locked:
+        w[list(locked)] = 0.0
+    return w
+
+
+def _limit_response(m: PolyMesh, basis: np.ndarray, idx: list, levels: int) -> np.ndarray:
+    """A[r, k] = limit position (any one coordinate) of cage vertex idx[r] when the cage is the
+    scalar field basis[k]. Catmull-Clark with fixed creases is linear in the vertex positions, so
+    this is the exact limit stencil applied to each basis displacement."""
+    probe = m.copy()
+    A = np.zeros((len(idx), len(basis)))
+    for k in range(0, len(basis), 3):
+        cols = min(3, len(basis) - k)
+        E = np.zeros((len(m.verts), 3))
+        E[:, :cols] = basis[k:k + cols].T
+        probe.verts = E
+        A[:, k:k + cols] = evaluate(probe, levels, True).verts[idx, :cols]
+    return A
+
+
+@op("cage.move_to_target", "B", "Target-constrained edit: move cage landmarks so the evaluated surface (limit-projected, at the export level) passes exactly through target points (solves the linear limit stencils), with a C2 falloff for local influence. Fixes the undershoot of cage.move, where moving a control point by d moves the surface by less than d.",
+    params={"mesh": {"type": "mesh"}, "targets": {"type": "object", "doc": "{landmark or index: [x,y,z]} limit-surface positions in metres"},
+            "radius": {"type": "number", "min": 0, "default": 0.0, "doc": "falloff radius in metres (0 = only the listed vertices carry the edit)"},
+            "levels": {"type": "integer", "min": 1, "max": 5, "default": 3,
+                       "doc": "the export level: the evaluated mesh at this level passes through the targets. Near darts and semi-sharp creases the evaluated position depends on the level (measured up to 0.06 mm between levels 2 and 3), so use the level you export"},
+            "lock_boundary": {"type": "boolean", "default": True}, "lock": {"type": "list", "default": [], "doc": "extra locked vertices"}},
+    returns={"type": "mesh", "doc": "edited copy; meta.last_edit reports the measured target error, moved-vertex count and displacement gain"},
+    validation=["the limit position of every target vertex is re-evaluated after the edit; an error above 1e-7 m raises E_FIT"],
+    failure_modes=[{"code": "E_LOCKED", "when": "a target vertex is locked (boundary or lock list)", "hint": "set lock_boundary=False or target an interior landmark"},
+                   {"code": "E_FIT", "when": "the stencil system is singular (targets share all their influence) or the residual exceeds 1e-7 m",
+                    "hint": "use fewer or farther-apart targets, or reduce the falloff radius"}])
+def move_to_target(mesh, targets, radius=0.0, levels=3, lock_boundary=True, lock=()):
+    m = mesh.copy()
+    sel = [_ref(m, k) for k in targets]
+    T = np.array([np.asarray(p, float) for p in targets.values()])
+    locked = set(_ref(m, v) for v in lock)
+    if lock_boundary:
+        locked |= set(i for e in m.boundary_edges() for i in e)
+    bad = [i for i in sel if i in locked]
+    if bad:
+        raise OpError("E_LOCKED", f"target vertices {bad} are locked", "set lock_boundary=False or target an interior landmark")
+    if len(set(sel)) != len(sel):
+        raise OpError("E_FIT", "a vertex is targeted twice", "give each landmark one target")
+    L0 = evaluate(m, levels, True).verts[sel]
+    basis = np.array([_falloff(m, i, radius, locked) for i in sel])
+    A = _limit_response(m, basis, sel, levels)
+    if np.linalg.cond(A) > 1e10:
+        raise OpError("E_FIT", "target stencils are linearly dependent", "use fewer or farther-apart targets, or reduce the falloff radius")
+    a = np.linalg.solve(A, T - L0)
+    m.verts = m.verts + basis.T @ a
+    L1 = evaluate(m, levels, True).verts[sel]
+    err = float(np.linalg.norm(L1 - T, axis=1).max())
+    if err > 1e-7:
+        raise OpError("E_FIT", f"limit target error {err:.2e} m", "use fewer or farther-apart targets")
+    req = np.linalg.norm(T - L0, axis=1)
+    moved = np.linalg.norm(basis.T @ a, axis=1)
+    m.meta["last_edit"] = {"kind": "move_to_target", "targets": len(sel), "target_error_max_m": err,
+                           "requested_limit_displacement_m": [round(float(x), 7) for x in req],
+                           "cage_displacement_m": [round(float(x), 7) for x in moved[sel]],
+                           "displacement_gain": [round(float(c / r), 4) if r > 0 else 1.0 for c, r in zip(moved[sel], req)],
+                           "moved_vertices": int(np.sum(moved > 1e-9)), "of": int(len(m.verts)), "note": "measured"}
+    return m
+
+
+def _path_tangent(m: PolyMesh, idx: list, k: int) -> np.ndarray:
+    a, b = idx[max(k - 1, 0)], idx[min(k + 1, len(idx) - 1)]
+    t = m.verts[b] - m.verts[a]
+    return t / max(np.linalg.norm(t), 1e-30)
+
+
+def crease_line_dihedral(cage: PolyMesh, path: list, levels: int = 3) -> dict:
+    """Measured dihedral angle (degrees, 0 = flat) of the evaluated mesh across the crease line, at
+    the interior path vertices: for each one, the evaluated edge leaving it along the path is
+    found and the angle between its two faces is taken. This is a MESH quantity at the given level
+    (what shading sees), not a property of the limit surface."""
+    idx = [_ref(cage, x) for x in path]
+    ev = evaluate(cage, levels, True)
+    fn = ev.face_normals()
+    ef = ev.edge_faces()
+    nb = {}
+    for a, b in ev.edges():
+        nb.setdefault(int(a), []).append(int(b))
+        nb.setdefault(int(b), []).append(int(a))
+    vals = []
+    for k in range(1, len(idx) - 1):
+        i = idx[k]
+        t = _path_tangent(cage, idx, k)
+        for sgn in (1, -1):
+            best, bj = -1.0, None
+            for j in nb.get(i, []):
+                d = ev.verts[j] - ev.verts[i]
+                c = sgn * float(d @ t) / max(np.linalg.norm(d), 1e-30)
+                if c > best:
+                    best, bj = c, j
+            fs = ef.get(edge_key(i, bj), []) if bj is not None else []
+            if len(fs) == 2:
+                c = float(np.clip(fn[fs[0]] @ fn[fs[1]], -1, 1))
+                vals.append(math.degrees(math.acos(c)))
+    if not vals:
+        raise OpError("E_PATH", "crease path has no interior vertices with two faces", "use a path of >= 3 vertices across the surface")
+    return {"mean_deg": float(np.mean(vals)), "min_deg": float(np.min(vals)), "max_deg": float(np.max(vals)), "samples": len(vals), "levels": levels}
+
+
+@op("cage.crease_to_angle", "B", "Crease control: solve the crease sharpness (fractional, 0..10) so the evaluated mesh reaches a target dihedral angle across the crease line at the output level. Reports when the cage cannot reach it.",
+    params={"mesh": {"type": "mesh"}, "path": {"type": "list", "min_items": 3, "doc": "consecutive vertices (names or indices) along mesh edges"},
+            "target_deg": {"type": "number", "min": 0.0, "max": 120.0, "doc": "dihedral across the crease line at `levels` (0 = flat)"},
+            "levels": {"type": "integer", "min": 1, "max": 5, "default": 3, "doc": "the export subdivision level the angle is measured at"},
+            "tol_deg": {"type": "number", "min": 0.01, "max": 5.0, "default": 0.1},
+            "quantize": {"type": "enum", "enum": ["none", "integer"], "default": "none",
+                         "doc": "'integer' picks the nearest whole sharpness (0..levels or 10): matches Blender/OpenSubdiv to < 1 um when the cage is exported with a live subdivision modifier; fractional values differ from Blender's crease mapping by up to ~0.8 mm (measured, Phase 2B.2.3)"}},
+    returns={"type": "mesh", "doc": "copy with the solved crease; meta.crease_control has sharpness, achieved angle and the reachable range (measured)"},
+    validation=["achieved angle measured on the evaluated mesh; |achieved - target| <= tol_deg or E_GEOMETRY"],
+    failure_modes=[{"code": "E_GEOMETRY", "when": "the target is outside the angles reachable by sharpness 0..10 for this cage",
+                    "hint": "a sharper fold needs the cage rows either side bent further (cage.offset_rows); a softer one needs support loops removed or cage.move"},
+                   {"code": "E_PATH", "when": "consecutive path vertices are not joined by an edge", "hint": "use cage.row_path"}])
+def crease_to_angle(mesh, path, target_deg, levels=3, tol_deg=0.1, quantize="none"):
+    idx = [_ref(mesh, x) for x in path]
+
+    def with_s(s):
+        m = mesh.copy()
+        try:
+            m.set_crease(idx, float(s))
+        except ValueError as e:
+            raise OpError("E_PATH", str(e)) from None
+        if s <= 0:
+            for a, b in zip(idx, idx[1:]):
+                m.creases.pop(edge_key(a, b), None)
+        return m
+
+    def ang(s):
+        return crease_line_dihedral(with_s(s), idx, levels)["mean_deg"]
+
+    # The dihedral rises continuously for sharpness 0..levels, is flat for levels..levels+1 and
+    # steps to the fully sharp value at levels+1 (the limit stencil applies the crease rule only
+    # when the residual sharpness is >= 1). The subdivision rules are not altered to close the gap.
+    a_lo, a_c, a_hi = ang(0.0), ang(float(levels)), ang(10.0)
+    it = 0
+    if quantize == "integer":
+        if not min(a_lo, a_hi) - tol_deg <= target_deg <= max(a_lo, a_hi) + tol_deg:
+            raise OpError("E_GEOMETRY", f"target {target_deg:.2f} deg is outside the reachable range {min(a_lo, a_hi):.2f}..{max(a_lo, a_hi):.2f} deg at level {levels}",
+                          "bend the cage rows either side (cage.offset_rows) or use support loops")
+        cand = [(abs(ang(float(k)) - target_deg), float(k)) for k in range(0, levels + 1)] + [(abs(a_hi - target_deg), 10.0)]
+        _, s = min(cand)
+        a = ang(s)
+    elif abs(a_hi - target_deg) <= tol_deg and abs(a_c - target_deg) > tol_deg:
+        s, a = 10.0, a_hi
+    elif min(a_lo, a_c) - tol_deg <= target_deg <= max(a_lo, a_c) + tol_deg:
+        lo, hi = 0.0, float(levels)
+        s, a = hi, a_c
+        for it in range(1, 60):
+            s = 0.5 * (lo + hi)
+            a = ang(s)
+            if abs(a - target_deg) <= tol_deg:
+                break
+            if (a < target_deg) == (a_c >= a_lo):
+                lo = s
+            else:
+                hi = s
+        if abs(a - target_deg) > tol_deg:
+            raise OpError("E_GEOMETRY", f"crease angle did not converge ({a:.3f} vs {target_deg:.3f} deg)", "increase tol_deg")
+    elif min(a_c, a_hi) < target_deg < max(a_c, a_hi):
+        raise OpError("E_GEOMETRY", f"target {target_deg:.2f} deg falls in the gap {a_c:.2f}..{a_hi:.2f} deg that sharpness cannot reach at level {levels} "
+                      f"(semi-sharp up to {a_c:.2f}, fully sharp {a_hi:.2f})",
+                      "use the fully sharp crease plus cage.support_loops to soften it, or bend the cage rows either side (cage.offset_rows)")
+    else:
+        raise OpError("E_GEOMETRY", f"target {target_deg:.2f} deg is outside the reachable range {min(a_lo, a_hi):.2f}..{max(a_lo, a_hi):.2f} deg for this cage at level {levels}",
+                      "a sharper fold needs the cage rows either side bent further (cage.offset_rows); a softer one needs support loops removed or cage.move")
+    out = with_s(s)
+    out.meta["crease_control"] = {"sharpness": round(s, 5), "achieved_deg": round(a, 4), "target_deg": target_deg, "levels": levels,
+                                  "reachable_deg": {"semi_sharp": [round(a_lo, 4), round(a_c, 4)], "fully_sharp": round(a_hi, 4)}, "iterations": it, "quantize": quantize,
+                                  "error_deg": round(abs(a - target_deg), 4),
+                                  "note": "measured mesh dihedral at the export level, not a limit-surface continuity claim"}
+    return out
+
+
+@op("cage.project_uv", "B", "Construction-domain (u, v) of 3D points: nearest point on the cage's evaluated limit surface, uv interpolated barycentrically. Lets outlines authored in 3D drive cage.open.",
+    params={"mesh": {"type": "mesh"}, "points": {"type": "list", "min_items": 1, "doc": "[[x,y,z], ...]"},
+            "levels": {"type": "integer", "min": 1, "max": 4, "default": 2}, "tol": {"type": "number", "min": 1e-6, "max": 0.1, "default": 0.003}},
+    returns={"type": "polyline2", "doc": "uv per point (cage uv convention)"},
+    validation=["max point-to-limit-surface distance <= tol or E_GEOMETRY"],
+    failure_modes=[{"code": "E_UV", "when": "mesh has no uv", "hint": "build the cage with cage.from_rows / from_sections"},
+                   {"code": "E_GEOMETRY", "when": "a point lies farther than tol from the surface", "hint": "fit the cage first (cage.fit_limit) or raise tol"}])
+def project_uv(mesh, points, levels=2, tol=0.003):
+    from .geom import TriGrid
+    if mesh.uv is None:
+        raise OpError("E_UV", "mesh has no uv")
+    ev = evaluate(mesh, levels, True)
+    T = ev.triangles()
+    q, ti, d = TriGrid(ev.verts, T).nearest(np.asarray(points, float))
+    if float(d.max()) > tol:
+        raise OpError("E_GEOMETRY", f"a point is {d.max() * 1000:.2f} mm from the cage surface (tol {tol * 1000:.2f} mm)", "fit the cage first (cage.fit_limit) or raise tol")
+    A, B, C = ev.verts[T[ti, 0]], ev.verts[T[ti, 1]], ev.verts[T[ti, 2]]
+    v0, v1, v2 = B - A, C - A, q - A
+    d00, d01, d11 = (v0 * v0).sum(1), (v0 * v1).sum(1), (v1 * v1).sum(1)
+    d20, d21 = (v2 * v0).sum(1), (v2 * v1).sum(1)
+    den = np.maximum(d00 * d11 - d01 * d01, 1e-30)
+    b1, b2 = (d11 * d20 - d01 * d21) / den, (d00 * d21 - d01 * d20) / den
+    b0 = 1 - b1 - b2
+    U = ev.uv
+    return (b0[:, None] * U[T[ti, 0]] + b1[:, None] * U[T[ti, 1]] + b2[:, None] * U[T[ti, 2]]).tolist()
+
+
+@op("cage.cap", "B", "Close a ring-shaped boundary loop (e.g. the crown of a dome built from closed rows) with a strip of quads across it; the two strip ends become valence-3 vertices.",
+    params={"mesh": {"type": "mesh"}, "row": {"type": "string", "doc": "name of a closed row whose vertices form a boundary loop"}, "tag": {"type": "string", "default": ""}},
+    returns={"type": "mesh", "doc": "copy with (n/2 - 1) cap quads, winding consistent with the rest"},
+    failure_modes=[{"code": "E_TOPOLOGY", "when": "the row is not a boundary loop or has an odd vertex count", "hint": "use an even number of columns and a closed row at the open end"}])
+def cap(mesh, row, tag=""):
+    m = mesh.copy()
+    ring = row_path(m, row)
+    n = len(ring)
+    loops = [set(L) for L in m.boundary_loops()]
+    if n % 2 or n < 4 or set(ring) not in loops:
+        raise OpError("E_TOPOLOGY", f"row {row!r} is not an even boundary loop", "use an even number of columns and a closed row at the open end")
+    faces = [(ring[k], ring[k + 1], ring[n - 2 - k], ring[n - 1 - k]) for k in range(n // 2 - 1)]
+    ef = m.edge_faces()
+    f0 = m.faces[ef[edge_key(ring[0], ring[1])][0]]
+    i = f0.index(ring[0])
+    if f0[(i + 1) % len(f0)] == ring[1]:  # the neighbour already runs ring[0] -> ring[1]: reverse the cap
+        faces = [tuple(reversed(f)) for f in faces]
+    m.faces = list(m.faces) + faces
+    m.face_tags = list(m.face_tags) + [tag or m.face_tags[0]] * len(faces)
     return m

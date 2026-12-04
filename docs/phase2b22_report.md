@@ -201,7 +201,24 @@ points for C; A has none). Images are in `benchmarks/v2/phase2b22/comparisons/`:
 
 ### 3.5 What the benchmark says
 
-- **Lane C** gave the best reference agreement on the door, hood and fender (0.03 to 0.17 mm RMS).
+> **Correction (Phase 2B.2.3, owner review).** An earlier version of this section said Lane C had
+> the best reference agreement on the door, hood and fender. The table above shows otherwise.
+> **Lane A has the lowest reference RMS** on those three components: 0.009, 0.032 and 0.026 mm,
+> against 0.167, 0.064 and 0.032 mm for Lane C. That is expected, because the design intent was
+> derived from Lane A's own library, so reference RMS here mostly measures closeness to Lane A.
+> No measurement was changed by this correction.
+>
+> Lane C is provisionally preferred for four other reasons:
+> - lower curvature noise on the three body components;
+> - a valid intake (Lane A's is invalid);
+> - parametric rebuilds of dimension variants;
+> - build times well below Lane B's.
+>
+> None of reference RMS, curvature metrics or technical validity measures artistic realism.
+
+- **Lane C** has the closest reference agreement of the two lanes that do not share the intent's
+  source: 0.03 to 0.17 mm RMS on the door, hood and fender, against 0.18 to 1.02 mm for Lane B.
+  It does not beat Lane A on this metric.
   - It has the lowest curvature noise of the three lanes on the fender, hood and door.
   - Its builds take 0.4 to 3 s, three to ten times faster than Lane B.
   - Its dimension variants rebuild from the spec at 0.03 to 0.90 mm RMS, against 0.29 to

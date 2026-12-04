@@ -50,6 +50,41 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SPEC`
 
 ## Lane B
 
+### `cage.cap`
+
+Close a ring-shaped boundary loop (e.g. the crown of a dome built from closed rows) with a strip of quads across it; the two strip ends become valence-3 vertices.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `row` | string | required |  | name of a closed row whose vertices form a boundary loop |
+| `tag` | string | "" |  |  |
+
+Returns: mesh: copy with (n/2 - 1) cap quads, winding consistent with the rest
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_TOPOLOGY` (the row is not a boundary loop or has an odd vertex count)
+
+```json
+{"op": "cage.cap", "setup": [{"id": "ring", "op": "cage.from_rows", "args": {"rows": [[[0.1, 0.0, 0.0], [0.070711, 0.070711, 0.0], [0.0, 0.1, 0.0], [-0.070711, 0.070711, 0.0], [-0.1, 0.0, 0.0], [-0.070711, -0.070711, 0.0], [-0.0, -0.1, 0.0], [0.070711, -0.070711, 0.0]], [[0.09, 0.0, 0.05], [0.06364, 0.06364, 0.05], [0.0, 0.09, 0.05], [-0.06364, 0.06364, 0.05], [-0.09, 0.0, 0.05], [-0.06364, -0.06364, 0.05], [-0.0, -0.09, 0.05], [0.06364, -0.06364, 0.05]], [[0.06, 0.0, 0.1], [0.042426, 0.042426, 0.1], [0.0, 0.06, 0.1], [-0.042426, 0.042426, 0.1], [-0.06, 0.0, 0.1], [-0.042426, -0.042426, 0.1], [-0.0, -0.06, 0.1], [0.042426, -0.042426, 0.1]]], "row_names": ["lo", "mid", "hi"], "closed_u": true, "tag": "demo"}}], "args": {"mesh": "$ring", "row": "hi", "tag": "cap"}}
+```
+
+### `cage.corner`
+
+Declare cage vertices as corners (OpenSubdiv vertex sharpness, infinite): the limit surface interpolates them and a boundary curve keeps a sharp turn there, as at a panel-border corner.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `vertices` | list | required |  | vertex names or indices |
+
+Returns: mesh: copy with the vertices added to mesh.corners
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_LANDMARK` (a landmark name is unknown)
+
+```json
+{"op": "cage.corner", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}], "args": {"mesh": "$g", "vertices": ["r2@1"]}}
+```
+
 ### `cage.crease`
 
 Mark an edge path (landmarks or indices) with a crease sharpness (OpenSubdiv: >= 10 infinite, 1..9 semi-sharp).
@@ -66,6 +101,29 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PATH`
 
 ```json
 {"op": "cage.crease", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}], "args": {"mesh": "$g", "path": ["r1@0", "r1@1", "r1@2"], "sharpness": 3.0}}
+```
+
+### `cage.crease_to_angle`
+
+Crease control: solve the crease sharpness (fractional, 0..10) so the evaluated mesh reaches a target dihedral angle across the crease line at the output level. Reports when the cage cannot reach it.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `path` | list | required |  | consecutive vertices (names or indices) along mesh edges |
+| `target_deg` | number | required | [0.0, 120.0] | dihedral across the crease line at `levels` (0 = flat) |
+| `levels` | integer | 3 | [1, 5] | the export subdivision level the angle is measured at |
+| `tol_deg` | number | 0.1 | [0.01, 5.0] |  |
+| `quantize` | enum | "none" | ['none', 'integer'] | 'integer' picks the nearest whole sharpness (0..levels or 10): matches Blender/OpenSubdiv to < 1 um when the cage is exported with a live subdivision modifier; fractional values differ from Blender's crease mapping by up to ~0.8 mm (measured, Phase 2B.2.3) |
+
+Returns: mesh: copy with the solved crease; meta.crease_control has sharpness, achieved angle and the reachable range (measured)
+
+Validation: achieved angle measured on the evaluated mesh; |achieved - target| <= tol_deg or E_GEOMETRY
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_GEOMETRY` (the target is outside the angles reachable by sharpness 0..10 for this cage); `E_PATH` (consecutive path vertices are not joined by an edge)
+
+```json
+{"op": "cage.crease_to_angle", "setup": [{"id": "g5", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.16666666666666666, 0.0, 0.0], [0.3333333333333333, 0.0, 0.0], [0.5, 0.0, 0.0], [0.6666666666666666, 0.0, 0.0], [0.8333333333333334, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.16666666666666666, 0.0], [0.16666666666666666, 0.16666666666666666, 0.012345679012345675], [0.3333333333333333, 0.16666666666666666, 0.019753086419753083], [0.5, 0.16666666666666666, 0.02222222222222222], [0.6666666666666666, 0.16666666666666666, 0.019753086419753083], [0.8333333333333334, 0.16666666666666666, 0.012345679012345675], [1.0, 0.16666666666666666, 0.0]], [[0.0, 0.3333333333333333, 0.0], [0.16666666666666666, 0.3333333333333333, 0.019753086419753083], [0.3333333333333333, 0.3333333333333333, 0.03160493827160494], [0.5, 0.3333333333333333, 0.035555555555555556], [0.6666666666666666, 0.3333333333333333, 0.03160493827160494], [0.8333333333333334, 0.3333333333333333, 0.019753086419753083], [1.0, 0.3333333333333333, 0.0]], [[0.0, 0.5, 0.0], [0.16666666666666666, 0.5, 0.02222222222222222], [0.3333333333333333, 0.5, 0.035555555555555556], [0.5, 0.5, 0.04], [0.6666666666666666, 0.5, 0.035555555555555556], [0.8333333333333334, 0.5, 0.02222222222222222], [1.0, 0.5, 0.0]], [[0.0, 0.6666666666666666, 0.0], [0.16666666666666666, 0.6666666666666666, 0.019753086419753086], [0.3333333333333333, 0.6666666666666666, 0.03160493827160494], [0.5, 0.6666666666666666, 0.035555555555555556], [0.6666666666666666, 0.6666666666666666, 0.03160493827160494], [0.8333333333333334, 0.6666666666666666, 0.019753086419753086], [1.0, 0.6666666666666666, 0.0]], [[0.0, 0.8333333333333334, 0.0], [0.16666666666666666, 0.8333333333333334, 0.012345679012345675], [0.3333333333333333, 0.8333333333333334, 0.019753086419753083], [0.5, 0.8333333333333334, 0.02222222222222222], [0.6666666666666666, 0.8333333333333334, 0.019753086419753083], [0.8333333333333334, 0.8333333333333334, 0.012345679012345675], [1.0, 0.8333333333333334, 0.0]], [[0.0, 1.0, 0.0], [0.16666666666666666, 1.0, 0.0], [0.3333333333333333, 1.0, 0.0], [0.5, 1.0, 0.0], [0.6666666666666666, 1.0, 0.0], [0.8333333333333334, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2", "r3", "r4", "r5", "r6"], "tag": "demo"}}], "args": {"mesh": "$g5", "path": ["r3@0", "r3@1", "r3@2", "r3@3", "r3@4", "r3@5", "r3@6"], "target_deg": 1.2, "levels": 2, "tol_deg": 0.1, "quantize": "none"}}
 ```
 
 ### `cage.extrude_boundary`
@@ -215,6 +273,29 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_LOCKE
 {"op": "cage.move", "setup": [{"id": "g5", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.16666666666666666, 0.0, 0.0], [0.3333333333333333, 0.0, 0.0], [0.5, 0.0, 0.0], [0.6666666666666666, 0.0, 0.0], [0.8333333333333334, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.16666666666666666, 0.0], [0.16666666666666666, 0.16666666666666666, 0.012345679012345675], [0.3333333333333333, 0.16666666666666666, 0.019753086419753083], [0.5, 0.16666666666666666, 0.02222222222222222], [0.6666666666666666, 0.16666666666666666, 0.019753086419753083], [0.8333333333333334, 0.16666666666666666, 0.012345679012345675], [1.0, 0.16666666666666666, 0.0]], [[0.0, 0.3333333333333333, 0.0], [0.16666666666666666, 0.3333333333333333, 0.019753086419753083], [0.3333333333333333, 0.3333333333333333, 0.03160493827160494], [0.5, 0.3333333333333333, 0.035555555555555556], [0.6666666666666666, 0.3333333333333333, 0.03160493827160494], [0.8333333333333334, 0.3333333333333333, 0.019753086419753083], [1.0, 0.3333333333333333, 0.0]], [[0.0, 0.5, 0.0], [0.16666666666666666, 0.5, 0.02222222222222222], [0.3333333333333333, 0.5, 0.035555555555555556], [0.5, 0.5, 0.04], [0.6666666666666666, 0.5, 0.035555555555555556], [0.8333333333333334, 0.5, 0.02222222222222222], [1.0, 0.5, 0.0]], [[0.0, 0.6666666666666666, 0.0], [0.16666666666666666, 0.6666666666666666, 0.019753086419753086], [0.3333333333333333, 0.6666666666666666, 0.03160493827160494], [0.5, 0.6666666666666666, 0.035555555555555556], [0.6666666666666666, 0.6666666666666666, 0.03160493827160494], [0.8333333333333334, 0.6666666666666666, 0.019753086419753086], [1.0, 0.6666666666666666, 0.0]], [[0.0, 0.8333333333333334, 0.0], [0.16666666666666666, 0.8333333333333334, 0.012345679012345675], [0.3333333333333333, 0.8333333333333334, 0.019753086419753083], [0.5, 0.8333333333333334, 0.02222222222222222], [0.6666666666666666, 0.8333333333333334, 0.019753086419753083], [0.8333333333333334, 0.8333333333333334, 0.012345679012345675], [1.0, 0.8333333333333334, 0.0]], [[0.0, 1.0, 0.0], [0.16666666666666666, 1.0, 0.0], [0.3333333333333333, 1.0, 0.0], [0.5, 1.0, 0.0], [0.6666666666666666, 1.0, 0.0], [0.8333333333333334, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2", "r3", "r4", "r5", "r6"], "tag": "demo"}}], "args": {"mesh": "$g5", "vertices": ["r3@3"], "delta": [0, 0, 0.01], "radius": 0.3}}
 ```
 
+### `cage.move_to_target`
+
+Target-constrained edit: move cage landmarks so the evaluated surface (limit-projected, at the export level) passes exactly through target points (solves the linear limit stencils), with a C2 falloff for local influence. Fixes the undershoot of cage.move, where moving a control point by d moves the surface by less than d.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `targets` | object | required |  | {landmark or index: [x,y,z]} limit-surface positions in metres |
+| `radius` | number | 0.0 | [0, ] | falloff radius in metres (0 = only the listed vertices carry the edit) |
+| `levels` | integer | 3 | [1, 5] | the export level: the evaluated mesh at this level passes through the targets. Near darts and semi-sharp creases the evaluated position depends on the level (measured up to 0.06 mm between levels 2 and 3), so use the level you export |
+| `lock_boundary` | boolean | true |  |  |
+| `lock` | list | [] |  | extra locked vertices |
+
+Returns: mesh: edited copy; meta.last_edit reports the measured target error, moved-vertex count and displacement gain
+
+Validation: the limit position of every target vertex is re-evaluated after the edit; an error above 1e-7 m raises E_FIT
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_LOCKED` (a target vertex is locked (boundary or lock list)); `E_FIT` (the stencil system is singular (targets share all their influence) or the residual exceeds 1e-7 m)
+
+```json
+{"op": "cage.move_to_target", "setup": [{"id": "g5", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.16666666666666666, 0.0, 0.0], [0.3333333333333333, 0.0, 0.0], [0.5, 0.0, 0.0], [0.6666666666666666, 0.0, 0.0], [0.8333333333333334, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.16666666666666666, 0.0], [0.16666666666666666, 0.16666666666666666, 0.012345679012345675], [0.3333333333333333, 0.16666666666666666, 0.019753086419753083], [0.5, 0.16666666666666666, 0.02222222222222222], [0.6666666666666666, 0.16666666666666666, 0.019753086419753083], [0.8333333333333334, 0.16666666666666666, 0.012345679012345675], [1.0, 0.16666666666666666, 0.0]], [[0.0, 0.3333333333333333, 0.0], [0.16666666666666666, 0.3333333333333333, 0.019753086419753083], [0.3333333333333333, 0.3333333333333333, 0.03160493827160494], [0.5, 0.3333333333333333, 0.035555555555555556], [0.6666666666666666, 0.3333333333333333, 0.03160493827160494], [0.8333333333333334, 0.3333333333333333, 0.019753086419753083], [1.0, 0.3333333333333333, 0.0]], [[0.0, 0.5, 0.0], [0.16666666666666666, 0.5, 0.02222222222222222], [0.3333333333333333, 0.5, 0.035555555555555556], [0.5, 0.5, 0.04], [0.6666666666666666, 0.5, 0.035555555555555556], [0.8333333333333334, 0.5, 0.02222222222222222], [1.0, 0.5, 0.0]], [[0.0, 0.6666666666666666, 0.0], [0.16666666666666666, 0.6666666666666666, 0.019753086419753086], [0.3333333333333333, 0.6666666666666666, 0.03160493827160494], [0.5, 0.6666666666666666, 0.035555555555555556], [0.6666666666666666, 0.6666666666666666, 0.03160493827160494], [0.8333333333333334, 0.6666666666666666, 0.019753086419753086], [1.0, 0.6666666666666666, 0.0]], [[0.0, 0.8333333333333334, 0.0], [0.16666666666666666, 0.8333333333333334, 0.012345679012345675], [0.3333333333333333, 0.8333333333333334, 0.019753086419753083], [0.5, 0.8333333333333334, 0.02222222222222222], [0.6666666666666666, 0.8333333333333334, 0.019753086419753083], [0.8333333333333334, 0.8333333333333334, 0.012345679012345675], [1.0, 0.8333333333333334, 0.0]], [[0.0, 1.0, 0.0], [0.16666666666666666, 1.0, 0.0], [0.3333333333333333, 1.0, 0.0], [0.5, 1.0, 0.0], [0.6666666666666666, 1.0, 0.0], [0.8333333333333334, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2", "r3", "r4", "r5", "r6"], "tag": "demo"}}], "args": {"mesh": "$g5", "targets": {"r3@3": [0.5, 0.5, 0.06]}, "radius": 0.3, "levels": 2, "lock_boundary": true, "lock": []}}
+```
+
 ### `cage.offset_rows`
 
 Offset named cage rows along a direction (e.g. an arch-lip flare or a haunch crown pushed outward) with optional per-column scaling.
@@ -249,6 +330,7 @@ Controlled opening: cut the cage faces inside a uv outline, route the new edge l
 | `floor` | boolean | true |  |  |
 | `name` | string | "open" |  |  |
 | `crease_rim` | number | 0.0 | [0, 10] | crease on the aperture rim loop and the floor loop (crisp outline after subdivision) |
+| `wall_mode` | enum | "mean" | ['mean', 'local'] | 'mean': walls along one mean inward normal, shrinking toward the centroid (flat-ish panels); 'local': every rim vertex steps along its own inward normal and its in-surface inward direction, and the floor follows the panel (openings that wrap round a curved shell) |
 
 Returns: mesh: mesh with landmarks '<name>_rim@i', '<name>_wall@i', '<name>_floor@i'; meta.opening reports measured depth
 
@@ -275,6 +357,27 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract)
 
 ```json
 {"op": "cage.orient", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}], "args": {"mesh": "$g", "outward": [0, 0, -1]}}
+```
+
+### `cage.project_uv`
+
+Construction-domain (u, v) of 3D points: nearest point on the cage's evaluated limit surface, uv interpolated barycentrically. Lets outlines authored in 3D drive cage.open.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `points` | list | required |  | [[x,y,z], ...] |
+| `levels` | integer | 2 | [1, 4] |  |
+| `tol` | number | 0.003 | [1e-06, 0.1] |  |
+
+Returns: polyline2: uv per point (cage uv convention)
+
+Validation: max point-to-limit-surface distance <= tol or E_GEOMETRY
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_UV` (mesh has no uv); `E_GEOMETRY` (a point lies farther than tol from the surface)
+
+```json
+{"op": "cage.project_uv", "setup": [{"id": "g5", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.16666666666666666, 0.0, 0.0], [0.3333333333333333, 0.0, 0.0], [0.5, 0.0, 0.0], [0.6666666666666666, 0.0, 0.0], [0.8333333333333334, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.16666666666666666, 0.0], [0.16666666666666666, 0.16666666666666666, 0.012345679012345675], [0.3333333333333333, 0.16666666666666666, 0.019753086419753083], [0.5, 0.16666666666666666, 0.02222222222222222], [0.6666666666666666, 0.16666666666666666, 0.019753086419753083], [0.8333333333333334, 0.16666666666666666, 0.012345679012345675], [1.0, 0.16666666666666666, 0.0]], [[0.0, 0.3333333333333333, 0.0], [0.16666666666666666, 0.3333333333333333, 0.019753086419753083], [0.3333333333333333, 0.3333333333333333, 0.03160493827160494], [0.5, 0.3333333333333333, 0.035555555555555556], [0.6666666666666666, 0.3333333333333333, 0.03160493827160494], [0.8333333333333334, 0.3333333333333333, 0.019753086419753083], [1.0, 0.3333333333333333, 0.0]], [[0.0, 0.5, 0.0], [0.16666666666666666, 0.5, 0.02222222222222222], [0.3333333333333333, 0.5, 0.035555555555555556], [0.5, 0.5, 0.04], [0.6666666666666666, 0.5, 0.035555555555555556], [0.8333333333333334, 0.5, 0.02222222222222222], [1.0, 0.5, 0.0]], [[0.0, 0.6666666666666666, 0.0], [0.16666666666666666, 0.6666666666666666, 0.019753086419753086], [0.3333333333333333, 0.6666666666666666, 0.03160493827160494], [0.5, 0.6666666666666666, 0.035555555555555556], [0.6666666666666666, 0.6666666666666666, 0.03160493827160494], [0.8333333333333334, 0.6666666666666666, 0.019753086419753086], [1.0, 0.6666666666666666, 0.0]], [[0.0, 0.8333333333333334, 0.0], [0.16666666666666666, 0.8333333333333334, 0.012345679012345675], [0.3333333333333333, 0.8333333333333334, 0.019753086419753083], [0.5, 0.8333333333333334, 0.02222222222222222], [0.6666666666666666, 0.8333333333333334, 0.019753086419753083], [0.8333333333333334, 0.8333333333333334, 0.012345679012345675], [1.0, 0.8333333333333334, 0.0]], [[0.0, 1.0, 0.0], [0.16666666666666666, 1.0, 0.0], [0.3333333333333333, 1.0, 0.0], [0.5, 1.0, 0.0], [0.6666666666666666, 1.0, 0.0], [0.8333333333333334, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2", "r3", "r4", "r5", "r6"], "tag": "demo"}}], "args": {"mesh": "$g5", "points": [[0.4, 0.4, 0.03], [0.6, 0.45, 0.03]], "levels": 2, "tol": 0.02}}
 ```
 
 ### `cage.radial_band`
@@ -470,6 +573,24 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract)
 {"op": "curve.arc", "setup": [], "args": {"center": [0, 0, 0], "radius": 0.5, "start_deg": 0, "end_deg": 90, "samples": 16}}
 ```
 
+### `curve.closed_spline_uv`
+
+Smooth closed free-form outline in uv through points (periodic centripetal Catmull-Rom), for curved / organic openings.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `points_uv` | polyline2 | required |  |  |
+| `samples` | integer | 160 | [8, 4000] |  |
+| `scale_uv` | vec2 | [1.0, 1.0] |  | metric scale (centripetal parametrisation in metres) |
+
+Returns: polyline2: closed uv polyline (samples points)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "curve.closed_spline_uv", "setup": [], "args": {"points_uv": [[0.3, 0.35], [0.6, 0.3], [0.7, 0.6], [0.4, 0.65]], "samples": 64, "scale_uv": [1.0, 1.0]}}
+```
+
 ### `curve.interpolate`
 
 Smooth feature curve through points (cubic B-spline, centripetal), sampled as a dense polyline.
@@ -488,6 +609,43 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract)
 {"op": "curve.interpolate", "setup": [], "args": {"points": [[0, 0, 0], [0.5, 0.2, 0], [1, 0, 0]], "samples": 20}}
 ```
 
+### `curve.rounded_outline`
+
+Closed outline in a surface's uv domain with a per-corner radius in metres (0 = sharp corner; variable-radius corners); the rounding is done in the metric-scaled domain so radii are true lengths on an anisotropic patch.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `corners_uv` | polyline2 | required |  | polygon corners in uv (any orientation) |
+| `radii_m` | any | required |  | one radius (m) for all corners, or a list with one per corner; 0 keeps the corner sharp |
+| `scale_uv` | vec2 | required |  | metres per unit u and per unit v of the target surface (trim.local_metric) |
+| `per_corner` | integer | 12 | [2, 64] |  |
+
+Returns: polyline2: closed uv polyline
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_GEOMETRY` (two neighbouring corner radii do not fit on their shared edge)
+
+```json
+{"op": "curve.rounded_outline", "setup": [], "args": {"corners_uv": [[0.35, 0.35], [0.65, 0.35], [0.65, 0.65], [0.35, 0.65]], "radii_m": [0.0, 0.03, 0.06, 0.03], "scale_uv": [1.0, 1.0], "per_corner": 8}}
+```
+
+### `curve.surface_metric`
+
+Metres per unit u and per unit v of a surface around a uv box (for metric outlines and radii).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `surface` | surface | required |  |  |
+| `lo` | vec2 | [0.0, 0.0] |  |  |
+| `hi` | vec2 | [1.0, 1.0] |  |  |
+
+Returns: vec2: [su, sv]
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "curve.surface_metric", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p", "lo": [0.3, 0.3], "hi": [0.7, 0.7]}}
+```
+
 ### `nurbs.align_g1`
 
 Make patch B tangent-plane (G1) continuous with patch A across a shared boundary by aligning B's first interior control row with A's last (collinear legs).
@@ -499,6 +657,8 @@ Make patch B tangent-plane (G1) continuous with patch A across a shared boundary
 | `a_edge` | enum | required | ['u0', 'u1', 'v0', 'v1'] |  |
 | `b_edge` | enum | required | ['u0', 'u1', 'v0', 'v1'] |  |
 | `ratio` | number | 1.0 | [0.1, 10] | B leg length / A leg length (1 = C1 for equal knot spacing) |
+| `free_ends` | list | [] |  | 'start' and/or 'end' of A's edge row: leave that end leg unaligned where the shared boundary ends at a panel-border corner (the border keeps its corner; the surface is G1 elsewhere along the edge) |
+| `free_span` | integer | 4 | [1, 20] | control legs over which the alignment blends out toward a free end |
 
 Returns: surface: modified copy of B; boundary rows snapped to A's
 
@@ -507,7 +667,7 @@ Validation: boundary control rows must have equal counts; max control-leg angle 
 Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_COMPAT` (edges have different control counts)
 
 ```json
-{"op": "nurbs.align_g1", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}, {"id": "p2", "op": "nurbs.from_sections", "args": {"sections": [[[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]], [[1.5, 0.0, 0.02], [1.5, 0.5, 0.08], [1.5, 1.0, 0.02]], [[2.0, 0.0, 0.0], [2.0, 0.5, 0.05], [2.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo2"}}], "args": {"a": "$p", "b": "$p2", "a_edge": "v1", "b_edge": "v0", "ratio": 1.0}}
+{"op": "nurbs.align_g1", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}, {"id": "p2", "op": "nurbs.from_sections", "args": {"sections": [[[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]], [[1.5, 0.0, 0.02], [1.5, 0.5, 0.08], [1.5, 1.0, 0.02]], [[2.0, 0.0, 0.0], [2.0, 0.5, 0.05], [2.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo2"}}], "args": {"a": "$p", "b": "$p2", "a_edge": "v1", "b_edge": "v0", "ratio": 1.0, "free_ends": ["end"], "free_span": 2}}
 ```
 
 ### `nurbs.blend`
@@ -530,6 +690,24 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SHAPE
 
 ```json
 {"op": "nurbs.blend", "setup": [], "args": {"curve_a": [[0.0, 0.0, 0.0], [0.5, 0.0, 0.02], [1.0, 0.0, 0.0]], "tangent_a": [[0, 1, 0], [0, 1, 0], [0, 1, 0]], "curve_b": [[0.0, 1.0, 0.1], [0.5, 1.0, 0.12000000000000001], [1.0, 1.0, 0.1]], "tangent_b": [[0, 1, 0], [0, 1, 0], [0, 1, 0]], "samples": 8}}
+```
+
+### `nurbs.composite`
+
+Join patches end to end along u into one composite surface (one parameter domain) so a trim or recess can span adjoining patches; the shared edges must coincide.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `surfaces` | list | required |  | patches in order; patch k's u=1 edge must coincide with patch k+1's u=0 edge |
+| `tol` | number | 1e-05 | [0, 0.01] |  |
+| `name` | string | "composite" |  |  |
+
+Returns: surface: CompositeSurface; .seams() reports position gap and normal jump per seam
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_GEOMETRY` (a shared edge does not coincide within tol)
+
+```json
+{"op": "nurbs.composite", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}, {"id": "p3", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 1.0, 0.0], [0.0, 1.5, 0.05], [0.0, 2.0, 0.0]], [[0.5, 1.0, 0.02], [0.5, 1.5, 0.08], [0.5, 2.0, 0.02]], [[1.0, 1.0, 0.0], [1.0, 1.5, 0.05], [1.0, 2.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo3"}}], "args": {"surfaces": ["$p", "$p3"], "tol": 1e-05, "name": "demo"}}
 ```
 
 ### `nurbs.coons`
@@ -638,6 +816,62 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract)
 {"op": "nurbs.move_controls", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p", "center": [0.5, 0.5, 0.08], "radius": 0.4, "delta": [0, 0, 0.01]}}
 ```
 
+### `nurbs.move_to_target`
+
+Target-constrained edit of a B-spline surface: control points move with a C2 falloff so the surface passes EXACTLY through each target (the point is linear in the controls). Fixes the undershoot of nurbs.move_controls.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `surface` | surface | required |  |  |
+| `targets` | list | required |  | [{point: [x,y,z] on the surface, target: [x,y,z]}] |
+| `radius` | number | 0.2 | [0.001, ] | control falloff radius (m) |
+
+Returns: surface: edited copy; .edit_report has the measured target error and moved-control count
+
+Validation: each target is re-evaluated after the edit; an error above 1e-7 m raises E_FIT
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PARAM` (the surface is rational or composite); `E_FIT` (targets share their controls so the system is singular, or the residual exceeds 1e-7 m); `E_GEOMETRY` (a point lies farther than 2 mm from the surface)
+
+```json
+{"op": "nurbs.move_to_target", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p", "targets": [{"point": [0.5, 0.5, 0.0715], "target": [0.5, 0.5, 0.08]}], "radius": 0.4}}
+```
+
+### `nurbs.project_uv`
+
+Closest-point projection of 3D points (e.g. a design outline) onto a precision surface: returns their (u, v), so outlines authored in 3D drive trims exactly.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `surface` | surface | required |  |  |
+| `points` | list | required |  | [[x,y,z], ...] |
+| `tol` | number | 0.002 | [1e-06, 0.1] | largest allowed point-to-surface distance (m) |
+
+Returns: polyline2: uv per point; the measured max distance is checked against tol
+
+Validation: max point-to-surface distance <= tol or E_GEOMETRY
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_GEOMETRY` (a point lies farther than tol from the surface)
+
+```json
+{"op": "nurbs.project_uv", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p", "points": [[0.4, 0.5, 0.075], [0.6, 0.4, 0.07]], "tol": 0.02}}
+```
+
+### `nurbs.swap_uv`
+
+Swap a B-spline patch's u and v directions (transpose the control net and knots). Lets patches lofted section by section be joined across sections with nurbs.composite.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `surface` | surface | required |  |  |
+
+Returns: surface: the same geometry with u and v exchanged
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PARAM` (the surface is a composite)
+
+```json
+{"op": "nurbs.swap_uv", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p"}}
+```
+
 ### `nurbs.tessellate`
 
 Curvature-aware quad tessellation of a patch (optionally with a trim outline in uv routed exactly as an edge loop).
@@ -660,6 +894,32 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_EMPTY
 {"op": "nurbs.tessellate", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p", "max_edge": 0.05, "max_angle_deg": 5.0, "tag": "demo"}}
 ```
 
+### `nurbs.trimmed_openings`
+
+Several recessed or through openings on one precision surface (single or composite), each with its own conforming trim, drafted walls, optional floor fillet and floor; the grid is graded around every opening. Openings whose trim bands would touch are rejected, never merged.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `surface` | surface | required |  |  |
+| `openings` | list | required |  | list of {outline_uv, depth, name?, draft_deg?, entry_radius?, floor_radius?, wall_rows?, corner_mode?, corner_deg?, depth_end?, depth_axis?, depth_direction?, through?} with the nurbs.trimmed_recess meanings; depth_direction [x,y,z] picks depth_axis and the ramp sense from the surface |
+| `max_edge` | number | 0.02 | [0.002, 0.2] |  |
+| `max_angle_deg` | number | 4.0 | [0.5, 30] |  |
+| `trim_max_edge` | number | null | [0.0005, 0.2] | edge length (m) around every opening |
+| `grade` | number | 0.3 | [0.05, 2.0] |  |
+| `tag` | string | "" |  |  |
+| `u_samples` | any | null |  |  |
+| `v_samples` | any | null |  |  |
+
+Returns: mesh: single mesh; faces tagged '<tag>' (surface) and '<tag>_<name>_roll/_wall/_fillet/_floor'; meta.openings lists the measured recess data per opening
+
+Validation: each opening is checked exactly as in nurbs.trimmed_recess (conform); trim bands of different openings may not share a tessellation vertex
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PARAM` (an opening has an unknown key or no outline / depth); `E_GEOMETRY` (any per-opening check of nurbs.trimmed_recess fails, or two openings' trim bands touch); `E_TOPOLOGY` (an opening touches the surface border)
+
+```json
+{"op": "nurbs.trimmed_openings", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p", "openings": [{"name": "a", "outline_uv": [[0.37, 0.2], [0.38294, 0.2017], [0.395, 0.2067], [0.40536, 0.21464], [0.4133, 0.225], [0.4183, 0.23706], [0.42, 0.25], [0.42, 0.37], [0.4183, 0.38294], [0.4133, 0.395], [0.40536, 0.40536], [0.395, 0.4133], [0.38294, 0.4183], [0.37, 0.42], [0.25, 0.42], [0.23706, 0.4183], [0.225, 0.4133], [0.21464, 0.40536], [0.2067, 0.395], [0.2017, 0.38294], [0.2, 0.37], [0.2, 0.25], [0.2017, 0.23706], [0.2067, 0.225], [0.21464, 0.21464], [0.225, 0.2067], [0.23706, 0.2017], [0.25, 0.2]], "depth": 0.015, "draft_deg": 6, "entry_radius": 0.003}, {"name": "b", "outline_uv": [[0.75, 0.2], [0.76294, 0.2017], [0.775, 0.2067], [0.7853600000000001, 0.21464], [0.7933, 0.225], [0.7983, 0.23706], [0.8, 0.25], [0.8, 0.37], [0.7983, 0.38294], [0.7933, 0.395], [0.7853600000000001, 0.40536], [0.775, 0.4133], [0.76294, 0.4183], [0.75, 0.42], [0.63, 0.42], [0.6170599999999999, 0.4183], [0.605, 0.4133], [0.5946400000000001, 0.40536], [0.5867, 0.395], [0.5817, 0.38294], [0.5800000000000001, 0.37], [0.5800000000000001, 0.25], [0.5817, 0.23706], [0.5867, 0.225], [0.5946400000000001, 0.21464], [0.605, 0.2067], [0.6170599999999999, 0.2017], [0.63, 0.2]], "depth": 0.01, "draft_deg": 4, "entry_radius": 0.003, "through": true}], "max_edge": 0.03, "max_angle_deg": 4.0, "trim_max_edge": 0.02, "grade": 0.3, "tag": "demo", "u_samples": null, "v_samples": null}}
+```
+
 ### `nurbs.trimmed_recess`
 
 Trimmed precision surface with a recessed opening: the trim loop lies exactly on the outline (edge loop routed onto it), an entry roll leaves the surface tangentially (G1 by construction from the exact surface derivatives), walls are drafted, the floor is the trimmed-out region offset to depth. All quads.
@@ -671,18 +931,27 @@ Trimmed precision surface with a recessed opening: the trim loop lies exactly on
 | `depth` | number | required | [0.002, 0.5] |  |
 | `draft_deg` | number | 8.0 | [0, 40] |  |
 | `entry_radius` | number | 0.006 | [0.0005, 0.05] |  |
-| `roll_rows` | integer | 3 | [1, 8] |  |
+| `roll_rows` | integer | 0 | [0, 24] | rows across the entry roll; 0 = auto (conform: one row per 7.5 deg of turning so the rim's smooth normal stays close to the surface's; band/route: 3) |
 | `max_edge` | number | 0.02 | [0.002, 0.2] |  |
 | `max_angle_deg` | number | 4.0 | [0.5, 30] |  |
 | `tag` | string | "" |  |  |
 | `u_samples` | any | null |  |  |
 | `v_samples` | any | null |  |  |
 | `trim_max_edge` | number | null | [0.0005, 0.2] | local density: edge length (m) inside the outline's box (+ margin) for directions whose samples are not given; use densify_params for shared samples |
-| `trim` | enum | "band" | ['band', 'route'] | band: grid untouched, exact rim loop joined by a quad strip (default); route: slide grid vertices onto the outline (older method) |
+| `trim` | enum | "conform" | ['conform', 'band', 'route'] | conform (default, 2B.2.3): rim sampled evenly on the exact outline, rim-aligned quad rings, grid joined by an orientation-checked zipper, exact section profile, floor meshed in uv; band: 2B.2.2 staircase band (kept for reproducibility); route: slide grid vertices onto the outline (oldest) |
+| `floor_radius` | number | 0.0 | [0.0, 0.05] | fillet between wall and floor (conform only) |
+| `floor_rows` | integer | 0 | [0, 24] | rows across the floor fillet; 0 = auto (one per 7.5 deg) |
+| `wall_rows` | integer | 2 | [1, 8] |  |
+| `corner_mode` | enum | "round" | ['round', 'mitre'] | round: corners must be rounded (checked); mitre: outline corners sharper than corner_deg are kept sharp with mitred walls (conform only) |
+| `corner_deg` | number | 25.0 | [5, 150] |  |
+| `depth_end` | number | null | [0.002, 0.5] | variable depth: depth ramps linearly to this value across the outline along depth_axis (conform only) |
+| `depth_axis` | enum | "u" | ['u', 'v'] |  |
+| `grade` | number | 0.3 | [0.05, 2.0] | max spacing growth per sample away from the dense trim region (conform only) |
+| `through` | boolean | false |  | no floor: an open aperture with rolled, drafted walls (conform only) |
 
-Returns: mesh: single mesh: surface + roll + walls + floor; meta.recess has measured depth and trim error
+Returns: mesh: single mesh: surface + roll + walls + floor; meta.recess has measured depth and trim error; meta.trim describes the trim
 
-Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_EMPTY` (outline covers no tessellation cell); `E_TOPOLOGY` (outline touches the surface border); `E_GEOMETRY` (an outline corner radius (estimated on the dense outline) is below 0.4 x the wall offset (entry radius + draft x depth))
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_EMPTY` (outline covers no tessellation cell); `E_TOPOLOGY` (outline touches the surface border); `E_GEOMETRY` (an outline corner radius is below 0.4 x the wall offset; the floor outline self-intersects (opening too narrow); the radii do not fit the depth; the band folds at a concave corner; a mitred corner is sharper than 20 deg; or no orientation-valid triangulation exists); `E_PARAM` (conform-only options with trim='band' or 'route')
 
 ```json
 {"op": "nurbs.trimmed_recess", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p", "outline_uv": [[0.64, 0.3], [0.65553, 0.30204], [0.67, 0.30804], [0.68243, 0.31757], [0.69196, 0.33], [0.69796, 0.34447], [0.7, 0.36], [0.7, 0.64], [0.69796, 0.65553], [0.69196, 0.67], [0.68243, 0.68243], [0.67, 0.69196], [0.65553, 0.69796], [0.64, 0.7], [0.36, 0.7], [0.34447, 0.69796], [0.33, 0.69196], [0.31757, 0.68243], [0.30804, 0.67], [0.30204, 0.65553], [0.3, 0.64], [0.3, 0.36], [0.30204, 0.34447], [0.30804, 0.33], [0.31757, 0.31757], [0.33, 0.30804], [0.34447, 0.30204], [0.36, 0.3]], "depth": 0.02, "draft_deg": 6, "entry_radius": 0.004, "max_edge": 0.03, "tag": "demo", "trim_max_edge": 0.02}}

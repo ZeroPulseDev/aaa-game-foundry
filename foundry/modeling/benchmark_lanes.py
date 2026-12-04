@@ -304,7 +304,7 @@ def recipe_c(comp: str, c: dict) -> tuple[dict, dict]:
             {"id": "m_lower", "op": "nurbs.tessellate", "args": {"surface": "$lower", "max_edge": 0.012, "max_angle_deg": 3.0, "v_samples": vs, "tag": "door_lower"}},
             {"id": "m_upper", "op": "nurbs.trimmed_recess", "args": {"surface": "$upper", "outline_uv": outline.tolist(), "depth": h["depth"], "draft_deg": 6.0,
                                                                      "entry_radius": 0.004, "max_edge": 0.012, "max_angle_deg": 3.0, "v_samples": vs, "tag": "door_upper",
-                                                                     "trim_max_edge": 0.006}},
+                                                                     "trim_max_edge": 0.006, "trim": "band"}},
             {"id": "surface", "op": "mesh.join", "args": {"meshes": ["$m_lower", "$m_upper"], "weld_tol": 1e-6}},
         ]
         nets = ["$lower", "$upper"]
@@ -336,7 +336,7 @@ def recipe_c(comp: str, c: dict) -> tuple[dict, dict]:
                                                                  "u_params": vv.tolist(), "v_params": us.tolist()}},
             {"id": "surface", "op": "nurbs.trimmed_recess", "args": {"surface": "$patch", "outline_uv": outline.tolist(), "depth": "${depth}",
                                                                      "draft_deg": r["draft_deg"], "entry_radius": r["entry_radius"], "max_edge": 0.012,
-                                                                     "max_angle_deg": 3.0, "tag": "intake", "trim_max_edge": 0.009}},
+                                                                     "max_angle_deg": 3.0, "tag": "intake", "trim_max_edge": 0.009, "trim": "band"}},
         ]
         nets = ["$patch"]
     params = {"depth": c["recess"]["depth"]} if comp == "intake" else {}

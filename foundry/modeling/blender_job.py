@@ -201,53 +201,135 @@ def render_group(task, z, out, mats):
     return paths
 
 
+def _mesh_report(ob, src):
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    nonman = sum(1 for e in bm.edges if not e.is_manifold and not e.is_boundary)
+    zero = sum(1 for f in bm.faces if f.calc_area() < 1e-12)
+    tri = sum(len(f.verts) - 2 for f in bm.faces)
+    bvh = BVHTree.FromBMesh(bm)
+    pairs = bvh.overlap(bvh)
+    bm.faces.ensure_lookup_table()
+    real = 0
+    for a, b in pairs:
+        if a == b:
+            continue
+        va = set(v.index for v in bm.faces[a].verts)
+        vb = set(v.index for v in bm.faces[b].verts)
+        if va & vb:
+            continue
+        real += 1
+    bm.free()
+    return {"triangles_after_reimport": tri, "non_manifold_edges": nonman, "zero_area_faces": zero, "self_overlap_pairs": real // 2, "source": src}
+
+
+def _corner_normals(ob):
+    me = ob.data
+    pos = [tuple(me.vertices[l.vertex_index].co) for l in me.loops]
+    nrm = [tuple(cn.vector) for cn in me.corner_normals]
+    return pos, nrm
+
+
+def _normal_consistency(src_pos, src_nrm, ob):
+    """Angle between the source mesh's smooth corner normals and the re-imported mesh's, matched by
+    corner position (KD tree). Measures that export/import preserves shading normals."""
+    from mathutils import kdtree
+    kd = kdtree.KDTree(len(src_pos))
+    for i, p in enumerate(src_pos):
+        kd.insert(p, i)
+    kd.balance()
+    pos, nrm = _corner_normals(ob)
+    ang = []
+    for p, n in zip(pos, nrm):
+        best = None
+        for (_, i, d) in kd.find_n(p, 8):
+            if d > 1e-5:
+                break
+            a = Vector(src_nrm[i]).angle(Vector(n), 0.0)
+            best = a if best is None else min(best, a)
+        if best is not None:
+            ang.append(math.degrees(best))
+    ang.sort()
+    if not ang:
+        return {"matched_corners": 0}
+    return {"matched_corners": len(ang), "p95_deg": round(ang[int(0.95 * (len(ang) - 1))], 4), "max_deg": round(ang[-1], 4)}
+
+
 def export_group(task, z, out):
     for ob in list(bpy.context.scene.objects):
         ob.select_set(False)
     objs = []
     src = {}
+    src_norm = {}
     for it in task["items"]:
         v, faces, _, _ = load(z, it["key"])
         ob = make_obj(it["key"], v, faces)
+        for poly in ob.data.polygons:
+            poly.use_smooth = True
         ob.select_set(True)
         objs.append(ob)
         tri = sum(len(f) - 2 for f in faces)
         src[it["key"]] = {"verts": len(v), "faces": len(faces), "triangles": tri}
-    p = out / f"{task['name']}.glb"
-    bpy.ops.export_scene.gltf(filepath=str(p), export_format="GLB", use_selection=True, export_apply=True)
+        src_norm[it["key"]] = _corner_normals(ob)
+    rep = {}
+    fmts = task.get("formats", ["glb"])
+    paths = {}
+    for fmt in fmts:
+        p = out / f"{task['name']}.{fmt}"
+        if fmt == "glb":
+            bpy.ops.export_scene.gltf(filepath=str(p), export_format="GLB", use_selection=True, export_apply=True)
+        else:
+            bpy.ops.export_scene.fbx(filepath=str(p), use_selection=True, apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
+                                     axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE")
+        paths[fmt] = p
     for ob in objs:
         bpy.data.objects.remove(ob)
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(p))
-    new = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
-    rep = {"path": p.name, "bytes": p.stat().st_size, "objects": {}}
-    for ob in new:
-        bm = bmesh.new()
-        bm.from_mesh(ob.data)
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
-        nonman = sum(1 for e in bm.edges if not e.is_manifold and not e.is_boundary)
-        zero = sum(1 for f in bm.faces if f.calc_area() < 1e-12)
-        tri = sum(len(f.verts) - 2 for f in bm.faces)
-        bvh = BVHTree.FromBMesh(bm)
-        pairs = bvh.overlap(bvh)
-        adj = 0
-        faces = list(bm.faces)
-        bm.faces.ensure_lookup_table()
-        real = 0
-        for a, b in pairs:
-            if a == b:
-                continue
-            va = set(v.index for v in bm.faces[a].verts)
-            vb = set(v.index for v in bm.faces[b].verts)
-            if va & vb:
-                adj += 1
-                continue
-            real += 1
-        rep["objects"][ob.name] = {"triangles_after_reimport": tri, "non_manifold_edges": nonman, "zero_area_faces": zero,
-                                   "self_overlap_pairs": real // 2, "source": src.get(ob.name.split(".")[0])}
-        bm.free()
-        bpy.data.objects.remove(ob)
-    return rep
+    for fmt, p in paths.items():
+        before = set(bpy.data.objects)
+        if fmt == "glb":
+            bpy.ops.import_scene.gltf(filepath=str(p))
+        else:
+            bpy.ops.import_scene.fbx(filepath=str(p), axis_forward="-Z", axis_up="Y")
+        new = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
+        r = {"path": p.name, "bytes": p.stat().st_size, "objects": {}}
+        for ob in new:
+            bpy.context.view_layer.update()
+            if fmt == "fbx":
+                ob.data.transform(ob.matrix_world)
+                ob.matrix_world.identity()
+            key = ob.name.split(".")[0]
+            o = _mesh_report(ob, src.get(key))
+            if key in src_norm:
+                o["normals_vs_source"] = _normal_consistency(*src_norm[key], ob)
+            r["objects"][ob.name] = o
+        if task.get("reimport_render") and fmt == "glb":
+            spec = task["reimport_render"]
+            for ob in new:
+                ob.data.materials.clear()
+                ob.data.materials.append(spec["_mat"])
+            sc = bpy.context.scene
+            for vi, (loc, tgt, lens) in enumerate(spec["camera"]):
+                c = BB.cam(f"cam_re_{vi}", loc, tgt, None, lens)
+                sc.camera = c
+                sc.render.resolution_x, sc.render.resolution_y = spec.get("res", [1200, 900])
+                pp = out / f"{task['name']}_reimport_v{vi}.png"
+                sc.render.filepath = str(pp)
+                bpy.ops.render.render(write_still=True)
+                r.setdefault("renders", []).append(pp.name)
+                bpy.data.objects.remove(c)
+        for ob in new:
+            bpy.data.objects.remove(ob)
+        for o in list(bpy.data.objects):
+            if o.type == "EMPTY" and o not in before:
+                bpy.data.objects.remove(o)
+        rep[fmt] = r
+    # backwards-compatible top level (GLB)
+    if "glb" in rep:
+        out_rep = dict(rep["glb"])
+        out_rep["formats"] = rep
+        return out_rep
+    return {"formats": rep}
 
 
 def main(argv):
@@ -274,6 +356,10 @@ def main(argv):
         elif t["type"] == "render":
             res["renders"][t["name"]] = render_group(t, z, out, mats)
         elif t["type"] == "export":
+            if t.get("reimport_render"):
+                if not need_render:
+                    raise RuntimeError("reimport_render needs a render task in the same bundle")
+                t["reimport_render"]["_mat"] = mats["clay"]
             res["exports"][t["name"]] = export_group(t, z, out)
     (out / "blender_job_result.json").write_text(json.dumps(res, indent=2))
     print("[MODELING_BLENDER_OK]")

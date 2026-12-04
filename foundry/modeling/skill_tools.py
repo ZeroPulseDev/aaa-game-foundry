@@ -46,10 +46,10 @@ def choose_method(features: list[str]) -> dict:
         if f in ("exact_dimension", "lengthwise_crease", "rounded_recess", "rolled_edge"):
             rec.append({"feature": f, "lane": "C", "ops": {"exact_dimension": ["nurbs.from_sections", "nurbs.tessellate"],
                                                            "lengthwise_crease": ["nurbs.from_sections (patches split at the line)", "mesh.join"],
-                                                           "rounded_recess": ["nurbs.trimmed_recess (trim='band', trim_max_edge)"],
+                                                           "rounded_recess": ["nurbs.trimmed_recess (trim='conform', trim_max_edge; corner_mode 'mitre' for sharp corners)"],
                                                            "rolled_edge": ["nurbs.trimmed_return"]}[f],
                         "why": "benchmark: lowest reference deviation and curvature noise; exact trims; crisp creases at patch boundaries",
-                        "watch": "trim bands can show stepped reflections in zebra; patches need shared samples across seams"})
+                        "watch": "outlines must be dense 3D curves projected with nurbs.project_uv; patches need shared samples across seams; closed crowned shells are not supported (use Lane B)"})
         elif f in ("through_opening", "split_line", "shell_thickness", "frequent_edits"):
             rec.append({"feature": f, "lane": "B", "ops": {"through_opening": ["cage.open (depth 0, crease_rim)"],
                                                            "split_line": ["cage.split_panels"],

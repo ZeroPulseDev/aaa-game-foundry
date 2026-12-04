@@ -6,7 +6,8 @@
     "Phase 2A.2 / 2B.2 evidence (benchmarks/v2/phase2a2, benchmarks/v2/phase2b)",
     "Phase 2B.2.1 evidence (benchmarks/v2/phase2b21)",
     "Phase 2B.2.2 item 7 evidence (benchmarks/v2/phase2b22/vehicle)",
-    "Phase 2B.2.2 engine benchmark (benchmarks/v2/phase2b22)"
+    "Phase 2B.2.2 engine benchmark (benchmarks/v2/phase2b22)",
+    "Phase 2B.2.3 independent benchmark (benchmarks/v2/phase2b23)"
   ],
   "items": [
     {
@@ -384,7 +385,7 @@
       "area": "phase2b21",
       "status": "open",
       "severity": "minor",
-      "summary": "2 rear-bumper edges of 10.58 and 9.84 deg at the seam corner Kr (x -1.72..-1.73 m): the T3 belt crease ends exactly at the Gordon end region's top corner, which has no twist control. Phase 2B.2.2 declared the crease run-out into the tail as a feature line (surface curve at belt_z(x), residual <= 0.91 mm at 57/57 stations), which accounts for the other two 2B.2.1 edges (9.09, 8.44 deg); the corner edges are off that line and stay candidates. Tried: curved rear seam powers 1.6 / 2.5 / smoothstep (4 candidates, taillamp-void defects), extra rows, crease fading (2-6 candidates).",
+      "summary": "2 rear-bumper edges of 10.58 and 9.84 deg at the seam corner Kr (x -1.72..-1.73 m): the T3 belt crease ends exactly at the Gordon end region's top corner, which has no twist control. Phase 2B.2.2 declared the crease run-out into the tail as a feature line (surface curve at belt_z(x), residual <= 0.91 mm at 57/57 stations), which accounts for the other two 2B.2.1 edges (9.09, 8.44 deg); the corner edges are off that line and stay candidates. Tried: curved rear seam powers 1.6 / 2.5 / smoothstep (4 candidates, taillamp-void defects), extra rows, crease fading (2-6 candidates). Phase 2B.2.3: kept open (no vehicle rebuild); the two corner edges remain candidates.",
       "evidence": "benchmarks/v2/phase2b22/vehicle/vehicle_validation_v2.json; docs/phase2b22_remediation.md",
       "planned_fix": "Corner-compatible Gordon blending (twist control) or a G1 band along the rear region's top boundary"
     },
@@ -504,36 +505,39 @@
       "area": "phase2b22",
       "status": "open",
       "severity": "minor",
-      "summary": "Lane B hood creases are softer than the intent (reference RMS 1.017 mm, max 1.796 mm) and the Lane B door shows zebra disturbance around the handle opening (manually observed in the zebra renders, not measured).",
+      "summary": "Lane B hood creases are softer than the intent (reference RMS 1.017 mm, max 1.796 mm) and the Lane B door shows zebra disturbance around the handle opening (manually observed in the zebra renders, not measured). Phase 2B.2.3: cage.crease_to_angle now solves the sharpness for a target dihedral (and reports the semi-sharp/fully-sharp gap); not applied to the vehicle (no vehicle rebuild this phase).",
       "evidence": "benchmarks/v2/phase2b22/component_benchmark.json; benchmarks/v2/phase2b22/renders/*_B_zebra_*.png",
       "planned_fix": "Higher crease sharpness with paired support loops, or a Lane C patch for creased sections"
     },
     {
       "id": "P2B22_TRIM_BAND_ZEBRA_STEPS",
       "area": "phase2b22",
-      "status": "open",
+      "status": "fixed_pending_owner_review",
       "severity": "minor",
       "summary": "Lane C trimmed recess: the band that joins the untouched B-spline grid to the exact rim loop shows stepped zebra reflections near the rim, and the local trim density boundary is visible in the wireframe (manually observed, not measured).",
-      "evidence": "benchmarks/v2/phase2b22/renders/intake_C_zebra_v0.png, intake_C_wire_v0.png",
-      "planned_fix": "Conforming trim tessellation (constrained triangulation in uv) instead of the staircase band"
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json (trim_before_after); tests/test_trim_conform.py",
+      "planned_fix": "Conforming trim tessellation (constrained triangulation in uv) instead of the staircase band",
+      "resolution": "Geometry fix, no custom normals: trim.conform tessellates the trimmed surface with rows that follow the exact rim (graded parameters, 3D-metric rim sampling), replacing the staircase band. Before/after on the 2B.2.2 intake and door at matched cameras: intake_band: 0 self-intersections, rim shading-normal error p95 None deg; intake_conform: 0 self-intersections, rim shading-normal error p95 None deg; door_band: 0 self-intersections, rim shading-normal error p95 None deg; door_conform: 0 self-intersections, rim shading-normal error p95 None deg. Regression tests: tests/test_trim_conform.py. Technical validation is not visual approval: owner review of the zebra close-ups (benchmarks/v2/phase2b23/comparisons/trim_before_after.png) is pending; the door case is not accepted (needles and an observed stripe break, P2B23_DOOR_CONFORM_FLOOR_SLIVERS)."
     },
     {
       "id": "P2B22_TRIM_FINE_DENSITY_FOLDS",
       "area": "phase2b22",
-      "status": "open",
+      "status": "fixed_pending_owner_review",
       "severity": "minor",
       "summary": "A synthetic 6 mm-radius rounded slot tessellated at trim_max_edge 4 mm produced 8 floor self-crossings; the benchmark door (6 mm) and intake (9 mm) densities are clean. The Jacobi floor relaxation does not guarantee a fold-free floor.",
-      "evidence": "manual probe during Phase 2B.2.2 (not in the benchmark)",
-      "planned_fix": "Fold-checked floor relaxation (reject steps that flip a triangle) and a regression test at 4 mm"
+      "evidence": "tests/test_trim_conform.py",
+      "planned_fix": "Fold-checked floor relaxation (reject steps that flip a triangle) and a regression test at 4 mm",
+      "resolution": "Reproduced: the legacy band on the synthetic 4 mm / 6 mm slot gives the 8 floor crossings (test_legacy_band_reproduces_the_slot_failure). The conforming trim is valid at trim_max_edge 12 / 6 / 4 / 3 mm with adjacent-row ratio <= 1.35 and exact depth (4 density tests). Owner visual review pending."
     },
     {
       "id": "P2B22_RECESS_CORNER_PRECONDITION",
       "area": "phase2b22",
-      "status": "open",
+      "status": "resolved",
       "severity": "minor",
       "summary": "nurbs.trimmed_recess rejects outlines whose rim radius is below 0.4 x the floor offset (E_GEOMETRY with a repair hint) instead of building sharp-cornered recesses; sharp corners need a mitred wall which is not implemented.",
-      "evidence": "tests/test_modeling_core.py; tests/test_modeling_skill.py",
-      "planned_fix": "Mitred corner walls for sharp outlines"
+      "evidence": "tests/test_trim_conform.py; docs/phase2b23_report.md",
+      "planned_fix": "Mitred corner walls for sharp outlines",
+      "resolution": "corner_mode 'mitre' builds sharp-cornered recesses with monotone mitre rows (trim._mitre_monotone), per-corner radii via curve.rounded_outline; the feasibility check is kept (structured E_GEOMETRY with the minimum radius / mitre hint) - validators not weakened. Tests: test_mitre_and_variable_radius_corners, test_narrow_slot_*."
     },
     {
       "id": "P2B22_ARMOR_VENT_FACETING",
@@ -558,9 +562,204 @@
       "area": "phase2b22",
       "status": "open",
       "severity": "minor",
-      "summary": "The 17 V2 interface contracts (region + max depth) were derived from the final build by make_contracts.py, starting from the former INTENDED_CONTACT name patterns. They catch contacts that move or deepen but do not prove today's intended contacts are correct by design.",
+      "summary": "The 17 V2 interface contracts (region + max depth) were derived from the final build by make_contracts.py, starting from the former INTENDED_CONTACT name patterns. They catch contacts that move or deepen but do not prove today's intended contacts are correct by design. Phase 2B.2.3: the independent benchmark authors six contracts (contact gap/flush, recess clearance, seat depth, box and ellipsoid clearance) in the spec before any build and checks them on both lanes; the vehicle keeps derived contracts until the V3 rebuild.",
       "evidence": "docs/phase2b22_remediation.md (item 3); foundry/automotive/interfaces.py",
       "planned_fix": "Author contracts from the design spec (part interfaces declared before geometry) and review each against the drawings"
+    },
+    {
+      "id": "P2B23_BELT_RUNOUT_DESIGN_DECISION",
+      "area": "phase2b23",
+      "status": "needs_owner_review",
+      "severity": "minor",
+      "summary": "Design decision for owner review (not a measurement): Phase 2B.2.2 declared the T3 belt-crease run-out into the tail as a feature line (surface curve at belt_z(x), residual <= 0.91 mm at 57/57 stations), which removed the two 2B.2.1 edges of 9.09 and 8.44 deg from the defect count. Declaring them is only right if the run-out is an intended styling line; if the owner wants the crease to die out smoothly instead, the two edges are defects again and the fix is a faded crease with twist control at Kr.",
+      "evidence": "benchmarks/v2/phase2b22/vehicle/vehicle_validation_v2.json; docs/phase2b22_remediation.md",
+      "planned_fix": "Owner decision; then either keep the declared line or model a fading crease in the V3 rebuild"
+    },
+    {
+      "id": "P2B23_FRACTIONAL_CREASE_BLENDER",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Fractional (semi-sharp, non-integer) crease sharpness evaluates up to 0.78 mm away from Blender/OpenSubdiv; integer sharpness matches to 2e-7 m. cage.crease_to_angle offers quantize='integer' for cages that go to Blender (measured residual angle error reported).",
+      "evidence": "tests/test_lane_b_control.py::test_controlled_cages_match_blender",
+      "planned_fix": "Match OpenSubdiv's fractional-sharpness blend in subd.py (a maths change; not done this phase by instruction)"
+    },
+    {
+      "id": "P2B23_CREASE_SHARPNESS_GAP",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Semi-sharp creases cover dihedrals continuously only for sharpness 0..L (L = levels); between L and L+1 the dihedral is flat and at L+1 it jumps to fully sharp. crease_to_angle reports targets in the gap as E_GEOMETRY with a support_loops hint instead of returning a wrong angle.",
+      "evidence": "tests/test_lane_b_control.py::test_crease_angle_is_solved_on_the_continuous_range_and_the_gap_is_reported"
+    },
+    {
+      "id": "P2B23_LANE_C_CLOSED_SHELL",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "major",
+      "summary": "Lane C did not build the helmet: closed shell: Lane C has single-direction composites only (patches joined along u); a crowned closed helmet needs a multi-patch G1 network and a crown cap, not built in this phase. Lane B is the only lane for closed crowned solids.",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md",
+      "planned_fix": "Multi-patch G1 network (Gordon/Coons patches around a crown cap) with trims across patch seams"
+    },
+    {
+      "id": "P2B23_LANE_B_SHELL_RECESS_OFFSET",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "major",
+      "summary": "Helmet Lane B is built but fails validation: 833 self-intersections, all on the solidified inner side of the visor and vent recesses: cage.solidify offsets 4 mm inward past rims whose convex radius is about 2 mm (cage.open caps the lip at 30 % of the depth). The spec's 6-8 mm recesses with 1.5-2 mm entry radii in a 4 mm shell cannot be a uniform offset shell.",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md",
+      "planned_fix": "Shell-aware recesses: offset the inner side with a clamped radius >= thickness (or a separate inner surface), or a feasibility error before building"
+    },
+    {
+      "id": "P2B23_LANE_B_RECESS_SIMPLIFICATIONS",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Lane B cage.open uses one depth per opening (the fender vent's 18 -> 30 mm becomes the mean; measured depth range 0.501-24.555 mm incl. the lip), no floor fillet, and a rim that follows the cage polygon (fender vent outline-to-mesh max 5.213 mm).",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md",
+      "planned_fix": "Variable-depth walls and a floor fillet in cage.open; finer rim routing"
+    },
+    {
+      "id": "P2B23_LANE_C_LOFT_DEVIATION",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Lane C lofts from sections (12 samples) deviate more from held-out curves than the Lane B limit fit on the fender: Lane C RMS 1.038 mm (max 3.165), Lane B 0.295 mm (max 1.586).",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md",
+      "planned_fix": "Fit the patches to the sections with more samples or a least-squares section fit"
+    },
+    {
+      "id": "P2B23_FENDER_CORNER_G1_BLEND",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Fender Lane C: the arch-normal section stack is split where the panel border turns a corner; the across-section join is G1-aligned except within six control legs of the border corner (align_g1 free_ends / free_span), where the surface-normal jump across the shared section reaches 1.42 deg (median 0.06 deg). Full G1 there overshot the panel edge by 55-67 mm.",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md",
+      "planned_fix": "Corner-compatible patch layout (a corner patch) instead of blending the alignment out"
+    },
+    {
+      "id": "P2B23_SPEC_DENSITY_LESSONS",
+      "area": "phase2b23",
+      "status": "resolved",
+      "severity": "minor",
+      "summary": "Independent-spec authoring errors found by the builders: sparse rounded-polygon outlines became chords cutting 19 mm (fascia grille) and 36 mm (helmet visor) into curved panels; 10-point fillets read as 5 mm radii; 13 fascia sections could not define the wrap; the helmet crown was undefined above 32 deg from the pole.",
+      "evidence": "references/phase2b23/make_independent_spec.py",
+      "resolution": "Fixed in the spec generator (straight runs <= 5 mm, fillets <= 1 mm, 25 fascia sections, crown rings to 8 deg from the pole); tests/test_phase2b23_benchmark.py pins outline density and reproducibility."
+    },
+    {
+      "id": "P2B23_DOOR_CONFORM_FLOOR_SLIVERS",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "The 2B.2.2 door recipe re-run with the conforming trim has 2 needle triangle(s) (worst area ratio 0.00033) and 0 self-intersections. The needles are floor-zipper triangles at the tight slot ends: the inset floor ring (the last wall row, offset inward with a slope-limited taper) bunches to 0.15-0.26 mm edges where the inward offset approaches the end radius, against a 2.3 mm median, so every triangulation of that ring contains a near-collinear triangle. Choosing the floor margin by 3D worst-triangle ratio did not remove them. The intake case and every independent-benchmark Lane C recess have no needles. Observed (not measured): the conforming door zebra close-up shows a wedge-shaped stripe break absent from the legacy render; location relative to the slivers not checked; the door trim repair is not visually accepted.",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json (trim_before_after.door_conform)",
+      "planned_fix": "Re-space the floor ring along its own curve (merge sub-0.25x-median ring edges into a transition row) before zippering"
+    },
+    {
+      "id": "P2B23_FASCIA_LANE_B_INVALID",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "major",
+      "summary": "Fascia Lane B built but invalid: 820 self-intersections, quality {'faces': 79104, 'needles': 8, 'degenerate': 0, 'worst_area_ratio': 0.00033}.",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md"
+    },
+    {
+      "id": "P2B23_VARIANT_FENDER_LAYOUT_B",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "fender layout variant, Lane B: invalid (19 self-intersections, quality {'faces': 38400, 'needles': 0, 'degenerate': 0, 'worst_area_ratio': 0.00294})",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md"
+    },
+    {
+      "id": "P2B23_VARIANT_FASCIA_DIMENSIONAL_B",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "fascia dimensional variant, Lane B: invalid (541 self-intersections, quality {'faces': 78848, 'needles': 5, 'degenerate': 0, 'worst_area_ratio': 0.00019})",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md"
+    },
+    {
+      "id": "P2B23_VARIANT_FASCIA_LAYOUT_B",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "fascia layout variant, Lane B: invalid (100 self-intersections, quality {'faces': 61696, 'needles': 1, 'degenerate': 0, 'worst_area_ratio': 0.00098})",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md"
+    },
+    {
+      "id": "P2B23_VARIANT_HELMET_DIMENSIONAL_B",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "helmet dimensional variant, Lane B: invalid (801 self-intersections, quality {'faces': 87296, 'needles': 0, 'degenerate': 0, 'worst_area_ratio': 0.00222})",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md"
+    },
+    {
+      "id": "P2B23_VARIANT_HELMET_DIMENSIONAL_C",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "helmet dimensional variant, Lane C: not built: closed shell: Lane C has single-direction composites only (patches joined along u); a crowned closed helmet needs a multi-patch G1 network and a crown cap, not built in this phase",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md"
+    },
+    {
+      "id": "P2B23_VARIANT_HELMET_LAYOUT_B",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "helmet layout variant, Lane B: invalid (2365 self-intersections, quality {'faces': 96512, 'needles': 2, 'degenerate': 0, 'worst_area_ratio': 0.0005})",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md"
+    },
+    {
+      "id": "P2B23_VARIANT_HELMET_LAYOUT_C",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "helmet layout variant, Lane C: not built: closed shell: Lane C has single-direction composites only (patches joined along u); a crowned closed helmet needs a multi-patch G1 network and a crown cap, not built in this phase",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md"
+    },
+    {
+      "id": "P2B23_CONTRACT_C1_B",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Prospective contract C1_fender_door_shut_line fail in Lane B: {\"kind\": \"gap_flush\", \"status\": \"fail\", \"gap_mm\": [4.0, 4.0], \"flush_max_mm\": 2.503, \"edge_tangent_diff_max_deg\": 5.124, \"samples\": 64, \"z_compared_m\": [0.3686, 0.834]}",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md"
+    },
+    {
+      "id": "P2B23_CONTRACT_C2_C",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Prospective contract C2_door_handle_hand_clearance fail in Lane C: {\"kind\": \"recess_clearance\", \"status\": \"fail\", \"depth_min_mm\": 31.929, \"floor_width_mm\": 21.54} Analysis (not a measurement): Lane C's floor width counts only the flat floor (its 6 mm floor fillets are tagged separately); by the spec's own handle numbers the flat floor is about 45 - 2 x 32 x tan 4 deg - 2 x 6 = 28.5 mm before the 4 mm entry-radius insets, so the contract and the handle design nearly conflict. Lane B passes because its recess has no draft or fillet structure. Owner decision: whether C2 means the flat floor or the fillet-inclusive floor, or a taller handle in the spec.",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md",
+      "planned_fix": "Owner decision on the contract definition; then fix the spec or the contract, not the measurement"
+    },
+    {
+      "id": "P2B23_CONTRACT_C3_B",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Prospective contract C3_fascia_grille_insert_seat fail in Lane B: {\"kind\": \"recess_depth\", \"status\": \"fail\", \"depth_median_mm\": 57.166, \"depth_range_mm\": [0.053, 59.762], \"min_effective_draft_deg\": \"not measured in this lane (cage.open draft is a construction parameter)\"}",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md"
+    },
+    {
+      "id": "P2B23_CONTRACT_C5_B",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Prospective contract C5_helmet_head_clearance fail in Lane B: {\"kind\": \"clearance_ellipsoid\", \"status\": \"fail\", \"min_clearance_mm\": -3.58, \"note\": \"radial distance from the proxy ellipsoid to the inner shell (approximation of the true normal distance)\"}",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json; docs/phase2b23_report.md"
+    },
+    {
+      "id": "P2B23_FASCIA_B_SUBD_MISMATCH",
+      "area": "phase2b23",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Blender/OpenSubdiv cross-check of the Lane B cages: fascia_B differs by 1.98 mm (other cages <= 5e-7 m). Cause not diagnosed; fractional crease sharpness (P2B23_FRACTIONAL_CREASE_BLENDER) is the leading candidate.",
+      "evidence": "benchmarks/v2/phase2b23/independent_benchmark.json (subd_cross_check)",
+      "planned_fix": "Diagnose per crease; then match OpenSubdiv's fractional blend"
     }
   ]
 }

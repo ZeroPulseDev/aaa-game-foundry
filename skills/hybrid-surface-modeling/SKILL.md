@@ -5,7 +5,7 @@ description: Build hard-surface parts (vehicle panels, armor plates, housings) b
 
 # Hybrid surface modeling
 
-Executable skill (Phase 2B.2.2). Entry point: `skills/hybrid-surface-modeling/scripts/run_recipe.py`.
+Executable skill (Phase 2B.2.2, extended in 2B.2.3). Entry point: `skills/hybrid-surface-modeling/scripts/run_recipe.py`.
 Contract: `contract.json`. Op reference: `docs/modeling_ops.md` (generated from the live registry).
 
 ## 1. Interpret the reference
@@ -26,13 +26,34 @@ Phase 2B.2.2 measurements (`benchmarks/v2/phase2b22/component_benchmark.json`):
 
 | need | lane | ops |
 |---|---|---|
-| exact sections, crisp lengthwise creases, rounded recesses, rolled returns | C precision patches | `nurbs.from_sections`, `nurbs.tessellate`, `nurbs.trimmed_recess` (`trim="band"`), `nurbs.trimmed_return`, `mesh.join` |
-| openings through shells, split lines, thickness, interactive edits | B subdivision cage | `cage.from_sections/from_rows`, `cage.crease`, `cage.open`, `cage.split_panels`, `cage.solidify`, `cage.move`, `subd.evaluate` |
+| designed body surfaces: exact sections, crisp lengthwise creases, rounded / mitred / variable-depth recesses, several openings per surface, rolled returns | C precision patches (default for designed automotive surfaces) | `nurbs.from_sections`, `nurbs.composite` (G0 folds or across-section joins with `nurbs.align_g1` + `nurbs.swap_uv`), `nurbs.project_uv` (3D outline -> uv), `nurbs.trimmed_openings` / `nurbs.trimmed_recess` (conforming trims), `nurbs.move_to_target`, `nurbs.trimmed_return`, `mesh.join` |
+| topology-driven and closed solids: openings through shells, split lines, thickness, crowned closed shapes, interactive edits | B subdivision cage (default for subdivision solids) | `cage.from_sections/from_rows`, `cage.cap`, `cage.corner`, `cage.crease` / `cage.crease_to_angle`, `cage.support_loops`, `cage.project_uv`, `cage.open` (`wall_mode="local"` on wrapped shells), `cage.split_panels`, `cage.solidify`, `cage.move_to_target`, `subd.evaluate` |
 | parts the procedural library already has, at default size | A procedural | `procedural.surfacing_panel` |
 | free-form local sculpt | D (gated) | `sculpt.brush`, `candidate.gate`, `candidate.reconstruct` |
 | combine parts | E | `assembly.build` with explicit interface contracts |
 
 Never use displacement sculpting or global density increases to hide a construction problem.
+
+Construction lessons from the Phase 2B.2.3 independent benchmark (`docs/phase2b23_report.md`):
+
+- Author openings as **3D outlines** sampled densely (<= 5 mm on straight runs, <= 1 mm on
+  fillets) and project them (`nurbs.project_uv` / `cage.project_uv`); a sparse polygon becomes a
+  chord that cuts into a curved panel.
+- Section stacks must follow the panel's flow; where the border turns a corner, split the stack
+  there and join with `align_g1(free_ends=["end"])` (Lane C) or declare `cage.corner` (Lane B).
+- Put enough construction sections where curvature changes quickly (a wrap): the loft only knows
+  the sections.
+- Lane B openings need >= ~4 cage faces across; the compiler adds feature-aligned rows/columns.
+- Edits: use `nurbs.move_to_target` / `cage.move_to_target` (exact) instead of plain moves (a cage
+  control-point move undershoots by ~40 %).
+- Creases: `cage.crease_to_angle` solves the sharpness for a target dihedral; between the
+  semi-sharp maximum and a fully sharp fold there is a gap (add support loops); use
+  `quantize="integer"` when the cage goes to Blender (fractional sharpness differs by <= 0.8 mm).
+- Validate measurements before trusting a failure: measure distance to a curve, not to its
+  samples (sparse landmark polylines create false "off-feature" edges), and compare two edges only
+  over the interval both cover (interpolation clamps beyond it). Check the design itself meets a
+  contract before blaming a lane; a contract that conflicts with the design's own feature sizes
+  is a spec question for the owner.
 
 ## 3. Invoke ops (write the recipe)
 
@@ -65,9 +86,17 @@ from declared lines are surface defects. Report what you see; do not score reali
 `--export` writes `<recipe>.glb`, re-imports it in Blender and reports triangle counts,
 non-manifold / zero-area faces and BVH self-overlaps per object.
 
-## Limits (measured, Phase 2B.2.2)
+## Limits (measured, Phase 2B.2.2 / 2B.2.3)
 
-- Lane B semi-sharp creases soften features (hood creases about 1 mm RMS under intent).
-- Lane C trim bands can show stepped reflections in zebra right at the rim.
+- Lane B semi-sharp creases soften features (hood creases about 1 mm RMS under intent); use
+  `cage.crease_to_angle` to hit a stated dihedral.
+- Lane B rims follow the cage polygon (several mm from the authored outline at fillets); one recess
+  depth per opening (variable depth uses the mean) and no floor fillet.
+- Lane B shells: a recess whose rim radius is below the shell thickness folds the solidified inner
+  side (the helmet candidate fails validation for this reason).
+- Lane C cannot build closed crowned shells yet (needs a multi-patch G1 network and a crown cap).
+- The 2B.2.2 trim band (stepped zebra) is replaced by conforming trims (`trim="conform"`, default).
+- Conforming trims on very tight slot ends can still leave floor-zipper needles (the inset floor
+  ring bunches); check `quality.needles` and the zebra close-up of every recess.
 - Small openings need enough cage cells (armor vents are faceted at 3x4 cells).
-- No Class-A claim: mathematical continuity (G1 by construction at trims) is not visual quality.
+- No Class-A or G2 claim: mesh continuity numbers and G1-by-construction trims are not visual quality.

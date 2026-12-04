@@ -392,3 +392,70 @@ def report(mesh: PolyMesh, threshold_deg: float = 8.0, self_x: bool = True) -> d
     passed = (top["non_manifold_edges"] == 0 and top["inconsistent_winding_edges"] == 0 and q["needles"] == 0 and q["degenerate"] == 0
               and (sx is None or sx["hits"] == 0))
     return {"topology": top, "quality": q, "dihedral": dh, "curvature": cn, "self_intersections": sx, "passed": bool(passed)}
+
+
+def angle_weighted_normals(V: np.ndarray, T: np.ndarray) -> np.ndarray:
+    """Vertex normals weighted by each triangle's corner angle (Blender's default smooth normals)."""
+    n = np.zeros_like(V)
+    fn = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
+    fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-30)
+    for k in range(3):
+        a, b, c = T[:, k], T[:, (k + 1) % 3], T[:, (k + 2) % 3]
+        e1, e2 = V[b] - V[a], V[c] - V[a]
+        cosw = (e1 * e2).sum(1) / np.maximum(np.linalg.norm(e1, axis=1) * np.linalg.norm(e2, axis=1), 1e-30)
+        np.add.at(n, a, fn * np.arccos(np.clip(cosw, -1, 1))[:, None])
+    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-30)
+
+
+def shading_normal_error(m: PolyMesh, surface, outline_uv=None, band_m: float = 0.02) -> dict:
+    """Angle between the mesh's smooth (angle-weighted) vertex normals and the exact surface normal
+    at every vertex that lies on the surface (finite ``uv``). This is what a zebra render shows as
+    stripe distortion on the surface part of a trimmed panel. Reported for all surface vertices and
+    for those within ``band_m`` of the outline (the trim band). Measured, not a visual score."""
+    from .trim import frame, local_metric, _dist_to_loop, _resample
+    if m.uv is None:
+        return {"available": False}
+    ok = np.isfinite(m.uv).all(1)
+    idx = np.where(ok)[0]
+    # vertices on the surface border have one-sided normals: exclude them
+    bd = set(i for e in m.boundary_edges() for i in e)
+    idx = np.array([i for i in idx if i not in bd])
+    vn = angle_weighted_normals(m.verts, m.triangles())
+    _, _, _, ns = frame(surface, m.uv[idx])
+    c = (vn[idx] * ns).sum(1)
+    if np.median(c) < 0:
+        c = -c
+    ang = np.degrees(np.arccos(np.clip(c, -1, 1)))
+
+    def st(a):
+        return {"vertices": int(len(a)), "p50_deg": round(float(np.percentile(a, 50)), 4), "p95_deg": round(float(np.percentile(a, 95)), 4),
+                "max_deg": round(float(a.max()), 4)} if len(a) else {"vertices": 0}
+    # rim vertices: on the surface but shared with faces that are not (roll / wall): their smooth
+    # normal is the shading transition across the G1 rim
+    rimv = set()
+    for f in m.faces:
+        flags = [bool(ok[i]) for i in f]
+        if any(flags) and not all(flags):
+            rimv.update(i for i in f if ok[i])
+    is_rim = np.array([i in rimv for i in idx])
+    out = {"available": True, "surface": st(ang[~is_rim]), "rim": st(ang[is_rim]),
+           "label": "measured: smooth (angle-weighted) vertex normal vs exact surface normal; rim = surface vertices shared with roll faces"}
+    if outline_uv is not None:
+        o = np.asarray(outline_uv, float)
+        S = local_metric(surface, o.min(0), o.max(0))
+        d = _dist_to_loop(m.uv[idx] * S, _resample(np.vstack([o, o[:1]]), 2000)[:-1] * S)
+        out["trim_band"] = st(ang[(d < band_m) & ~is_rim])
+        out["trim_band"]["band_m"] = band_m
+    return out
+
+
+def loop_regularity(points: np.ndarray) -> dict:
+    """Spacing regularity of a closed vertex loop (e.g. a recess rim): ratio of longest to shortest
+    edge and coefficient of variation of edge lengths. Irregular rim spacing is inherited by every
+    roll and wall ring built from the rim."""
+    e = np.linalg.norm(np.roll(points, -1, 0) - points, axis=1)
+    r = np.maximum(e, np.roll(e, 1)) / np.maximum(np.minimum(e, np.roll(e, 1)), 1e-12)  # adjacent edge-length ratio
+    return {"edges": int(len(e)), "min_m": round(float(e.min()), 6), "max_m": round(float(e.max()), 6),
+            "max_over_min": round(float(e.max() / max(e.min(), 1e-12)), 3), "cv": round(float(e.std() / max(e.mean(), 1e-12)), 4),
+            "adjacent_ratio_p95": round(float(np.percentile(r, 95)), 3), "adjacent_ratio_max": round(float(r.max()), 3),
+            "note": "adjacent ratio measures abrupt spacing jumps (stair-induced); max/min also counts intended corner refinement"}

@@ -135,9 +135,9 @@ def _check(pname: str, spec: dict, val: Any) -> Any:
         if "min_items" in spec and len(val) < spec["min_items"]:
             raise bad(f"needs >= {spec['min_items']} items")
     elif t == "surface":
-        from .nurbs import BSplineSurface
-        if not isinstance(val, BSplineSurface):
-            raise bad("expected a surface (BSplineSurface) result of an earlier step")
+        from .nurbs import BSplineSurface, CompositeSurface
+        if not isinstance(val, (BSplineSurface, CompositeSurface)):
+            raise bad("expected a surface (BSplineSurface or CompositeSurface) result of an earlier step")
     elif t == "mesh":
         from .mesh import PolyMesh
         if not isinstance(val, PolyMesh):
