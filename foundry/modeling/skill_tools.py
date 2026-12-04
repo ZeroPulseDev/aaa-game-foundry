@@ -49,11 +49,11 @@ def choose_method(features: list[str]) -> dict:
                                                            "rounded_recess": ["nurbs.trimmed_recess (trim='conform', trim_max_edge; corner_mode 'mitre' for sharp corners)"],
                                                            "rolled_edge": ["nurbs.trimmed_return"]}[f],
                         "why": "benchmark: lowest reference deviation and curvature noise; exact trims; crisp creases at patch boundaries",
-                        "watch": "outlines must be dense 3D curves projected with nurbs.project_uv; patches need shared samples across seams; closed crowned shells are not supported (use Lane B)"})
+                        "watch": "outlines must be dense 3D curves projected with nurbs.project_uv (or authored in the plane facing the feature); patches need shared samples across seams and four real corners (otherwise trim a design surface with network.fill_loop); closed crowned shells use network.build/enforce_g1 + network.crown_surface/fill_loop (validated on the 2B.2.4 cabin fixture only)"})
         elif f in ("through_opening", "split_line", "shell_thickness", "frequent_edits"):
             rec.append({"feature": f, "lane": "B", "ops": {"through_opening": ["cage.open (depth 0, crease_rim)"],
                                                            "split_line": ["cage.split_panels"],
-                                                           "shell_thickness": ["cage.solidify"],
+                                                           "shell_thickness": ["mesh.shell (curvature-limited offset; mode='strict' refuses instead of thinning)", "cage.solidify"],
                                                            "frequent_edits": ["cage.move", "cage.offset_rows", "cage.set_positions"]}[f],
                         "why": "benchmark/generalization: one quad cage carries openings, gaps and thickness; edits are local and stay valid",
                         "watch": "semi-sharp creases soften features (hood creases ~1 mm under intent); cage resolution limits small openings"})

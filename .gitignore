@@ -13,3 +13,4 @@ HANDOFF.md
 /benchmarks/v2/phase2b22/**/blender_job.log
 /benchmarks/v2/phase2b23/**/blender_job.log
 /benchmarks/v2/phase2b23/_subd_check/*.npy
+/benchmarks/v2/phase2b24/**/blender_job.log

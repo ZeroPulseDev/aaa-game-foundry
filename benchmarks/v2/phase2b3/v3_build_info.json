@@ -1,0 +1,704 @@
+{
+ "timings_s": {
+  "fit_network": 0.34,
+  "panels": 137.01,
+  "total": 174.87
+ },
+ "lanes": {},
+ "ops": [
+  "automotive.parts.lathe",
+  "automotive.parts.sweep",
+  "automotive.parts.tyre/rim/brake_disc/caliper",
+  "cage.from_rows",
+  "mesh.panel_edge",
+  "network.build",
+  "network.crown_surface",
+  "network.enforce_g1",
+  "network.fill_loop",
+  "network.tessellate",
+  "nurbs.fit_grid",
+  "nurbs.trimmed_openings",
+  "subd.evaluate"
+ ],
+ "fit": {
+  "fender_L": {
+   "control": [
+    60,
+    16
+   ]
+  },
+  "fender_R": {
+   "control": [
+    60,
+    16
+   ]
+  },
+  "quarter_L": {
+   "control": [
+    60,
+    16
+   ]
+  },
+  "quarter_R": {
+   "control": [
+    60,
+    16
+   ]
+  },
+  "door_L": {
+   "control": [
+    31,
+    16
+   ]
+  },
+  "door_R": {
+   "control": [
+    31,
+    16
+   ]
+  },
+  "fascia_front": {
+   "control": [
+    40,
+    16
+   ]
+  },
+  "fascia_rear": {
+   "control": [
+    40,
+    16
+   ]
+  },
+  "hood": {
+   "control": [
+    26,
+    22
+   ]
+  },
+  "decklid": {
+   "control": [
+    26,
+    22
+   ]
+  }
+ },
+ "body_joins": {
+  "raw": [
+   {
+    "join": "fascia_front.u1-fender_L.u0",
+    "gap_m": 5.087681048627601e-16,
+    "normal_jump_max_deg": 11.4478
+   },
+   {
+    "join": "fender_L.u1-door_L.u0",
+    "gap_m": 0.0,
+    "normal_jump_max_deg": 0.1688
+   },
+   {
+    "join": "door_L.u1-quarter_L.u0",
+    "gap_m": 0.0,
+    "normal_jump_max_deg": 0.791
+   },
+   {
+    "join": "quarter_L.u1-fascia_rear.u0",
+    "gap_m": 0.0,
+    "normal_jump_max_deg": 11.7421
+   },
+   {
+    "join": "fascia_rear.u1-quarter_R.u0",
+    "gap_m": 7.043575467574348e-16,
+    "normal_jump_max_deg": 11.7421
+   },
+   {
+    "join": "quarter_R.u1-door_R.u0",
+    "gap_m": 0.0,
+    "normal_jump_max_deg": 0.791
+   },
+   {
+    "join": "door_R.u1-fender_R.u0",
+    "gap_m": 0.0,
+    "normal_jump_max_deg": 0.1688
+   },
+   {
+    "join": "fender_R.u1-fascia_front.u0",
+    "gap_m": 0.0,
+    "normal_jump_max_deg": 11.4478
+   }
+  ],
+  "after_enforce_g1": [
+   {
+    "join": "fascia_front.u1-fender_L.u0",
+    "gap_m": 5.087681048627601e-16,
+    "normal_jump_max_deg": 0.0706
+   },
+   {
+    "join": "fender_L.u1-door_L.u0",
+    "gap_m": 0.0,
+    "normal_jump_max_deg": 0.0001
+   },
+   {
+    "join": "door_L.u1-quarter_L.u0",
+    "gap_m": 0.0,
+    "normal_jump_max_deg": 0.0028
+   },
+   {
+    "join": "quarter_L.u1-fascia_rear.u0",
+    "gap_m": 0.0,
+    "normal_jump_max_deg": 0.0168
+   },
+   {
+    "join": "fascia_rear.u1-quarter_R.u0",
+    "gap_m": 7.043575467574348e-16,
+    "normal_jump_max_deg": 0.0241
+   },
+   {
+    "join": "quarter_R.u1-door_R.u0",
+    "gap_m": 0.0,
+    "normal_jump_max_deg": 0.0028
+   },
+   {
+    "join": "door_R.u1-fender_R.u0",
+    "gap_m": 0.0,
+    "normal_jump_max_deg": 0.0001
+   },
+   {
+    "join": "fender_R.u1-fascia_front.u0",
+    "gap_m": 0.0,
+    "normal_jump_max_deg": 0.0208
+   }
+  ]
+ },
+ "panels": {
+  "fender_L": {
+   "faces": 9813,
+   "openings": [],
+   "panel_edge": [
+    {
+     "loop": 0,
+     "vertices": 661,
+     "inset_requested_m": 0.00355,
+     "inset_min_m": 0.003548,
+     "inset_max_m": 0.003554,
+     "corners": 6,
+     "clamped_vertices": 0
+    }
+   ],
+   "s": 3.5,
+   "fill": {
+    "loop_vertices": 661,
+    "grid_faces": 6042,
+    "zipper_triangles": 1127,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.00388692010315964,
+    "loop_to_surface_rms_m": 0.0002046181529631489,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  },
+  "fender_R": {
+   "faces": 9655,
+   "openings": [],
+   "panel_edge": [
+    {
+     "loop": 0,
+     "vertices": 661,
+     "inset_requested_m": 0.00355,
+     "inset_min_m": 0.003546,
+     "inset_max_m": 0.003554,
+     "corners": 6,
+     "clamped_vertices": 0
+    }
+   ],
+   "s": 3.13,
+   "fill": {
+    "loop_vertices": 661,
+    "grid_faces": 5890,
+    "zipper_triangles": 1121,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.003886920103160876,
+    "loop_to_surface_rms_m": 0.0002045817879158751,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  },
+  "quarter_L": {
+   "faces": 6947,
+   "openings": [],
+   "panel_edge": [
+    {
+     "loop": 0,
+     "vertices": 559,
+     "inset_requested_m": 0.00355,
+     "inset_min_m": 0.003549,
+     "inset_max_m": 0.003554,
+     "corners": 5,
+     "clamped_vertices": 0
+    }
+   ],
+   "s": 2.12,
+   "fill": {
+    "loop_vertices": 559,
+    "grid_faces": 3776,
+    "zipper_triangles": 935,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.0009460249506506994,
+    "loop_to_surface_rms_m": 9.552725982545229e-05,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  },
+  "quarter_R": {
+   "faces": 7090,
+   "openings": [],
+   "panel_edge": [
+    {
+     "loop": 0,
+     "vertices": 559,
+     "inset_requested_m": 0.00355,
+     "inset_min_m": 0.003549,
+     "inset_max_m": 0.003554,
+     "corners": 5,
+     "clamped_vertices": 0
+    }
+   ],
+   "s": 2.3,
+   "fill": {
+    "loop_vertices": 559,
+    "grid_faces": 3915,
+    "zipper_triangles": 939,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.0009460249506480055,
+    "loop_to_surface_rms_m": 9.545010224926204e-05,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  },
+  "door_L": {
+   "faces": 6156,
+   "openings": [
+    {
+     "name": "door_handle_L",
+     "depth_m": 0.032,
+     "trim_max_error_m": 2.2804977419507574e-06
+    }
+   ],
+   "panel_edge": [
+    {
+     "loop": 0,
+     "vertices": 234,
+     "inset_requested_m": 0.00355,
+     "inset_min_m": 0.00355,
+     "inset_max_m": 0.003551,
+     "corners": 4,
+     "clamped_vertices": 0
+    }
+   ],
+   "s": 1.99,
+   "handle": {
+    "flat_floor_width_m": 0.02822803492162873,
+    "floor_length_m": 0.1269274619085257,
+    "depth_m": 0.032,
+    "method": "z extent of the floor-tagged (flat) faces within 10 mm of the handle centre station"
+   }
+  },
+  "door_R": {
+   "faces": 6154,
+   "openings": [
+    {
+     "name": "door_handle_R",
+     "depth_m": 0.032,
+     "trim_max_error_m": 2.0375478135876487e-06
+    }
+   ],
+   "panel_edge": [
+    {
+     "loop": 0,
+     "vertices": 234,
+     "inset_requested_m": 0.00355,
+     "inset_min_m": 0.00355,
+     "inset_max_m": 0.003551,
+     "corners": 4,
+     "clamped_vertices": 0
+    }
+   ],
+   "s": 2.0,
+   "handle": {
+    "flat_floor_width_m": 0.028240734212257923,
+    "floor_length_m": 0.1269439215546957,
+    "depth_m": 0.032,
+    "method": "z extent of the floor-tagged (flat) faces within 10 mm of the handle centre station"
+   }
+  },
+  "fascia_front": {
+   "faces": 44399,
+   "openings": [
+    {
+     "name": "grille",
+     "depth_m": 0.07,
+     "trim_max_error_m": 2.4687974668079956e-06
+    },
+    {
+     "name": "side_intake_L",
+     "depth_m": 0.06,
+     "trim_max_error_m": 1.9566104842349173e-06
+    },
+    {
+     "name": "side_intake_R",
+     "depth_m": 0.06,
+     "trim_max_error_m": 2.3031626378820206e-06
+    },
+    {
+     "name": "headlamp_L",
+     "depth_m": 0.075,
+     "trim_max_error_m": 2.7959292374677107e-06
+    },
+    {
+     "name": "headlamp_R",
+     "depth_m": 0.075,
+     "trim_max_error_m": 2.4929664445323906e-06
+    }
+   ],
+   "panel_edge": [
+    {
+     "loop": 0,
+     "vertices": 796,
+     "inset_requested_m": 0.00355,
+     "inset_min_m": 0.00355,
+     "inset_max_m": 0.003552,
+     "corners": 4,
+     "clamped_vertices": 0
+    }
+   ],
+   "s": 76.66
+  },
+  "fascia_rear": {
+   "faces": 35875,
+   "openings": [
+    {
+     "name": "taillamp_L",
+     "depth_m": 0.06,
+     "trim_max_error_m": 1.3108144215080035e-06
+    },
+    {
+     "name": "taillamp_R",
+     "depth_m": 0.06,
+     "trim_max_error_m": 2.362818959052613e-06
+    },
+    {
+     "name": "diffuser",
+     "depth_m": 0.09,
+     "trim_max_error_m": 2.6453971391362626e-06
+    }
+   ],
+   "panel_edge": [
+    {
+     "loop": 0,
+     "vertices": 746,
+     "inset_requested_m": 0.00355,
+     "inset_min_m": 0.00355,
+     "inset_max_m": 0.003551,
+     "corners": 4,
+     "clamped_vertices": 0
+    }
+   ],
+   "s": 41.54
+  },
+  "hood": {
+   "faces": 5986,
+   "openings": [],
+   "panel_edge": [
+    {
+     "loop": 0,
+     "vertices": 636,
+     "inset_requested_m": 0.00355,
+     "inset_min_m": 0.00355,
+     "inset_max_m": 0.003553,
+     "corners": 2,
+     "clamped_vertices": 0
+    }
+   ],
+   "s": 1.86,
+   "fill": {
+    "loop_vertices": 636,
+    "grid_faces": 2592,
+    "zipper_triangles": 850,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.0014146129125595431,
+    "loop_to_surface_rms_m": 0.0003225044505157456,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  },
+  "decklid": {
+   "faces": 4960,
+   "openings": [],
+   "panel_edge": [
+    {
+     "loop": 0,
+     "vertices": 603,
+     "inset_requested_m": 0.00355,
+     "inset_min_m": 0.00355,
+     "inset_max_m": 0.003551,
+     "corners": 2,
+     "clamped_vertices": 0
+    }
+   ],
+   "s": 1.24,
+   "fill": {
+    "loop_vertices": 603,
+    "grid_faces": 1757,
+    "zipper_triangles": 791,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.0004573700510389761,
+    "loop_to_surface_rms_m": 0.00018981657387577878,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  }
+ },
+ "greenhouse": {
+  "faces": 43688,
+  "joins": [
+   {
+    "join": "front.u1-corner_FL.u0",
+    "normal_jump_max_deg": 0.0019
+   },
+   {
+    "join": "corner_FL.u1-left.u0",
+    "normal_jump_max_deg": 0.0155
+   },
+   {
+    "join": "left.u1-corner_RL.u0",
+    "normal_jump_max_deg": 0.0149
+   },
+   {
+    "join": "corner_RL.u1-rear.u0",
+    "normal_jump_max_deg": 0.0012
+   },
+   {
+    "join": "rear.u1-corner_RR.u0",
+    "normal_jump_max_deg": 0.0006
+   },
+   {
+    "join": "corner_RR.u1-right.u0",
+    "normal_jump_max_deg": 0.0197
+   },
+   {
+    "join": "right.u1-corner_FR.u0",
+    "normal_jump_max_deg": 0.0142
+   },
+   {
+    "join": "corner_FR.u1-front.u0",
+    "normal_jump_max_deg": 0.001
+   }
+  ],
+  "belt_seat_max_m": 0.0022530652184803994,
+  "roof_fit": {
+   "loop_residual_max_m": 5.768437786723979e-05,
+   "loop_residual_rms_m": 2.393282780360879e-05,
+   "crown_residual_m": 1.111903316086682e-06,
+   "controls": [
+    12,
+    12
+   ],
+   "axis": "z"
+  },
+  "openings": [
+   {
+    "name": "windshield",
+    "depth_m": 0.009,
+    "trim_max_error_m": 6.891253180040176e-06
+   },
+   {
+    "name": "side_left",
+    "depth_m": 0.008,
+    "trim_max_error_m": 5.048947491554063e-06
+   },
+   {
+    "name": "side_right",
+    "depth_m": 0.008,
+    "trim_max_error_m": 3.9453407033522676e-06
+   },
+   {
+    "name": "backlight",
+    "depth_m": 0.008,
+    "trim_max_error_m": 5.270617078438049e-06
+   }
+  ],
+  "s": 23.48
+ },
+ "glazing": {
+  "windshield": {
+   "axis": "z",
+   "fit": {
+    "loop_residual_max_m": 0.0014585644100897355,
+    "loop_residual_rms_m": 0.0002568455580904227,
+    "crown_residual_m": null,
+    "controls": [
+     10,
+     10
+    ],
+    "axis": "z"
+   },
+   "fill": {
+    "loop_vertices": 900,
+    "grid_faces": 1438,
+    "zipper_triangles": 1066,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.0010883277875997793,
+    "loop_to_surface_rms_m": 0.0002070968809615055,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  },
+  "side_left": {
+   "axis": "y",
+   "fit": {
+    "loop_residual_max_m": 0.001062285407015695,
+    "loop_residual_rms_m": 0.00029661448818794114,
+    "crown_residual_m": null,
+    "controls": [
+     10,
+     10
+    ],
+    "axis": "y"
+   },
+   "fill": {
+    "loop_vertices": 900,
+    "grid_faces": 877,
+    "zipper_triangles": 1048,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.0008019350271198859,
+    "loop_to_surface_rms_m": 0.00021811916086035216,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  },
+  "side_right": {
+   "axis": "y",
+   "fit": {
+    "loop_residual_max_m": 0.0010452731552113015,
+    "loop_residual_rms_m": 0.00027198392257272037,
+    "crown_residual_m": null,
+    "controls": [
+     10,
+     10
+    ],
+    "axis": "y"
+   },
+   "fill": {
+    "loop_vertices": 900,
+    "grid_faces": 603,
+    "zipper_triangles": 1026,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.0007830732377244218,
+    "loop_to_surface_rms_m": 0.00020548597260527203,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  },
+  "backlight": {
+   "axis": "z",
+   "fit": {
+    "loop_residual_max_m": 0.0028225623543491896,
+    "loop_residual_rms_m": 0.0005381293590138721,
+    "crown_residual_m": null,
+    "controls": [
+     10,
+     10
+    ],
+    "axis": "z"
+   },
+   "fill": {
+    "loop_vertices": 1000,
+    "grid_faces": 1699,
+    "zipper_triangles": 1216,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.00249006342927903,
+    "loop_to_surface_rms_m": 0.0004357116194025775,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  }
+ },
+ "lamps": {
+  "headlamp_L": {
+   "axis": "z",
+   "fit": {
+    "loop_residual_max_m": 0.004999727968382106,
+    "loop_residual_rms_m": 0.0011357927350604464,
+    "crown_residual_m": null,
+    "controls": [
+     8,
+     8
+    ],
+    "axis": "z"
+   },
+   "fill": {
+    "loop_vertices": 900,
+    "grid_faces": 268,
+    "zipper_triangles": 1008,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.0027044987363633124,
+    "loop_to_surface_rms_m": 0.0006480598730231787,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  },
+  "headlamp_R": {
+   "axis": "z",
+   "fit": {
+    "loop_residual_max_m": 0.004999727968381662,
+    "loop_residual_rms_m": 0.001135792735060608,
+    "crown_residual_m": null,
+    "controls": [
+     8,
+     8
+    ],
+    "axis": "z"
+   },
+   "fill": {
+    "loop_vertices": 900,
+    "grid_faces": 268,
+    "zipper_triangles": 1008,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.002704498736363405,
+    "loop_to_surface_rms_m": 0.0006480598730232533,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  },
+  "taillamp_L": {
+   "axis": "z",
+   "fit": {
+    "loop_residual_max_m": 0.0009883648729573924,
+    "loop_residual_rms_m": 0.00035540510305638086,
+    "crown_residual_m": null,
+    "controls": [
+     8,
+     8
+    ],
+    "axis": "z"
+   },
+   "fill": {
+    "loop_vertices": 900,
+    "grid_faces": 140,
+    "zipper_triangles": 1002,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.0007404617627279377,
+    "loop_to_surface_rms_m": 0.00023181178584837732,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  },
+  "taillamp_R": {
+   "axis": "z",
+   "fit": {
+    "loop_residual_max_m": 0.0009883648729571703,
+    "loop_residual_rms_m": 0.0003554051030564657,
+    "crown_residual_m": null,
+    "controls": [
+     8,
+     8
+    ],
+    "axis": "z"
+   },
+   "fill": {
+    "loop_vertices": 900,
+    "grid_faces": 140,
+    "zipper_triangles": 1002,
+    "margin_cells": 0.8,
+    "loop_to_surface_max_m": 0.000740461762727962,
+    "loop_to_surface_rms_m": 0.0002318117858484153,
+    "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+   }
+  }
+ }
+}

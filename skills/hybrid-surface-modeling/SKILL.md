@@ -5,7 +5,7 @@ description: Build hard-surface parts (vehicle panels, armor plates, housings) b
 
 # Hybrid surface modeling
 
-Executable skill (Phase 2B.2.2, extended in 2B.2.3). Entry point: `skills/hybrid-surface-modeling/scripts/run_recipe.py`.
+Executable skill (Phase 2B.2.2, extended in 2B.2.3, 2B.2.4 and 2B.3). Entry point: `skills/hybrid-surface-modeling/scripts/run_recipe.py`.
 Contract: `contract.json`. Op reference: `docs/modeling_ops.md` (generated from the live registry).
 
 ## 1. Interpret the reference
@@ -55,6 +55,29 @@ Construction lessons from the Phase 2B.2.3 independent benchmark (`docs/phase2b2
   contract before blaming a lane; a contract that conflicts with the design's own feature sizes
   is a spec question for the owner.
 
+Construction lessons from Phase 2B.2.4 / 2B.3 (`docs/phase2b24_report.md`, `docs/phase2b3_report.md`):
+
+- **Closed Lane C networks**: fit patches to shared boundary curves, `network.build` (snaps shared
+  rows: exact G0), `network.enforce_g1` (aligns cross-boundary tangents), `network.tessellate`
+  (welded, with per-group openings), and a crowned cap from `network.crown_surface` + `network.fill_loop`
+  (the cap's boundary vertices *are* the loop). G1 here is a measured tangent alignment, not G2.
+- **A four-sided patch needs four real corners.** If a panel outline has only two real corners
+  (a hood: the fascia edge flows smoothly into the side shut lines) or a cut-out in one edge (a
+  wheel arch in a side panel's bottom edge), the patch collapses at a "corner" of about 180 deg or folds
+  where the edge turns. Use a design surface spanning the panel plus the exact trim loop
+  (`network.fill_loop`), and make the arch a trim of the continuous side skin.
+- **Author feature outlines in true metres.** Draw a rounded rectangle in the plane facing the
+  feature and project it onto the surface. Drawn in a sheared parameter space (u/v lines at about
+  38 deg near a fascia top), its corners become 3-6 mm radii and the drafted recess wall folds.
+- **No sliver panel tips.** A shut line meeting another at about 20 deg leaves a tip that cannot be
+  flanged. Revise the shut line in the spec to at least about 60 deg; do not accept the tip.
+- **Shut lines**: `mesh.panel_edge` insets the edge by exactly gap/2 + radius (mitred corners,
+  interior band relaxed monotonically, no clamping) and adds the roll and flange. Report the
+  *measured* inset (distance to the original boundary), not the requested one.
+- **Shells**: `mesh.shell` limits thickness by the quadric curvature radius and measured edge
+  compression; `mode="strict"` refuses instead of thinning. Report thinning; never call a thinned
+  shell valid against a thickness spec.
+
 ## 3. Invoke ops (write the recipe)
 
 A recipe is data: `steps: [{id, op, args}]`, `$id` references, `${param}` substitution,
@@ -86,7 +109,7 @@ from declared lines are surface defects. Report what you see; do not score reali
 `--export` writes `<recipe>.glb`, re-imports it in Blender and reports triangle counts,
 non-manifold / zero-area faces and BVH self-overlaps per object.
 
-## Limits (measured, Phase 2B.2.2 / 2B.2.3)
+## Limits (measured, Phase 2B.2.2 - 2B.3)
 
 - Lane B semi-sharp creases soften features (hood creases about 1 mm RMS under intent); use
   `cage.crease_to_angle` to hit a stated dihedral.
@@ -94,7 +117,13 @@ non-manifold / zero-area faces and BVH self-overlaps per object.
   depth per opening (variable depth uses the mean) and no floor fillet.
 - Lane B shells: a recess whose rim radius is below the shell thickness folds the solidified inner
   side (the helmet candidate fails validation for this reason).
-- Lane C cannot build closed crowned shells yet (needs a multi-patch G1 network and a crown cap).
+- Lane C closed crowned shells: built and validated on the 2B.2.4 cabin fixture (network ring +
+  crown cap, belt seat 0.444 mm, G1 joins <= 0.0135 deg). The roof-to-ring seam is a designed G0
+  seam (about 45 deg), not G1. Not yet shown on a fully closed organic shell (helmet).
+- Helmet shell (Lane B limit + `mesh.shell`): still invalid. The 4 mm wall thins at the visor and
+  vent lips (26 % of vertices) and 410 self-intersection hits remain (833 in 2B.2.3).
+- A single patch cannot carry a kinked edge. Side skins whose top edge kinks at the pillar bases
+  (about 61 deg in plan) deviate up to about 3.9 mm from the authored loop at the kink (p95 0.06 mm).
 - The 2B.2.2 trim band (stepped zebra) is replaced by conforming trims (`trim="conform"`, default).
 - Conforming trims on very tight slot ends can still leave floor-zipper needles (the inset floor
   ring bunches); check `quality.needles` and the zebra close-up of every recess.

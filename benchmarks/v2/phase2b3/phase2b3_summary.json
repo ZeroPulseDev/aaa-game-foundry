@@ -1,0 +1,145 @@
+{
+ "schema": "aaa-foundry/phase2b3-summary/1",
+ "spec": "references/phase2b3/kestrel_gt_v3/design_spec.json",
+ "spec_sha256": "e6af5ce884d700b57fd27f5c56fc9db7a8d2e3f10b2c9b9da759e1354e9b9533",
+ "labels": {
+  "measured": "computed by this run from generated geometry or re-imported exports",
+  "design_input": "a value chosen in the design spec",
+  "manually_reviewed": "a judgement recorded with its basis"
+ },
+ "build_s": 174.9,
+ "validation": {
+  "checks": [
+   {
+    "contract": "V3_C1_shut_lines",
+    "pass": false,
+    "note": "p5 / p95 over every shared shut-line point; belt seams (greenhouse base, a designed crease) are held to the gap and flush criteria; their normal angle is reported for owner review, not scored"
+   },
+   {
+    "contract": "V3_C2_cabin_seat",
+    "pass": false,
+    "note": ""
+   },
+   {
+    "contract": "V3_C3_wheel_coverage",
+    "pass": false,
+    "note": "lip half-width minus static tyre outer face, in plan"
+   },
+   {
+    "contract": "V3_C4_steer_bump",
+    "pass": false,
+    "note": "steer axis vertical through the wheel centre (kingpin geometry not applied: logged)"
+   },
+   {
+    "contract": "V3_C5_ground",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "contract": "V3_C6_glazing",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "contract": "V3_C7_handle",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "contract": "V3_C8_lamps",
+    "pass": false,
+    "note": ""
+   },
+   {
+    "contract": "V3_C9_quality",
+    "pass": false,
+    "note": ""
+   }
+  ],
+  "failed": [
+   "V3_C1_shut_lines",
+   "V3_C2_cabin_seat",
+   "V3_C3_wheel_coverage",
+   "V3_C4_steer_bump",
+   "V3_C8_lamps",
+   "V3_C9_quality"
+  ],
+  "file": "vehicle_validation_v3.json",
+  "intersections": {
+   "components": 71,
+   "segments_tested": 525797,
+   "triangles": 488387,
+   "cell_m": 0.03,
+   "unintended_pairs": 16,
+   "intended_pairs": 19,
+   "contract_violations": 0,
+   "classification": "interface contracts (foundry/automotive/interfaces.py): region + max penetration depth",
+   "label": "measured (mesh segment/triangle tests)"
+  },
+  "components": 71,
+  "faces": 255438,
+  "vertices": 254903
+ },
+ "drawings": {
+  "side": {
+   "view": "side",
+   "path": "benchmarks/v2/phase2b3/drawings/v3_drawing_side.png",
+   "faces": 488387,
+   "lines": 18832,
+   "px_per_m": 386.63
+  },
+  "front": {
+   "view": "front",
+   "path": "benchmarks/v2/phase2b3/drawings/v3_drawing_front.png",
+   "faces": 488387,
+   "lines": 18832,
+   "px_per_m": 886.96
+  },
+  "rear": {
+   "view": "rear",
+   "path": "benchmarks/v2/phase2b3/drawings/v3_drawing_rear.png",
+   "faces": 488387,
+   "lines": 18832,
+   "px_per_m": 886.96
+  },
+  "top": {
+   "view": "top",
+   "path": "benchmarks/v2/phase2b3/drawings/v3_drawing_top.png",
+   "faces": 488387,
+   "lines": 18832,
+   "px_per_m": 386.63
+  },
+  "control_persp_front": {
+   "view": "three_quarter_front",
+   "path": "benchmarks/v2/phase2b3/drawings/v3_control_net_persp_front.png",
+   "faces": 445675,
+   "lines": 13906,
+   "px_per_m": 469.31
+  },
+  "control_side": {
+   "view": "side",
+   "path": "benchmarks/v2/phase2b3/drawings/v3_control_net_side.png",
+   "faces": 445675,
+   "lines": 13906,
+   "px_per_m": 392.14
+  },
+  "control_top": {
+   "view": "top",
+   "path": "benchmarks/v2/phase2b3/drawings/v3_control_net_top.png",
+   "faces": 445675,
+   "lines": 13906,
+   "px_per_m": 392.14
+  }
+ },
+ "renders": {
+  "status": "skipped (--no-blender)"
+ },
+ "visual_acceptance": {
+  "status": "pending owner review (V3 exterior checkpoint)",
+  "label": "manually_reviewed",
+  "note": "no realism score is computed"
+ },
+ "timings_s": {
+  "total": 309.2
+ }
+}

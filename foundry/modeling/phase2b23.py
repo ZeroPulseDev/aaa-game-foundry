@@ -695,6 +695,7 @@ def trim_before_after(budget: dict) -> dict:
     for comp in ("intake", "door"):
         c = spec["components"][comp]
         rec, _ = BL.recipe_c(comp, c)
+        aim = None  # one camera per component, aimed at the recess floor of the first (legacy) build: matched cameras
         for mode in ("band", "conform"):
             r2 = json.loads(json.dumps(rec, default=_js))
             for st in r2["steps"]:
@@ -709,10 +710,17 @@ def trim_before_after(budget: dict) -> dict:
             rm = [v for v in parts.values() if "rim_xyz" in v.meta]
             m = rm[0] if rm else list(parts.values())[0]
             rim = np.asarray(m.meta.get("rim_xyz", m.verts))
-            cen = rim.mean(0)
-            nrm = m.vertex_normals()[int(np.argmin(np.linalg.norm(m.verts - cen, axis=1)))]
-            if nrm @ (np.asarray([0, 1, 0]) if comp != "hood" else np.asarray([0, 0, 1])) < 0:
-                nrm = -nrm
+            if aim is None:
+                # aim at the recess (floor-face centroid), not the whole part; the normal from the panel next to it
+                fl = sorted({i for f, t in zip(m.faces, m.face_tags) if t.endswith("_floor") for i in f})
+                cen = m.verts[fl].mean(0) if fl else np.asarray(m.meta.get("rim_xyz", m.verts)).mean(0)
+                pan = sorted({i for f, t in zip(m.faces, m.face_tags) if not t.split("_")[-1] in ("floor", "wall", "roll", "fillet") for i in f})
+                near = pan[int(np.argmin(np.linalg.norm(m.verts[pan] - cen, axis=1)))]
+                nrm = m.vertex_normals()[near]
+                if nrm @ (np.asarray([0, 1, 0]) if comp != "hood" else np.asarray([0, 0, 1])) < 0:
+                    nrm = -nrm
+                aim = (cen, nrm)
+            cen, nrm = aim
             sref = next((st["args"]["surface"] for st in r2["steps"] if st["op"] == "nurbs.trimmed_recess"), "")
             surf = r["env"].get(str(sref).lstrip("$"))
             if not (hasattr(surf, "U") and hasattr(surf, "pu")):  # the shading check needs the B-spline the recess was trimmed from
@@ -976,7 +984,13 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Phase 2B.2.3 independent benchmark")
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--no-renders", action="store_true")
+    ap.add_argument("--wait", type=float, default=0.0, help="seconds to wait for free resources before declining")
     a = ap.parse_args(argv)
+    from ..resources import KNOWN_PEAKS_GB, guard
+    g = guard("phase2b23 benchmark", KNOWN_PEAKS_GB["phase2b23_benchmark"], wait_s=a.wait)
+    if not g["ok"]:
+        print(json.dumps(g))
+        return 3
     s = run(Path(a.out), renders=not a.no_renders)
     print(json.dumps({"total_s": s["total_s"], "components": list(s["components"])}))
     return 0

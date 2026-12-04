@@ -5735,6 +5735,2445 @@
       ]
     },
     {
+      "name": "mesh.panel_edge",
+      "lane": "E",
+      "lane_description": "component assembly (identities, transforms, pivots, materials, provenance, interfaces)",
+      "summary": "Panel shut-line edge: insets a panel's boundary by gap/2 + radius along the surface and adds a rolled return flange (quarter roll of the given radius, then a flange down to depth), so two panels cut from one surface show a consistent gap with rolled edges.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "gap": {
+          "type": "number",
+          "min": 0.0,
+          "max": 0.02,
+          "default": 0.0035,
+          "doc": "visible gap between neighbouring panels (m)"
+        },
+        "radius": {
+          "type": "number",
+          "min": 0.0002,
+          "max": 0.01,
+          "default": 0.0018,
+          "doc": "edge roll radius (m)"
+        },
+        "depth": {
+          "type": "number",
+          "min": 0.001,
+          "max": 0.05,
+          "default": 0.009,
+          "doc": "flange depth below the surface (m)"
+        },
+        "roll_rows": {
+          "type": "int",
+          "min": 1,
+          "max": 8,
+          "default": 3
+        },
+        "loops": {
+          "type": "any",
+          "default": "all",
+          "doc": "'all', 'outer' (longest loop), 'lowest' (lowest mean z) or a list of loop indices"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "mesh with inset boundary and return flanges; meta.panel_edge has the achieved inset per loop (exact; nearby interior vertices relax monotonically so nothing folds)"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_GEOMETRY",
+          "when": "the mesh has no boundary loop",
+          "hint": "panel edges apply to open panels"
+        }
+      ],
+      "examples": [
+        {
+          "op": "mesh.panel_edge",
+          "setup": [
+            {
+              "id": "p",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo"
+              }
+            },
+            {
+              "id": "t",
+              "op": "nurbs.tessellate",
+              "args": {
+                "surface": "$p",
+                "max_edge": 0.05,
+                "max_angle_deg": 5.0
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$t",
+            "gap": 0.0035,
+            "radius": 0.0018,
+            "depth": 0.009,
+            "roll_rows": 3,
+            "loops": "outer"
+          }
+        }
+      ]
+    },
+    {
+      "name": "mesh.shell",
+      "lane": "E",
+      "lane_description": "component assembly (identities, transforms, pivots, materials, provenance, interfaces)",
+      "summary": "Shell-aware thickness: local thickness limited to a fraction of the offset-side curvature radius (no fold where a uniform offset would exceed it), slope-limited, even-thickness normals, rim walls on every boundary loop; reports how much of the shell is thinner than requested.",
+      "params": {
+        "mesh": {
+          "type": "mesh"
+        },
+        "thickness": {
+          "type": "number",
+          "min": 0.0001,
+          "max": 0.2
+        },
+        "side": {
+          "type": "enum",
+          "enum": [
+            "inside",
+            "outside"
+          ],
+          "default": "inside",
+          "doc": "offset against (inside) or along (outside) the vertex normals"
+        },
+        "mode": {
+          "type": "enum",
+          "enum": [
+            "clamp",
+            "strict"
+          ],
+          "default": "clamp",
+          "doc": "clamp: thin locally where curvature requires; strict: E_GEOMETRY instead"
+        },
+        "frac": {
+          "type": "number",
+          "min": 0.1,
+          "max": 0.95,
+          "default": 0.8,
+          "doc": "local thickness <= frac x offset-side radius"
+        },
+        "min_thickness": {
+          "type": "number",
+          "min": 0.0,
+          "max": 0.2,
+          "default": 0.0,
+          "doc": "hard floor: E_GEOMETRY if any vertex needs less"
+        },
+        "slope": {
+          "type": "number",
+          "min": 0.05,
+          "max": 2.0,
+          "default": 0.5,
+          "doc": "max |d thickness / d s| along the surface"
+        },
+        "min_compression": {
+          "type": "number",
+          "min": 0.05,
+          "max": 0.9,
+          "default": 0.2,
+          "doc": "measured guard: every inner edge keeps >= this fraction of its outer length (thickness reduced locally until it does)"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "closed solid (outer, inner, rim walls); meta.shell has requested / min / median thickness, thinned fraction, and the radius that limited it"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_GEOMETRY",
+          "when": "strict mode and the curvature needs thinning, or min_thickness cannot be met",
+          "hint": "raise the entry / fillet radii to >= thickness / frac, or use a thinner shell"
+        }
+      ],
+      "examples": [
+        {
+          "op": "mesh.shell",
+          "setup": [
+            {
+              "id": "p",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo"
+              }
+            },
+            {
+              "id": "t",
+              "op": "nurbs.tessellate",
+              "args": {
+                "surface": "$p",
+                "max_edge": 0.05,
+                "max_angle_deg": 5.0
+              }
+            }
+          ],
+          "args": {
+            "mesh": "$t",
+            "thickness": 0.004,
+            "side": "inside",
+            "mode": "clamp",
+            "frac": 0.8,
+            "min_thickness": 0.0,
+            "slope": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "network.build",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Declare a surface-patch network: patches joined edge to edge in any parameter direction; orientation detected, shared control rows snapped (exact G0), closedness checked.",
+      "params": {
+        "patches": {
+          "type": "list",
+          "min_items": 1,
+          "doc": "list of surfaces (BSplineSurface), names taken from .name (must be unique)"
+        },
+        "joins": {
+          "type": "list",
+          "doc": "[{a, a_edge, b, b_edge, continuity: G0|G1}] with edges u0|u1|v0|v1"
+        },
+        "open_edges": {
+          "type": "list",
+          "default": [],
+          "doc": "[[patch, edge]] boundary edges that are intentionally open"
+        },
+        "snap": {
+          "type": "boolean",
+          "default": true,
+          "doc": "average each shared control row (needs equal control counts and knots)"
+        },
+        "tol": {
+          "type": "number",
+          "min": 0,
+          "max": 0.05,
+          "default": 0.002,
+          "doc": "largest edge gap accepted before snapping (m)"
+        }
+      },
+      "returns": {
+        "type": "any",
+        "doc": "PatchNetwork; meta.joins has gap and normal jump per join; meta.unmatched_edges lists edges neither joined nor declared open"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NETWORK",
+          "when": "a join's edges are farther apart than tol, or an edge is neither joined nor declared open",
+          "hint": "build patches from shared boundary curves; declare intended boundaries in open_edges"
+        },
+        {
+          "code": "E_COMPAT",
+          "when": "snap needs equal control counts / knots along a join",
+          "hint": "build joined patches with the same sampling along the shared edge"
+        }
+      ],
+      "examples": [
+        {
+          "op": "network.build",
+          "setup": [
+            {
+              "id": "p",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo"
+              }
+            },
+            {
+              "id": "p2",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      1.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      1.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      1.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      2.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      2.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      2.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo2"
+              }
+            }
+          ],
+          "args": {
+            "patches": [
+              "$p",
+              "$p2"
+            ],
+            "joins": [
+              {
+                "a": "demo",
+                "a_edge": "v1",
+                "b": "demo2",
+                "b_edge": "v0",
+                "continuity": "G1"
+              }
+            ],
+            "open_edges": [
+              [
+                "demo",
+                "u0"
+              ],
+              [
+                "demo",
+                "u1"
+              ],
+              [
+                "demo",
+                "v0"
+              ],
+              [
+                "demo2",
+                "u0"
+              ],
+              [
+                "demo2",
+                "u1"
+              ],
+              [
+                "demo2",
+                "v1"
+              ]
+            ],
+            "snap": true,
+            "tol": 0.002
+          }
+        }
+      ]
+    },
+    {
+      "name": "network.cap",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Crown / end cap: a 4-sided patch whose boundary rows are exactly four patch edges forming a closed loop (discrete Coons on the control nets); optional exact crown point at the cap centre.",
+      "params": {
+        "patches": {
+          "type": "list",
+          "min_items": 1,
+          "doc": "surfaces whose edges bound the cap"
+        },
+        "loop": {
+          "type": "list",
+          "min_items": 4,
+          "doc": "[[patch_name, edge], x4] in loop order: they become the cap's v0, u1, v1 (reversed), u0 (reversed)"
+        },
+        "crown_point": {
+          "type": "any",
+          "default": null,
+          "doc": "[x,y,z] the cap passes through at (0.5, 0.5); moves interior controls only (outer two rows fixed so a later G1 alignment is kept)"
+        },
+        "name": {
+          "type": "string",
+          "default": "cap"
+        }
+      },
+      "returns": {
+        "type": "surface",
+        "doc": "BSplineSurface; its boundary rows equal the given edges (G0 exact)"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NETWORK",
+          "when": "the four edges do not form a closed loop (corner gap > 1e-6 m)",
+          "hint": "order the edges around the loop; snap the network first"
+        },
+        {
+          "code": "E_COMPAT",
+          "when": "opposite edges differ in control count or knots",
+          "hint": "build opposite patches with the same sampling along those edges"
+        }
+      ],
+      "examples": [
+        {
+          "op": "network.cap",
+          "setup": [
+            {
+              "id": "p",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo"
+              }
+            }
+          ],
+          "args": {
+            "patches": [
+              "$p"
+            ],
+            "loop": [
+              [
+                "demo",
+                "v0"
+              ],
+              [
+                "demo",
+                "u1"
+              ],
+              [
+                "demo",
+                "v1"
+              ],
+              [
+                "demo",
+                "u0"
+              ]
+            ],
+            "crown_point": null,
+            "name": "cap"
+          }
+        }
+      ]
+    },
+    {
+      "name": "network.crown_surface",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Crowned cap surface for an n-sided boundary loop: a height-field B-spline over the loop's plan bounds fitted (regularised least squares) through the loop points and an optional crown point; trimmed to the loop by network.fill_loop.",
+      "params": {
+        "loop": {
+          "type": "list",
+          "min_items": 8,
+          "doc": "[[x,y,z], ...] closed boundary loop (e.g. the ring's top edge samples)"
+        },
+        "crown_point": {
+          "type": "any",
+          "default": null,
+          "doc": "[x,y,z] the surface should pass through (weighted like the loop points)"
+        },
+        "axis": {
+          "type": "enum",
+          "enum": [
+            "x",
+            "y",
+            "z"
+          ],
+          "default": "z",
+          "doc": "height axis (the cap is a graph over the other two)"
+        },
+        "controls": {
+          "type": "list",
+          "default": [
+            12,
+            12
+          ]
+        },
+        "margin": {
+          "type": "number",
+          "min": 0.0,
+          "max": 0.5,
+          "default": 0.04
+        },
+        "smooth": {
+          "type": "number",
+          "min": 0.0,
+          "max": 10.0,
+          "default": 0.0001,
+          "doc": "thin-plate weight on control second differences"
+        },
+        "name": {
+          "type": "string",
+          "default": "crown"
+        }
+      },
+      "returns": {
+        "type": "surface",
+        "doc": "BSplineSurface; .fit_report has loop / crown residuals (m)"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_FIT",
+          "when": "the loop is not a graph over the plan (folds back on itself in the height axis)",
+          "hint": "choose the axis the cap is seen along"
+        }
+      ],
+      "examples": [
+        {
+          "op": "network.crown_surface",
+          "args": {
+            "loop": [
+              [
+                0.3,
+                0.0,
+                0.0
+              ],
+              [
+                0.298357,
+                0.020906,
+                0.0
+              ],
+              [
+                0.293444,
+                0.041582,
+                0.0
+              ],
+              [
+                0.285317,
+                0.061803,
+                0.0
+              ],
+              [
+                0.274064,
+                0.081347,
+                0.0
+              ],
+              [
+                0.259808,
+                0.1,
+                0.0
+              ],
+              [
+                0.242705,
+                0.117557,
+                0.0
+              ],
+              [
+                0.222943,
+                0.133826,
+                0.0
+              ],
+              [
+                0.200739,
+                0.148629,
+                0.0
+              ],
+              [
+                0.176336,
+                0.161803,
+                0.0
+              ],
+              [
+                0.15,
+                0.173205,
+                0.0
+              ],
+              [
+                0.122021,
+                0.182709,
+                0.0
+              ],
+              [
+                0.092705,
+                0.190211,
+                0.0
+              ],
+              [
+                0.062374,
+                0.19563,
+                0.0
+              ],
+              [
+                0.031359,
+                0.198904,
+                0.0
+              ],
+              [
+                0.0,
+                0.2,
+                0.0
+              ],
+              [
+                -0.031359,
+                0.198904,
+                0.0
+              ],
+              [
+                -0.062374,
+                0.19563,
+                0.0
+              ],
+              [
+                -0.092705,
+                0.190211,
+                0.0
+              ],
+              [
+                -0.122021,
+                0.182709,
+                0.0
+              ],
+              [
+                -0.15,
+                0.173205,
+                0.0
+              ],
+              [
+                -0.176336,
+                0.161803,
+                0.0
+              ],
+              [
+                -0.200739,
+                0.148629,
+                0.0
+              ],
+              [
+                -0.222943,
+                0.133826,
+                0.0
+              ],
+              [
+                -0.242705,
+                0.117557,
+                0.0
+              ],
+              [
+                -0.259808,
+                0.1,
+                0.0
+              ],
+              [
+                -0.274064,
+                0.081347,
+                0.0
+              ],
+              [
+                -0.285317,
+                0.061803,
+                0.0
+              ],
+              [
+                -0.293444,
+                0.041582,
+                0.0
+              ],
+              [
+                -0.298357,
+                0.020906,
+                0.0
+              ],
+              [
+                -0.3,
+                0.0,
+                0.0
+              ],
+              [
+                -0.298357,
+                -0.020906,
+                0.0
+              ],
+              [
+                -0.293444,
+                -0.041582,
+                0.0
+              ],
+              [
+                -0.285317,
+                -0.061803,
+                0.0
+              ],
+              [
+                -0.274064,
+                -0.081347,
+                0.0
+              ],
+              [
+                -0.259808,
+                -0.1,
+                0.0
+              ],
+              [
+                -0.242705,
+                -0.117557,
+                0.0
+              ],
+              [
+                -0.222943,
+                -0.133826,
+                0.0
+              ],
+              [
+                -0.200739,
+                -0.148629,
+                0.0
+              ],
+              [
+                -0.176336,
+                -0.161803,
+                0.0
+              ],
+              [
+                -0.15,
+                -0.173205,
+                0.0
+              ],
+              [
+                -0.122021,
+                -0.182709,
+                0.0
+              ],
+              [
+                -0.092705,
+                -0.190211,
+                0.0
+              ],
+              [
+                -0.062374,
+                -0.19563,
+                0.0
+              ],
+              [
+                -0.031359,
+                -0.198904,
+                0.0
+              ],
+              [
+                -0.0,
+                -0.2,
+                0.0
+              ],
+              [
+                0.031359,
+                -0.198904,
+                0.0
+              ],
+              [
+                0.062374,
+                -0.19563,
+                0.0
+              ],
+              [
+                0.092705,
+                -0.190211,
+                0.0
+              ],
+              [
+                0.122021,
+                -0.182709,
+                0.0
+              ],
+              [
+                0.15,
+                -0.173205,
+                0.0
+              ],
+              [
+                0.176336,
+                -0.161803,
+                0.0
+              ],
+              [
+                0.200739,
+                -0.148629,
+                0.0
+              ],
+              [
+                0.222943,
+                -0.133826,
+                0.0
+              ],
+              [
+                0.242705,
+                -0.117557,
+                0.0
+              ],
+              [
+                0.259808,
+                -0.1,
+                0.0
+              ],
+              [
+                0.274064,
+                -0.081347,
+                0.0
+              ],
+              [
+                0.285317,
+                -0.061803,
+                0.0
+              ],
+              [
+                0.293444,
+                -0.041582,
+                0.0
+              ],
+              [
+                0.298357,
+                -0.020906,
+                0.0
+              ]
+            ],
+            "crown_point": [
+              0.0,
+              0.0,
+              0.08
+            ],
+            "axis": "z",
+            "controls": [
+              8,
+              8
+            ],
+            "margin": 0.04,
+            "smooth": 0.0001,
+            "name": "crown"
+          }
+        }
+      ]
+    },
+    {
+      "name": "network.enforce_g1",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "G1 across the network's G1 joins by aligning first interior control rows (align_g1), blended out toward corners shared by three or more patches; returns the network with the measured normal jump per join.",
+      "params": {
+        "network": {
+          "type": "any"
+        },
+        "free_span": {
+          "type": "integer",
+          "min": 0,
+          "max": 20,
+          "default": 3,
+          "doc": "control legs over which G1 blends out toward a multi-patch corner"
+        },
+        "ratio": {
+          "type": "number",
+          "min": 0,
+          "max": 10,
+          "default": 0.0,
+          "doc": "leg length ratio (0 keeps B's own leg lengths)"
+        }
+      },
+      "returns": {
+        "type": "any",
+        "doc": "PatchNetwork copy; meta.joins re-measured (normal_jump_interior_max_deg excludes corner samples)"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_COMPAT",
+          "when": "a G1 join's edges differ in control count",
+          "hint": "build joined patches with the same sampling along the shared edge"
+        }
+      ],
+      "examples": [
+        {
+          "op": "network.enforce_g1",
+          "setup": [
+            {
+              "id": "p",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo"
+              }
+            },
+            {
+              "id": "p2",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      1.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      1.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      1.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      2.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      2.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      2.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo2"
+              }
+            },
+            {
+              "id": "net",
+              "op": "network.build",
+              "args": {
+                "patches": [
+                  "$p",
+                  "$p2"
+                ],
+                "joins": [
+                  {
+                    "a": "demo",
+                    "a_edge": "v1",
+                    "b": "demo2",
+                    "b_edge": "v0",
+                    "continuity": "G1"
+                  }
+                ],
+                "open_edges": [
+                  [
+                    "demo",
+                    "u0"
+                  ],
+                  [
+                    "demo",
+                    "u1"
+                  ],
+                  [
+                    "demo",
+                    "v0"
+                  ],
+                  [
+                    "demo2",
+                    "u0"
+                  ],
+                  [
+                    "demo2",
+                    "u1"
+                  ],
+                  [
+                    "demo2",
+                    "v1"
+                  ]
+                ]
+              }
+            }
+          ],
+          "args": {
+            "network": "$net",
+            "free_span": 3,
+            "ratio": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "network.fill_loop",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Mesh a surface inside an exact 3D vertex loop (e.g. the welded top edge of a patch ring): curvature-aware grid inside the loop joined to the loop vertices by an orientation-checked zipper; the boundary vertices ARE the loop (watertight weld to the neighbours).",
+      "params": {
+        "surface": {
+          "type": "surface"
+        },
+        "loop": {
+          "type": "list",
+          "min_items": 8,
+          "doc": "[[x,y,z], ...] closed loop in order"
+        },
+        "max_edge": {
+          "type": "number",
+          "min": 0.001,
+          "max": 1.0,
+          "default": 0.02
+        },
+        "max_angle_deg": {
+          "type": "number",
+          "min": 0.5,
+          "max": 30,
+          "default": 4.0
+        },
+        "margin": {
+          "type": "number",
+          "min": 0.3,
+          "max": 3.0,
+          "default": 0.8,
+          "doc": "grid kept this many cell sizes inside the loop before zippering"
+        },
+        "tag": {
+          "type": "string",
+          "default": "cap"
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "PolyMesh; vertices 0..len(loop)-1 are the loop; meta.fill has the loop-to-surface distance (surface-level G0 deviation)"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_GEOMETRY",
+          "when": "the loop does not project into the surface domain, or no single interior region remains",
+          "hint": "enlarge the surface (margin) or reduce max_edge"
+        }
+      ],
+      "examples": [
+        {
+          "op": "network.fill_loop",
+          "setup": [
+            {
+              "id": "cs",
+              "op": "network.crown_surface",
+              "args": {
+                "loop": [
+                  [
+                    0.3,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.298357,
+                    0.020906,
+                    0.0
+                  ],
+                  [
+                    0.293444,
+                    0.041582,
+                    0.0
+                  ],
+                  [
+                    0.285317,
+                    0.061803,
+                    0.0
+                  ],
+                  [
+                    0.274064,
+                    0.081347,
+                    0.0
+                  ],
+                  [
+                    0.259808,
+                    0.1,
+                    0.0
+                  ],
+                  [
+                    0.242705,
+                    0.117557,
+                    0.0
+                  ],
+                  [
+                    0.222943,
+                    0.133826,
+                    0.0
+                  ],
+                  [
+                    0.200739,
+                    0.148629,
+                    0.0
+                  ],
+                  [
+                    0.176336,
+                    0.161803,
+                    0.0
+                  ],
+                  [
+                    0.15,
+                    0.173205,
+                    0.0
+                  ],
+                  [
+                    0.122021,
+                    0.182709,
+                    0.0
+                  ],
+                  [
+                    0.092705,
+                    0.190211,
+                    0.0
+                  ],
+                  [
+                    0.062374,
+                    0.19563,
+                    0.0
+                  ],
+                  [
+                    0.031359,
+                    0.198904,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.2,
+                    0.0
+                  ],
+                  [
+                    -0.031359,
+                    0.198904,
+                    0.0
+                  ],
+                  [
+                    -0.062374,
+                    0.19563,
+                    0.0
+                  ],
+                  [
+                    -0.092705,
+                    0.190211,
+                    0.0
+                  ],
+                  [
+                    -0.122021,
+                    0.182709,
+                    0.0
+                  ],
+                  [
+                    -0.15,
+                    0.173205,
+                    0.0
+                  ],
+                  [
+                    -0.176336,
+                    0.161803,
+                    0.0
+                  ],
+                  [
+                    -0.200739,
+                    0.148629,
+                    0.0
+                  ],
+                  [
+                    -0.222943,
+                    0.133826,
+                    0.0
+                  ],
+                  [
+                    -0.242705,
+                    0.117557,
+                    0.0
+                  ],
+                  [
+                    -0.259808,
+                    0.1,
+                    0.0
+                  ],
+                  [
+                    -0.274064,
+                    0.081347,
+                    0.0
+                  ],
+                  [
+                    -0.285317,
+                    0.061803,
+                    0.0
+                  ],
+                  [
+                    -0.293444,
+                    0.041582,
+                    0.0
+                  ],
+                  [
+                    -0.298357,
+                    0.020906,
+                    0.0
+                  ],
+                  [
+                    -0.3,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    -0.298357,
+                    -0.020906,
+                    0.0
+                  ],
+                  [
+                    -0.293444,
+                    -0.041582,
+                    0.0
+                  ],
+                  [
+                    -0.285317,
+                    -0.061803,
+                    0.0
+                  ],
+                  [
+                    -0.274064,
+                    -0.081347,
+                    0.0
+                  ],
+                  [
+                    -0.259808,
+                    -0.1,
+                    0.0
+                  ],
+                  [
+                    -0.242705,
+                    -0.117557,
+                    0.0
+                  ],
+                  [
+                    -0.222943,
+                    -0.133826,
+                    0.0
+                  ],
+                  [
+                    -0.200739,
+                    -0.148629,
+                    0.0
+                  ],
+                  [
+                    -0.176336,
+                    -0.161803,
+                    0.0
+                  ],
+                  [
+                    -0.15,
+                    -0.173205,
+                    0.0
+                  ],
+                  [
+                    -0.122021,
+                    -0.182709,
+                    0.0
+                  ],
+                  [
+                    -0.092705,
+                    -0.190211,
+                    0.0
+                  ],
+                  [
+                    -0.062374,
+                    -0.19563,
+                    0.0
+                  ],
+                  [
+                    -0.031359,
+                    -0.198904,
+                    0.0
+                  ],
+                  [
+                    -0.0,
+                    -0.2,
+                    0.0
+                  ],
+                  [
+                    0.031359,
+                    -0.198904,
+                    0.0
+                  ],
+                  [
+                    0.062374,
+                    -0.19563,
+                    0.0
+                  ],
+                  [
+                    0.092705,
+                    -0.190211,
+                    0.0
+                  ],
+                  [
+                    0.122021,
+                    -0.182709,
+                    0.0
+                  ],
+                  [
+                    0.15,
+                    -0.173205,
+                    0.0
+                  ],
+                  [
+                    0.176336,
+                    -0.161803,
+                    0.0
+                  ],
+                  [
+                    0.200739,
+                    -0.148629,
+                    0.0
+                  ],
+                  [
+                    0.222943,
+                    -0.133826,
+                    0.0
+                  ],
+                  [
+                    0.242705,
+                    -0.117557,
+                    0.0
+                  ],
+                  [
+                    0.259808,
+                    -0.1,
+                    0.0
+                  ],
+                  [
+                    0.274064,
+                    -0.081347,
+                    0.0
+                  ],
+                  [
+                    0.285317,
+                    -0.061803,
+                    0.0
+                  ],
+                  [
+                    0.293444,
+                    -0.041582,
+                    0.0
+                  ],
+                  [
+                    0.298357,
+                    -0.020906,
+                    0.0
+                  ]
+                ],
+                "crown_point": [
+                  0.0,
+                  0.0,
+                  0.08
+                ],
+                "controls": [
+                  8,
+                  8
+                ]
+              }
+            }
+          ],
+          "args": {
+            "surface": "$cs",
+            "loop": [
+              [
+                0.3,
+                0.0,
+                0.0
+              ],
+              [
+                0.298357,
+                0.020906,
+                0.0
+              ],
+              [
+                0.293444,
+                0.041582,
+                0.0
+              ],
+              [
+                0.285317,
+                0.061803,
+                0.0
+              ],
+              [
+                0.274064,
+                0.081347,
+                0.0
+              ],
+              [
+                0.259808,
+                0.1,
+                0.0
+              ],
+              [
+                0.242705,
+                0.117557,
+                0.0
+              ],
+              [
+                0.222943,
+                0.133826,
+                0.0
+              ],
+              [
+                0.200739,
+                0.148629,
+                0.0
+              ],
+              [
+                0.176336,
+                0.161803,
+                0.0
+              ],
+              [
+                0.15,
+                0.173205,
+                0.0
+              ],
+              [
+                0.122021,
+                0.182709,
+                0.0
+              ],
+              [
+                0.092705,
+                0.190211,
+                0.0
+              ],
+              [
+                0.062374,
+                0.19563,
+                0.0
+              ],
+              [
+                0.031359,
+                0.198904,
+                0.0
+              ],
+              [
+                0.0,
+                0.2,
+                0.0
+              ],
+              [
+                -0.031359,
+                0.198904,
+                0.0
+              ],
+              [
+                -0.062374,
+                0.19563,
+                0.0
+              ],
+              [
+                -0.092705,
+                0.190211,
+                0.0
+              ],
+              [
+                -0.122021,
+                0.182709,
+                0.0
+              ],
+              [
+                -0.15,
+                0.173205,
+                0.0
+              ],
+              [
+                -0.176336,
+                0.161803,
+                0.0
+              ],
+              [
+                -0.200739,
+                0.148629,
+                0.0
+              ],
+              [
+                -0.222943,
+                0.133826,
+                0.0
+              ],
+              [
+                -0.242705,
+                0.117557,
+                0.0
+              ],
+              [
+                -0.259808,
+                0.1,
+                0.0
+              ],
+              [
+                -0.274064,
+                0.081347,
+                0.0
+              ],
+              [
+                -0.285317,
+                0.061803,
+                0.0
+              ],
+              [
+                -0.293444,
+                0.041582,
+                0.0
+              ],
+              [
+                -0.298357,
+                0.020906,
+                0.0
+              ],
+              [
+                -0.3,
+                0.0,
+                0.0
+              ],
+              [
+                -0.298357,
+                -0.020906,
+                0.0
+              ],
+              [
+                -0.293444,
+                -0.041582,
+                0.0
+              ],
+              [
+                -0.285317,
+                -0.061803,
+                0.0
+              ],
+              [
+                -0.274064,
+                -0.081347,
+                0.0
+              ],
+              [
+                -0.259808,
+                -0.1,
+                0.0
+              ],
+              [
+                -0.242705,
+                -0.117557,
+                0.0
+              ],
+              [
+                -0.222943,
+                -0.133826,
+                0.0
+              ],
+              [
+                -0.200739,
+                -0.148629,
+                0.0
+              ],
+              [
+                -0.176336,
+                -0.161803,
+                0.0
+              ],
+              [
+                -0.15,
+                -0.173205,
+                0.0
+              ],
+              [
+                -0.122021,
+                -0.182709,
+                0.0
+              ],
+              [
+                -0.092705,
+                -0.190211,
+                0.0
+              ],
+              [
+                -0.062374,
+                -0.19563,
+                0.0
+              ],
+              [
+                -0.031359,
+                -0.198904,
+                0.0
+              ],
+              [
+                -0.0,
+                -0.2,
+                0.0
+              ],
+              [
+                0.031359,
+                -0.198904,
+                0.0
+              ],
+              [
+                0.062374,
+                -0.19563,
+                0.0
+              ],
+              [
+                0.092705,
+                -0.190211,
+                0.0
+              ],
+              [
+                0.122021,
+                -0.182709,
+                0.0
+              ],
+              [
+                0.15,
+                -0.173205,
+                0.0
+              ],
+              [
+                0.176336,
+                -0.161803,
+                0.0
+              ],
+              [
+                0.200739,
+                -0.148629,
+                0.0
+              ],
+              [
+                0.222943,
+                -0.133826,
+                0.0
+              ],
+              [
+                0.242705,
+                -0.117557,
+                0.0
+              ],
+              [
+                0.259808,
+                -0.1,
+                0.0
+              ],
+              [
+                0.274064,
+                -0.081347,
+                0.0
+              ],
+              [
+                0.285317,
+                -0.061803,
+                0.0
+              ],
+              [
+                0.293444,
+                -0.041582,
+                0.0
+              ],
+              [
+                0.298357,
+                -0.020906,
+                0.0
+              ]
+            ],
+            "max_edge": 0.04,
+            "max_angle_deg": 5.0,
+            "margin": 0.8,
+            "tag": "cap"
+          }
+        }
+      ]
+    },
+    {
+      "name": "network.measure",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Measure a network and its tessellation: per-join gap and normal jump, boundary loops, Euler characteristic (2 = closed sphere-like shell), non-manifold edges.",
+      "params": {
+        "network": {
+          "type": "any"
+        },
+        "mesh": {
+          "type": "mesh",
+          "default": null,
+          "required": false
+        }
+      },
+      "returns": {
+        "type": "any",
+        "doc": "dict"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "network.measure",
+          "setup": [
+            {
+              "id": "p",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo"
+              }
+            },
+            {
+              "id": "p2",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      1.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      1.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      1.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      2.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      2.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      2.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo2"
+              }
+            },
+            {
+              "id": "net",
+              "op": "network.build",
+              "args": {
+                "patches": [
+                  "$p",
+                  "$p2"
+                ],
+                "joins": [
+                  {
+                    "a": "demo",
+                    "a_edge": "v1",
+                    "b": "demo2",
+                    "b_edge": "v0",
+                    "continuity": "G1"
+                  }
+                ],
+                "open_edges": [
+                  [
+                    "demo",
+                    "u0"
+                  ],
+                  [
+                    "demo",
+                    "u1"
+                  ],
+                  [
+                    "demo",
+                    "v0"
+                  ],
+                  [
+                    "demo2",
+                    "u0"
+                  ],
+                  [
+                    "demo2",
+                    "u1"
+                  ],
+                  [
+                    "demo2",
+                    "v1"
+                  ]
+                ]
+              }
+            }
+          ],
+          "args": {
+            "network": "$net"
+          }
+        }
+      ]
+    },
+    {
+      "name": "network.tessellate",
+      "lane": "C",
+      "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
+      "summary": "Watertight tessellation of a patch network: shared-edge sampling (one curvature-aware sampling per chain of joined edges), optional openings per patch group (patches joined along u form one composite so a trim may span their seams), welded.",
+      "params": {
+        "network": {
+          "type": "any"
+        },
+        "max_edge": {
+          "type": "number",
+          "min": 0.001,
+          "max": 1.0,
+          "default": 0.02
+        },
+        "max_angle_deg": {
+          "type": "number",
+          "min": 0.5,
+          "max": 30,
+          "default": 4.0
+        },
+        "groups": {
+          "type": "list",
+          "default": [],
+          "doc": "[{patches: [names joined end to end along u], openings: [nurbs.trimmed_openings opening dicts; outline_3d allowed instead of outline_uv]}]"
+        },
+        "trim_max_edge": {
+          "type": "number",
+          "min": 0.0005,
+          "max": 0.2,
+          "default": 0.008
+        },
+        "tag": {
+          "type": "string",
+          "default": ""
+        }
+      },
+      "returns": {
+        "type": "mesh",
+        "doc": "PolyMesh (tags = patch / group names); meta.network has samples per class, boundary loops and weld report"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NETWORK",
+          "when": "group patches are not joined end to end along u",
+          "hint": "order the group's patches so patch k.u1 joins patch k+1.u0"
+        },
+        {
+          "code": "E_GEOMETRY",
+          "when": "an opening outline lies off the group surface",
+          "hint": "author outlines on the cabin surface; check outline_3d"
+        }
+      ],
+      "examples": [
+        {
+          "op": "network.tessellate",
+          "setup": [
+            {
+              "id": "p",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      0.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      0.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      0.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo"
+              }
+            },
+            {
+              "id": "p2",
+              "op": "nurbs.from_sections",
+              "args": {
+                "sections": [
+                  [
+                    [
+                      1.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      1.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      1.0,
+                      1.0,
+                      0.0
+                    ]
+                  ],
+                  [
+                    [
+                      1.5,
+                      0.0,
+                      0.02
+                    ],
+                    [
+                      1.5,
+                      0.5,
+                      0.08
+                    ],
+                    [
+                      1.5,
+                      1.0,
+                      0.02
+                    ]
+                  ],
+                  [
+                    [
+                      2.0,
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      2.0,
+                      0.5,
+                      0.05
+                    ],
+                    [
+                      2.0,
+                      1.0,
+                      0.0
+                    ]
+                  ]
+                ],
+                "samples": 6,
+                "degree": 2,
+                "name": "demo2"
+              }
+            },
+            {
+              "id": "net",
+              "op": "network.build",
+              "args": {
+                "patches": [
+                  "$p",
+                  "$p2"
+                ],
+                "joins": [
+                  {
+                    "a": "demo",
+                    "a_edge": "v1",
+                    "b": "demo2",
+                    "b_edge": "v0",
+                    "continuity": "G1"
+                  }
+                ],
+                "open_edges": [
+                  [
+                    "demo",
+                    "u0"
+                  ],
+                  [
+                    "demo",
+                    "u1"
+                  ],
+                  [
+                    "demo",
+                    "v0"
+                  ],
+                  [
+                    "demo2",
+                    "u0"
+                  ],
+                  [
+                    "demo2",
+                    "u1"
+                  ],
+                  [
+                    "demo2",
+                    "v1"
+                  ]
+                ]
+              }
+            }
+          ],
+          "args": {
+            "network": "$net",
+            "max_edge": 0.05,
+            "max_angle_deg": 5.0,
+            "groups": [],
+            "trim_max_edge": 0.02,
+            "tag": "demo"
+          }
+        }
+      ]
+    },
+    {
       "name": "nurbs.align_g1",
       "lane": "C",
       "lane_description": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",

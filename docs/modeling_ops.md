@@ -646,6 +646,144 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract)
 {"op": "curve.surface_metric", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"surface": "$p", "lo": [0.3, 0.3], "hi": [0.7, 0.7]}}
 ```
 
+### `network.build`
+
+Declare a surface-patch network: patches joined edge to edge in any parameter direction; orientation detected, shared control rows snapped (exact G0), closedness checked.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `patches` | list | required |  | list of surfaces (BSplineSurface), names taken from .name (must be unique) |
+| `joins` | list | required |  | [{a, a_edge, b, b_edge, continuity: G0|G1}] with edges u0|u1|v0|v1 |
+| `open_edges` | list | [] |  | [[patch, edge]] boundary edges that are intentionally open |
+| `snap` | boolean | true |  | average each shared control row (needs equal control counts and knots) |
+| `tol` | number | 0.002 | [0, 0.05] | largest edge gap accepted before snapping (m) |
+
+Returns: any: PatchNetwork; meta.joins has gap and normal jump per join; meta.unmatched_edges lists edges neither joined nor declared open
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NETWORK` (a join's edges are farther apart than tol, or an edge is neither joined nor declared open); `E_COMPAT` (snap needs equal control counts / knots along a join)
+
+```json
+{"op": "network.build", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}, {"id": "p2", "op": "nurbs.from_sections", "args": {"sections": [[[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]], [[1.5, 0.0, 0.02], [1.5, 0.5, 0.08], [1.5, 1.0, 0.02]], [[2.0, 0.0, 0.0], [2.0, 0.5, 0.05], [2.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo2"}}], "args": {"patches": ["$p", "$p2"], "joins": [{"a": "demo", "a_edge": "v1", "b": "demo2", "b_edge": "v0", "continuity": "G1"}], "open_edges": [["demo", "u0"], ["demo", "u1"], ["demo", "v0"], ["demo2", "u0"], ["demo2", "u1"], ["demo2", "v1"]], "snap": true, "tol": 0.002}}
+```
+
+### `network.cap`
+
+Crown / end cap: a 4-sided patch whose boundary rows are exactly four patch edges forming a closed loop (discrete Coons on the control nets); optional exact crown point at the cap centre.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `patches` | list | required |  | surfaces whose edges bound the cap |
+| `loop` | list | required |  | [[patch_name, edge], x4] in loop order: they become the cap's v0, u1, v1 (reversed), u0 (reversed) |
+| `crown_point` | any | null |  | [x,y,z] the cap passes through at (0.5, 0.5); moves interior controls only (outer two rows fixed so a later G1 alignment is kept) |
+| `name` | string | "cap" |  |  |
+
+Returns: surface: BSplineSurface; its boundary rows equal the given edges (G0 exact)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NETWORK` (the four edges do not form a closed loop (corner gap > 1e-6 m)); `E_COMPAT` (opposite edges differ in control count or knots)
+
+```json
+{"op": "network.cap", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}], "args": {"patches": ["$p"], "loop": [["demo", "v0"], ["demo", "u1"], ["demo", "v1"], ["demo", "u0"]], "crown_point": null, "name": "cap"}}
+```
+
+### `network.crown_surface`
+
+Crowned cap surface for an n-sided boundary loop: a height-field B-spline over the loop's plan bounds fitted (regularised least squares) through the loop points and an optional crown point; trimmed to the loop by network.fill_loop.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `loop` | list | required |  | [[x,y,z], ...] closed boundary loop (e.g. the ring's top edge samples) |
+| `crown_point` | any | null |  | [x,y,z] the surface should pass through (weighted like the loop points) |
+| `axis` | enum | "z" | ['x', 'y', 'z'] | height axis (the cap is a graph over the other two) |
+| `controls` | list | [12, 12] |  |  |
+| `margin` | number | 0.04 | [0.0, 0.5] |  |
+| `smooth` | number | 0.0001 | [0.0, 10.0] | thin-plate weight on control second differences |
+| `name` | string | "crown" |  |  |
+
+Returns: surface: BSplineSurface; .fit_report has loop / crown residuals (m)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_FIT` (the loop is not a graph over the plan (folds back on itself in the height axis))
+
+```json
+{"op": "network.crown_surface", "args": {"loop": [[0.3, 0.0, 0.0], [0.298357, 0.020906, 0.0], [0.293444, 0.041582, 0.0], [0.285317, 0.061803, 0.0], [0.274064, 0.081347, 0.0], [0.259808, 0.1, 0.0], [0.242705, 0.117557, 0.0], [0.222943, 0.133826, 0.0], [0.200739, 0.148629, 0.0], [0.176336, 0.161803, 0.0], [0.15, 0.173205, 0.0], [0.122021, 0.182709, 0.0], [0.092705, 0.190211, 0.0], [0.062374, 0.19563, 0.0], [0.031359, 0.198904, 0.0], [0.0, 0.2, 0.0], [-0.031359, 0.198904, 0.0], [-0.062374, 0.19563, 0.0], [-0.092705, 0.190211, 0.0], [-0.122021, 0.182709, 0.0], [-0.15, 0.173205, 0.0], [-0.176336, 0.161803, 0.0], [-0.200739, 0.148629, 0.0], [-0.222943, 0.133826, 0.0], [-0.242705, 0.117557, 0.0], [-0.259808, 0.1, 0.0], [-0.274064, 0.081347, 0.0], [-0.285317, 0.061803, 0.0], [-0.293444, 0.041582, 0.0], [-0.298357, 0.020906, 0.0], [-0.3, 0.0, 0.0], [-0.298357, -0.020906, 0.0], [-0.293444, -0.041582, 0.0], [-0.285317, -0.061803, 0.0], [-0.274064, -0.081347, 0.0], [-0.259808, -0.1, 0.0], [-0.242705, -0.117557, 0.0], [-0.222943, -0.133826, 0.0], [-0.200739, -0.148629, 0.0], [-0.176336, -0.161803, 0.0], [-0.15, -0.173205, 0.0], [-0.122021, -0.182709, 0.0], [-0.092705, -0.190211, 0.0], [-0.062374, -0.19563, 0.0], [-0.031359, -0.198904, 0.0], [-0.0, -0.2, 0.0], [0.031359, -0.198904, 0.0], [0.062374, -0.19563, 0.0], [0.092705, -0.190211, 0.0], [0.122021, -0.182709, 0.0], [0.15, -0.173205, 0.0], [0.176336, -0.161803, 0.0], [0.200739, -0.148629, 0.0], [0.222943, -0.133826, 0.0], [0.242705, -0.117557, 0.0], [0.259808, -0.1, 0.0], [0.274064, -0.081347, 0.0], [0.285317, -0.061803, 0.0], [0.293444, -0.041582, 0.0], [0.298357, -0.020906, 0.0]], "crown_point": [0.0, 0.0, 0.08], "axis": "z", "controls": [8, 8], "margin": 0.04, "smooth": 0.0001, "name": "crown"}}
+```
+
+### `network.enforce_g1`
+
+G1 across the network's G1 joins by aligning first interior control rows (align_g1), blended out toward corners shared by three or more patches; returns the network with the measured normal jump per join.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `network` | any | required |  |  |
+| `free_span` | integer | 3 | [0, 20] | control legs over which G1 blends out toward a multi-patch corner |
+| `ratio` | number | 0.0 | [0, 10] | leg length ratio (0 keeps B's own leg lengths) |
+
+Returns: any: PatchNetwork copy; meta.joins re-measured (normal_jump_interior_max_deg excludes corner samples)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_COMPAT` (a G1 join's edges differ in control count)
+
+```json
+{"op": "network.enforce_g1", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}, {"id": "p2", "op": "nurbs.from_sections", "args": {"sections": [[[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]], [[1.5, 0.0, 0.02], [1.5, 0.5, 0.08], [1.5, 1.0, 0.02]], [[2.0, 0.0, 0.0], [2.0, 0.5, 0.05], [2.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo2"}}, {"id": "net", "op": "network.build", "args": {"patches": ["$p", "$p2"], "joins": [{"a": "demo", "a_edge": "v1", "b": "demo2", "b_edge": "v0", "continuity": "G1"}], "open_edges": [["demo", "u0"], ["demo", "u1"], ["demo", "v0"], ["demo2", "u0"], ["demo2", "u1"], ["demo2", "v1"]]}}], "args": {"network": "$net", "free_span": 3, "ratio": 0.0}}
+```
+
+### `network.fill_loop`
+
+Mesh a surface inside an exact 3D vertex loop (e.g. the welded top edge of a patch ring): curvature-aware grid inside the loop joined to the loop vertices by an orientation-checked zipper; the boundary vertices ARE the loop (watertight weld to the neighbours).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `surface` | surface | required |  |  |
+| `loop` | list | required |  | [[x,y,z], ...] closed loop in order |
+| `max_edge` | number | 0.02 | [0.001, 1.0] |  |
+| `max_angle_deg` | number | 4.0 | [0.5, 30] |  |
+| `margin` | number | 0.8 | [0.3, 3.0] | grid kept this many cell sizes inside the loop before zippering |
+| `tag` | string | "cap" |  |  |
+
+Returns: mesh: PolyMesh; vertices 0..len(loop)-1 are the loop; meta.fill has the loop-to-surface distance (surface-level G0 deviation)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_GEOMETRY` (the loop does not project into the surface domain, or no single interior region remains)
+
+```json
+{"op": "network.fill_loop", "setup": [{"id": "cs", "op": "network.crown_surface", "args": {"loop": [[0.3, 0.0, 0.0], [0.298357, 0.020906, 0.0], [0.293444, 0.041582, 0.0], [0.285317, 0.061803, 0.0], [0.274064, 0.081347, 0.0], [0.259808, 0.1, 0.0], [0.242705, 0.117557, 0.0], [0.222943, 0.133826, 0.0], [0.200739, 0.148629, 0.0], [0.176336, 0.161803, 0.0], [0.15, 0.173205, 0.0], [0.122021, 0.182709, 0.0], [0.092705, 0.190211, 0.0], [0.062374, 0.19563, 0.0], [0.031359, 0.198904, 0.0], [0.0, 0.2, 0.0], [-0.031359, 0.198904, 0.0], [-0.062374, 0.19563, 0.0], [-0.092705, 0.190211, 0.0], [-0.122021, 0.182709, 0.0], [-0.15, 0.173205, 0.0], [-0.176336, 0.161803, 0.0], [-0.200739, 0.148629, 0.0], [-0.222943, 0.133826, 0.0], [-0.242705, 0.117557, 0.0], [-0.259808, 0.1, 0.0], [-0.274064, 0.081347, 0.0], [-0.285317, 0.061803, 0.0], [-0.293444, 0.041582, 0.0], [-0.298357, 0.020906, 0.0], [-0.3, 0.0, 0.0], [-0.298357, -0.020906, 0.0], [-0.293444, -0.041582, 0.0], [-0.285317, -0.061803, 0.0], [-0.274064, -0.081347, 0.0], [-0.259808, -0.1, 0.0], [-0.242705, -0.117557, 0.0], [-0.222943, -0.133826, 0.0], [-0.200739, -0.148629, 0.0], [-0.176336, -0.161803, 0.0], [-0.15, -0.173205, 0.0], [-0.122021, -0.182709, 0.0], [-0.092705, -0.190211, 0.0], [-0.062374, -0.19563, 0.0], [-0.031359, -0.198904, 0.0], [-0.0, -0.2, 0.0], [0.031359, -0.198904, 0.0], [0.062374, -0.19563, 0.0], [0.092705, -0.190211, 0.0], [0.122021, -0.182709, 0.0], [0.15, -0.173205, 0.0], [0.176336, -0.161803, 0.0], [0.200739, -0.148629, 0.0], [0.222943, -0.133826, 0.0], [0.242705, -0.117557, 0.0], [0.259808, -0.1, 0.0], [0.274064, -0.081347, 0.0], [0.285317, -0.061803, 0.0], [0.293444, -0.041582, 0.0], [0.298357, -0.020906, 0.0]], "crown_point": [0.0, 0.0, 0.08], "controls": [8, 8]}}], "args": {"surface": "$cs", "loop": [[0.3, 0.0, 0.0], [0.298357, 0.020906, 0.0], [0.293444, 0.041582, 0.0], [0.285317, 0.061803, 0.0], [0.274064, 0.081347, 0.0], [0.259808, 0.1, 0.0], [0.242705, 0.117557, 0.0], [0.222943, 0.133826, 0.0], [0.200739, 0.148629, 0.0], [0.176336, 0.161803, 0.0], [0.15, 0.173205, 0.0], [0.122021, 0.182709, 0.0], [0.092705, 0.190211, 0.0], [0.062374, 0.19563, 0.0], [0.031359, 0.198904, 0.0], [0.0, 0.2, 0.0], [-0.031359, 0.198904, 0.0], [-0.062374, 0.19563, 0.0], [-0.092705, 0.190211, 0.0], [-0.122021, 0.182709, 0.0], [-0.15, 0.173205, 0.0], [-0.176336, 0.161803, 0.0], [-0.200739, 0.148629, 0.0], [-0.222943, 0.133826, 0.0], [-0.242705, 0.117557, 0.0], [-0.259808, 0.1, 0.0], [-0.274064, 0.081347, 0.0], [-0.285317, 0.061803, 0.0], [-0.293444, 0.041582, 0.0], [-0.298357, 0.020906, 0.0], [-0.3, 0.0, 0.0], [-0.298357, -0.020906, 0.0], [-0.293444, -0.041582, 0.0], [-0.285317, -0.061803, 0.0], [-0.274064, -0.081347, 0.0], [-0.259808, -0.1, 0.0], [-0.242705, -0.117557, 0.0], [-0.222943, -0.133826, 0.0], [-0.200739, -0.148629, 0.0], [-0.176336, -0.161803, 0.0], [-0.15, -0.173205, 0.0], [-0.122021, -0.182709, 0.0], [-0.092705, -0.190211, 0.0], [-0.062374, -0.19563, 0.0], [-0.031359, -0.198904, 0.0], [-0.0, -0.2, 0.0], [0.031359, -0.198904, 0.0], [0.062374, -0.19563, 0.0], [0.092705, -0.190211, 0.0], [0.122021, -0.182709, 0.0], [0.15, -0.173205, 0.0], [0.176336, -0.161803, 0.0], [0.200739, -0.148629, 0.0], [0.222943, -0.133826, 0.0], [0.242705, -0.117557, 0.0], [0.259808, -0.1, 0.0], [0.274064, -0.081347, 0.0], [0.285317, -0.061803, 0.0], [0.293444, -0.041582, 0.0], [0.298357, -0.020906, 0.0]], "max_edge": 0.04, "max_angle_deg": 5.0, "margin": 0.8, "tag": "cap"}}
+```
+
+### `network.measure`
+
+Measure a network and its tessellation: per-join gap and normal jump, boundary loops, Euler characteristic (2 = closed sphere-like shell), non-manifold edges.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `network` | any | required |  |  |
+| `mesh` | mesh | null |  |  |
+
+Returns: any: dict
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "network.measure", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}, {"id": "p2", "op": "nurbs.from_sections", "args": {"sections": [[[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]], [[1.5, 0.0, 0.02], [1.5, 0.5, 0.08], [1.5, 1.0, 0.02]], [[2.0, 0.0, 0.0], [2.0, 0.5, 0.05], [2.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo2"}}, {"id": "net", "op": "network.build", "args": {"patches": ["$p", "$p2"], "joins": [{"a": "demo", "a_edge": "v1", "b": "demo2", "b_edge": "v0", "continuity": "G1"}], "open_edges": [["demo", "u0"], ["demo", "u1"], ["demo", "v0"], ["demo2", "u0"], ["demo2", "u1"], ["demo2", "v1"]]}}], "args": {"network": "$net"}}
+```
+
+### `network.tessellate`
+
+Watertight tessellation of a patch network: shared-edge sampling (one curvature-aware sampling per chain of joined edges), optional openings per patch group (patches joined along u form one composite so a trim may span their seams), welded.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `network` | any | required |  |  |
+| `max_edge` | number | 0.02 | [0.001, 1.0] |  |
+| `max_angle_deg` | number | 4.0 | [0.5, 30] |  |
+| `groups` | list | [] |  | [{patches: [names joined end to end along u], openings: [nurbs.trimmed_openings opening dicts; outline_3d allowed instead of outline_uv]}] |
+| `trim_max_edge` | number | 0.008 | [0.0005, 0.2] |  |
+| `tag` | string | "" |  |  |
+
+Returns: mesh: PolyMesh (tags = patch / group names); meta.network has samples per class, boundary loops and weld report
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NETWORK` (group patches are not joined end to end along u); `E_GEOMETRY` (an opening outline lies off the group surface)
+
+```json
+{"op": "network.tessellate", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}, {"id": "p2", "op": "nurbs.from_sections", "args": {"sections": [[[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]], [[1.5, 0.0, 0.02], [1.5, 0.5, 0.08], [1.5, 1.0, 0.02]], [[2.0, 0.0, 0.0], [2.0, 0.5, 0.05], [2.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo2"}}, {"id": "net", "op": "network.build", "args": {"patches": ["$p", "$p2"], "joins": [{"a": "demo", "a_edge": "v1", "b": "demo2", "b_edge": "v0", "continuity": "G1"}], "open_edges": [["demo", "u0"], ["demo", "u1"], ["demo", "v0"], ["demo2", "u0"], ["demo2", "u1"], ["demo2", "v1"]]}}], "args": {"network": "$net", "max_edge": 0.05, "max_angle_deg": 5.0, "groups": [], "trim_max_edge": 0.02, "tag": "demo"}}
+```
+
 ### `nurbs.align_g1`
 
 Make patch B tangent-plane (G1) continuous with patch A across a shared boundary by aligning B's first interior control row with A's last (collinear legs).
@@ -1077,6 +1215,50 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract)
 
 ```json
 {"op": "mesh.join", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}, {"id": "s", "op": "subd.evaluate", "args": {"mesh": "$g", "levels": 2}}], "args": {"meshes": ["$g", "$s"], "weld_tol": 0.0}}
+```
+
+### `mesh.panel_edge`
+
+Panel shut-line edge: insets a panel's boundary by gap/2 + radius along the surface and adds a rolled return flange (quarter roll of the given radius, then a flange down to depth), so two panels cut from one surface show a consistent gap with rolled edges.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `gap` | number | 0.0035 | [0.0, 0.02] | visible gap between neighbouring panels (m) |
+| `radius` | number | 0.0018 | [0.0002, 0.01] | edge roll radius (m) |
+| `depth` | number | 0.009 | [0.001, 0.05] | flange depth below the surface (m) |
+| `roll_rows` | int | 3 | [1, 8] |  |
+| `loops` | any | "all" |  | 'all', 'outer' (longest loop), 'lowest' (lowest mean z) or a list of loop indices |
+
+Returns: mesh: mesh with inset boundary and return flanges; meta.panel_edge has the achieved inset per loop (exact; nearby interior vertices relax monotonically so nothing folds)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_GEOMETRY` (the mesh has no boundary loop)
+
+```json
+{"op": "mesh.panel_edge", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}, {"id": "t", "op": "nurbs.tessellate", "args": {"surface": "$p", "max_edge": 0.05, "max_angle_deg": 5.0}}], "args": {"mesh": "$t", "gap": 0.0035, "radius": 0.0018, "depth": 0.009, "roll_rows": 3, "loops": "outer"}}
+```
+
+### `mesh.shell`
+
+Shell-aware thickness: local thickness limited to a fraction of the offset-side curvature radius (no fold where a uniform offset would exceed it), slope-limited, even-thickness normals, rim walls on every boundary loop; reports how much of the shell is thinner than requested.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `mesh` | mesh | required |  |  |
+| `thickness` | number | required | [0.0001, 0.2] |  |
+| `side` | enum | "inside" | ['inside', 'outside'] | offset against (inside) or along (outside) the vertex normals |
+| `mode` | enum | "clamp" | ['clamp', 'strict'] | clamp: thin locally where curvature requires; strict: E_GEOMETRY instead |
+| `frac` | number | 0.8 | [0.1, 0.95] | local thickness <= frac x offset-side radius |
+| `min_thickness` | number | 0.0 | [0.0, 0.2] | hard floor: E_GEOMETRY if any vertex needs less |
+| `slope` | number | 0.5 | [0.05, 2.0] | max |d thickness / d s| along the surface |
+| `min_compression` | number | 0.2 | [0.05, 0.9] | measured guard: every inner edge keeps >= this fraction of its outer length (thickness reduced locally until it does) |
+
+Returns: mesh: closed solid (outer, inner, rim walls); meta.shell has requested / min / median thickness, thinned fraction, and the radius that limited it
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_GEOMETRY` (strict mode and the curvature needs thinning, or min_thickness cannot be met)
+
+```json
+{"op": "mesh.shell", "setup": [{"id": "p", "op": "nurbs.from_sections", "args": {"sections": [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], [0.5, 0.5, 0.08], [0.5, 1.0, 0.02]], [[1.0, 0.0, 0.0], [1.0, 0.5, 0.05], [1.0, 1.0, 0.0]]], "samples": 6, "degree": 2, "name": "demo"}}, {"id": "t", "op": "nurbs.tessellate", "args": {"surface": "$p", "max_edge": 0.05, "max_angle_deg": 5.0}}], "args": {"mesh": "$t", "thickness": 0.004, "side": "inside", "mode": "clamp", "frac": 0.8, "min_thickness": 0.0, "slope": 0.5}}
 ```
 
 ## Lane V

@@ -256,6 +256,9 @@ VIEWS = {
     "close_door": ((2.4, 4.3, 0.78), (-0.25, 0.85, 0.55), None, 50),
     "close_wheel_front": ((2.75, 2.75, 0.62), (1.325, 0.86, 0.40), None, 60),
     "close_wheel_rear": ((-2.75, 2.85, 0.68), (-1.325, 0.88, 0.42), None, 60),
+    # Phase 2B.3 close-ups (same studio): fender / door shut line and the roof / glazing
+    "close_fender_door": ((1.75, 3.55, 1.05), (0.45, 0.85, 0.62), None, 50),
+    "close_roof": ((2.35, 2.85, 2.35), (-0.25, 0.30, 1.02), None, 50),
 }
 
 

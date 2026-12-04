@@ -1,0 +1,940 @@
+{
+ "schema": "aaa-foundry/phase2b24-readiness/1",
+ "cabin_spec": "references/phase2b24/cabin_roof_spec.json",
+ "labels": {
+  "measured": "computed from generated geometry or Blender re-import in this run",
+  "construction": "guaranteed by how an op builds geometry (stated, not measured)"
+ },
+ "continuity_note": "Join continuity numbers are measured on evaluated surfaces / delivered triangles. G1 means aligned cross-boundary tangents within the measured angle; no G2 or Class-A claim is made.",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu_count": 12,
+  "python": "3.14.5",
+  "ram_gb": 15.9
+ },
+ "engine_changes": [
+  {
+   "area": "trim (conforming recess walls)",
+   "change": "wall / roll rows keep an arc-length-spaced subset of the previous row (>= 0.45 x the LOCAL rim spacing, mitre corners always kept; dropped vertices close with fan triangles); the floor ring and footprint follow the kept subset",
+   "why": "inward offset rows bunch at tight slot ends (0.15-0.26 mm floor-ring edges): every triangulation of the floor then held a needle (door conform: 2 needles, worst area ratio 0.00033). A first version used one global spacing and removed the curvature-refined rows at graded corners (8 mm fan triangles across a 3 mm roll; the cabin shell folded there) - the threshold is now local."
+  },
+  {
+   "area": "network (new module, Lane C)",
+   "change": "network.build / cap / enforce_g1 / tessellate / measure / crown_surface / fill_loop",
+   "why": "closed multi-patch construction: shared-edge sampling per chain of joined edges, snapped G0, aligned G1 (measured), Coons caps, trimmed crown caps for n-sided loops, seam-spanning openings, watertight weld"
+  },
+  {
+   "area": "mesh.shell (new op, any lane)",
+   "change": "local thickness <= frac x offset-side radius (2-ring quadric curvature), slope-limited, plus a measured guard on the actual offset (no inner edge shorter than 20 % of its outer edge or reversed); min_thickness floor; strict mode",
+   "why": "a uniform offset folds where the surface curves toward the offset side tighter than the thickness (2B.2.3 helmet: 833 self-intersections); an edge-difference curvature estimate is fooled by short edges and a quadric fit smooths a 3 mm roll, so the final check is measured"
+  },
+  {
+   "area": "resources",
+   "change": "foundry.resources.guard: Foundry-owned heavy jobs check system free memory / CPU and wait or decline",
+   "why": "shared machine; Foundry never inspects or touches other processes"
+  }
+ ],
+ "cabin": {
+  "topology_open": {
+   "faces": 48553,
+   "triangles": 93847,
+   "vertices": 47799,
+   "boundary_edges": 1757,
+   "non_manifold_edges": 0,
+   "boundary_loops": 5,
+   "euler_characteristic": -3,
+   "quality_triangulated": {
+    "faces": 93847,
+    "needles": 0,
+    "degenerate": 0,
+    "worst_area_ratio": 0.01985
+   },
+   "self_intersections": 0
+  },
+  "build_s": 29.68,
+  "g1_joins": {
+   "raw": [
+    {
+     "join": "front.u1-corner_FR.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 0.9882
+    },
+    {
+     "join": "corner_FR.u1-right.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 1.4934
+    },
+    {
+     "join": "right.u1-corner_RR.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 1.0404
+    },
+    {
+     "join": "corner_RR.u1-rear.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 1.5422
+    },
+    {
+     "join": "rear.u1-corner_RL.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 1.5425
+    },
+    {
+     "join": "corner_RL.u1-left.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 1.0404
+    },
+    {
+     "join": "left.u1-corner_FL.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 1.4932
+    },
+    {
+     "join": "corner_FL.u1-front.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 0.9883
+    }
+   ],
+   "after_enforce_g1": [
+    {
+     "join": "front.u1-corner_FR.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 0.0027,
+     "normal_jump_p95_deg": 0.0027
+    },
+    {
+     "join": "corner_FR.u1-right.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 0.0111,
+     "normal_jump_p95_deg": 0.0106
+    },
+    {
+     "join": "right.u1-corner_RR.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 0.013,
+     "normal_jump_p95_deg": 0.0124
+    },
+    {
+     "join": "corner_RR.u1-rear.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 0.0037,
+     "normal_jump_p95_deg": 0.0037
+    },
+    {
+     "join": "rear.u1-corner_RL.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 0.0042,
+     "normal_jump_p95_deg": 0.0042
+    },
+    {
+     "join": "corner_RL.u1-left.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 0.011,
+     "normal_jump_p95_deg": 0.0106
+    },
+    {
+     "join": "left.u1-corner_FL.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 0.0135,
+     "normal_jump_p95_deg": 0.0128
+    },
+    {
+     "join": "corner_FL.u1-front.u0",
+     "gap_m": 0.0,
+     "normal_jump_max_deg": 0.0024,
+     "normal_jump_p95_deg": 0.0024
+    }
+   ],
+   "label": "measured on the evaluated network along each join (G1 = aligned cross-boundary tangents; no G2 claim)"
+  },
+  "roof_seam": {
+   "edges": 578,
+   "max_deg": 44.83,
+   "p95_deg": 44.315,
+   "median_deg": 35.747,
+   "design": "designed G0 seam: separate roof panel meets the cabin ring (covered by a seal / drip moulding); angle reported, not claimed G1"
+  },
+  "roof_fit": {
+   "loop_residual_max_m": 3.0278462003818785e-05,
+   "loop_residual_rms_m": 8.438440713626888e-06,
+   "crown_residual_m": 1.5100217212182798e-06,
+   "controls": [
+    12,
+    12
+   ],
+   "axis": "z"
+  },
+  "roof_fill": {
+   "loop_vertices": 578,
+   "grid_faces": 997,
+   "zipper_triangles": 710,
+   "margin_cells": 0.8,
+   "loop_to_surface_max_m": 3.0182888738420385e-05,
+   "loop_to_surface_rms_m": 8.386498631466931e-06,
+   "note": "boundary vertices are the given loop; loop_to_surface is the surface-level G0 deviation"
+  },
+  "openings": [
+   {
+    "name": "windshield",
+    "depth_m": 0.009,
+    "depth_min_m": 0.009,
+    "depth_max_m": 0.009,
+    "trim_uv_max_error": 8.268973142590224e-06,
+    "trim_max_error_m": 7.228026090945745e-06,
+    "rim_vertices": 284,
+    "draft_deg": 0.0,
+    "entry_radius_m": 0.003,
+    "floor_radius_m": 0.0,
+    "min_effective_draft_deg": 0.0,
+    "rim_vertices_with_reduced_offset": 0,
+    "corner_mode": "round",
+    "mitred_corners": 0,
+    "through": true,
+    "group": "front"
+   },
+   {
+    "name": "side_right",
+    "depth_m": 0.008,
+    "depth_min_m": 0.008,
+    "depth_max_m": 0.008,
+    "trim_uv_max_error": 5.3469074835714785e-06,
+    "trim_max_error_m": 3.428155976186961e-06,
+    "rim_vertices": 251,
+    "draft_deg": 0.0,
+    "entry_radius_m": 0.003,
+    "floor_radius_m": 0.0,
+    "min_effective_draft_deg": 0.0,
+    "rim_vertices_with_reduced_offset": 0,
+    "corner_mode": "round",
+    "mitred_corners": 0,
+    "through": true,
+    "group": "right"
+   },
+   {
+    "name": "side_left",
+    "depth_m": 0.008,
+    "depth_min_m": 0.008,
+    "depth_max_m": 0.008,
+    "trim_uv_max_error": 5.289427767137908e-06,
+    "trim_max_error_m": 4.19614170811753e-06,
+    "rim_vertices": 251,
+    "draft_deg": 0.0,
+    "entry_radius_m": 0.003,
+    "floor_radius_m": 0.0,
+    "min_effective_draft_deg": 0.0,
+    "rim_vertices_with_reduced_offset": 0,
+    "corner_mode": "round",
+    "mitred_corners": 0,
+    "through": true,
+    "group": "left"
+   },
+   {
+    "name": "backlight",
+    "depth_m": 0.008,
+    "depth_min_m": 0.008,
+    "depth_max_m": 0.008,
+    "trim_uv_max_error": 7.197442519252024e-06,
+    "trim_max_error_m": 7.096621434201599e-06,
+    "rim_vertices": 393,
+    "draft_deg": 0.0,
+    "entry_radius_m": 0.003,
+    "floor_radius_m": 0.0,
+    "min_effective_draft_deg": 0.0,
+    "rim_vertices_with_reduced_offset": 0,
+    "corner_mode": "round",
+    "mitred_corners": 0,
+    "through": true,
+    "group": "corner_RR+rear+corner_RL"
+   }
+  ],
+  "network_sampling": {
+   "patches": 8,
+   "joins": 8,
+   "closed_network": false,
+   "samples": {
+    "front.u": 101,
+    "front.v": 92,
+    "corner_FR.u": 31,
+    "corner_FR.v": 92,
+    "right.u": 121,
+    "right.v": 92,
+    "corner_RR.u": 41,
+    "corner_RR.v": 92,
+    "rear.u": 101,
+    "rear.v": 92,
+    "corner_RL.u": 40,
+    "corner_RL.v": 92,
+    "left.u": 121,
+    "left.v": 92,
+    "corner_FL.u": 30,
+    "corner_FL.v": 92
+   },
+   "boundary_loops": 6,
+   "welded_vertices": 552
+  },
+  "contracts": [
+   {
+    "id": "C7_belt_seat",
+    "status": "pass",
+    "max_gap_mm": 0.444,
+    "mesh_to_spec_max_mm": 0.444,
+    "spec_to_mesh_max_mm": 0.4396,
+    "samples": [
+     578,
+     720
+    ],
+    "reason": "the cabin's lower boundary seats on the body's belt loop within 0.5 mm (G0 mating interface)"
+   },
+   {
+    "id": "C8_glazing_flange",
+    "status": "pass",
+    "openings": [
+     {
+      "opening": "windshield",
+      "status": "pass",
+      "outline_to_mesh_max_mm": 0.029,
+      "trim_rim_error_max_mm": 0.0072,
+      "flange_depth_mm": 9.0,
+      "flange_end_to_outline_min_mm": 9.48,
+      "spans_patch_seams": 0
+     },
+     {
+      "opening": "side_right",
+      "status": "pass",
+      "outline_to_mesh_max_mm": 0.0339,
+      "trim_rim_error_max_mm": 0.0034,
+      "flange_depth_mm": 8.0,
+      "flange_end_to_outline_min_mm": 8.511,
+      "spans_patch_seams": 0
+     },
+     {
+      "opening": "side_left",
+      "status": "pass",
+      "outline_to_mesh_max_mm": 0.0365,
+      "trim_rim_error_max_mm": 0.0042,
+      "flange_depth_mm": 8.0,
+      "flange_end_to_outline_min_mm": 8.508,
+      "spans_patch_seams": 0
+     },
+     {
+      "opening": "backlight",
+      "status": "pass",
+      "outline_to_mesh_max_mm": 0.2825,
+      "trim_rim_error_max_mm": 0.0071,
+      "flange_depth_mm": 8.0,
+      "flange_end_to_outline_min_mm": 8.268,
+      "spans_patch_seams": 2
+     }
+    ],
+    "reason": "each glazing opening follows its authored outline within 1 mm and keeps a >= 6 mm bonding flange"
+   },
+   {
+    "id": "C9_head_clearance",
+    "status": "pass",
+    "min_clearance_mm": 208.42,
+    "samples": 20000,
+    "note": "nearest-surface distance from 20 000 ellipsoid surface samples to the inner shell faces; head proxy position as authored in the spec",
+    "reason": "the occupant head proxy keeps >= 30 mm from the inner shell"
+   },
+   {
+    "id": "C10_shell",
+    "status": "pass",
+    "shell": {
+     "requested_m": 0.0025,
+     "min_m": 0.001552,
+     "median_m": 0.0025,
+     "thinned_vertices": 15150,
+     "thinned_fraction": 0.31695,
+     "limiting_radius_m": 0.00194,
+     "limiting_point": [
+      1.58996,
+      -0.48271,
+      0.32611
+     ],
+     "rim_loops": 5,
+     "mode": "clamp",
+     "frac": 0.8,
+     "meets_requested_thickness": false,
+     "curvature_estimator": "quadric 2-ring",
+     "guard_iterations": 3,
+     "min_edge_compression": 0.2002
+    },
+    "topology": {
+     "faces": 98863,
+     "triangles": 191208,
+     "vertices": 95598,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "boundary_loops": 0,
+     "euler_characteristic": -6,
+     "quality_triangulated": {
+      "faces": 191208,
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.00402
+     },
+     "self_intersections": 0
+    },
+    "note": "nominal 2.5 mm; thinned locally (never below 1.5 mm) where the 3 mm glazing entry rolls / pillar curvature require it; meets_requested_thickness is false for the thinned fraction (reported, not hidden)",
+    "reason": "2.5 mm shell, locally never thinner than 1.5 mm, no self-intersection"
+   },
+   {
+    "id": "C11_closed_variant",
+    "status": "pass",
+    "topology": {
+     "faces": 14357,
+     "triangles": 27776,
+     "vertices": 13890,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "boundary_loops": 0,
+     "euler_characteristic": 2,
+     "quality_triangulated": {
+      "faces": 27776,
+      "needles": 0,
+      "degenerate": 0,
+      "worst_area_ratio": 0.05804
+     },
+     "self_intersections": 0
+    },
+    "roof_fit": {
+     "loop_residual_max_m": 2.5006681980632717e-05,
+     "loop_residual_rms_m": 1.0009984581846076e-05,
+     "crown_residual_m": 2.933148539052688e-06,
+     "controls": [
+      12,
+      12
+     ],
+     "axis": "z"
+    },
+    "floor_fit": {
+     "loop_residual_max_m": 6.158156733350242e-08,
+     "loop_residual_rms_m": 1.7395334827846644e-08,
+     "crown_residual_m": null,
+     "controls": [
+      6,
+      6
+     ],
+     "axis": "z"
+    },
+    "reason": "with a floor cap and no openings the network closes into a watertight shell (no boundary edges, Euler characteristic 2)"
+   }
+  ],
+  "validation_deviation": {
+   "roof_centreline": {
+    "points": 40,
+    "max_mm": 1.405,
+    "rms_mm": 0.866
+   },
+   "roof_cross_x1.19": {
+    "points": 30,
+    "max_mm": 1.268,
+    "rms_mm": 0.81
+   },
+   "side_section_psi262": {
+    "points": 25,
+    "max_mm": 0.039,
+    "rms_mm": 0.023
+   },
+   "a_pillar_section_psi225": {
+    "points": 25,
+    "max_mm": 0.168,
+    "rms_mm": 0.113
+   },
+   "windshield_section_psi172": {
+    "points": 25,
+    "max_mm": 0.022,
+    "rms_mm": 0.012
+   },
+   "c_pillar_section_psi316": {
+    "points": 25,
+    "max_mm": 0.184,
+    "rms_mm": 0.1
+   },
+   "label": "held-out analytic curves vs the network surfaces (closed variant: same patches, roof cap; no openings)"
+  },
+  "total_s": 1064.3
+ },
+ "trim_before_after": {
+  "intake": {
+   "legacy_band": {
+    "faces": 7049,
+    "quality": {
+     "faces": 14098,
+     "needles": 0,
+     "degenerate": 0,
+     "worst_area_ratio": 0.01974
+    },
+    "self_intersections": 0,
+    "shading_normal_error": {
+     "available": true,
+     "surface": {
+      "vertices": 4770,
+      "p50_deg": 0.0005,
+      "p95_deg": 0.0171,
+      "max_deg": 0.0684
+     },
+     "rim": {
+      "vertices": 152,
+      "p50_deg": 7.4348,
+      "p95_deg": 7.4815,
+      "max_deg": 7.488
+     },
+     "label": "measured: smooth (angle-weighted) vertex normal vs exact surface normal; rim = surface vertices shared with roll faces"
+    },
+    "trims": null
+   },
+   "after_2b24": {
+    "faces": 8580,
+    "quality": {
+     "faces": 16528,
+     "needles": 0,
+     "degenerate": 0,
+     "worst_area_ratio": 0.0138
+    },
+    "self_intersections": 0,
+    "shading_normal_error": {
+     "available": true,
+     "surface": {
+      "vertices": 4900,
+      "p50_deg": 0.0006,
+      "p95_deg": 0.0103,
+      "max_deg": 0.0875
+     },
+     "rim": {
+      "vertices": 176,
+      "p50_deg": 1.8353,
+      "p95_deg": 1.8554,
+      "max_deg": 1.8556
+     },
+     "label": "measured: smooth (angle-weighted) vertex normal vs exact surface normal; rim = surface vertices shared with roll faces"
+    },
+    "trims": null
+   },
+   "before_2b23": {
+    "faces": 8589,
+    "quality": {
+     "faces": 16546,
+     "needles": 0,
+     "degenerate": 0,
+     "worst_area_ratio": 0.0071
+    },
+    "self_intersections": 0,
+    "source": "benchmarks/v2/phase2b24/evidence/trim_2b23_conform_meshes.npz (conform meshes generated by the 2B.2.3 commit b5cce4a)"
+   }
+  },
+  "door": {
+   "legacy_band": {
+    "faces": 11012,
+    "quality": {
+     "faces": 22024,
+     "needles": 0,
+     "degenerate": 0,
+     "worst_area_ratio": 0.01826
+    },
+    "self_intersections": 0,
+    "shading_normal_error": {
+     "available": false
+    },
+    "trims": null
+   },
+   "after_2b24": {
+    "faces": 12883,
+    "quality": {
+     "faces": 25266,
+     "needles": 0,
+     "degenerate": 0,
+     "worst_area_ratio": 0.00247
+    },
+    "self_intersections": 0,
+    "shading_normal_error": {
+     "available": false
+    },
+    "trims": null
+   },
+   "before_2b23": {
+    "faces": 13086,
+    "quality": {
+     "faces": 25672,
+     "needles": 2,
+     "degenerate": 0,
+     "worst_area_ratio": 0.00033
+    },
+    "self_intersections": 0,
+    "source": "benchmarks/v2/phase2b24/evidence/trim_2b23_conform_meshes.npz (conform meshes generated by the 2B.2.3 commit b5cce4a)"
+   }
+  }
+ },
+ "helmet_shell": {
+  "ok": true,
+  "requested_thickness_m": 0.004,
+  "evaluator": "foundry.modeling.subd (numpy Catmull-Clark limit, level 3)",
+  "limit_surface": {
+   "faces": 21056,
+   "boundary_loops": 1
+  },
+  "strict": {
+   "ok": false,
+   "error": "E_GEOMETRY: 5548 vertices need a thinner shell (min 0.02 mm of 4.00 mm; offset-side radius 6.13 mm at [-0.0142, 0.0016, 0.1404])"
+  },
+  "shell": {
+   "requested_m": 0.004,
+   "min_m": 1.7e-05,
+   "median_m": 0.004,
+   "thinned_vertices": 5548,
+   "thinned_fraction": 0.26228,
+   "limiting_radius_m": 0.006131,
+   "limiting_point": [
+    -0.01421,
+    0.00156,
+    0.14039
+   ],
+   "rim_loops": 1,
+   "mode": "clamp",
+   "frac": 0.8,
+   "meets_requested_thickness": false,
+   "curvature_estimator": "quadric 2-ring",
+   "guard_iterations": 23,
+   "min_edge_compression": 0.2001
+  },
+  "topology": {
+   "faces": 42304,
+   "triangles": 84608,
+   "vertices": 42306,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "boundary_loops": 0,
+   "euler_characteristic": 2,
+   "quality_triangulated": {
+    "faces": 84608,
+    "needles": 0,
+    "degenerate": 0,
+    "worst_area_ratio": 0.00167
+   },
+   "self_intersections": 410
+  },
+  "time_s": 39.1,
+  "baseline_2b23": {
+   "op": "cage.solidify (uniform 4 mm on the cage)",
+   "self_intersections": 833
+  },
+  "benchmark_status": "invalid: the requested 4.0 mm wall is not held everywhere (5548 vertices thinned, min 0.02 mm); 410 self-intersection hits remain in the shell; the helmet benchmark stays INVALID against its spec",
+  "status_text_corrected": "the status sentence was regenerated from this record's own measurements by phase2b24.helmet_status; the earlier fixed sentence wrongly said 'without self-intersection'"
+ },
+ "handle_clearance": {
+  "revision": "references/phase2b24/door_handle_revision.json",
+  "changed": {
+   "handles[0].size[1]": [
+    0.045,
+    0.052
+   ]
+  },
+  "prospective": {
+   "2b23": {
+    "outline_mm": [
+     150.0,
+     45.0
+    ],
+    "depth_mm": 32.0,
+    "draft_deg": 4.0,
+    "entry_radius_mm": 4.0,
+    "floor_radius_mm": 6.0,
+    "corner_radius_mm": 16.0,
+    "section_inset_per_side_mm": 11.563,
+    "analytic_flat_floor_mm": 21.874
+   },
+   "2b24": {
+    "outline_mm": [
+     150.0,
+     52.0
+    ],
+    "depth_mm": 32.0,
+    "draft_deg": 4.0,
+    "entry_radius_mm": 4.0,
+    "floor_radius_mm": 6.0,
+    "corner_radius_mm": 16.0,
+    "section_inset_per_side_mm": 11.563,
+    "analytic_flat_floor_mm": 28.874
+   }
+  },
+  "contract": {
+   "id": "C2_door_handle_hand_clearance",
+   "kind": "recess_clearance",
+   "part": "door",
+   "opening": "handle",
+   "min_depth_m": 0.028,
+   "min_floor_width_m": 0.025,
+   "reason": "a gloved hand needs >= 28 mm depth and a >= 25 mm wide floor behind the handle outline"
+  },
+  "lanes": {
+   "C": {
+    "built": true,
+    "status": "pass",
+    "depth_min_mm": 31.935,
+    "floor_width_mm": 29.21,
+    "self_intersections": 0,
+    "quality": {
+     "faces": 20142,
+     "needles": 0,
+     "degenerate": 0,
+     "worst_area_ratio": 0.01429
+    },
+    "lane_meta": {
+     "depth_m": 0.032,
+     "depth_min_m": 0.032,
+     "depth_max_m": 0.032,
+     "trim_max_error_m": 1.0137256186825545e-06,
+     "min_effective_draft_deg": 4.0,
+     "rim_vertices_with_reduced_offset": 37,
+     "mitred_corners": 0
+    },
+    "build_s": 4.402
+   },
+   "B": {
+    "built": true,
+    "status": "pass",
+    "depth_min_mm": 31.632,
+    "floor_width_mm": 49.34,
+    "self_intersections": 0,
+    "quality": {
+     "faces": 26880,
+     "needles": 0,
+     "degenerate": 0,
+     "worst_area_ratio": 0.00735
+    },
+    "lane_meta": null,
+    "build_s": 1.441
+   }
+  },
+  "baseline_2b23": {
+   "C": {
+    "floor_width_mm": 21.54,
+    "status": "fail"
+   },
+   "note": "2B.2.3 Lane C measurement with the 45 mm outline (historical, unchanged)"
+  }
+ },
+ "evaluator_provenance": {
+  "policy": "Where numpy-vs-OpenSubdiv parity is not measured within 1e-5 x part size, Blender/OpenSubdiv is the authoritative evaluator and the asset records which evaluator produced it. Fractional-crease parity (P2B23_SUBD_FRACTIONAL_CREASE) and the fascia mismatch (P2B23_SUBD_MISMATCH_FASCIA) stay open; the invalid Lane B fascia and helmet are not accepted assets.",
+  "source": "benchmarks/v2/phase2b23/independent_benchmark.json",
+  "assets": [
+   {
+    "asset": "fender_B",
+    "produced_by": "foundry.modeling.subd (numpy Catmull-Clark core)",
+    "cross_check": "Blender 5.3 Subdivision Surface (OpenSubdiv), level 3",
+    "max_dist_m": 3e-07,
+    "creased_edges": 36,
+    "parity": "proven for this cage",
+    "authoritative_evaluator": "either (parity measured)",
+    "accepted_asset": null
+   },
+   {
+    "asset": "door_B",
+    "produced_by": "foundry.modeling.subd (numpy Catmull-Clark core)",
+    "cross_check": "Blender 5.3 Subdivision Surface (OpenSubdiv), level 3",
+    "max_dist_m": 5e-07,
+    "creased_edges": 45,
+    "parity": "proven for this cage",
+    "authoritative_evaluator": "either (parity measured)",
+    "accepted_asset": null
+   },
+   {
+    "asset": "fascia_B",
+    "produced_by": "foundry.modeling.subd (numpy Catmull-Clark core)",
+    "cross_check": "Blender 5.3 Subdivision Surface (OpenSubdiv), level 3",
+    "max_dist_m": 0.0019817,
+    "creased_edges": 172,
+    "parity": "NOT proven",
+    "authoritative_evaluator": "Blender/OpenSubdiv (numpy result not accepted for this asset)",
+    "accepted_asset": false
+   },
+   {
+    "asset": "helmet_B",
+    "produced_by": "foundry.modeling.subd (numpy Catmull-Clark core)",
+    "cross_check": "Blender 5.3 Subdivision Surface (OpenSubdiv), level 3",
+    "max_dist_m": 1e-07,
+    "creased_edges": 158,
+    "parity": "proven for this cage",
+    "authoritative_evaluator": "either (parity measured)",
+    "accepted_asset": false
+   }
+  ],
+  "phase2b24_assets": [
+   {
+    "asset": "cabin_roof (Lane C)",
+    "produced_by": "B-spline network tessellation (no subdivision)",
+    "subdivision": "none"
+   },
+   {
+    "asset": "helmet_B shell study",
+    "produced_by": "foundry.modeling.subd limit (parity measured 1e-7 for helmet_B cage in 2B.2.3) + mesh.shell",
+    "subdivision": "numpy core; Blender parity measured for this cage"
+   }
+  ]
+ },
+ "python_peak_rss_mb": 5582.5,
+ "blender": {
+  "ok": true,
+  "seconds": 47.9,
+  "error": null
+ },
+ "exports": {
+  "cabin_roof": {
+   "path": "cabin_roof.glb",
+   "bytes": 4589756,
+   "objects": {
+    "cabin_shell": {
+     "triangles_after_reimport": 191208,
+     "non_manifold_edges": 0,
+     "zero_area_faces": 0,
+     "self_overlap_pairs": 0,
+     "source": {
+      "verts": 95598,
+      "faces": 98863,
+      "triangles": 191208
+     },
+     "normals_vs_source": {
+      "matched_corners": 573624,
+      "p95_deg": 0.0198,
+      "max_deg": 0.5389
+     }
+    }
+   },
+   "renders": [
+    "cabin_roof_reimport_v0.png"
+   ],
+   "formats": {
+    "glb": {
+     "path": "cabin_roof.glb",
+     "bytes": 4589756,
+     "objects": {
+      "cabin_shell": {
+       "triangles_after_reimport": 191208,
+       "non_manifold_edges": 0,
+       "zero_area_faces": 0,
+       "self_overlap_pairs": 0,
+       "source": {
+        "verts": 95598,
+        "faces": 98863,
+        "triangles": 191208
+       },
+       "normals_vs_source": {
+        "matched_corners": 573624,
+        "p95_deg": 0.0198,
+        "max_deg": 0.5389
+       }
+      }
+     },
+     "renders": [
+      "cabin_roof_reimport_v0.png"
+     ]
+    },
+    "fbx": {
+     "path": "cabin_roof.fbx",
+     "bytes": 3471676,
+     "objects": {
+      "cabin_shell": {
+       "triangles_after_reimport": 191208,
+       "non_manifold_edges": 0,
+       "zero_area_faces": 0,
+       "self_overlap_pairs": 0,
+       "source": {
+        "verts": 95598,
+        "faces": 98863,
+        "triangles": 191208
+       },
+       "normals_vs_source": {
+        "matched_corners": 388934,
+        "p95_deg": 0.0,
+        "max_deg": 0.0
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "renders": {
+  "cabin": {
+   "clay_v0": "cabin_clay_v0.png",
+   "clay_v1": "cabin_clay_v1.png",
+   "clay_v2": "cabin_clay_v2.png",
+   "wire_v0": "cabin_wire_v0.png",
+   "wire_v1": "cabin_wire_v1.png",
+   "wire_v2": "cabin_wire_v2.png",
+   "zebra_v0": "cabin_zebra_v0.png",
+   "zebra_v1": "cabin_zebra_v1.png",
+   "zebra_v2": "cabin_zebra_v2.png",
+   "cage_v0": "cabin_cage_v0.png",
+   "cage_v1": "cabin_cage_v1.png",
+   "cage_v2": "cabin_cage_v2.png"
+  },
+  "cabin_close": {
+   "clay_v0": "cabin_close_clay_v0.png",
+   "clay_v1": "cabin_close_clay_v1.png",
+   "wire_v0": "cabin_close_wire_v0.png",
+   "wire_v1": "cabin_close_wire_v1.png",
+   "zebra_v0": "cabin_close_zebra_v0.png",
+   "zebra_v1": "cabin_close_zebra_v1.png"
+  },
+  "cabin_shell": {
+   "clay_v0": "cabin_shell_clay_v0.png",
+   "wire_v0": "cabin_shell_wire_v0.png"
+  },
+  "trim_intake_before_2b23": {
+   "clay_v0": "trim_intake_before_2b23_clay_v0.png",
+   "clay_v1": "trim_intake_before_2b23_clay_v1.png",
+   "wire_v0": "trim_intake_before_2b23_wire_v0.png",
+   "wire_v1": "trim_intake_before_2b23_wire_v1.png",
+   "zebra_v0": "trim_intake_before_2b23_zebra_v0.png",
+   "zebra_v1": "trim_intake_before_2b23_zebra_v1.png"
+  },
+  "trim_intake_after_2b24": {
+   "clay_v0": "trim_intake_after_2b24_clay_v0.png",
+   "clay_v1": "trim_intake_after_2b24_clay_v1.png",
+   "wire_v0": "trim_intake_after_2b24_wire_v0.png",
+   "wire_v1": "trim_intake_after_2b24_wire_v1.png",
+   "zebra_v0": "trim_intake_after_2b24_zebra_v0.png",
+   "zebra_v1": "trim_intake_after_2b24_zebra_v1.png"
+  },
+  "trim_intake_legacy_band": {
+   "clay_v0": "trim_intake_legacy_band_clay_v0.png",
+   "clay_v1": "trim_intake_legacy_band_clay_v1.png",
+   "wire_v0": "trim_intake_legacy_band_wire_v0.png",
+   "wire_v1": "trim_intake_legacy_band_wire_v1.png",
+   "zebra_v0": "trim_intake_legacy_band_zebra_v0.png",
+   "zebra_v1": "trim_intake_legacy_band_zebra_v1.png"
+  },
+  "trim_door_before_2b23": {
+   "clay_v0": "trim_door_before_2b23_clay_v0.png",
+   "clay_v1": "trim_door_before_2b23_clay_v1.png",
+   "wire_v0": "trim_door_before_2b23_wire_v0.png",
+   "wire_v1": "trim_door_before_2b23_wire_v1.png",
+   "zebra_v0": "trim_door_before_2b23_zebra_v0.png",
+   "zebra_v1": "trim_door_before_2b23_zebra_v1.png"
+  },
+  "trim_door_after_2b24": {
+   "clay_v0": "trim_door_after_2b24_clay_v0.png",
+   "clay_v1": "trim_door_after_2b24_clay_v1.png",
+   "wire_v0": "trim_door_after_2b24_wire_v0.png",
+   "wire_v1": "trim_door_after_2b24_wire_v1.png",
+   "zebra_v0": "trim_door_after_2b24_zebra_v0.png",
+   "zebra_v1": "trim_door_after_2b24_zebra_v1.png"
+  },
+  "trim_door_legacy_band": {
+   "clay_v0": "trim_door_legacy_band_clay_v0.png",
+   "clay_v1": "trim_door_legacy_band_clay_v1.png",
+   "wire_v0": "trim_door_legacy_band_wire_v0.png",
+   "wire_v1": "trim_door_legacy_band_wire_v1.png",
+   "zebra_v0": "trim_door_legacy_band_zebra_v0.png",
+   "zebra_v1": "trim_door_legacy_band_zebra_v1.png"
+  },
+  "helmet_shell": {
+   "clay_v0": "helmet_shell_clay_v0.png",
+   "clay_v1": "helmet_shell_clay_v1.png",
+   "wire_v0": "helmet_shell_wire_v0.png",
+   "wire_v1": "helmet_shell_wire_v1.png"
+  }
+ },
+ "total_s": 1224.6
+}

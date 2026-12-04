@@ -63,6 +63,11 @@ def _rounded_square(u0=0.3, u1=0.7, r=0.06, n=6):
 ROUNDED_SQUARE = _rounded_square()
 LINE = lambda y, z=0.0: [[0.0, y, z], [0.5, y, z + 0.02], [1.0, y, z]]  # noqa: E731
 
+LOOP6 = [[round(0.3 * float(np.cos(a * np.pi / 30)), 6), round(0.2 * float(np.sin(a * np.pi / 30)), 6), 0.0] for a in range(60)]  # closed ellipse, 60 pts
+NET_JOINS = [{"a": "demo", "a_edge": "v1", "b": "demo2", "b_edge": "v0", "continuity": "G1"}]
+NET_OPEN = [["demo", "u0"], ["demo", "u1"], ["demo", "v0"], ["demo2", "u0"], ["demo2", "u1"], ["demo2", "v1"]]
+NET = {"id": "net", "op": "network.build", "args": {"patches": ["$p", "$p2"], "joins": NET_JOINS, "open_edges": NET_OPEN}}
+
 EXAMPLES = {
     "assembly.build": {"setup": [G3, S], "args": {"name": "demo", "nodes": [{"name": "a", "mesh": "$s"},
                                                                             {"name": "b", "mesh": "$s", "translate": [0, 0, 0.2], "materials": ["paint"]}],
@@ -107,6 +112,21 @@ EXAMPLES = {
     "curve.surface_metric": {"setup": [P], "args": {"surface": "$p", "lo": [0.3, 0.3], "hi": [0.7, 0.7]}},
     "curve.interpolate": {"setup": [], "args": {"points": [[0, 0, 0], [0.5, 0.2, 0], [1, 0, 0]], "samples": 20}},
     "mesh.join": {"setup": [G3, S], "args": {"meshes": ["$g", "$s"], "weld_tol": 0.0}},
+    "mesh.shell": {"setup": [P, {"id": "t", "op": "nurbs.tessellate", "args": {"surface": "$p", "max_edge": 0.05, "max_angle_deg": 5.0}}],
+                   "args": {"mesh": "$t", "thickness": 0.004, "side": "inside", "mode": "clamp", "frac": 0.8, "min_thickness": 0.0, "slope": 0.5}},
+    "mesh.panel_edge": {"setup": [P, {"id": "t", "op": "nurbs.tessellate", "args": {"surface": "$p", "max_edge": 0.05, "max_angle_deg": 5.0}}],
+                        "args": {"mesh": "$t", "gap": 0.0035, "radius": 0.0018, "depth": 0.009, "roll_rows": 3, "loops": "outer"}},
+    "network.build": {"setup": [P, P2], "args": {"patches": ["$p", "$p2"], "joins": NET_JOINS, "open_edges": NET_OPEN, "snap": True, "tol": 0.002}},
+    "network.cap": {"setup": [P], "args": {"patches": ["$p"], "loop": [["demo", "v0"], ["demo", "u1"], ["demo", "v1"], ["demo", "u0"]],
+                                           "crown_point": None, "name": "cap"}},
+    "network.enforce_g1": {"setup": [P, P2, NET], "args": {"network": "$net", "free_span": 3, "ratio": 0.0}},
+    "network.tessellate": {"setup": [P, P2, NET], "args": {"network": "$net", "max_edge": 0.05, "max_angle_deg": 5.0, "groups": [],
+                                                           "trim_max_edge": 0.02, "tag": "demo"}},
+    "network.measure": {"setup": [P, P2, NET], "args": {"network": "$net"}},
+    "network.crown_surface": {"args": {"loop": LOOP6, "crown_point": [0.0, 0.0, 0.08], "axis": "z", "controls": [8, 8], "margin": 0.04,
+                                       "smooth": 1e-4, "name": "crown"}},
+    "network.fill_loop": {"setup": [{"id": "cs", "op": "network.crown_surface", "args": {"loop": LOOP6, "crown_point": [0.0, 0.0, 0.08], "controls": [8, 8]}}],
+                          "args": {"surface": "$cs", "loop": LOOP6, "max_edge": 0.04, "max_angle_deg": 5.0, "margin": 0.8, "tag": "cap"}},
     "nurbs.align_g1": {"setup": [P, P2], "args": {"a": "$p", "b": "$p2", "a_edge": "v1", "b_edge": "v0", "ratio": 1.0, "free_ends": ["end"],
                                                   "free_span": 2}},
     "nurbs.blend": {"setup": [], "args": {"curve_a": LINE(0.0), "tangent_a": [[0, 1, 0]] * 3, "curve_b": LINE(1.0, 0.1), "tangent_b": [[0, 1, 0]] * 3,

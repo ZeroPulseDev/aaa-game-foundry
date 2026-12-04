@@ -1,0 +1,161 @@
+{
+  "subd_check": [],
+  "renders": {
+    "cabin": {
+      "clay_v0": "cabin_clay_v0.png",
+      "clay_v1": "cabin_clay_v1.png",
+      "clay_v2": "cabin_clay_v2.png",
+      "wire_v0": "cabin_wire_v0.png",
+      "wire_v1": "cabin_wire_v1.png",
+      "wire_v2": "cabin_wire_v2.png",
+      "zebra_v0": "cabin_zebra_v0.png",
+      "zebra_v1": "cabin_zebra_v1.png",
+      "zebra_v2": "cabin_zebra_v2.png",
+      "cage_v0": "cabin_cage_v0.png",
+      "cage_v1": "cabin_cage_v1.png",
+      "cage_v2": "cabin_cage_v2.png"
+    },
+    "cabin_close": {
+      "clay_v0": "cabin_close_clay_v0.png",
+      "clay_v1": "cabin_close_clay_v1.png",
+      "wire_v0": "cabin_close_wire_v0.png",
+      "wire_v1": "cabin_close_wire_v1.png",
+      "zebra_v0": "cabin_close_zebra_v0.png",
+      "zebra_v1": "cabin_close_zebra_v1.png"
+    },
+    "cabin_shell": {
+      "clay_v0": "cabin_shell_clay_v0.png",
+      "wire_v0": "cabin_shell_wire_v0.png"
+    },
+    "trim_intake_before_2b23": {
+      "clay_v0": "trim_intake_before_2b23_clay_v0.png",
+      "clay_v1": "trim_intake_before_2b23_clay_v1.png",
+      "wire_v0": "trim_intake_before_2b23_wire_v0.png",
+      "wire_v1": "trim_intake_before_2b23_wire_v1.png",
+      "zebra_v0": "trim_intake_before_2b23_zebra_v0.png",
+      "zebra_v1": "trim_intake_before_2b23_zebra_v1.png"
+    },
+    "trim_intake_after_2b24": {
+      "clay_v0": "trim_intake_after_2b24_clay_v0.png",
+      "clay_v1": "trim_intake_after_2b24_clay_v1.png",
+      "wire_v0": "trim_intake_after_2b24_wire_v0.png",
+      "wire_v1": "trim_intake_after_2b24_wire_v1.png",
+      "zebra_v0": "trim_intake_after_2b24_zebra_v0.png",
+      "zebra_v1": "trim_intake_after_2b24_zebra_v1.png"
+    },
+    "trim_intake_legacy_band": {
+      "clay_v0": "trim_intake_legacy_band_clay_v0.png",
+      "clay_v1": "trim_intake_legacy_band_clay_v1.png",
+      "wire_v0": "trim_intake_legacy_band_wire_v0.png",
+      "wire_v1": "trim_intake_legacy_band_wire_v1.png",
+      "zebra_v0": "trim_intake_legacy_band_zebra_v0.png",
+      "zebra_v1": "trim_intake_legacy_band_zebra_v1.png"
+    },
+    "trim_door_before_2b23": {
+      "clay_v0": "trim_door_before_2b23_clay_v0.png",
+      "clay_v1": "trim_door_before_2b23_clay_v1.png",
+      "wire_v0": "trim_door_before_2b23_wire_v0.png",
+      "wire_v1": "trim_door_before_2b23_wire_v1.png",
+      "zebra_v0": "trim_door_before_2b23_zebra_v0.png",
+      "zebra_v1": "trim_door_before_2b23_zebra_v1.png"
+    },
+    "trim_door_after_2b24": {
+      "clay_v0": "trim_door_after_2b24_clay_v0.png",
+      "clay_v1": "trim_door_after_2b24_clay_v1.png",
+      "wire_v0": "trim_door_after_2b24_wire_v0.png",
+      "wire_v1": "trim_door_after_2b24_wire_v1.png",
+      "zebra_v0": "trim_door_after_2b24_zebra_v0.png",
+      "zebra_v1": "trim_door_after_2b24_zebra_v1.png"
+    },
+    "trim_door_legacy_band": {
+      "clay_v0": "trim_door_legacy_band_clay_v0.png",
+      "clay_v1": "trim_door_legacy_band_clay_v1.png",
+      "wire_v0": "trim_door_legacy_band_wire_v0.png",
+      "wire_v1": "trim_door_legacy_band_wire_v1.png",
+      "zebra_v0": "trim_door_legacy_band_zebra_v0.png",
+      "zebra_v1": "trim_door_legacy_band_zebra_v1.png"
+    },
+    "helmet_shell": {
+      "clay_v0": "helmet_shell_clay_v0.png",
+      "clay_v1": "helmet_shell_clay_v1.png",
+      "wire_v0": "helmet_shell_wire_v0.png",
+      "wire_v1": "helmet_shell_wire_v1.png"
+    }
+  },
+  "exports": {
+    "cabin_roof": {
+      "path": "cabin_roof.glb",
+      "bytes": 4589756,
+      "objects": {
+        "cabin_shell": {
+          "triangles_after_reimport": 191208,
+          "non_manifold_edges": 0,
+          "zero_area_faces": 0,
+          "self_overlap_pairs": 0,
+          "source": {
+            "verts": 95598,
+            "faces": 98863,
+            "triangles": 191208
+          },
+          "normals_vs_source": {
+            "matched_corners": 573624,
+            "p95_deg": 0.0198,
+            "max_deg": 0.5389
+          }
+        }
+      },
+      "renders": [
+        "cabin_roof_reimport_v0.png"
+      ],
+      "formats": {
+        "glb": {
+          "path": "cabin_roof.glb",
+          "bytes": 4589756,
+          "objects": {
+            "cabin_shell": {
+              "triangles_after_reimport": 191208,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 0,
+              "source": {
+                "verts": 95598,
+                "faces": 98863,
+                "triangles": 191208
+              },
+              "normals_vs_source": {
+                "matched_corners": 573624,
+                "p95_deg": 0.0198,
+                "max_deg": 0.5389
+              }
+            }
+          },
+          "renders": [
+            "cabin_roof_reimport_v0.png"
+          ]
+        },
+        "fbx": {
+          "path": "cabin_roof.fbx",
+          "bytes": 3471676,
+          "objects": {
+            "cabin_shell": {
+              "triangles_after_reimport": 191208,
+              "non_manifold_edges": 0,
+              "zero_area_faces": 0,
+              "self_overlap_pairs": 0,
+              "source": {
+                "verts": 95598,
+                "faces": 98863,
+                "triangles": 191208
+              },
+              "normals_vs_source": {
+                "matched_corners": 388934,
+                "p95_deg": 0.0,
+                "max_deg": 0.0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -349,6 +349,45 @@ def _inside(poly2, pts):
     return ins
 
 
+def _decimate_loop(X, cur, corner, min_edge):
+    """Arc-length-aware subset of a closed loop: walk the loop (positions X[cur], in order) and keep a
+    vertex once it is at least ``min_edge`` along the loop from the last kept one; corners are always
+    kept and the closing edge is checked too. ``min_edge`` may be a per-rim-index array (graded rim
+    sampling: the threshold follows the local rim spacing, so curvature-refined corners keep their
+    resolution). Returns the kept indices (a subset of ``cur``, in order). Keeps at least 8 vertices
+    (no decimation on tiny loops)."""
+    cur = np.asarray(cur)
+    M = len(cur)
+    if M <= 8:
+        return cur
+    Q = X[cur]
+    seg = np.linalg.norm(np.roll(Q, -1, 0) - Q, axis=1)
+    me = np.broadcast_to(np.asarray(min_edge, float), (len(X),))[cur] if np.ndim(min_edge) else np.full(M, float(min_edge))
+    if np.all(seg >= me):
+        return cur
+    cz = corner[cur]
+    start = int(np.nonzero(cz)[0][0]) if cz.any() else int(np.argmax(seg + np.roll(seg, 1)))
+    keep = [start]
+    acc = 0.0
+    for jj in range(1, M):
+        j = (start + jj) % M
+        acc += seg[(j - 1) % M]
+        if cz[j] or acc >= me[j]:
+            keep.append(j)
+            acc = 0.0
+    # closing edge: drop trailing non-corner vertices too close to the start
+    while len(keep) > 8:
+        last = keep[-1]
+        close = float(np.sum(seg[[(last + t) % M for t in range((start - last) % M)]]))
+        if close >= me[last] or cz[last]:
+            break
+        keep.pop()
+    if len(keep) < 8:
+        return cur
+    keep.sort()
+    return cur[np.array(keep)]
+
+
 def _dist_to_loop(pts, loop):
     """Distance from points to a closed polyline (same coordinates)."""
     A = loop
@@ -882,32 +921,59 @@ def conform_openings(s, openings, u, v, h_trim=None, tag="panel", n_vis_sign=Non
             faces.append(tuple(int(ring_ids[-1][k]) if lab == "I" else int(outer_ids[k]) for lab, k in tri))
             tags.append(tag)
         # ---- walls
+        # Rows offset inward shrink where the rim turns tightly (slot ends): with N vertices per row the
+        # inner rows bunch to sub-millimetre edges and every triangulation of the floor ring then holds
+        # a needle. Each row keeps an arc-length-spaced subset of the previous row's vertices (edges
+        # >= keep_frac x rim spacing, mitre corners always kept); dropped vertices close with fan triangles.
         prev = rim_ids
         lims = []
         er, wr = p["entry_rows"], p["wall_rows"]
+        cur = np.arange(N)  # rim indices present in the previous row (loop order)
+        prev_id = {int(i): int(rim_ids[i]) for i in range(N)}
+        corner = p["is_corner"] if p["keep"] else np.zeros(N, bool)
+        ds_loc = np.minimum(p["ds_rim"], np.roll(p["ds_rim"], 1))  # local rim spacing (graded sampling: the finer neighbour)
+        min_edge = 0.45 * np.minimum(ds_loc, h)
+        decimated = 0
+        Xr = P
         for rr in range(prof.shape[1]):
             o = prof[:, rr, 0]
             lim = taper_limit(o, p["rho_in"], p["ds_rim"])
             if p["keep"]:
                 lim = np.where(p["is_corner"], o * p["scale"], lim)
             lims.append(lim)
-            ids = np.arange(base, base + N)
             Xr = P + t3 * lim[:, None] - n_vis * prof[:, rr, 1][:, None]
             if p["keep"] and p["is_corner"].any():
                 Xr = _mitre_monotone(Xr, P, p["is_corner"])
-            verts.append(Xr)
-            uvs.append(np.full((N, 2), np.nan))
-            base += N
+            nxt = _decimate_loop(Xr, cur, corner, min_edge)
+            decimated += len(cur) - len(nxt)
+            new_id = {int(i): base + k_ for k_, i in enumerate(nxt)}
+            verts.append(Xr[nxt])
+            uvs.append(np.full((len(nxt), 2), np.nan))
+            base += len(nxt)
             part = "_roll" if rr < er else ("_wall" if rr < er + wr else "_fillet")
-            for i in range(N):
-                faces.append((int(prev[i]), int(prev[(i + 1) % N]), int(ids[(i + 1) % N]), int(ids[i])))
+            kept = set(int(i) for i in nxt)
+            owner = int(nxt[-1])  # last kept index at or before the loop position (wraps)
+            first_kept_pos = int(np.nonzero(np.isin(cur, nxt))[0][0])
+            M = len(cur)
+            for jj in range(M):
+                j = (first_kept_pos + jj) % M
+                a, b = int(cur[j]), int(cur[(j + 1) % M])
+                if a in kept:
+                    owner = a
+                if b in kept:
+                    faces.append((prev_id[a], prev_id[b], new_id[b], new_id[owner]))
+                else:
+                    faces.append((prev_id[a], prev_id[b], new_id[owner]))
                 tags.append(ptag + part)
-            prev = ids
-        floor_ring = prev
+            cur = np.asarray(nxt)
+            prev_id = new_id
+        X_floor_full = Xr
+        floor_idx = cur  # rim indices that survive to the floor ring
+        floor_ring = np.array([prev_id[int(i)] for i in floor_idx])
         # ---- floor (meshed in uv inside the footprint, mapped to the offset surface)
         floor_mode = "none"
         if not p["through"]:
-            foot = p["foot"]
+            foot = p["foot"][floor_idx]
             fS = foot * S
             inside_f = _inside(foot, UV0)
             dfoot = _dist_to_loop(UV0 * S, fS)
@@ -964,12 +1030,13 @@ def conform_openings(s, openings, u, v, h_trim=None, tag="panel", n_vis_sign=Non
                 ax = np.linalg.svd(fS - fS.mean(0), full_matrices=False)[2][0]
                 pr = fS @ ax
                 p0, p1 = int(np.argmin(pr)), int(np.argmax(pr))
-                ch1 = [(p0 + k_) % N for k_ in range((p1 - p0) % N + 1)]
-                ch2 = [(p0 - k_) % N for k_ in range((p0 - p1) % N + 1)]
+                Nf = len(fS)
+                ch1 = [(p0 + k_) % Nf for k_ in range((p1 - p0) % Nf + 1)]
+                ch2 = [(p0 - k_) % Nf for k_ in range((p0 - p1) % Nf + 1)]
                 for tri in zipper_open(fS[ch1], fS[ch2]):
                     faces.append(tuple(int(floor_ring[ch1[k]]) if lab == "A" else int(floor_ring[ch2[k]]) for lab, k in tri))
                     tags.append(ptag + "_floor")
-        Vfl = np.vstack(verts)[floor_ring] if not p["through"] else None
+        Vfl = X_floor_full if not p["through"] else None
         rim_uv, dense, is_corner = p["rim_uv"], p["dense"], p["is_corner"]
         trim_err = float(np.max(_dist_to_loop(rim_uv * S, dense * S)))
         trim_err_uv = float(np.max(_dist_to_loop(rim_uv, dense)))
@@ -984,7 +1051,8 @@ def conform_openings(s, openings, u, v, h_trim=None, tag="panel", n_vis_sign=Non
                       "rim_vertices_with_reduced_offset": int((lims[-1] < prof[:, -1, 0] * np.where(is_corner, p["scale"], 1) - 1e-9).sum()),
                       "corner_mode": p["corner_mode"], "mitred_corners": int(is_corner.sum()), "through": p["through"]})
         trims.append({"mode": "conform", "rim_spacing_m": round(h, 5), "band_rings": len(p["rings_out"]), "zipper_triangles": len(zt),
-                      "staircase_vertices": len(stair), "floor_mode": floor_mode,
+                      "staircase_vertices": len(stair), "floor_mode": floor_mode, "wall_vertices_decimated": int(decimated),
+                      "floor_ring_vertices": int(len(floor_idx)),
                       "note": "rim sampled evenly on the exact outline; rim-aligned quad rings; grid joined by an orientation-checked zipper; floor meshed in uv"})
         rims.append(np.array(P))
     V = np.vstack(verts)
