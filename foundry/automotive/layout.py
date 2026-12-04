@@ -37,6 +37,7 @@ class Edge:
     b: str
     uv: np.ndarray  # dense parameter-space polyline from point a to point b
     tag: str = ""  # what lies across this edge when no other patch owns it (arch, panel, underside)
+    adapt: float = 0.0  # > 0: curvature-adaptive sampling strength (see surfacing.refine); 0 = uniform
 
 
 @dataclass
@@ -148,7 +149,11 @@ class Layout:
         """n+1 parameter samples, uniform in 3-D arc length along the edge."""
         dense = resample(e.uv, max(200, 8 * n))
         p = self.surface(dense[:, 0], dense[:, 1])
-        s = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+        ds = np.linalg.norm(np.diff(p, axis=0), axis=1)
+        if e.adapt > 0:
+            from .surfacing.refine import curvature_weights  # local import: optional feature
+            ds = ds * curvature_weights(p, e.adapt)
+        s = np.concatenate([[0.0], np.cumsum(ds)])
         t = np.linspace(0, s[-1], n + 1)
         out = np.stack([np.interp(t, s, dense[:, 0]), np.interp(t, s, dense[:, 1])], 1)
         out[0], out[-1] = e.uv[0], e.uv[-1]
@@ -341,12 +346,18 @@ def mirror_copy(pm: PanelMesh, label: str) -> PanelMesh:
 
 
 def finish_panel(pm: PanelMesh, gap: float, radius: float, depth_for: Callable[[str], float], keep_open: Callable[[np.ndarray], np.ndarray] | None = None,
-                 roll_segments: int = 3) -> PanelMesh:
+                 roll_segments: int = 3, flange_normal: Callable[[np.ndarray], np.ndarray | None] | None = None,
+                 flange_scale: Callable[[np.ndarray], np.ndarray] | None = None) -> PanelMesh:
     """Shrink the panel's boundary by half the panel gap plus the edge radius, then roll the edge
     under with a quarter-round of ``radius`` and a return flange whose depth depends on what the
     neighbour across the boundary is (another panel, an opening, nothing).
 
-    ``keep_open(verts)`` marks boundary vertices that must not be touched (symmetry plane)."""
+    ``keep_open(verts)`` marks boundary vertices that must not be touched (symmetry plane).
+    ``flange_normal(p)`` (V2, optional): per boundary position, the normal the return flange runs
+    against (e.g. the seam bisector of this panel and its neighbour, so neighbouring flanges stay
+    parallel instead of converging and crossing at convex seams); NaN rows keep the panel's own
+    normal. ``flange_scale(p)`` (V2, optional): per boundary position, a factor on the flange
+    depth (short flanges where three or more panels meet, so their flanges cannot cross)."""
     v = pm.verts.copy()
     f = pm.faces
     n = vertex_normals(v, f)
@@ -404,6 +415,14 @@ def finish_panel(pm: PanelMesh, gap: float, radius: float, depth_for: Callable[[
     for ang in angles:
         rings.append(("roll", ang))
     rings.append(("flange", None))
+    nf = n.copy()
+    if flange_normal is not None:
+        fb = flange_normal(v[bverts])
+        ok = np.all(np.isfinite(fb), axis=1)
+        nf[np.array(bverts)[ok]] = fb[ok]
+    fs = np.ones(len(v))
+    if flange_scale is not None:
+        fs[np.array(bverts)] = flange_scale(v[bverts])
     for kind, ang in rings:
         new = {}
         pts = []
@@ -416,7 +435,7 @@ def finish_panel(pm: PanelMesh, gap: float, radius: float, depth_for: Callable[[
             if kind == "roll":
                 p = base + out * radius * np.sin(ang) - n[i] * radius * (1 - np.cos(ang))
             else:
-                p = base + out * radius - n[i] * (radius + depth_for(str(tags[i]) if tags[i] else "open"))
+                p = base + out * radius - n[i] * radius - nf[i] * depth_for(str(tags[i]) if tags[i] else "open") * fs[i]
             new[i] = nv + len(pts)
             pts.append(p)
         if pts:

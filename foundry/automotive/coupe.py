@@ -21,6 +21,13 @@ from .curves import SplineND, cubic_bezier, resample, smoothstep, unit
 from .layout import Layout
 from .spec import T_LANDMARKS as T
 from .spec import DesignSpec, SectionField, Spline1D
+from .surfacing.fields import Crease, SculptField, features_from_spec
+
+
+def _outward(p: np.ndarray) -> np.ndarray:
+    """Away from the car's long axis (used to orient sculpt displacement outward)."""
+    c = np.stack([np.clip(p[:, 0], -1.25, 1.25), np.zeros(len(p)), np.full(len(p), 0.55)], 1)
+    return p - c
 
 
 class GordonRegion:
@@ -32,7 +39,8 @@ class GordonRegion:
     next to the side boundary (``edge_band``): the corner stays on the boundary where it belongs.
     """
 
-    def __init__(self, C, E, Ws, wnodes, ns: int = 241, nw: int = 241, edge_smooth: float = 0.05, edge_band: float = 0.25):
+    def __init__(self, C, E, Ws, wnodes, ns: int = 241, nw: int = 241, edge_smooth: float = 0.05, edge_band: float = 0.25,
+                 mirror_band: float = 0.0):
         s = np.linspace(0, 1, ns)
         w = np.linspace(0, 1, nw)
         Cw, Ew = C(w), E(w)  # (nw, 3)
@@ -57,10 +65,32 @@ class GordonRegion:
             bk = base(s, Cw[j:j + 1], Ew[j:j + 1], Es[j:j + 1])[:, 0, :]
             corr = Wk[k][:, None, :] - bk[:, None, :]
             G = G + corr * phi[None, :, k, None]
+        if mirror_band > 0:
+            G = _mirror_g1(G, s, mirror_band)
         self.table = SectionField(s, w, G)
 
     def __call__(self, s, w):
         return self.table(s, w)
+
+
+def _mirror_g1(G: np.ndarray, s: np.ndarray, band: float) -> np.ndarray:
+    """Make the region meet the symmetry plane (s = 0) at right angles: inside s < band the x and
+    z coordinates are replaced by a cubic Hermite blend with zero slope at s = 0 that matches the
+    original value and slope at s = band (C1). y is untouched, so the mirrored halves join G1."""
+    k = int(np.searchsorted(s, band))
+    if k < 3:
+        return G
+    G = G.copy()
+    d = s[k]
+    t = s[:k + 1] / d
+    h01 = 3 * t ** 2 - 2 * t ** 3
+    h11 = t ** 3 - t ** 2
+    for c in (0, 2):
+        p0 = G[0, :, c]
+        p1 = G[k, :, c]
+        m1 = (G[k + 1, :, c] - G[k - 1, :, c]) / (s[k + 1] - s[k - 1]) * d
+        G[:k + 1, :, c] = p0[None] + h01[:, None] * (p1 - p0)[None] + h11[:, None] * m1[None]
+    return G
 
 
 def _smooth_rows(P: np.ndarray, sigma_samples: float) -> np.ndarray:
@@ -93,10 +123,68 @@ class CoupeBody:
         pn = self.d["panels"]
         self.band = gh["pillar_band"]
         self.gi = gh["dlo_bottom_inset"]
+        # ---- V2 opt-in: sculpt fields and a feature-aligned side character line.
+        sc = spec.sculpt
+        self.cl = self.d.get("character_line")
+        self.cl_info = self._character_line() if self.cl else None
+        feats = features_from_spec(sc.get("main", []))
+        if self.cl_info:
+            feats.append(self.cl_info["feature"])
+        self.sculpt_main = SculptField(feats, step=(0.03, 0.03), outward=_outward) if feats else None
+        self.feature_lines = {"main": [], "front": [], "rear": []}
+        if self.cl_info:
+            self.feature_lines["main"].append({"name": self.cl_info["feature"].name, "path": self.cl_info["uv"]})
 
     # ------------------------------------------------------------------ helpers (main region)
     def S(self, x, t):
-        return self.field(x, t)
+        if self.sculpt_main is None:
+            return self.field(x, t)
+        return self.sculpt_main.apply(self.field, x, t)
+
+    # ------------------------------------------------------------------ V2 character line
+    def _character_line(self) -> dict:
+        """Side character line: a C2 curve z = c(x) in side view, converted to the main region's
+        (x, t) parameters on the *base* field. It is both a sculpt ``Crease`` (lip above, concave
+        scallop below) and a layout edge chain, so the crease is a mesh line."""
+        cl = self.cl
+        zc = Spline1D(np.array([p[0] for p in cl["z_of_x"]]), np.array([p[1] for p in cl["z_of_x"]]))
+        x0, x1 = cl["x_range"]
+        xs = np.linspace(x0, x1, 400)  # rear -> front (increasing x): the + side of the path is above
+        uv = np.array([[x, self.field.t_at_z(float(x), float(zc(np.array([x]))[0]))] for x in xs])
+        shape = {k: cl[k] for k in ("lip", "above_width", "depth", "below_width")}
+        feat = Crease(name=cl.get("name", "side_character_line"), path=[tuple(p) for p in uv[::4]] + [tuple(uv[-1])],
+                      end_taper=cl.get("end_taper", 0.15), **shape)
+        return {"zc": zc, "uv": uv, "feature": feat}
+
+    def _cl_arch_angle(self, front: bool, a_lo: float, a_hi: float) -> float:
+        zc = self.cl_info["zc"]
+        ds = np.linspace(a_lo, a_hi, 721)
+        f = np.array([self.arch_xz(front, d)[1] - float(zc(np.array([self.arch_xz(front, d)[0]]))[0]) for d in ds])
+        k = np.flatnonzero(np.sign(f[:-1]) != np.sign(f[1:]))
+        if not len(k):
+            raise ValueError("character line does not meet the wheel arch in the given angle range")
+        k = k[0]
+        return float(ds[k] + f[k] / (f[k] - f[k + 1]) * (ds[k + 1] - ds[k]))
+
+    def _cl_cut(self, xcut) -> np.ndarray:
+        """Intersection of the character line with a door cut x = xcut(t) (uv)."""
+        uv = self.cl_info["uv"]
+        g = uv[:, 0] - np.array([xcut(t) for t in uv[:, 1]])
+        k = np.flatnonzero(np.sign(g[:-1]) != np.sign(g[1:]))
+        if not len(k):
+            raise ValueError("character line does not cross the door cut")
+        k = k[0]
+        f = g[k] / (g[k] - g[k + 1])
+        return uv[k] + f * (uv[k + 1] - uv[k])
+
+    def _cl_edge(self, L: Layout, a: str, b: str) -> None:
+        """Edge a -> b along the character line (both nodes lie on it)."""
+        uv = self.cl_info["uv"]
+        pa, pb = L.points[a], L.points[b]
+        lo, hi = sorted((pa[0], pb[0]))
+        mid = uv[(uv[:, 0] > lo) & (uv[:, 0] < hi)]
+        pts = np.vstack([[pa], mid if pa[0] < pb[0] else mid[::-1], [pb]])
+        L.edge(a, b, pts)
 
     def arch_xz(self, front: bool, deg: float):
         cx, cz, r = self.spec.arch(front)
@@ -150,15 +238,27 @@ class CoupeBody:
         # Rear arch nodes (front side of the rear arch is near 0 degrees).
         aRT1 = self.arch_angle_at_t(False, T1, 30, -60)
         aRB = self.arch_angle_at_t(False, T0, aRT1, -80)
-        for nm, deg in (("R142", rs["arch_angle_deg"]), ("R90", 90), ("R30", 30), ("RT1", aRT1), ("RB", aRB)):
+        cl = self.cl_info is not None
+        aR30 = self._cl_arch_angle(False, aRT1, 85) if cl else 30.0  # V2: the line ends on the rear arch here
+        for nm, deg in (("R142", rs["arch_angle_deg"]), ("R90", 90), ("R30", aR30), ("RT1", aRT1), ("RB", aRB)):
             P(nm, *self.arch_uv(False, deg))
         L.edge("F150", "F90", self.arc(True, 150, 90)).tag = "arch"
         L.edge("F90", "F38", self.arc(True, 90, fs["arch_angle_deg"])).tag = "arch"
-        L.edge("FT1", "F150", self.arc(True, aFT1, 150)).tag = "arch"
+        if cl:
+            aCF = self._cl_arch_angle(True, aFT1, 150)
+            P("CAF", *self.arch_uv(True, aCF))
+            L.edge("FT1", "CAF", self.arc(True, aFT1, aCF)).tag = "arch"
+            L.edge("CAF", "F150", self.arc(True, aCF, 150)).tag = "arch"
+            aRM = 0.5 * (aR30 + 90)
+            P("RM", *self.arch_uv(False, aRM))
+            L.edge("RM", "R90", self.arc(False, aRM, 90)).tag = "arch"
+            L.edge("R30", "RM", self.arc(False, aR30, aRM)).tag = "arch"
+        else:
+            L.edge("FT1", "F150", self.arc(True, aFT1, 150)).tag = "arch"
+            L.edge("R90", "R30", self.arc(False, 90, 30)).tag = "arch"
         L.edge("FB", "FT1", self.arc(True, aFB, aFT1)).tag = "arch"
         L.edge("R142", "R90", self.arc(False, rs["arch_angle_deg"], 90)).tag = "arch"
-        L.edge("R90", "R30", self.arc(False, 90, 30)).tag = "arch"
-        L.edge("RT1", "R30", self.arc(False, aRT1, 30)).tag = "arch"
+        L.edge("RT1", "R30", self.arc(False, aRT1, aR30)).tag = "arch"
         L.edge("RB", "RT1", self.arc(False, aRB, aRT1)).tag = "arch"
         # Seams, door cuts, landmark-line nodes.
         P("K", fs["top_x"], T3)
@@ -180,6 +280,12 @@ class CoupeBody:
                           ("XR0", xrd, T0), ("XR1", xrd, T1), ("XR3", xrd, T3), ("XR4", xrd, T4)):
             P(nm, fx(t), t)
         P("CXF3", cxF, T3); P("CXF4", cxF, T4); P("CXR3", cxR, T3); P("CXR4", cxR, T4)  # noqa: E702
+        if cl:
+            P("CF", *self._cl_cut(xfd))
+            P("CR", *self._cl_cut(xrd))
+            self._cl_edge(L, "R30", "CR")
+            self._cl_edge(L, "CR", "CF")
+            self._cl_edge(L, "CF", "CAF")
         for nm in ("XF0", "FB"):
             pass
         # Greenhouse nodes.
@@ -223,16 +329,29 @@ class CoupeBody:
         # --- lower body
         L.patch("fF_up_front", ["F90", "F38"], ["F38", "K"], ["CXF3", "K"], ["F90", "CXF3"], "fender_front", tb)
         L.patch("fF_up_rear", ["F150", "F90"], ["F90", "CXF3"], ["XF3", "CXF3"], ["F150", "XF3"], "fender_front", tb)
-        L.patch("fF_low_rear", ["XF1", "FT1"], ["FT1", "F150"], ["XF3", "F150"], ["XF1", "XF3"], "fender_front", tb)
+        if cl:
+            L.patch("fF_low_a", ["XF1", "FT1"], ["FT1", "CAF"], ["CF", "CAF"], ["XF1", "CF"], "fender_front", tb)
+            L.patch("fF_low_b", ["CF", "CAF"], ["CAF", "F150"], ["XF3", "F150"], ["CF", "XF3"], "fender_front", tb)
+        else:
+            L.patch("fF_low_rear", ["XF1", "FT1"], ["FT1", "F150"], ["XF3", "F150"], ["XF1", "XF3"], "fender_front", tb)
         L.patch("fF_rocker", ["XF0", "FB"], ["FB", "FT1"], ["XF1", "FT1"], ["XF0", "XF1"], "fender_front", tb)
         L.patch("fF_strip_front", ["CXF3", "K"], ["K", "HC"], ["CXF4", "HC"], ["CXF3", "CXF4"], "fender_front", tb)
         L.patch("fF_strip_rear", ["XF3", "CXF3"], ["CXF3", "CXF4"], ["XF4", "H4", "CXF4"], ["XF3", "XF4"], "fender_front", tb)
-        L.patch("door_low", ["XR1", "XF1"], ["XF1", "XF3"], ["XR3", "XF3"], ["XR1", "XR3"], "door", tb)
+        if cl:
+            L.patch("door_a", ["XR1", "XF1"], ["XF1", "CF"], ["CR", "CF"], ["XR1", "CR"], "door", tb)
+            L.patch("door_b", ["CR", "CF"], ["CF", "XF3"], ["XR3", "XF3"], ["CR", "XR3"], "door", tb)
+        else:
+            L.patch("door_low", ["XR1", "XF1"], ["XF1", "XF3"], ["XR3", "XF3"], ["XR1", "XR3"], "door", tb)
         L.patch("door_strip", ["XR3", "XF3"], ["XF3", "XF4"], ["XR4", "G4", "A4", "XF4"], ["XR3", "XR4"], "door", tb)
         L.patch("sill", ["XR0", "XF0"], ["XF0", "XF1"], ["XR1", "XF1"], ["XR0", "XR1"], "sill", tb)
         L.patch("q_up_rear", ["R142", "R90"], ["R90", "CXR3"], ["Kr", "CXR3"], ["R142", "Kr"], "quarter", tb)
-        L.patch("q_up_front", ["R90", "R30"], ["R30", "XR3"], ["CXR3", "XR3"], ["R90", "CXR3"], "quarter", tb)
-        L.patch("q_low_front", ["RT1", "XR1"], ["XR1", "XR3"], ["R30", "XR3"], ["RT1", "R30"], "quarter", tb)
+        if cl:
+            L.patch("q_up_front", ["R90", "RM"], ["RM", "XR3"], ["CXR3", "XR3"], ["R90", "CXR3"], "quarter", tb)
+            L.patch("q_mid_front", ["R30", "CR"], ["CR", "XR3"], ["RM", "XR3"], ["R30", "RM"], "quarter", tb)
+            L.patch("q_low_front", ["RT1", "XR1"], ["XR1", "CR"], ["R30", "CR"], ["RT1", "R30"], "quarter", tb)
+        else:
+            L.patch("q_up_front", ["R90", "R30"], ["R30", "XR3"], ["CXR3", "XR3"], ["R90", "CXR3"], "quarter", tb)
+            L.patch("q_low_front", ["RT1", "XR1"], ["XR1", "XR3"], ["R30", "XR3"], ["RT1", "R30"], "quarter", tb)
         L.patch("q_rocker", ["RB", "XR0"], ["XR0", "XR1"], ["RT1", "XR1"], ["RB", "RT1"], "quarter", tb)
         L.patch("q_strip_rear", ["Kr", "CXR3"], ["CXR3", "CXR4"], ["DC", "BL4", "CXR4"], ["Kr", "DC"], "quarter", tb)
         L.patch("q_strip_front", ["CXR3", "XR3"], ["XR3", "XR4"], ["CXR4", "D4", "XR4"], ["CXR3", "CXR4"], "quarter", tb)
@@ -301,13 +420,26 @@ class CoupeBody:
             return cubic_bezier(c0, c0 + tc * ch * 0.42, e0 - te * ch * full * 0.55, e0, np.linspace(0, 1, 300))
 
         Ws = [wcurve(0.0), wcurve(1 / 3), wcurve(2 / 3), top3]
-        G = GordonRegion(C, E, Ws, [0.0, 1 / 3, 2 / 3, 1.0])
+        G = GordonRegion(C, E, Ws, [0.0, 1 / 3, 2 / 3, 1.0], mirror_band=sp.get("mirror_g1_band", 0.0))
         arch3 = self.S(side_uv[0][:, 0], side_uv[0][:, 1])
         w_arch = float(np.linalg.norm(np.diff(arch3, axis=0), axis=1).sum() / np.linalg.norm(np.diff(side3, axis=0), axis=1).sum())
-        L = Layout("front" if front else "rear", lambda u, v: G(u, v))
-        return L, {"C": C, "E": E, "G": G, "W": Ws, "w_arch": w_arch}
+        # Arc-length position of the hood (front) / deck (rear) corner node on the top boundary:
+        # the boundary turns there, and the turn fans into the region along s = s_corner.
+        corner = self.S(np.array([pts["HC" if front else "DC"][0]]), np.array([pts["HC" if front else "DC"][1]]))[0]
+        seg = np.linalg.norm(np.diff(top3, axis=0), axis=1)
+        kc = int(np.argmin(np.linalg.norm(top3 - corner, axis=1)))
+        s_corner = float(seg[:kc].sum() / seg.sum())
+        surf = lambda u, v: G(u, v)  # noqa: E731
+        feats = features_from_spec(self.spec.sculpt.get("front" if front else "rear", []))
+        sculpt = SculptField(feats, step=(0.02, 0.02), outward=_outward) if feats else None
+        if sculpt is not None:
+            surf = sculpt.wrap(G)
+        L = Layout("front" if front else "rear", surf)
+        return L, {"C": C, "E": E, "G": G, "W": Ws, "w_arch": w_arch, "s_corner": s_corner, "sculpt": sculpt}
 
     def front_layout(self) -> Layout:
+        if self.d["front"].get("layout_v2"):
+            return self._front_layout_v2()
         L, info = self.end_region(True)
         sp = self.d["front"]
         g, it, hl = sp["grille"], sp["intakes"], sp["headlamp"]
@@ -323,6 +455,8 @@ class CoupeBody:
         return L
 
     def rear_layout(self) -> Layout:
+        if self.d["rear"].get("layout_v2"):
+            return self._rear_layout_v2()
         L, info = self.end_region(False)
         sp = self.d["rear"]
         tl, pr = sp["taillamp"], sp["plate_recess"]
@@ -335,6 +469,66 @@ class CoupeBody:
         }, "rear_bumper", side_tags={"bottom": "underside", "top": "panel", "right": "panel"}, w_arch=info["w_arch"])
         self.rear_info = info
         return L
+
+    # ------------------------------------------------------------------ V2 fascias
+    def _declare_end_lines(self, region: str, info: dict, lv: dict) -> None:
+        """Feature lines of an end region: the corner column (s = s_corner, the fan of the
+        hood/deck corner, a mesh column by construction) and any sculpt creases."""
+        fl = self.feature_lines[region]
+        w0 = lv.get("corner_line_from_w", 0.5)
+        fl.append({"name": "hood_corner_line" if region == "front" else "deck_corner_line",
+                   "path": np.array([[info["s_corner"], w0], [info["s_corner"], 1.0]])})
+        if info["sculpt"] is not None:
+            for ln in info["sculpt"].feature_lines():
+                fl.append({"name": ln["name"], "path": np.asarray(ln["path"], float)})
+
+    @staticmethod
+    def _merge_cols(cols, s_corner, min_gap=0.03):
+        """Insert the corner column; drop a design column closer than ``min_gap`` to it."""
+        out = [c for c in cols if abs(c - s_corner) >= min_gap or c in (0.0, 1.0)]
+        return sorted(set(out + [s_corner]))
+
+    @staticmethod
+    def _cell_labels(S, W, wfun, rects: dict, prefix: str) -> dict:
+        """Grid cells covered by named rectangles in (s, w); a w bound may be "lamp" (the slanted
+        lamp line). Returns {(i, j): prefix + name}."""
+        out = {}
+        for kind, rect in rects.items():
+            (s0, s1), (w0, w1) = rect
+            for i in range(len(S) - 1):
+                for j in range(len(W) - 1):
+                    sm = 0.5 * (S[i] + S[i + 1])
+                    wl = wfun(sm) if W[j] is None else W[j]
+                    wh = wfun(sm) if W[j + 1] is None else W[j + 1]
+                    lo = wfun(sm) if w0 == "lamp" else w0
+                    hi = wfun(sm) if w1 == "lamp" else w1
+                    if s0 - 1e-9 <= S[i] and S[i + 1] <= s1 + 1e-9 and lo - 1e-9 <= wl and wh <= hi + 1e-9:
+                        out[(i, j)] = prefix + kind
+        return out
+
+    def _end_layout_v2(self, front: bool) -> Layout:
+        L, info = self.end_region(front)
+        lv = self.d["front" if front else "rear"]["layout_v2"]
+        lamp = lv["headlamp" if front else "taillamp"]
+        wfun = lambda s: float(np.interp(s, lamp["s"], lamp["w_low"]))  # noqa: E731
+        S = self._merge_cols(lv["columns"], info["s_corner"])
+        W = [None if w == "lamp" else w for w in lv["rows"]]
+        labels = self._cell_labels(S, W, wfun, lv.get("sub_panels", {}), "")
+        labels.update(self._cell_labels(S, W, wfun, lv["voids"], "void:"))
+        self._grid_layout(L, S, W, wfun, labels, "front_bumper" if front else "rear_bumper",
+                          side_tags={"bottom": "underside", "top": "panel", "right": "panel"}, w_arch=info["w_arch"])
+        self._declare_end_lines("front" if front else "rear", info, lv)
+        if front:
+            self.front_info = info
+        else:
+            self.rear_info = info
+        return L
+
+    def _front_layout_v2(self) -> Layout:
+        return self._end_layout_v2(True)
+
+    def _rear_layout_v2(self) -> Layout:
+        return self._end_layout_v2(False)
 
     def _grid_layout(self, L: Layout, S, W, wfun, voids: dict, label: str, side_tags: dict, target: float = 0.012, w_arch: float = 0.0):
         """Tensor grid of patches over (s, w); W entries of None are the slanted lamp line."""

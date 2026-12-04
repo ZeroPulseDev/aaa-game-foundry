@@ -82,9 +82,31 @@ class DesignSpec:
         rp = np.array(pts, float)
         self.rail_y = Spline1D(rp[:, 0], rp[:, 1])
         self.rail_z = Spline1D(rp[:, 0], rp[:, 2])
+        if rail.get("tangent_foot"):
+            # V2 opt-in: the A-pillar foot leaves the cowl tangent to the crown. Ahead of rail_x0
+            # L5 lies on the crown with dy/dx = 0 (smoothstep blend), so the rail spline is clamped
+            # to dy/dx = 0 and dz/dx = d(crown)/dx there: L5 and the greenhouse lift become C1
+            # (V1: C0, a 10.9 deg normal jump on the pillar / cowl seam).
+            # The backlight-base end (rail_x1) gets the same treatment.
+            e = 1e-4
+
+            def dcrown(xe, ye):
+                return float(self._crown_outside(xe + e, ye) - self._crown_outside(xe - e, ye)) / (2 * e)
+            i0, i1 = int(np.argmax(rp[:, 0])), int(np.argmin(rp[:, 0]))
+            self.rail_y = Spline1D(rp[:, 0], rp[:, 1], slope_lo=0.0, slope_hi=0.0)
+            self.rail_z = Spline1D(rp[:, 0], rp[:, 2], slope_lo=dcrown(rp[i1, 0], rp[i1, 1]), slope_hi=dcrown(rp[i0, 0], rp[i0, 1]))
         self.crown_frac = rail["crown_fraction_outside"]
         self.rail_sharp = rail["corner_sharpness"]
         self.belt_sharp = data["belt"]["sharpness"]
+        # V2 opt-in keys (absent in the V1 spec, so V1 rebuilds bit-identically):
+        #  belt.sharpness_x   [[x, sharpness], ...]  crease run-out along the car
+        #  section.limit_overshoot  keep the L2 -> L3 segment inside the widest line (side_max)
+        #  sculpt             sculpt features per region (see foundry.automotive.surfacing.fields)
+        bsx = data["belt"].get("sharpness_x")
+        # Piecewise-linear (a spline through a long plateau would overshoot it).
+        self.belt_sharp_x = (lambda x, a=np.asarray(sorted(bsx), float): np.interp(x, a[:, 0], a[:, 1])) if bsx else None
+        self.limit_overshoot = bool(data.get("section", {}).get("limit_overshoot", False))
+        self.sculpt = data.get("sculpt", {})
         self.rocker_sharp = data["sill"]["rocker_crease_sharpness"]
         self.validate()
 
@@ -103,7 +125,10 @@ class DesignSpec:
             errs.append("axle positions disagree with wheelbase")
         if abs(float(self.z_top(np.linspace(self.x_rear, self.x_front, 2000)).max()) - pk["height"]) > 0.006:
             errs.append(f"profile_top peak {float(self.z_top(np.linspace(self.x_rear, self.x_front, 2000)).max()):.4f} != height {pk['height']}")
-        if abs(2 * float(self.max_y(np.linspace(self.x_rear, self.x_front, 2000)).max()) - pk["width_body"]) > 0.006:
+        # V2: sculpt features may push the side out by a declared allowance (checked again on the
+        # finished mesh by the phase runner).
+        allow = pk.get("width_sculpt_allowance", 0.0)
+        if abs(2 * (float(self.max_y(np.linspace(self.x_rear, self.x_front, 2000)).max()) + allow) - pk["width_body"]) > 0.006:
             errs.append("side_max does not reach width_body")
         if errs:
             raise ValueError("design spec inconsistent: " + "; ".join(errs))
@@ -179,11 +204,24 @@ class DesignSpec:
             return cubic_bezier(L[a], L[a] + ta * d / 3 * ka, L[b] - tb * d / 3 * kb, L[b], np.linspace(0, 1, 400))
 
         rk = 1 - self.rocker_sharp
-        bk = 1 - self.belt_sharp
+        bk = 1 - (float(np.clip(self.belt_sharp_x(x), 0.0, 0.95)) if self.belt_sharp_x is not None else self.belt_sharp)
         rs = 1 - self.rail_sharp * lf
         segs.append(bez(0, chord(0, 1), 1, T1, 1.0, rk))
         segs.append(bez(1, T1, 2, T2, rk, 1.0))
-        segs.append(bez(2, T2, 3, T3, 1.0, bk))
+        seg2 = bez(2, T2, 3, T3, 1.0, bk)
+        if self.limit_overshoot:
+            # Shorten the belt-side handle just enough that the segment stays inside the widest
+            # line. Bisection gives a handle length that varies continuously with x (no banding).
+            if seg2[:, 0].max() > L[2, 0] + 1e-4:
+                lo, hi = 0.02, bk
+                for _ in range(30):
+                    mid = 0.5 * (lo + hi)
+                    if bez(2, T2, 3, T3, 1.0, mid)[:, 0].max() > L[2, 0] + 1e-4:
+                        hi = mid
+                    else:
+                        lo = mid
+                seg2 = bez(2, T2, 3, T3, 1.0, lo)
+        segs.append(seg2)
         segs.append(bez(3, T3, 4, T4_in, bk, 1.0))
         segs.append(bez(4, T4_out, 5, T5_in, 1.0, rs))
         yy = np.linspace(y5, 0.0, 400)

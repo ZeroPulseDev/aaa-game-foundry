@@ -27,12 +27,39 @@ def _natural_second_derivs(s: np.ndarray, y: np.ndarray) -> np.ndarray:
     return np.linalg.solve(a, b)
 
 
+def _clamped_second_derivs(s: np.ndarray, y: np.ndarray, d_lo=None, d_hi=None) -> np.ndarray:
+    """Cubic-spline second derivatives with a prescribed first derivative at either end
+    (``None`` keeps that end natural)."""
+    n = len(s)
+    h = np.diff(s)
+    a = np.zeros((n, n))
+    b = np.zeros(n)
+    for i in range(1, n - 1):
+        a[i, i - 1] = h[i - 1]
+        a[i, i] = 2 * (h[i - 1] + h[i])
+        a[i, i + 1] = h[i]
+        b[i] = 6 * ((y[i + 1] - y[i]) / h[i] - (y[i] - y[i - 1]) / h[i - 1])
+    if d_lo is None:
+        a[0, 0] = 1.0
+    else:
+        a[0, 0], a[0, 1] = 2 * h[0], h[0]
+        b[0] = 6 * ((y[1] - y[0]) / h[0] - d_lo)
+    if d_hi is None:
+        a[-1, -1] = 1.0
+    else:
+        a[-1, -2], a[-1, -1] = h[-1], 2 * h[-1]
+        b[-1] = 6 * (d_hi - (y[-1] - y[-2]) / h[-1])
+    return np.linalg.solve(a, b)
+
+
 @dataclass
 class Spline1D:
     """Natural cubic spline y(x) through (x_i, y_i), x strictly increasing; linear outside."""
 
     x: np.ndarray
     y: np.ndarray
+    slope_lo: float | None = None  # optional clamped end slopes (default: natural ends)
+    slope_hi: float | None = None
 
     def __post_init__(self):
         self.x = np.asarray(self.x, float)
@@ -41,7 +68,10 @@ class Spline1D:
         self.x, self.y = self.x[order], self.y[order]
         if np.any(np.diff(self.x) <= 0):
             raise ValueError("Spline1D needs strictly increasing x")
-        self.m = _natural_second_derivs(self.x, self.y)
+        if self.slope_lo is None and self.slope_hi is None:
+            self.m = _natural_second_derivs(self.x, self.y)
+        else:
+            self.m = _clamped_second_derivs(self.x, self.y, self.slope_lo, self.slope_hi)
 
     def __call__(self, xq) -> np.ndarray:
         xq = np.asarray(xq, float)

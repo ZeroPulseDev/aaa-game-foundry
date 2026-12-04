@@ -1,0 +1,2247 @@
+{
+ "design_id": "zp_kestrel_gt",
+ "label": "V1 baseline (spec unchanged since 83ce406)",
+ "components": 82,
+ "faces": 279074,
+ "vertices": 289034,
+ "layouts": {
+  "main": {
+   "points": 51,
+   "edges": 78,
+   "patches": 28,
+   "segments_total": 3669
+  },
+  "front": {
+   "points": 49,
+   "edges": 84,
+   "patches": 36,
+   "segments_total": 1218
+  },
+  "rear": {
+   "points": 25,
+   "edges": 40,
+   "patches": 16,
+   "segments_total": 930
+  }
+ },
+ "polygon_quality": {
+  "needles": 0,
+  "degenerate": 0,
+  "worst_area_ratio": 0.00136
+ },
+ "mirror_symmetry": {
+  "pairs": 15,
+  "max_deviation_m": 0.0
+ },
+ "continuity": {
+  "sharp_threshold_deg": 8.0,
+  "defect_candidates_total": 107,
+  "intended_by_line": {
+   "belt_crease_T3": 385,
+   "greenhouse_base_T4": 65
+  },
+  "defect_examples": [
+   {
+    "kind": "defect_candidate",
+    "angle_deg": 36.84,
+    "at_m": [
+     1.874,
+     0.826,
+     0.683
+    ],
+    "region": "front",
+    "panel": "front_bumper"
+   },
+   {
+    "kind": "defect_candidate",
+    "angle_deg": 36.41,
+    "at_m": [
+     1.881,
+     0.819,
+     0.685
+    ],
+    "region": "front",
+    "panel": "front_bumper"
+   },
+   {
+    "kind": "defect_candidate",
+    "angle_deg": 30.69,
+    "at_m": [
+     2.097,
+     0.588,
+     0.618
+    ],
+    "region": "front",
+    "panel": "void:headlamp"
+   },
+   {
+    "kind": "defect_candidate",
+    "angle_deg": 27.59,
+    "at_m": [
+     2.095,
+     0.595,
+     0.614
+    ],
+    "region": "front",
+    "panel": "void:headlamp"
+   },
+   {
+    "kind": "defect_candidate",
+    "angle_deg": 24.9,
+    "at_m": [
+     2.093,
+     0.602,
+     0.611
+    ],
+    "region": "front",
+    "panel": "void:headlamp"
+   },
+   {
+    "kind": "defect_candidate",
+    "angle_deg": 23.92,
+    "at_m": [
+     -2.013,
+     0.854,
+     0.946
+    ],
+    "region": "rear",
+    "panel": "rear_bumper"
+   },
+   {
+    "kind": "defect_candidate",
+    "angle_deg": 22.85,
+    "at_m": [
+     -2.019,
+     0.846,
+     0.952
+    ],
+    "region": "rear",
+    "panel": "rear_bumper"
+   },
+   {
+    "kind": "defect_candidate",
+    "angle_deg": 22.57,
+    "at_m": [
+     1.886,
+     0.813,
+     0.685
+    ],
+    "region": "front",
+    "panel": "front_bumper"
+   },
+   {
+    "kind": "defect_candidate",
+    "angle_deg": 22.53,
+    "at_m": [
+     2.091,
+     0.608,
+     0.608
+    ],
+    "region": "front",
+    "panel": "void:headlamp"
+   },
+   {
+    "kind": "defect_candidate",
+    "angle_deg": 22.19,
+    "at_m": [
+     1.865,
+     0.833,
+     0.681
+    ],
+    "region": "front",
+    "panel": "front_bumper"
+   },
+   {
+    "kind": "defect_candidate",
+    "angle_deg": 22.12,
+    "at_m": [
+     1.879,
+     0.82,
+     0.684
+    ],
+    "region": "front",
+    "panel": "front_bumper"
+   },
+   {
+    "kind": "defect_candidate",
+    "angle_deg": 22.08,
+    "at_m": [
+     -2.006,
+     0.861,
+     0.94
+    ],
+    "region": "rear",
+    "panel": "rear_bumper"
+   }
+  ],
+  "panels": [
+   {
+    "region": "main",
+    "label": "fender_front",
+    "interior_edges": 24010,
+    "dihedral_deg": {
+     "max": 9.9,
+     "p99": 7.65,
+     "p50": 0.344
+    },
+    "sharp_edges": {
+     "intended:belt_crease_T3": 182
+    },
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "main",
+    "label": "door",
+    "interior_edges": 17747,
+    "dihedral_deg": {
+     "max": 10.52,
+     "p99": 7.35,
+     "p50": 0.231
+    },
+    "sharp_edges": {
+     "intended:belt_crease_T3": 97
+    },
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "main",
+    "label": "sill",
+    "interior_edges": 3549,
+    "dihedral_deg": {
+     "max": 1.58,
+     "p99": 1.5,
+     "p50": 0.046
+    },
+    "sharp_edges": {},
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "main",
+    "label": "quarter",
+    "interior_edges": 29986,
+    "dihedral_deg": {
+     "max": 36.1,
+     "p99": 7.06,
+     "p50": 0.264
+    },
+    "sharp_edges": {
+     "intended:belt_crease_T3": 106,
+     "intended:greenhouse_base_T4": 65
+    },
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "main",
+    "label": "trim_belt",
+    "interior_edges": 127,
+    "dihedral_deg": {
+     "max": 2.68,
+     "p99": 2.41,
+     "p50": 0.285
+    },
+    "sharp_edges": {},
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "main",
+    "label": "pillars",
+    "interior_edges": 1397,
+    "dihedral_deg": {
+     "max": 7.24,
+     "p99": 5.72,
+     "p50": 0.519
+    },
+    "sharp_edges": {},
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "main",
+    "label": "glass_side",
+    "interior_edges": 6075,
+    "dihedral_deg": {
+     "max": 2.28,
+     "p99": 0.87,
+     "p50": 0.21
+    },
+    "sharp_edges": {},
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "main",
+    "label": "trim_b_pillar",
+    "interior_edges": 122,
+    "dihedral_deg": {
+     "max": 0.19,
+     "p99": 0.18,
+     "p50": 0.059
+    },
+    "sharp_edges": {},
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "main",
+    "label": "glass_windshield",
+    "interior_edges": 10024,
+    "dihedral_deg": {
+     "max": 8.58,
+     "p99": 1.34,
+     "p50": 0.14
+    },
+    "sharp_edges": {
+     "defect_candidate": 2
+    },
+    "defect_candidates": 2,
+    "defect_examples": [
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 8.58,
+      "at_m": [
+       0.54,
+       0.666,
+       0.834
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 8.41,
+      "at_m": [
+       0.538,
+       0.678,
+       0.835
+      ]
+     }
+    ]
+   },
+   {
+    "region": "main",
+    "label": "roof",
+    "interior_edges": 6703,
+    "dihedral_deg": {
+     "max": 0.72,
+     "p99": 0.71,
+     "p50": 0.274
+    },
+    "sharp_edges": {},
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "main",
+    "label": "glass_rear",
+    "interior_edges": 9532,
+    "dihedral_deg": {
+     "max": 2.79,
+     "p99": 0.67,
+     "p50": 0.181
+    },
+    "sharp_edges": {},
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "main",
+    "label": "trim_cowl",
+    "interior_edges": 2653,
+    "dihedral_deg": {
+     "max": 1.12,
+     "p99": 1.07,
+     "p50": 0.133
+    },
+    "sharp_edges": {},
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "main",
+    "label": "hood",
+    "interior_edges": 21685,
+    "dihedral_deg": {
+     "max": 0.62,
+     "p99": 0.5,
+     "p50": 0.045
+    },
+    "sharp_edges": {},
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "main",
+    "label": "decklid",
+    "interior_edges": 5215,
+    "dihedral_deg": {
+     "max": 1.78,
+     "p99": 1.56,
+     "p50": 0.166
+    },
+    "sharp_edges": {},
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "front",
+    "label": "front_bumper",
+    "interior_edges": 8736,
+    "dihedral_deg": {
+     "max": 36.84,
+     "p99": 5.69,
+     "p50": 0.901
+    },
+    "sharp_edges": {
+     "defect_candidate": 25
+    },
+    "defect_candidates": 25,
+    "defect_examples": [
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 36.84,
+      "at_m": [
+       1.874,
+       0.826,
+       0.683
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 36.41,
+      "at_m": [
+       1.881,
+       0.819,
+       0.685
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 22.57,
+      "at_m": [
+       1.886,
+       0.813,
+       0.685
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 22.19,
+      "at_m": [
+       1.865,
+       0.833,
+       0.681
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 22.12,
+      "at_m": [
+       1.879,
+       0.82,
+       0.684
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 21.68,
+      "at_m": [
+       1.872,
+       0.827,
+       0.683
+      ]
+     }
+    ]
+   },
+   {
+    "region": "front",
+    "label": "void:grille",
+    "interior_edges": 1311,
+    "dihedral_deg": {
+     "max": 2.8,
+     "p99": 2.74,
+     "p50": 0.391
+    },
+    "sharp_edges": {},
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "front",
+    "label": "void:headlamp",
+    "interior_edges": 2127,
+    "dihedral_deg": {
+     "max": 30.69,
+     "p99": 10.33,
+     "p50": 1.117
+    },
+    "sharp_edges": {
+     "defect_candidate": 27
+    },
+    "defect_candidates": 27,
+    "defect_examples": [
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 30.69,
+      "at_m": [
+       2.097,
+       0.588,
+       0.618
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 27.59,
+      "at_m": [
+       2.095,
+       0.595,
+       0.614
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 24.9,
+      "at_m": [
+       2.093,
+       0.602,
+       0.611
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 22.53,
+      "at_m": [
+       2.091,
+       0.608,
+       0.608
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 20.42,
+      "at_m": [
+       2.089,
+       0.615,
+       0.605
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 18.53,
+      "at_m": [
+       2.086,
+       0.621,
+       0.602
+      ]
+     }
+    ]
+   },
+   {
+    "region": "front",
+    "label": "void:intake",
+    "interior_edges": 1690,
+    "dihedral_deg": {
+     "max": 3.97,
+     "p99": 3.51,
+     "p50": 1.251
+    },
+    "sharp_edges": {},
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "rear",
+    "label": "rear_bumper",
+    "interior_edges": 12623,
+    "dihedral_deg": {
+     "max": 23.92,
+     "p99": 4.29,
+     "p50": 0.94
+    },
+    "sharp_edges": {
+     "defect_candidate": 48
+    },
+    "defect_candidates": 48,
+    "defect_examples": [
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 23.92,
+      "at_m": [
+       -2.013,
+       0.854,
+       0.946
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 22.85,
+      "at_m": [
+       -2.019,
+       0.846,
+       0.952
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 22.08,
+      "at_m": [
+       -2.006,
+       0.861,
+       0.94
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 19.8,
+      "at_m": [
+       -2.022,
+       0.84,
+       0.955
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 18.21,
+      "at_m": [
+       -1.999,
+       0.868,
+       0.934
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 17.77,
+      "at_m": [
+       -2.015,
+       0.848,
+       0.949
+      ]
+     }
+    ]
+   },
+   {
+    "region": "rear",
+    "label": "void:plate",
+    "interior_edges": 577,
+    "dihedral_deg": {
+     "max": 1.24,
+     "p99": 1.1,
+     "p50": 0.254
+    },
+    "sharp_edges": {},
+    "defect_candidates": 0,
+    "defect_examples": []
+   },
+   {
+    "region": "rear",
+    "label": "void:taillamp",
+    "interior_edges": 3633,
+    "dihedral_deg": {
+     "max": 12.05,
+     "p99": 2.68,
+     "p50": 0.615
+    },
+    "sharp_edges": {
+     "defect_candidate": 5
+    },
+    "defect_candidates": 5,
+    "defect_examples": [
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 12.05,
+      "at_m": [
+       -2.094,
+       0.632,
+       0.965
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 11.03,
+      "at_m": [
+       -2.093,
+       0.639,
+       0.958
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 10.05,
+      "at_m": [
+       -2.093,
+       0.647,
+       0.952
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 9.13,
+      "at_m": [
+       -2.092,
+       0.654,
+       0.945
+      ]
+     },
+     {
+      "kind": "defect_candidate",
+      "angle_deg": 8.28,
+      "at_m": [
+       -2.091,
+       0.661,
+       0.938
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "seams": [
+  {
+   "a": "main:pillars",
+   "b": "main:roof",
+   "shared_vertices": 56,
+   "normal_jump_deg": {
+    "max": 47.62,
+    "p95": 47.58,
+    "mean": 45.075
+   },
+   "vertices_on_intended_crease": 56,
+   "classification": "intended: shut line on a designed crease"
+  },
+  {
+   "a": "main:quarter",
+   "b": "main:trim_belt",
+   "shared_vertices": 27,
+   "normal_jump_deg": {
+    "max": 38.4,
+    "p95": 38.39,
+    "mean": 35.851
+   },
+   "vertices_on_intended_crease": 27,
+   "classification": "intended: shut line on a designed crease"
+  },
+  {
+   "a": "main:door",
+   "b": "main:trim_belt",
+   "shared_vertices": 104,
+   "normal_jump_deg": {
+    "max": 37.95,
+    "p95": 37.59,
+    "mean": 31.524
+   },
+   "vertices_on_intended_crease": 104,
+   "classification": "intended: shut line on a designed crease"
+  },
+  {
+   "a": "main:door",
+   "b": "main:pillars",
+   "shared_vertices": 10,
+   "normal_jump_deg": {
+    "max": 13.09,
+    "p95": 12.78,
+    "mean": 6.326
+   },
+   "vertices_on_intended_crease": 10,
+   "classification": "intended: shut line on a designed crease"
+  },
+  {
+   "a": "main:fender_front",
+   "b": "main:hood",
+   "shared_vertices": 120,
+   "normal_jump_deg": {
+    "max": 11.85,
+    "p95": 11.8,
+    "mean": 10.529
+   },
+   "vertices_on_intended_crease": 120,
+   "classification": "intended: shut line on a designed crease"
+  },
+  {
+   "a": "main:pillars",
+   "b": "main:trim_cowl",
+   "shared_vertices": 31,
+   "normal_jump_deg": {
+    "max": 10.65,
+    "p95": 10.6,
+    "mean": 6.89
+   },
+   "vertices_on_intended_crease": 4,
+   "classification": "defect_candidate"
+  },
+  {
+   "a": "main:quarter",
+   "b": "main:decklid",
+   "shared_vertices": 60,
+   "normal_jump_deg": {
+    "max": 4.55,
+    "p95": 4.47,
+    "mean": 2.478
+   },
+   "vertices_on_intended_crease": 33,
+   "classification": "G1 within 5 deg"
+  },
+  {
+   "a": "main:fender_front",
+   "b": "main:trim_cowl",
+   "shared_vertices": 13,
+   "normal_jump_deg": {
+    "max": 3.58,
+    "p95": 3.35,
+    "mean": 1.629
+   },
+   "vertices_on_intended_crease": 13,
+   "classification": "intended: shut line on a designed crease"
+  },
+  {
+   "a": "main:fender_front",
+   "b": "main:door",
+   "shared_vertices": 79,
+   "normal_jump_deg": {
+    "max": 2.56,
+    "p95": 0.99,
+    "mean": 0.345
+   },
+   "vertices_on_intended_crease": 14,
+   "classification": "G1 within 5 deg"
+  },
+  {
+   "a": "main:door",
+   "b": "main:quarter",
+   "shared_vertices": 79,
+   "normal_jump_deg": {
+    "max": 2.1,
+    "p95": 0.78,
+    "mean": 0.26
+   },
+   "vertices_on_intended_crease": 14,
+   "classification": "G1 within 5 deg"
+  },
+  {
+   "a": "main:door",
+   "b": "main:sill",
+   "shared_vertices": 116,
+   "normal_jump_deg": {
+    "max": 1.76,
+    "p95": 1.75,
+    "mean": 1.399
+   },
+   "vertices_on_intended_crease": 116,
+   "classification": "intended: shut line on a designed crease"
+  },
+  {
+   "a": "main:door",
+   "b": "main:trim_cowl",
+   "shared_vertices": 4,
+   "normal_jump_deg": {
+    "max": 0.78,
+    "p95": 0.76,
+    "mean": 0.614
+   },
+   "vertices_on_intended_crease": 4,
+   "classification": "intended: shut line on a designed crease"
+  },
+  {
+   "a": "main:fender_front",
+   "b": "main:sill",
+   "shared_vertices": 17,
+   "normal_jump_deg": {
+    "max": 0.51,
+    "p95": 0.14,
+    "mean": 0.064
+   },
+   "vertices_on_intended_crease": 3,
+   "classification": "G1 within 5 deg"
+  },
+  {
+   "a": "main:trim_cowl",
+   "b": "main:hood",
+   "shared_vertices": 93,
+   "normal_jump_deg": {
+    "max": 0.5,
+    "p95": 0.49,
+    "mean": 0.406
+   },
+   "vertices_on_intended_crease": 5,
+   "classification": "G1 within 5 deg"
+  },
+  {
+   "a": "main:quarter",
+   "b": "main:pillars",
+   "shared_vertices": 5,
+   "normal_jump_deg": {
+    "max": 0.46,
+    "p95": 0.46,
+    "mean": 0.425
+   },
+   "vertices_on_intended_crease": 3,
+   "classification": "G1 within 5 deg"
+  },
+  {
+   "a": "main:sill",
+   "b": "main:quarter",
+   "shared_vertices": 17,
+   "normal_jump_deg": {
+    "max": 0.42,
+    "p95": 0.15,
+    "mean": 0.086
+   },
+   "vertices_on_intended_crease": 3,
+   "classification": "G1 within 5 deg"
+  },
+  {
+   "a": "main:pillars",
+   "b": "main:trim_b_pillar",
+   "shared_vertices": 4,
+   "normal_jump_deg": {
+    "max": 0.27,
+    "p95": 0.25,
+    "mean": 0.175
+   },
+   "vertices_on_intended_crease": 0,
+   "classification": "G1 within 5 deg"
+  },
+  {
+   "a": "main:trim_belt",
+   "b": "main:trim_b_pillar",
+   "shared_vertices": 4,
+   "normal_jump_deg": {
+    "max": 0.07,
+    "p95": 0.07,
+    "mean": 0.055
+   },
+   "vertices_on_intended_crease": 4,
+   "classification": "intended: shut line on a designed crease"
+  }
+ ],
+ "seam_defect_candidates": [
+  {
+   "a": "main:pillars",
+   "b": "main:trim_cowl",
+   "shared_vertices": 31,
+   "normal_jump_deg": {
+    "max": 10.65,
+    "p95": 10.6,
+    "mean": 6.89
+   },
+   "vertices_on_intended_crease": 4,
+   "classification": "defect_candidate"
+  }
+ ],
+ "mirror_plane": [
+  {
+   "region": "main",
+   "label": "glass_windshield",
+   "plane_vertices": 83,
+   "crease_deg": {
+    "max": 0.07,
+    "p95": 0.07,
+    "mean": 0.036
+   },
+   "worst_at_m": [
+    -0.2,
+    0.0,
+    1.165
+   ]
+  },
+  {
+   "region": "main",
+   "label": "roof",
+   "plane_vertices": 56,
+   "crease_deg": {
+    "max": 0.08,
+    "p95": 0.08,
+    "mean": 0.073
+   },
+   "worst_at_m": [
+    -0.8,
+    0.0,
+    1.226
+   ]
+  },
+  {
+   "region": "main",
+   "label": "glass_rear",
+   "plane_vertices": 79,
+   "crease_deg": {
+    "max": 0.09,
+    "p95": 0.09,
+    "mean": 0.08
+   },
+   "worst_at_m": [
+    -1.465,
+    0.0,
+    1.065
+   ]
+  },
+  {
+   "region": "main",
+   "label": "trim_cowl",
+   "plane_vertices": 16,
+   "crease_deg": {
+    "max": 0.03,
+    "p95": 0.03,
+    "mean": 0.025
+   },
+   "worst_at_m": [
+    0.653,
+    0.0,
+    0.8
+   ]
+  },
+  {
+   "region": "main",
+   "label": "hood",
+   "plane_vertices": 120,
+   "crease_deg": {
+    "max": 0.02,
+    "p95": 0.02,
+    "mean": 0.01
+   },
+   "worst_at_m": [
+    1.966,
+    0.0,
+    0.658
+   ]
+  },
+  {
+   "region": "main",
+   "label": "decklid",
+   "plane_vertices": 30,
+   "crease_deg": {
+    "max": 0.02,
+    "p95": 0.02,
+    "mean": 0.012
+   },
+   "worst_at_m": [
+    -1.8,
+    0.0,
+    0.996
+   ]
+  },
+  {
+   "region": "front",
+   "label": "front_bumper",
+   "plane_vertices": 47,
+   "crease_deg": {
+    "max": 14.06,
+    "p95": 13.09,
+    "mean": 7.177
+   },
+   "worst_at_m": [
+    2.282,
+    0.0,
+    0.389
+   ]
+  },
+  {
+   "region": "front",
+   "label": "void:grille",
+   "plane_vertices": 23,
+   "crease_deg": {
+    "max": 14.29,
+    "p95": 14.27,
+    "mean": 13.186
+   },
+   "worst_at_m": [
+    2.283,
+    0.0,
+    0.382
+   ]
+  },
+  {
+   "region": "rear",
+   "label": "rear_bumper",
+   "plane_vertices": 70,
+   "crease_deg": {
+    "max": 12.9,
+    "p95": 11.4,
+    "mean": 7.411
+   },
+   "worst_at_m": [
+    -2.189,
+    0.0,
+    0.527
+   ]
+  },
+  {
+   "region": "rear",
+   "label": "void:plate",
+   "plane_vertices": 19,
+   "crease_deg": {
+    "max": 14.67,
+    "p95": 14.66,
+    "mean": 13.468
+   },
+   "worst_at_m": [
+    -2.191,
+    0.0,
+    0.583
+   ]
+  }
+ ],
+ "mirror_plane_max_crease_deg": 14.67,
+ "package": {
+  "length": {
+   "measured_m": 4.4768,
+   "label": "measured (generated mesh)",
+   "spec_m": 4.48,
+   "delta_mm": -3.2
+  },
+  "width_body": {
+   "measured_m": 1.9802,
+   "label": "measured (generated mesh)",
+   "spec_m": 1.96,
+   "delta_mm": 20.2
+  },
+  "height": {
+   "measured_m": 1.2351,
+   "label": "measured (generated mesh)",
+   "spec_m": 1.235,
+   "delta_mm": 0.1
+  },
+  "front_overhang": {
+   "measured_m": 0.9562,
+   "label": "measured (generated mesh)",
+   "spec_m": 0.96,
+   "delta_mm": -3.8
+  },
+  "rear_overhang": {
+   "measured_m": 0.8706,
+   "label": "measured (generated mesh)",
+   "spec_m": 0.87,
+   "delta_mm": 0.6
+  },
+  "wheelbase": {
+   "measured_m": 2.65,
+   "label": "measured (generated mesh)",
+   "spec_m": 2.65,
+   "delta_mm": 0.0
+  },
+  "track_front": {
+   "measured_m": 1.665,
+   "label": "measured (generated mesh)",
+   "spec_m": 1.665,
+   "delta_mm": 0.0
+  },
+  "track_rear": {
+   "measured_m": 1.645,
+   "label": "measured (generated mesh)",
+   "spec_m": 1.645,
+   "delta_mm": 0.0
+  },
+  "tyre_diameter_front": {
+   "measured_m": 0.6935,
+   "label": "measured (generated mesh)",
+   "spec_m": 0.6935,
+   "delta_mm": 0.0
+  },
+  "tyre_diameter_rear": {
+   "measured_m": 0.7104,
+   "label": "measured (generated mesh)",
+   "spec_m": 0.7104,
+   "delta_mm": 0.0
+  },
+  "ground_clearance_min_body": {
+   "measured_m": 0.1216,
+   "label": "measured (generated mesh)"
+  },
+  "height_to_width": {
+   "measured": 0.6237,
+   "label": "measured ratio"
+  },
+  "wheelbase_to_length": {
+   "measured": 0.5919,
+   "label": "measured ratio"
+  }
+ },
+ "stance": {
+  "assumptions": {
+   "steer_axis": "vertical through the wheel centre (kingpin offset and caster ignored)",
+   "bump_m": {
+    "front": 0.06,
+    "rear": 0.07
+   },
+   "steer_lock_deg": 33,
+   "min_clearance_m": 0.01,
+   "obstacles": [
+    "body_panel",
+    "liner",
+    "trim"
+   ]
+  },
+  "cases": [
+   {
+    "wheel": "FL",
+    "steer_deg": -33,
+    "bump_m": 0.0,
+    "min_clearance_m": 0.0,
+    "closest_component": "liner_front_L",
+    "at_m": [
+     1.315,
+     0.734,
+     0.683
+    ],
+    "pass": false
+   },
+   {
+    "wheel": "FL",
+    "steer_deg": -33,
+    "bump_m": 0.06,
+    "min_clearance_m": 0.0001,
+    "closest_component": "liner_front_L",
+    "at_m": [
+     1.483,
+     0.625,
+     0.644
+    ],
+    "pass": false
+   },
+   {
+    "wheel": "FL",
+    "steer_deg": 0.0,
+    "bump_m": 0.0,
+    "min_clearance_m": 0.0,
+    "closest_component": "liner_front_L",
+    "at_m": [
+     1.37,
+     0.744,
+     0.683
+    ],
+    "pass": false
+   },
+   {
+    "wheel": "FL",
+    "steer_deg": 0.0,
+    "bump_m": 0.06,
+    "min_clearance_m": 0.0,
+    "closest_component": "liner_front_L",
+    "at_m": [
+     1.152,
+     0.877,
+     0.699
+    ],
+    "pass": false
+   },
+   {
+    "wheel": "FL",
+    "steer_deg": 33,
+    "bump_m": 0.0,
+    "min_clearance_m": 0.0,
+    "closest_component": "liner_front_L",
+    "at_m": [
+     1.411,
+     0.783,
+     0.683
+    ],
+    "pass": false
+   },
+   {
+    "wheel": "FL",
+    "steer_deg": 33,
+    "bump_m": 0.06,
+    "min_clearance_m": 0.0001,
+    "closest_component": "liner_front_L",
+    "at_m": [
+     1.167,
+     0.625,
+     0.644
+    ],
+    "pass": false
+   },
+   {
+    "wheel": "RL",
+    "steer_deg": 0.0,
+    "bump_m": 0.0,
+    "min_clearance_m": 0.0002,
+    "closest_component": "liner_rear_L",
+    "at_m": [
+     -1.302,
+     0.724,
+     0.702
+    ],
+    "pass": false
+   },
+   {
+    "wheel": "RL",
+    "steer_deg": 0.0,
+    "bump_m": 0.07,
+    "min_clearance_m": 0.0001,
+    "closest_component": "liner_rear_L",
+    "at_m": [
+     -1.559,
+     0.872,
+     0.684
+    ],
+    "pass": false
+   }
+  ],
+  "label": "measured",
+  "min_clearance_m": 0.0,
+  "all_pass": false,
+  "fender_coverage": [
+   {
+    "arch": "front",
+    "angle_deg": 60,
+    "lip_y_m": 0.9342,
+    "tyre_outer_y_m": 0.965,
+    "coverage_m": -0.0308
+   },
+   {
+    "arch": "front",
+    "angle_deg": 90,
+    "lip_y_m": 0.9361,
+    "tyre_outer_y_m": 0.965,
+    "coverage_m": -0.0289
+   },
+   {
+    "arch": "front",
+    "angle_deg": 120,
+    "lip_y_m": 0.9477,
+    "tyre_outer_y_m": 0.965,
+    "coverage_m": -0.0173
+   },
+   {
+    "arch": "rear",
+    "angle_deg": 60,
+    "lip_y_m": 0.9728,
+    "tyre_outer_y_m": 0.97,
+    "coverage_m": 0.0028
+   },
+   {
+    "arch": "rear",
+    "angle_deg": 90,
+    "lip_y_m": 0.988,
+    "tyre_outer_y_m": 0.97,
+    "coverage_m": 0.018
+   },
+   {
+    "arch": "rear",
+    "angle_deg": 120,
+    "lip_y_m": 0.9816,
+    "tyre_outer_y_m": 0.97,
+    "coverage_m": 0.0116
+   }
+  ],
+  "ground": {
+   "min_body_z_m": 0.0934,
+   "spec_ground_clearance_m": 0.115,
+   "approach_deg_from_axle": 7.9,
+   "departure_deg_from_axle": 10.5,
+   "note": "angles measured from the axle line at ground level (contact-patch approximation)",
+   "static_loaded_radius_m": {
+    "front": 0.3387,
+    "rear": 0.3472
+   }
+  }
+ },
+ "intersections": {
+  "components": 82,
+  "segments_tested": 595568,
+  "triangles": 557172,
+  "cell_m": 0.03,
+  "pairs": [
+   {
+    "a": "sill_L",
+    "b": "side_skirt_L",
+    "hits": 322,
+    "intended": true,
+    "reason": "skirt blade root bonded into the sill (embedded by design)",
+    "example_m": [
+     -0.657,
+     0.846,
+     0.13
+    ]
+   },
+   {
+    "a": "sill_R",
+    "b": "side_skirt_R",
+    "hits": 322,
+    "intended": true,
+    "reason": "skirt blade root bonded into the sill (embedded by design)",
+    "example_m": [
+     -0.657,
+     -0.846,
+     0.13
+    ]
+   },
+   {
+    "a": "hood",
+    "b": "front_bumper",
+    "hits": 204,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     2.143,
+     0.361,
+     0.607
+    ]
+   },
+   {
+    "a": "grille_surround",
+    "b": "grille_slats",
+    "hits": 183,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     2.196,
+     0.263,
+     0.241
+    ]
+   },
+   {
+    "a": "pillars_L",
+    "b": "glass_windshield",
+    "hits": 179,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     0.448,
+     0.715,
+     0.862
+    ]
+   },
+   {
+    "a": "pillars_R",
+    "b": "glass_windshield",
+    "hits": 179,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     0.448,
+     -0.715,
+     0.862
+    ]
+   },
+   {
+    "a": "rear_diffuser",
+    "b": "diffuser_strakes",
+    "hits": 136,
+    "intended": true,
+    "reason": "strakes mounted on the diffuser ramp",
+    "example_m": [
+     -2.007,
+     -0.561,
+     0.236
+    ]
+   },
+   {
+    "a": "rear_diffuser",
+    "b": "exhaust_tips",
+    "hits": 134,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -2.021,
+     -0.509,
+     0.239
+    ]
+   },
+   {
+    "a": "quarter_L",
+    "b": "rear_bumper",
+    "hits": 128,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.987,
+     0.878,
+     0.93
+    ]
+   },
+   {
+    "a": "quarter_R",
+    "b": "rear_bumper",
+    "hits": 126,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -2.0,
+     -0.867,
+     0.938
+    ]
+   },
+   {
+    "a": "pillars_L",
+    "b": "roof",
+    "hits": 112,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -0.848,
+     0.591,
+     1.165
+    ]
+   },
+   {
+    "a": "pillars_R",
+    "b": "roof",
+    "hits": 112,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -0.848,
+     -0.591,
+     1.165
+    ]
+   },
+   {
+    "a": "quarter_L",
+    "b": "side_skirt_L",
+    "hits": 106,
+    "intended": true,
+    "reason": "skirt blade root bonded into the sill line (embedded by design)",
+    "example_m": [
+     -0.94,
+     0.863,
+     0.144
+    ]
+   },
+   {
+    "a": "quarter_R",
+    "b": "side_skirt_R",
+    "hits": 106,
+    "intended": true,
+    "reason": "skirt blade root bonded into the sill line (embedded by design)",
+    "example_m": [
+     -0.94,
+     -0.863,
+     0.144
+    ]
+   },
+   {
+    "a": "fender_front_L",
+    "b": "side_skirt_L",
+    "hits": 104,
+    "intended": true,
+    "reason": "skirt blade root bonded into the sill line (embedded by design)",
+    "example_m": [
+     0.643,
+     0.848,
+     0.129
+    ]
+   },
+   {
+    "a": "fender_front_R",
+    "b": "side_skirt_R",
+    "hits": 104,
+    "intended": true,
+    "reason": "skirt blade root bonded into the sill line (embedded by design)",
+    "example_m": [
+     0.643,
+     -0.848,
+     0.129
+    ]
+   },
+   {
+    "a": "brake_disc_FL",
+    "b": "caliper_FL",
+    "hits": 102,
+    "intended": true,
+    "reason": "caliper modelled straddling the disc (wheel package simplification)",
+    "example_m": [
+     1.181,
+     0.838,
+     0.339
+    ]
+   },
+   {
+    "a": "brake_disc_FR",
+    "b": "caliper_FR",
+    "hits": 102,
+    "intended": true,
+    "reason": "caliper modelled straddling the disc (wheel package simplification)",
+    "example_m": [
+     1.181,
+     -0.838,
+     0.339
+    ]
+   },
+   {
+    "a": "brake_disc_RL",
+    "b": "caliper_RL",
+    "hits": 102,
+    "intended": true,
+    "reason": "caliper modelled straddling the disc (wheel package simplification)",
+    "example_m": [
+     -1.176,
+     0.828,
+     0.347
+    ]
+   },
+   {
+    "a": "brake_disc_RR",
+    "b": "caliper_RR",
+    "hits": 102,
+    "intended": true,
+    "reason": "caliper modelled straddling the disc (wheel package simplification)",
+    "example_m": [
+     -1.176,
+     -0.828,
+     0.347
+    ]
+   },
+   {
+    "a": "fender_front_L",
+    "b": "front_bumper",
+    "hits": 85,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     1.87,
+     0.826,
+     0.685
+    ]
+   },
+   {
+    "a": "fender_front_R",
+    "b": "front_bumper",
+    "hits": 83,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     1.87,
+     -0.826,
+     0.685
+    ]
+   },
+   {
+    "a": "quarter_L",
+    "b": "glass_rear",
+    "hits": 83,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.294,
+     0.559,
+     1.051
+    ]
+   },
+   {
+    "a": "quarter_R",
+    "b": "glass_rear",
+    "hits": 83,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.294,
+     -0.559,
+     1.051
+    ]
+   },
+   {
+    "a": "tyre_FL",
+    "b": "liner_front_L",
+    "hits": 83,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     1.291,
+     0.799,
+     0.68
+    ]
+   },
+   {
+    "a": "tyre_FR",
+    "b": "liner_front_R",
+    "hits": 82,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     1.291,
+     -0.799,
+     0.68
+    ]
+   },
+   {
+    "a": "quarter_R",
+    "b": "liner_rear_R",
+    "hits": 78,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.521,
+     -0.945,
+     0.706
+    ]
+   },
+   {
+    "a": "quarter_L",
+    "b": "liner_rear_L",
+    "hits": 75,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.521,
+     0.945,
+     0.706
+    ]
+   },
+   {
+    "a": "tyre_RL",
+    "b": "liner_rear_L",
+    "hits": 74,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.348,
+     0.845,
+     0.698
+    ]
+   },
+   {
+    "a": "liner_rear_L",
+    "b": "cabin_placeholder",
+    "hits": 72,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -0.933,
+     0.717,
+     0.224
+    ]
+   },
+   {
+    "a": "liner_rear_R",
+    "b": "cabin_placeholder",
+    "hits": 72,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -0.933,
+     -0.717,
+     0.224
+    ]
+   },
+   {
+    "a": "tyre_RL",
+    "b": "cabin_placeholder",
+    "hits": 71,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -0.991,
+     0.708,
+     0.234
+    ]
+   },
+   {
+    "a": "tyre_RR",
+    "b": "cabin_placeholder",
+    "hits": 71,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -0.991,
+     -0.708,
+     0.234
+    ]
+   },
+   {
+    "a": "tyre_RR",
+    "b": "liner_rear_R",
+    "hits": 70,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.348,
+     -0.845,
+     0.698
+    ]
+   },
+   {
+    "a": "intake_L_duct",
+    "b": "intake_L_fins",
+    "hits": 62,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     1.924,
+     0.797,
+     0.283
+    ]
+   },
+   {
+    "a": "intake_R_duct",
+    "b": "intake_R_fins",
+    "hits": 60,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     2.153,
+     -0.516,
+     0.284
+    ]
+   },
+   {
+    "a": "front_bumper",
+    "b": "intake_L_fins",
+    "hits": 54,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     2.121,
+     0.497,
+     0.296
+    ]
+   },
+   {
+    "a": "front_bumper",
+    "b": "intake_R_fins",
+    "hits": 53,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     2.121,
+     -0.497,
+     0.296
+    ]
+   },
+   {
+    "a": "headlamp_R_housing",
+    "b": "headlamp_R_projectors",
+    "hits": 50,
+    "intended": true,
+    "reason": "projector bowls mounted through the housing floor",
+    "example_m": [
+     1.996,
+     -0.729,
+     0.557
+    ]
+   },
+   {
+    "a": "headlamp_L_housing",
+    "b": "headlamp_L_projectors",
+    "hits": 49,
+    "intended": true,
+    "reason": "projector bowls mounted through the housing floor",
+    "example_m": [
+     2.101,
+     0.57,
+     0.534
+    ]
+   },
+   {
+    "a": "rear_bumper",
+    "b": "exhaust_tips",
+    "hits": 46,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -2.034,
+     0.466,
+     0.244
+    ]
+   },
+   {
+    "a": "hood",
+    "b": "headlamp_L_housing",
+    "hits": 41,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     2.119,
+     0.482,
+     0.611
+    ]
+   },
+   {
+    "a": "hood",
+    "b": "headlamp_R_housing",
+    "hits": 41,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     2.119,
+     -0.482,
+     0.611
+    ]
+   },
+   {
+    "a": "mirror_L",
+    "b": "mirror_glass_L",
+    "hits": 40,
+    "intended": true,
+    "reason": "mirror glass seated in the pod",
+    "example_m": [
+     0.305,
+     0.873,
+     0.955
+    ]
+   },
+   {
+    "a": "mirror_R",
+    "b": "mirror_glass_R",
+    "hits": 40,
+    "intended": true,
+    "reason": "mirror glass seated in the pod",
+    "example_m": [
+     0.305,
+     -0.873,
+     0.955
+    ]
+   },
+   {
+    "a": "front_bumper",
+    "b": "grille_slats",
+    "hits": 36,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     2.243,
+     0.0,
+     0.384
+    ]
+   },
+   {
+    "a": "fender_front_L",
+    "b": "headlamp_L_housing",
+    "hits": 34,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     1.907,
+     0.783,
+     0.68
+    ]
+   },
+   {
+    "a": "fender_front_R",
+    "b": "headlamp_R_housing",
+    "hits": 34,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     1.907,
+     -0.783,
+     0.68
+    ]
+   },
+   {
+    "a": "door_L",
+    "b": "door_handle_L",
+    "hits": 34,
+    "intended": true,
+    "reason": "flush handle seated in the door skin (handle pocket not modelled: logged)",
+    "example_m": [
+     -0.533,
+     0.918,
+     0.799
+    ]
+   },
+   {
+    "a": "door_R",
+    "b": "door_handle_R",
+    "hits": 34,
+    "intended": true,
+    "reason": "flush handle seated in the door skin (handle pocket not modelled: logged)",
+    "example_m": [
+     -0.533,
+     -0.918,
+     0.799
+    ]
+   },
+   {
+    "a": "door_L",
+    "b": "mirror_L",
+    "hits": 29,
+    "intended": true,
+    "reason": "mirror arm root mounted into the door skin",
+    "example_m": [
+     0.405,
+     0.873,
+     0.843
+    ]
+   },
+   {
+    "a": "door_R",
+    "b": "mirror_R",
+    "hits": 29,
+    "intended": true,
+    "reason": "mirror arm root mounted into the door skin",
+    "example_m": [
+     0.405,
+     -0.873,
+     0.843
+    ]
+   },
+   {
+    "a": "tyre_RL",
+    "b": "rear_diffuser",
+    "hits": 28,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.638,
+     0.884,
+     0.186
+    ]
+   },
+   {
+    "a": "tyre_RR",
+    "b": "rear_diffuser",
+    "hits": 28,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.638,
+     -0.884,
+     0.186
+    ]
+   },
+   {
+    "a": "rim_RL",
+    "b": "cabin_placeholder",
+    "hits": 27,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.076,
+     0.7,
+     0.277
+    ]
+   },
+   {
+    "a": "rim_RR",
+    "b": "cabin_placeholder",
+    "hits": 27,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.076,
+     -0.7,
+     0.277
+    ]
+   },
+   {
+    "a": "decklid",
+    "b": "rear_bumper",
+    "hits": 22,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -2.157,
+     0.027,
+     0.972
+    ]
+   },
+   {
+    "a": "underbody_centre",
+    "b": "diffuser_strakes",
+    "hits": 22,
+    "intended": true,
+    "reason": "strakes mounted to the floor",
+    "example_m": [
+     -1.836,
+     0.0,
+     0.135
+    ]
+   },
+   {
+    "a": "door_L",
+    "b": "pillars_L",
+    "hits": 16,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     0.51,
+     0.756,
+     0.837
+    ]
+   },
+   {
+    "a": "door_R",
+    "b": "pillars_R",
+    "hits": 16,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     0.51,
+     -0.756,
+     0.837
+    ]
+   },
+   {
+    "a": "pillars_L",
+    "b": "glass_side_L",
+    "hits": 16,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     0.403,
+     0.717,
+     0.875
+    ]
+   },
+   {
+    "a": "pillars_R",
+    "b": "glass_side_R",
+    "hits": 16,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     0.403,
+     -0.717,
+     0.875
+    ]
+   },
+   {
+    "a": "door_L",
+    "b": "trim_cowl",
+    "hits": 10,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     0.549,
+     0.748,
+     0.831
+    ]
+   },
+   {
+    "a": "door_R",
+    "b": "trim_cowl",
+    "hits": 10,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     0.549,
+     -0.748,
+     0.831
+    ]
+   },
+   {
+    "a": "rim_RL",
+    "b": "rear_diffuser",
+    "hits": 10,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.484,
+     0.888,
+     0.146
+    ]
+   },
+   {
+    "a": "rim_RR",
+    "b": "rear_diffuser",
+    "hits": 10,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.484,
+     -0.888,
+     0.146
+    ]
+   },
+   {
+    "a": "quarter_L",
+    "b": "taillamp_L_housing",
+    "hits": 8,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.986,
+     0.737,
+     0.97
+    ]
+   },
+   {
+    "a": "quarter_R",
+    "b": "taillamp_R_housing",
+    "hits": 8,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -1.986,
+     -0.737,
+     0.97
+    ]
+   },
+   {
+    "a": "decklid",
+    "b": "taillamp_L_housing",
+    "hits": 7,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -2.083,
+     0.626,
+     0.963
+    ]
+   },
+   {
+    "a": "decklid",
+    "b": "taillamp_R_housing",
+    "hits": 7,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -2.083,
+     -0.626,
+     0.963
+    ]
+   },
+   {
+    "a": "quarter_L",
+    "b": "taillamp_L_lens",
+    "hits": 6,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -2.044,
+     0.77,
+     0.963
+    ]
+   },
+   {
+    "a": "quarter_R",
+    "b": "taillamp_R_lens",
+    "hits": 6,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     -2.044,
+     -0.77,
+     0.963
+    ]
+   },
+   {
+    "a": "front_bumper",
+    "b": "headlamp_L_projectors",
+    "hits": 2,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     2.097,
+     0.562,
+     0.527
+    ]
+   },
+   {
+    "a": "front_bumper",
+    "b": "headlamp_R_projectors",
+    "hits": 2,
+    "intended": false,
+    "reason": null,
+    "example_m": [
+     2.097,
+     -0.562,
+     0.527
+    ]
+   }
+  ],
+  "unintended_pairs": 54,
+  "intended_pairs": 20,
+  "label": "measured (mesh segment/triangle tests)"
+ },
+ "fascia": null,
+ "recess_depths": null,
+ "slivers": null,
+ "timings_s": {
+  "build_s": 48.67,
+  "validation_s": 80.92,
+  "stance_s": 5.78,
+  "intersections_s": 88.84
+ }
+}

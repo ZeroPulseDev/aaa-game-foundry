@@ -3,7 +3,8 @@
     "python -m foundry audit-skills",
     "benchmarks/v2/v1_baseline_repro/benchmark_report.json",
     "Phase 2A pipeline evidence",
-    "Phase 2A.2 / 2B.2 evidence (benchmarks/v2/phase2a2, benchmarks/v2/phase2b)"
+    "Phase 2A.2 / 2B.2 evidence (benchmarks/v2/phase2a2, benchmarks/v2/phase2b)",
+    "Phase 2B.2.1 evidence (benchmarks/v2/phase2b21)"
   ],
   "items": [
     {
@@ -302,31 +303,42 @@
       "planned_fix": "None; recorded for traceability"
     },
     {
+      "id": "P2A1_RETOPO_TEST_INTERMITTENT",
+      "area": "phase2a1",
+      "status": "open",
+      "severity": "minor",
+      "summary": "test_retopology_succeeds_on_valid_mesh_and_refuses_invalid_input failed once (self_intersections) in the Phase 2B.2.1 full-suite run while another CPU-heavy job ran, then passed 4 of 4 isolated reruns; no code it exercises changed in 2B.2.1. QuadriFlow output appears not to be fully deterministic.",
+      "evidence": "pytest run during Phase 2B.2.1 (117 passed, 1 failed; isolated reruns 4/4 pass)",
+      "planned_fix": "Pin QuadriFlow seed/threads or make the self-intersection check tolerance-aware"
+    },
+    {
       "id": "P2B_CONT_END_REGION_CORNERS",
       "area": "phase2b",
       "status": "open",
       "severity": "major",
-      "summary": "Continuity defect candidates remain in the nose/tail regions: front_bumper 25, rear_bumper 48 edges above 8 deg, concentrated at the panel corners where the side seam meets the top boundary (K / Kr), max 36.8 deg front, 23.9 deg rear. The arch/seam corner no longer propagates across the bumper (fixed: 151 -> 25 and 147 -> 48).",
+      "summary": "Continuity defect candidates remain in the nose/tail regions: front_bumper 25, rear_bumper 48 edges above 8 deg, concentrated at the panel corners where the side seam meets the top boundary (K / Kr), max 36.8 deg front, 23.9 deg rear. The arch/seam corner no longer propagates across the bumper (fixed: 151 -> 25 and 147 -> 48). Phase 2B.2.1: V1 baseline unchanged. In V2 the front-bumper corner is resolved (25 -> 0) by moving the side seam off the degenerate corner and declaring the hood-corner line as a mesh column; 4 rear-bumper edges (8.4-10.6 deg) remain at the top of the rear seam: see P2B21_REAR_SEAM_TOP_FOLD.",
       "evidence": "benchmarks/v2/phase2b/exterior_validation.json",
       "planned_fix": "Corner-compatible Gordon blending (twist-vector control) at the K/Kr corners"
     },
     {
       "id": "P2B_CONT_LAMP_APERTURES",
       "area": "phase2b",
-      "status": "open",
+      "status": "resolved",
       "severity": "minor",
       "summary": "Headlamp aperture surface has 27 sharp edges (max 30.7 deg) at its outer corner and the taillamp 5 (max 12 deg); these surfaces are replaced by lens/housing parts, but the lens follows them.",
       "evidence": "benchmarks/v2/phase2b/exterior_validation.json",
-      "planned_fix": "Fair the aperture corner before deriving the lens"
+      "planned_fix": "Fair the aperture corner before deriving the lens",
+      "resolution": "In V2 the headlamp aperture has 0 defect candidates: its outer corner lies on the declared hood-corner line and the lens is a layer set back 17 mm inside a modelled housing (benchmarks/v2/phase2b21/phase2b21_summary.json). V1 baseline unchanged."
     },
     {
       "id": "P2B_SEAM_PILLAR_COWL",
       "area": "phase2b",
-      "status": "open",
+      "status": "resolved",
       "severity": "minor",
       "summary": "Normal jump of 10.7 deg across the A-pillar / cowl boundary off any designed crease (windshield-base corner).",
       "evidence": "benchmarks/v2/phase2b/phase2b_summary.json (exterior.seams)",
-      "planned_fix": "Re-lay the windshield-base corner so the A4-A5 band is not compressed"
+      "planned_fix": "Re-lay the windshield-base corner so the A4-A5 band is not compressed",
+      "resolution": "Root cause: the roof-rail landmark L5 was only C0 at the pillar foot (dy/dx 0.13 -> 0, dz/dx -0.39 -> -0.16). V2 clamps the rail spline's end slopes to the crown (rail.tangent_foot; also at the backlight base): pillar/cowl seam < 3 deg, door/pillar 13.7 -> 5.1 deg, windshield defects 2 -> 0 (benchmarks/v2/phase2b21/phase2b21_summary.json). V1 baseline unchanged."
     },
     {
       "id": "P2B_THIN_QUADS_WEDGES",
@@ -340,11 +352,12 @@
     {
       "id": "P2B_WIDTH_OVERSHOOT",
       "area": "phase2b",
-      "status": "open",
+      "status": "resolved",
       "severity": "minor",
       "summary": "The section field exceeds the spec's widest line (side_max) by about 12 mm per side at the rear haunch, so the measured body width is 1980 mm against 1960 mm in the spec.",
       "evidence": "benchmarks/v2/phase2b/phase2b_summary.json (exterior.package.width_body)",
-      "planned_fix": "Make the L2 tangent vertical (true extremum) or constrain the Bezier handles"
+      "planned_fix": "Make the L2 tangent vertical (true extremum) or constrain the Bezier handles",
+      "resolution": "V2 declares the sculpt allowance in the spec (width_body 1.98 m, width_sculpt_allowance 15 mm) and limits the L2->L3 overshoot (section.limit_overshoot); measured width delta +0.2 mm, check +-3 mm passes (benchmarks/v2/phase2b21/phase2b21_summary.json). V1 baseline (+20.2 mm) unchanged."
     },
     {
       "id": "P2B_INTERIOR_PLACEHOLDER",
@@ -360,9 +373,99 @@
       "area": "phase2b",
       "status": "open",
       "severity": "major",
-      "summary": "Manually reviewed (not measured): the exterior is a clear step from Phase 2A.1 but well short of the owner's visual targets in surface sculpting (flat body sides, little volume change through the doors), stance (tall body side over the wheels) and detail density. Owner acceptance pending.",
-      "evidence": "benchmarks/v2/phase2b/comparisons/, private comparison sheets (not published)",
+      "summary": "Manually reviewed (not measured): the exterior is a clear step from Phase 2A.1 but well short of the owner's visual targets in surface sculpting (flat body sides, little volume change through the doors), stance (tall body side over the wheels) and detail density. Owner acceptance pending. Phase 2B.2.1 (manually reviewed): V2 adds real fascia depth, a character line, haunch volumes and correct tyre fitment, but zebra over the nose/cheeks is busy (bumps read as lumps) and the body sides remain fairly plain; owner review pending.",
+      "evidence": "benchmarks/v2/phase2b/comparisons/, private comparison sheets (not published); benchmarks/v2/phase2b21/comparisons/",
       "planned_fix": "Owner direction at the exterior checkpoint"
+    },
+    {
+      "id": "P2B21_REAR_SEAM_TOP_FOLD",
+      "area": "phase2b21",
+      "status": "open",
+      "severity": "minor",
+      "summary": "4 rear-bumper edges of 8.4-10.6 deg at the top of the rear seam (x -1.72..-1.75 m): the rear region's top corner sits on the belt-crease landmark and the top strip is the rolled shoulder below it. Extra rows and crease fading only moved the fold (2-6 candidates).",
+      "evidence": "benchmarks/v2/phase2b21/phase2b21_summary.json",
+      "planned_fix": "Corner-compatible Gordon blending (twist control) or a G1 band along the rear region's top boundary"
+    },
+    {
+      "id": "P2B21_FENDER_COWL_EDGE",
+      "area": "phase2b21",
+      "status": "open",
+      "severity": "minor",
+      "summary": "One fender edge of 8.04 deg near the cowl (x 0.595 m), just above the 8 deg threshold.",
+      "evidence": "benchmarks/v2/phase2b21/phase2b21_summary.json",
+      "planned_fix": "Local fairing of the fender/cowl corner"
+    },
+    {
+      "id": "P2B21_FLANGE_CORNER_INTERSECTIONS",
+      "area": "phase2b21",
+      "status": "open",
+      "severity": "major",
+      "summary": "21 unintended intersection pairs remain, all flange-to-flange or flange-to-glass contacts at multi-panel corners inside the body: windshield header corner (75/side), deck corner (44, 5), A-pillar foot where the belt-trim strip is narrower than a flange (36, 24, 18, 14, 20), liner ends (8, 3, 3). V1 had 54 pairs.",
+      "evidence": "benchmarks/v2/phase2b21/vehicle_validation_v2.json (intersections)",
+      "planned_fix": "Neighbour-aware flange trimming at corners; limit flange depth by the neighbouring panel's width"
+    },
+    {
+      "id": "P2B21_FOLDED_TIPS",
+      "area": "phase2b21",
+      "status": "open",
+      "severity": "minor",
+      "summary": "The export sliver pass dropped 10 zero-width folded faces (fender tip 4, quarter 2, plate recess 2, plate 2) and collapsed 4 sub-0.5 mm roll edges, so GLB/FBX have 0 needles; the dropped folds leave sub-millimetre cracks at those tips.",
+      "evidence": "benchmarks/v2/phase2b21/phase2b21_summary.json (checks: export sliver pass)",
+      "planned_fix": "Fix the converging rows at the fender/hood-corner tip in the layout"
+    },
+    {
+      "id": "P2B21_HANDLE_POCKET",
+      "area": "phase2b21",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Flush door handle is seated into the door skin (declared intended contact); the handle pocket is not modelled.",
+      "evidence": "foundry/automotive/intersect.py INTENDED_CONTACT",
+      "planned_fix": "Recessed pocket via surfacing.openings"
+    },
+    {
+      "id": "P2B21_MIRRORS",
+      "area": "phase2b21",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Mirrors are still the boxy V1 pods on wide stalks.",
+      "evidence": "benchmarks/v2/phase2b21/renders/v2_clay_persp_front.png",
+      "planned_fix": "Slim pod on a thin arm"
+    },
+    {
+      "id": "P2B21_NOSE_CENTRE_LINE",
+      "area": "phase2b21",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Manually observed: a short vertical line at the front-bumper centre under the hood edge in close-ups; not a declared seam, cause not diagnosed (mirror-plane crease measures 0.85 deg).",
+      "evidence": "benchmarks/v2/phase2b21/renders/v2_clay_close_front.png",
+      "planned_fix": "Diagnose (shading normal vs geometry) and fix"
+    },
+    {
+      "id": "P2B21_STEER_AXIS_SIMPLIFIED",
+      "area": "phase2b21",
+      "status": "open",
+      "severity": "minor",
+      "summary": "Stance clearance steers about a vertical axis through the wheel centre (no kingpin offset or caster).",
+      "evidence": "foundry/automotive/stance.py",
+      "planned_fix": "Model kingpin axis, scrub and caster"
+    },
+    {
+      "id": "P2B21_RETOPO_LOD",
+      "area": "phase2b21",
+      "status": "open",
+      "severity": "major",
+      "summary": "Production retopology and LOD chain are tracked, not done; the exported mesh is the evaluated design mesh.",
+      "evidence": "docs/phase2b21_report.md",
+      "planned_fix": "Phase 2C/2D"
+    },
+    {
+      "id": "V1_KESTREL_LINER_TYRE_CONTACT",
+      "area": "phase2b21",
+      "status": "open",
+      "severity": "major",
+      "summary": "Found in the V1 baseline (kept unchanged): wheel-arch liners touch/intersect the tyres even at rest (clearance 0.0 mm), the front tyre sits 17-31 mm outboard of the arch lip, and the side-skirt blade is at 93 mm against a 115 mm stated ground clearance. Fixed in V2 only.",
+      "evidence": "benchmarks/v2/phase2b21/vehicle_validation_v1.json (stance)",
+      "planned_fix": "Superseded by V2 if accepted"
     }
   ]
 }

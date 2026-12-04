@@ -85,8 +85,22 @@ def polygon_quality(v: np.ndarray, faces) -> dict:
     return {"faces": len(faces), "needles": needles, "degenerate": degenerate, "worst_area_ratio": round(float(worst), 5)}
 
 
-def panel_continuity(region: str, label: str, pm: PanelMesh) -> dict:
+def _near_polyline(uv: np.ndarray, poly: np.ndarray, tol: float) -> np.ndarray:
+    best = np.full(len(uv), np.inf)
+    for a, b in zip(poly[:-1], poly[1:]):
+        e = b - a
+        L2 = max(float(e @ e), 1e-30)
+        t = np.clip(((uv - a) @ e) / L2, 0, 1)
+        best = np.minimum(best, np.linalg.norm(uv - (a + t[:, None] * e), axis=1))
+    return best < tol
+
+
+def panel_continuity(region: str, label: str, pm: PanelMesh, feature_lines: list | None = None, line_tol: float = 0.004) -> dict:
+    """``feature_lines`` (V2): declared sculpt creases [{"name", "path": (n, 2) uv}] in this
+    region's parameters. An edge counts as intended when both vertices lie on one (they are mesh
+    lines by construction, so ``line_tol`` only absorbs sampling round-off)."""
     v, faces = pm.verts, [tuple(f) for f in pm.faces]
+    on_line = {ln["name"]: _near_polyline(pm.uv, np.asarray(ln["path"], float), line_tol) for ln in (feature_lines or [])}
     fn = _face_normals(v, faces)
     ang, cls, where = [], [], []
     for (a, b), fs in _edge_faces(faces).items():
@@ -100,6 +114,11 @@ def panel_continuity(region: str, label: str, pm: PanelMesh) -> dict:
         if region == "main":
             for name, t in CREASES_MAIN.items():
                 if abs(pm.uv[a, 1] - t) < CREASE_TOL_T and abs(pm.uv[b, 1] - t) < CREASE_TOL_T:
+                    kind = "intended:" + name
+                    break
+        if kind == "defect_candidate":
+            for name, m in on_line.items():
+                if m[a] and m[b]:
                     kind = "intended:" + name
                     break
         cls.append(kind)
@@ -116,8 +135,11 @@ def panel_continuity(region: str, label: str, pm: PanelMesh) -> dict:
             "sharp_edges": dict(counts), "defect_candidates": len(defects), "defect_examples": defects[:6]}
 
 
-def seam_continuity(panels: list[tuple[str, str, PanelMesh]]) -> list[dict]:
-    """G1 across shared boundaries of different panels (same or different regions)."""
+def seam_continuity(panels: list[tuple[str, str, PanelMesh]], feature_lines: dict | None = None, line_tol: float = 0.004) -> list[dict]:
+    """G1 across shared boundaries of different panels (same or different regions).
+    ``feature_lines`` (V2, optional): {region: [{"name", "path"}]} declared creases; a shared
+    vertex on one of them counts as lying on an intended crease."""
+    feature_lines = feature_lines or {}
     keyed = []
     for region, label, pm in panels:
         n = vertex_normals(pm.verts, np.asarray(pm.faces))
@@ -134,11 +156,18 @@ def seam_continuity(panels: list[tuple[str, str, PanelMesh]]) -> list[dict]:
             if len(shared) < 3:
                 continue
             angs, crease = [], 0
+            on_i = on_j = None
+            if feature_lines.get(ri):
+                on_i = np.any([_near_polyline(pi.uv, np.asarray(ln["path"], float), line_tol) for ln in feature_lines[ri]], axis=0)
+            if feature_lines.get(rj):
+                on_j = np.any([_near_polyline(pj.uv, np.asarray(ln["path"], float), line_tol) for ln in feature_lines[rj]], axis=0)
             for k in shared:
                 a, b = ki[k], kj[k]
                 d = math.degrees(math.acos(float(np.clip(ni[a] @ nj[b], -1, 1))))
                 angs.append(d)
                 if ri == rj == "main" and any(abs(pi.uv[a, 1] - t) < CREASE_TOL_T for t in CREASES_MAIN.values()):
+                    crease += 1
+                elif (on_i is not None and on_i[a]) or (on_j is not None and on_j[b]):
                     crease += 1
             angs = np.array(angs)
             out.append({"a": f"{ri}:{li}", "b": f"{rj}:{lj}", "shared_vertices": len(shared),
@@ -193,3 +222,21 @@ def mirror_symmetry(comps) -> dict:
                 worst = max(worst, float(np.abs(c.verts * [1, -1, 1] - r.verts).max()))
                 pairs += 1
     return {"pairs": pairs, "max_deviation_m": worst}
+
+
+def mirror_plane_continuity(design_panels) -> list[dict]:
+    """Crease across the symmetry plane of centre-crossing panels. The design panels are left
+    halves; at vertices on y = 0 the one-sided normal must lie in the plane (n_y = 0) for the
+    mirrored halves to join tangent-continuously. Crease angle = 2 asin(|n_y|)."""
+    out = []
+    for region, label, pm in design_panels:
+        on = np.abs(pm.verts[:, 1]) < 1e-6
+        if on.sum() < 3:
+            continue
+        n = vertex_normals(pm.verts, np.asarray(pm.faces))
+        ang = np.degrees(2 * np.arcsin(np.clip(np.abs(n[on, 1]), 0, 1)))
+        k = int(np.argmax(ang))
+        out.append({"region": region, "label": label, "plane_vertices": int(on.sum()), "crease_deg": {
+            "max": round(float(ang.max()), 2), "p95": round(float(np.percentile(ang, 95)), 2), "mean": round(float(ang.mean()), 3)},
+            "worst_at_m": [round(float(x), 3) for x in pm.verts[on][k]]})
+    return out

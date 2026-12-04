@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys
 
-from foundry.automotive import phase2b
+from foundry.automotive import phase2b, phase2b21
 from foundry.benchmarks import harness
 from foundry.core import hardware_probe
 from foundry.geometry import pipeline as geometry_pipeline
@@ -23,6 +23,7 @@ COMMANDS = {
     "ingest-reference": phase2a2.ingest_main,
     "phase2a2": phase2a2.main,
     "phase2b": phase2b.main,
+    "phase2b21": phase2b21.main,
 }
 
 

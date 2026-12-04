@@ -250,12 +250,26 @@ VIEWS = {
     "top": ((0, 0, 9.0), (0, 0, 0), 5.2, None),
     "persp_front": ((6.3, 4.6, 1.75), (0.15, 0, 0.55), None, 50),
     "persp_rear": ((-6.0, 4.4, 2.0), (-0.1, 0, 0.6), None, 50),
+    # Phase 2B.2.1 close-ups (same neutral studio; 85 mm-equivalent framing, no depth of field).
+    "close_front": ((4.6, 2.3, 1.05), (2.05, 0.30, 0.48), None, 60),
+    "close_rear": ((-4.6, 2.4, 1.15), (-2.05, 0.30, 0.62), None, 60),
+    "close_door": ((2.4, 4.3, 0.78), (-0.25, 0.85, 0.55), None, 50),
+    "close_wheel_front": ((2.75, 2.75, 0.62), (1.325, 0.86, 0.40), None, 60),
+    "close_wheel_rear": ((-2.75, 2.85, 0.68), (-1.325, 0.88, 0.42), None, 60),
 }
 
 
-def render_set(prefix: str, out: Path, views=VIEWS, res=(1600, 900)):
+VIEW_FILTER: list[str] = []
+NAME_PREFIX = ""
+
+
+def render_set(prefix: str, out: Path, views=None, res=(1600, 900)):
     sc = bpy.context.scene
     paths = {}
+    views = dict(views or {k: v for k, v in VIEWS.items() if not k.startswith("close_")})
+    if VIEW_FILTER:
+        views = {k: VIEWS[k] for k in VIEW_FILTER if k in VIEWS}
+    prefix = NAME_PREFIX + prefix
     for name, (loc, tgt, ortho, lens) in views.items():
         c = cam("cam_" + name, loc, tgt, ortho, lens or 50)
         sc.camera = c
@@ -275,9 +289,14 @@ def main(argv):
     ap.add_argument("--export", action="store_true")
     ap.add_argument("--blend", action="store_true")
     ap.add_argument("--res", default="1600x900")
+    ap.add_argument("--views", default="", help="comma list restricting the views of every pass")
+    ap.add_argument("--prefix", default="", help="prefix for output file names")
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    global NAME_PREFIX
+    VIEW_FILTER[:] = [v for v in a.views.split(",") if v]
+    NAME_PREFIX = a.prefix
     res = tuple(int(x) for x in a.res.split("x"))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     comps, extra = load_bundle(a.bundle)

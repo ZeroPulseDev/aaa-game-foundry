@@ -1,0 +1,179 @@
+{
+ "expected_components": 90,
+ "glb": {
+  "format": "glb",
+  "file_bytes": 10924008,
+  "mesh_objects": 90,
+  "polygons": 606666,
+  "triangles": 606666,
+  "needle_triangles": 0,
+  "zero_area_triangles": 0,
+  "objects_with_defects": [],
+  "missing_components": [],
+  "pivot_hierarchy": {
+   "steer_FL": {
+    "parent": "vehicle_root",
+    "world_location": [
+     1.325,
+     0.8075,
+     0.3388
+    ]
+   },
+   "steer_FR": {
+    "parent": "vehicle_root",
+    "world_location": [
+     1.325,
+     -0.8075,
+     0.3388
+    ]
+   },
+   "susp_RL": {
+    "parent": "vehicle_root",
+    "world_location": [
+     -1.325,
+     0.815,
+     0.3472
+    ]
+   },
+   "susp_RR": {
+    "parent": "vehicle_root",
+    "world_location": [
+     -1.325,
+     -0.815,
+     0.3472
+    ]
+   },
+   "wheel_FL": {
+    "parent": "steer_FL",
+    "world_location": [
+     1.325,
+     0.8075,
+     0.3388
+    ]
+   },
+   "wheel_FR": {
+    "parent": "steer_FR",
+    "world_location": [
+     1.325,
+     -0.8075,
+     0.3388
+    ]
+   },
+   "wheel_RL": {
+    "parent": "susp_RL",
+    "world_location": [
+     -1.325,
+     0.815,
+     0.3472
+    ]
+   },
+   "wheel_RR": {
+    "parent": "susp_RR",
+    "world_location": [
+     -1.325,
+     -0.815,
+     0.3472
+    ]
+   }
+  },
+  "bbox_min_m": [
+   -2.1952,
+   -1.02,
+   -0.008
+  ],
+  "bbox_max_m": [
+   2.2859,
+   1.02,
+   1.235
+  ],
+  "pass": true
+ },
+ "fbx": {
+  "format": "fbx",
+  "file_bytes": 10396236,
+  "mesh_objects": 90,
+  "polygons": 303916,
+  "triangles": 606666,
+  "needle_triangles": 0,
+  "zero_area_triangles": 0,
+  "objects_with_defects": [],
+  "missing_components": [],
+  "pivot_hierarchy": {
+   "steer_FL": {
+    "parent": "vehicle_root",
+    "world_location": [
+     1.325,
+     0.8075,
+     0.3387
+    ]
+   },
+   "steer_FR": {
+    "parent": "vehicle_root",
+    "world_location": [
+     1.325,
+     -0.8075,
+     0.3388
+    ]
+   },
+   "susp_RL": {
+    "parent": "vehicle_root",
+    "world_location": [
+     -1.325,
+     0.815,
+     0.3472
+    ]
+   },
+   "susp_RR": {
+    "parent": "vehicle_root",
+    "world_location": [
+     -1.325,
+     -0.815,
+     0.3472
+    ]
+   },
+   "wheel_FL": {
+    "parent": "steer_FL",
+    "world_location": [
+     1.325,
+     0.8075,
+     0.3387
+    ]
+   },
+   "wheel_FR": {
+    "parent": "steer_FR",
+    "world_location": [
+     1.325,
+     -0.8075,
+     0.3388
+    ]
+   },
+   "wheel_RL": {
+    "parent": "susp_RL",
+    "world_location": [
+     -1.325,
+     0.815,
+     0.3472
+    ]
+   },
+   "wheel_RR": {
+    "parent": "susp_RR",
+    "world_location": [
+     -1.325,
+     -0.815,
+     0.3472
+    ]
+   }
+  },
+  "bbox_min_m": [
+   -2.1952,
+   -1.02,
+   -0.008
+  ],
+  "bbox_max_m": [
+   2.2859,
+   1.02,
+   1.235
+  ],
+  "pass": true
+ }
+}
