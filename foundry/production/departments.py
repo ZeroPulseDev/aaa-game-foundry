@@ -46,22 +46,27 @@ DEPARTMENTS = {
     },
     "character": {
         "title": "Character Foundry",
-        "responsibilities": ["skeleton hierarchy contracts", "retargeting maps", "glTF skin export (joints, inverse bind matrices, JOINTS_0 / WEIGHTS_0)",
-                             "automatic skin weighting and character meshes (planned)", "facial rigs (planned)"],
-        "lanes": ["R"], "engines": ["engine-neutral skeleton JSON", "glTF 2.0 skins (loaded by three.js GLTFLoader at Tier 3)", "Unreal skeletal import (planned)"],
+        "responsibilities": ["parametric humanoid construction (proportions, landmarks, skeleton, joint orientation, constraints, sockets, collision, dimensions, rest pose)",
+                             "modular components and equipment attachment", "forward kinematics, rest / inverse bind matrices, joint constraints",
+                             "skin-weight validation / normalisation and linear blend skinning", "glTF character export (skin, weights, IBMs, animations, textures)",
+                             "retargeting maps", "automatic skin weighting for arbitrary meshes (planned)", "production character meshes and facial rigs (planned)"],
+        "lanes": ["R"], "engines": ["engine-neutral skeleton / character JSON", "glTF 2.0 skins + animations (three.js GLTFLoader / SkinnedMesh)", "Unreal skeletal import (planned)"],
         "dependencies": {"required": ["python>=3.11"], "optional": ["blender (skinning, export)"]},
         "boundaries": "provides validated skeletons to Animation; character meshes come from Geometry",
         "validation_tiers": [1, 2, 3],
-        "recipes": ["foundry/production/recipes/character_locomotion.json"],
+        "recipes": ["foundry/production/recipes/character_locomotion.json", "foundry/production/recipes/character_animation.json"],
     },
     "animation": {
         "title": "Animation Foundry",
-        "responsibilities": ["animation / behaviour state machines", "blend spaces", "retargeting interface", "clip import and IK (planned)"],
-        "lanes": ["N"], "engines": ["engine-neutral graph JSON (reference simulator)", "Unreal AnimBP / Three.js AnimationMixer (planned exporters)"],
+        "responsibilities": ["animation / behaviour state machines", "blend spaces", "clip sampling, pose blending, additive layers, masks, root motion, events",
+                             "runtime animator (transitions, exit times, interruption)", "pose / clip retargeting", "IK (two-bone, limb, FABRIK, foot placement)",
+                             "procedural engineering clips (labelled)", "motion-capture clip import (planned)"],
+        "lanes": ["N", "K"], "engines": ["engine-neutral clip / graph JSON (Python reference + JS runtime, conformance-tested)", "glTF animation channels (three.js AnimationMixer)",
+                                         "Unreal AnimBP (planned exporter)"],
         "dependencies": {"required": ["python>=3.11"]},
         "boundaries": "consumes skeletons (Character); drives NPC behaviour (Gameplay) through the same state-machine contract",
         "validation_tiers": [1, 2, 3],
-        "recipes": ["foundry/production/recipes/character_locomotion.json"],
+        "recipes": ["foundry/production/recipes/character_locomotion.json", "foundry/production/recipes/character_animation.json"],
     },
     "world": {
         "title": "World Foundry",
@@ -86,7 +91,7 @@ DEPARTMENTS = {
         "responsibilities": ["entity-component architecture", "input mapping", "cameras", "missions and progression", "save / load",
                              "NPC behaviour (state machines)", "navigation (grid A*, road routing, lane graphs)", "vehicle dynamics (reference model)",
                              "traffic simulation (reference model)", "fixed-step scheduling", "navmesh generation, opponent AI (planned)"],
-        "lanes": ["G", "P", "T", "Y"], "engines": ["Python reference simulator (oracle)", "Three.js runtime adapter (runtime/threejs, verified Tier 2; browser Tier 3 deferred)",
+        "lanes": ["G", "P", "T", "Y", "L"], "engines": ["Python reference simulator (oracle)", "Three.js runtime adapter (runtime/threejs, verified Tier 2; browser Tier 3 deferred)",
                                                "standalone C++ (runtime/cpp, vehicle model implemented; compile check deferred by resource guard)", "Unreal adapter (runtime/unreal, not compiled)"],
         "dependencies": {"required": ["python>=3.11", "numpy"], "optional": ["node>=18 (JS conformance, browser fixture)", "C++17 compiler (MSVC / GCC / Clang)", "Unreal Engine 5 (adapter, unverified)"]},
         "boundaries": "engine-neutral contracts + deterministic reference implementations; engine code must reproduce the oracle checksums",
@@ -100,7 +105,7 @@ DEPARTMENTS = {
         "dependencies": {"required": ["python>=3.11"]},
         "boundaries": "layout contracts only; widget rendering is engine-side",
         "validation_tiers": [1, 2, 3],
-        "recipes": ["foundry/production/recipes/gameplay_core.json"],
+        "recipes": ["foundry/production/recipes/gameplay_core.json", "foundry/production/recipes/character_animation.json"],
     },
 }
 
@@ -109,6 +114,10 @@ _RT1 = "tests/test_runtime_foundations.py"
 _T2 = "tests/test_runtime_integration.py"
 _T3 = "tests/test_runtime_browser.py"
 _OPS_TEST = "tests/test_modeling_core.py"
+_CT1 = "tests/test_character_animation.py"
+_CT2 = "tests/test_character_integration.py"
+_CT3 = "tests/test_character_browser.py"
+_DEFER = "deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed"
 
 
 def _cap(cid, dept, state, kind, refs, tier=None, evidence=None, **kw):
@@ -140,13 +149,39 @@ CAPABILITIES = [
     # character / animation
     _cap("character.skeleton_contract", "character", "verified", "operation", {"ops": ["rig.validate_skeleton"]}, 1, _T1),
     _cap("character.retarget_map", "character", "verified", "operation", {"ops": ["rig.retarget_map"]}, 1, _T1,
-         note="name mapping only; pose retargeting (rest-pose alignment, bone-length scaling) is planned"),
+         note="joint-name mapping; pose / clip retargeting is animation.pose_retargeting"),
+    _cap("character.construction_contracts", "character", "verified", "operation", {"ops": ["character.build_skeleton", "character.assemble"]}, 1, _CT1,
+         note="parametric humanoid skeleton (22 joints, z-up, faces -Y, world-aligned rest frames) with constraints, landmarks, sockets, capsule + hurtboxes, "
+              "dimensions, T / A rest pose, naming prefixes; modular component / equipment validation. Engineering skeletons, not photoreal human generation"),
+    _cap("character.prototype_mannequin_mesh", "character", "verified", "prototype", {"ops": ["character.build_mesh"]}, 1, _CT1, reference_only=True,
+         note="primitive tube mannequin with procedural two-joint weights, labelled PROTOTYPE; satisfies prototype plans only, never a production character asset"),
+    _cap("character.linear_blend_skinning", "character", "verified", "operation", {"ops": ["rig.rest_matrices", "rig.forward_kinematics", "rig.skin_mesh",
+                                                                                   "rig.skin_weights_validate", "rig.normalize_weights"]}, 1, _CT1,
+         note="FK, rest / inverse bind matrices, weight validation (invalid / duplicate / excess influences) and normalisation, LBS with demonstrated vertex "
+              "deformation; Python = JS (Tier 2). Weights for arbitrary meshes are character.automatic_skin_weighting (planned)"),
+    _cap("character.joint_constraints", "character", "verified", "operation", {"ops": ["rig.apply_constraints"]}, 1, _CT1,
+         note="hinge (swing-twist, angle range) and ball (swing cone, twist limit) constraints with violation report"),
+    _cap("character.gltf_character_export", "character", "verified", "operation", {"ops": ["character.to_gltf", "gltf.validate"]}, 2, _CT2,
+         note="joints, skin, JOINTS_0 / WEIGHTS_0, IBMs, samplers / channels, material with embedded or referenced PNG; structure validated and deformation "
+              "re-evaluated from the exported data alone (matches rig.lbs within float32). Visual playback in three.js (Tier 3) " + _DEFER),
     _cap("character.gltf_skin_export", "character", "verified", "operation", {"ops": ["rig.to_gltf_skin", "gltf.validate"]}, 2, _T2,
          note="joint hierarchy, inverse bind matrices, JOINTS_0 / WEIGHTS_0 on a diagnostic bone-box mesh; the Tier-3 three.js GLTFLoader check (tests/test_runtime_browser.py) is deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed"),
     _cap("character.automatic_skin_weighting", "character", "planned", "operation", {}, note="weights for arbitrary production meshes are not computed"),
     _cap("animation.state_machines", "animation", "verified", "operation", {"ops": ["anim.state_machine_validate", "anim.state_machine_simulate"]}, 1, _T1),
     _cap("animation.blend_space", "animation", "verified", "operation", {"ops": ["anim.blend_space"]}, 1, _T1),
-    _cap("animation.pose_retargeting_ik", "animation", "planned", "operation", {}),
+    _cap("animation.clip_engine", "animation", "verified", "operation", {"ops": ["anim.validate_clip", "anim.sample_clip", "anim.blend_poses"]}, 1, _CT1,
+         note="clip validation, slerp sampling (loop / clamp), weighted pose blending, override / additive layers with upper / lower-body masks, root motion, events"),
+    _cap("animation.runtime_animator", "animation", "verified", "operation", {"ops": ["anim.animator_simulate"], "files": ["runtime/threejs/foundry-character.mjs"]}, 2, _CT2,
+         note="blend-space states with phase sync, prioritised transitions, exit times, triggers, interruption rules with pose snapshot, layers; Python = JS"),
+    _cap("animation.pose_retargeting_ik", "animation", "verified", "operation", {"ops": ["anim.retarget", "ik.two_bone", "ik.limb", "ik.fabrik", "ik.foot_placement"]},
+         1, _CT1,
+         note="retargeting: global-rotation transfer with rest-pose bone alignment (T / A), different proportions and names, y-up / z-up, missing joints, "
+              "scaled root translation, root motion; validated on two humanoids of different proportions, structured errors for unsupported cases. IK: "
+              "analytic two-bone with pole vector and hinge limits, reachability report, FABRIK with angle limits, terrain foot placement with pelvis drop "
+              "and foot tilt. Python = JS"),
+    _cap("animation.procedural_engineering_clips", "animation", "verified", "prototype", {"ops": ["anim.procedural_clips"]}, 1, _CT1, reference_only=True,
+         note="idle / walk / run / jump / fall / turn clips generated from joint angles, labelled engineering demonstrations (not motion capture, not production animation)"),
+    _cap("animation.clip_import", "animation", "planned", "operation", {}, note="FBX / BVH / glTF motion-capture clip import and cleanup"),
     _cap("animation.gltf_channel_export", "animation", "verified", "operation", {"ops": ["rig.to_gltf_skin"]}, 2, _T2,
          note="translation / rotation / scale channels are exported and structurally validated; playback correctness in an engine is not verified"),
     # world
@@ -169,7 +204,22 @@ CAPABILITIES = [
     _cap("gameplay.missions_progression", "gameplay", "verified", "operation", {"ops": ["gameplay.mission_graph_validate"]}, 1, _T1),
     _cap("gameplay.save_load", "gameplay", "verified", "operation", {"ops": ["gameplay.save_roundtrip"]}, 2, _T2),
     _cap("gameplay.npc_behaviour", "gameplay", "verified", "operation", {"ops": ["anim.state_machine_validate", "anim.state_machine_simulate"]}, 1, _T1,
-         note="NPC behaviour reuses the state-machine contract; perception / navigation are planned"),
+         note="NPC behaviour reuses the state-machine contract; movement along nav paths is gameplay.npc_path_following; perception is planned"),
+    _cap("gameplay.character_controller", "gameplay", "verified", "operation", {"ops": ["character.controller_simulate"], "files": ["runtime/threejs/foundry-character.mjs"]},
+         2, _CT2, reference_only=True,
+         note="deterministic kinematic capsule: walk / run / sprint, acceleration, gravity + exact ballistic jump, coyote time, ground snap, step-up, slope "
+              "limit, wall slide, ceilings, camera-relative input, fixed step; collides with plane / heightfield + axis-aligned boxes only (no general mesh "
+              "collision); Python = JS"),
+    _cap("gameplay.third_person_camera", "gameplay", "verified", "operation", {"ops": ["camera.orbit_follow"]}, 2, _CT2,
+         note="orbit camera with shoulder offset, pitch limits, box and terrain obstruction pull-in and smooth recovery; Python = JS"),
+    _cap("gameplay.targeting_interaction", "gameplay", "verified", "operation", {"ops": ["gameplay.target_select", "gameplay.interaction_query"]}, 1, _CT1,
+         note="field-of-view / distance / line-of-sight target scoring and cycling; interaction prompts by radius, facing and line of sight; Python = JS"),
+    _cap("gameplay.npc_path_following", "gameplay", "verified", "operation", {"ops": ["gameplay.npc_follow_path", "nav.grid_path"]}, 2, _CT2,
+         note="NPCs drive the character controller along nav.grid_path routes (lookahead, arrival); no crowd avoidance"),
+    _cap("gameplay.combat_interface", "gameplay", "verified", "operation", {"ops": ["combat.hit_query"]}, 1, _CT1,
+         note="interface only: hitbox (attack capsule on a joint) vs hurtbox capsules with active frames, single-hit rules and damage payload pass-through"),
+    _cap("gameplay.first_person_camera", "gameplay", "planned", "operation", {}, note="head-anchored first-person camera with view-model arms; not implemented"),
+    _cap("gameplay.combat_system", "gameplay", "planned", "operation", {}, note="damage model, hit reactions, combos, stamina, AI combat behaviour; not implemented"),
     _cap("gameplay.navigation", "gameplay", "verified", "operation", {"ops": ["nav.grid_path", "nav.grid_reachability", "nav.grid_replan", "nav.road_route",
                                                                           "nav.lane_graph", "nav.route_progress"]}, 2, _T2, reference_only=True,
          note="grid A*, re-planning, directed road routing, lane graphs; Python = JS exactly"),
@@ -193,6 +243,14 @@ CAPABILITIES = [
     _cap("engine.threejs_runtime_adapter", "gameplay", "verified", "infrastructure", {"files": ["runtime/threejs/foundry-runtime.mjs", "runtime/threejs/fixture/main.mjs"]},
          2, _T2, reference_only=True,
          note="JS runtime for vehicle, routing, traffic, input, camera, ECS, save, HUD, fixed step; verified by Python/JS agreement (Tier 2). The Tier-3 headless-browser fixture self-test (runtime prototype, not an AAA visual benchmark) is deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed"),
+    _cap("engine.threejs_character_runtime", "animation", "verified", "infrastructure",
+         {"files": ["runtime/threejs/foundry-character.mjs", "runtime/threejs/character/sim.mjs", "runtime/threejs/character/main.mjs"]}, 2, _CT2, reference_only=True,
+         note="JS skeleton / FK / LBS / constraints / IK / clips / animator / retarget / controller / orbit camera / targeting; Python = JS within 1e-9 "
+              "(14 sections) and the renderer-free fixture self-test passes in Node (Tier 2). The Tier-3 browser self-test (WebGL, glTF load, glTF playback "
+              "vs sampler, renderer skinning vs rig.lbs) is " + _DEFER),
+    _cap("engine.prototype_character", "graphics", "implemented", "prototype", {"files": ["runtime/threejs/character/main.mjs", "runtime/threejs/character/data/mannequin.gltf"]},
+         None, _CT3, blocker="Tier-3 browser character self-test " + _DEFER,
+         note="interactive PROTOTYPE character demonstration (walk, run, sprint, jump, turn, orbit camera, NPC, targeting, interaction, socket prop); not a production asset"),
     _cap("engine.prototype_geometry", "graphics", "implemented", "prototype", {"files": ["runtime/threejs/fixture/main.mjs"]}, None, _T3,
          blocker="Tier-3 browser fixture test deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed",
          note="labelled engineering stand-in geometry; usable only by explicitly requested prototype plans, never as a production asset"),
@@ -210,7 +268,7 @@ CAPABILITIES = [
     _cap("infra.mcp_adapter", "geometry", "verified", "infrastructure", {"modules": ["foundry.agent.mcp_server"]}, 2, _T2,
          note="protocol-level test launches the server process; external MCP client acceptance unverified"),
     _cap("infra.department_schemas", "interface", "verified", "infrastructure", {"ops": ["schema.validate", "schema.catalog"]}, 1, _RT1,
-         note="16 versioned schemas; same verdicts in Python and JS (Tier 2)"),
+         note="20 versioned schemas; same verdicts in Python and JS (Tier 2)"),
     _cap("infra.cross_runtime_conformance", "gameplay", "verified", "infrastructure", {"modules": ["foundry.production.conformance"]}, 2, _T2),
     _cap("infra.production_planner", "geometry", "verified", "infrastructure", {"modules": ["foundry.agent.planner"]}, 1, _T1),
     _cap("infra.workflow_resume", "geometry", "verified", "infrastructure", {"modules": ["foundry.agent.workflow"]}, 1, _T1),

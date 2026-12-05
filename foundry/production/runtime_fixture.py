@@ -5,6 +5,11 @@ road network + lane graph (nav.lane_graph), signal plan (traffic.signal_plan_val
 (vehicle.validate_params), input map (gameplay.input_map_validate), HUD layout (ui.hud_layout_validate) and a
 diagnostic skinned glTF (rig.to_gltf_skin + gltf.validate). The fixture is a runtime prototype labelled as such;
 its simple geometry is not a production asset.
+
+The character fixture (runtime/threejs/character/data/) is produced the same way: prototype mannequin skeleton and
+mesh (character.build_skeleton / build_mesh), procedural engineering clips (anim.procedural_clips, validated), the
+locomotion graph (validated), the on-foot input map (validated), the arena terrain, an NPC navigation path
+(nav.grid_path) and the skinned, animated glTF (character.to_gltf, structure-validated and deformation-checked).
 """
 from __future__ import annotations
 
@@ -15,10 +20,11 @@ from pathlib import Path
 from foundry.modeling.registry import OpError
 
 from . import fixtures as FX
-from . import gameplay, gltf, navigation, schemas, traffic, vehicle
+from . import animation, characters, gameplay, gltf, gltf_character, locomotion, navigation, schemas, traffic, vehicle
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "runtime" / "threejs" / "fixture" / "data"
+CHAR_OUT = ROOT / "runtime" / "threejs" / "character" / "data"
 
 FIXTURE_INPUT = copy.deepcopy(FX.INPUT_MAP)
 FIXTURE_INPUT["actions"]["reset"] = {"type": "button"}
@@ -68,20 +74,87 @@ def build():
     return city, skin["gltf"]
 
 
-def write(out_dir=OUT):
-    out_dir = Path(out_dir)
+CHAR_INPUT = copy.deepcopy(FX.INPUT_MAP_ON_FOOT)
+CHAR_INPUT["actions"].update({"turn_left": {"type": "button"}, "turn_right": {"type": "button"}, "reset": {"type": "button"}})
+for _b in CHAR_INPUT["contexts"]["on_foot"]:
+    if _b["action"] == "interact" and _b["device"] == "keyboard":
+        _b["key"] = "F"  # Q / E turn in place in the fixture
+CHAR_INPUT["contexts"]["on_foot"] += [
+    {"action": "turn_left", "device": "keyboard", "key": "Q"}, {"action": "turn_right", "device": "keyboard", "key": "E"},
+    {"action": "turn_left", "device": "gamepad", "key": "LeftShoulder"}, {"action": "turn_right", "device": "gamepad", "key": "FaceButtonRight"},
+    {"action": "reset", "device": "keyboard", "key": "R"}, {"action": "reset", "device": "gamepad", "key": "Select"}]
+CHAR_TARGETS = [{"id": "dummy_a", "position": [2.0, 6.0, 0.0]}, {"id": "dummy_b", "position": [-6.0, 2.0, 0.0]}, {"id": "dummy_c", "position": [7.0, 0.0, 0.0], "priority": 1}]
+CHAR_INTERACT = [{"id": "crate", "position": [-3.2, -4.25, 0.6], "radius": 1.6, "prompt": "open crate"},
+                 {"id": "lever", "position": [8.0, 8.0, 1.0], "radius": 1.5, "prompt": "pull lever"}]
+
+
+def arena_grid(terrain, cell=1.0, origin=(-12.0, -12.0), size=(24, 24), inflate=0.45):
+    """Occupancy grid of the arena for nav.grid_path: cells overlapping any box (inflated by the NPC radius) block."""
+    rows = []
+    for j in range(size[1]):
+        y0, y1 = origin[1] + j * cell, origin[1] + (j + 1) * cell
+        row = ""
+        for i in range(size[0]):
+            x0, x1 = origin[0] + i * cell, origin[0] + (i + 1) * cell
+            hit = any(b["min"][0] - inflate < x1 and b["max"][0] + inflate > x0 and b["min"][1] - inflate < y1 and b["max"][1] + inflate > y0 for b in terrain["boxes"])
+            row += "#" if hit else "."
+        rows.append(row)
+    return rows
+
+
+def build_character():
+    ch = characters.build({"name": "prototype_mannequin"})
+    mesh = characters.build_mesh(ch)
+    clips = animation.procedural_clips(ch, fps=30)
+    bad = [(c["name"], v["errors"]) for c in clips if not (v := animation.validate_clip(c))["valid"]]
+    g = animation.validate_graph(FX.LOCOMOTION_GRAPH, {c["name"]: c for c in clips})
+    im = gameplay.input_map_validate(CHAR_INPUT)
+    if bad or not g["valid"] or im["errors"]:
+        raise OpError("E_FIXTURE", f"character fixture data failed validation: {bad or g.get('errors') or im['errors']}", "fix the fixture definitions")
+    exp = gltf_character.character_to_gltf(ch, mesh, clips, texture="embedded")
+    if not exp["validation"]["valid"] or exp["deformation_check"]["max_error_m"] > 1e-5:
+        raise OpError("E_FIXTURE", f"character glTF failed: {exp['validation']['errors'][:1]} deformation {exp['deformation_check']['max_error_m']}", "fix character.to_gltf")
+    grid = arena_grid(FX.ARENA)
+    nav = navigation.grid_path(grid, [3, 21], [21, 3])
+    path = locomotion.grid_path_to_world(nav["path"], 1.0, (-12.0, -12.0))
+    sample = list(range(0, len(mesh["positions"]), max(1, len(mesh["positions"]) // 24)))
+    data = {"schema": "aaa-foundry/character-runtime-fixture/1", "quality": "prototype",
+            "label": "PROTOTYPE character - engineering demonstration of Foundry character / animation contracts, not a production or photoreal character",
+            "skeleton": ch["skeleton"], "sockets": ch["sockets"], "dimensions": ch["dimensions"], "clips": clips, "graph": FX.LOCOMOTION_GRAPH,
+            "input_map": CHAR_INPUT, "terrain": FX.ARENA, "controller": dict(locomotion.CONTROLLER_DEFAULTS), "camera": dict(locomotion.CAMERA_DEFAULTS),
+            "camera_initial": {"yaw": 0.0, "pitch": 0.3, "dist": locomotion.CAMERA_DEFAULTS["distance"]}, "dt": 1 / 60,
+            "player_start": [0.0, 2.0, 0.0], "npc_path": path, "npc_grid": grid, "targets": CHAR_TARGETS, "interactables": CHAR_INTERACT,
+            "equipment": [{"id": "sword", "socket": "grip_R", "kind": "rigid", "size_m": {"width": 0.04, "thickness": 0.02, "length": 0.9}, "blade_axis": "forward (-Y) in the socket frame"}],
+            "skin_check": {"indices": sample, "positions": [mesh["positions"][i] for i in sample], "joints": [mesh["joints"][i] for i in sample],
+                           "weights": [mesh["weights"][i] for i in sample]},
+            "gltf_report": {"valid": exp["validation"]["valid"], "joints": exp["joints"], "vertices": exp["vertices"], "triangles": exp["triangles"],
+                            "animations": exp["animations"], "deformation_max_error_m": exp["deformation_check"]["max_error_m"]}}
+    return data, exp["gltf"]
+
+
+def _dump(obj):
+    return json.dumps(obj, separators=(",", ":"))
+
+
+def write(out_dir=OUT, char_dir=CHAR_OUT):
+    out_dir, char_dir = Path(out_dir), Path(char_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    char_dir.mkdir(parents=True, exist_ok=True)
     city, skin = build()
-    (out_dir / "city.json").write_text(json.dumps(city, separators=(",", ":")), encoding="utf-8")
-    (out_dir / "humanoid_skin.gltf").write_text(json.dumps(skin, separators=(",", ":")), encoding="utf-8")
-    return {"written": [str((out_dir / n).relative_to(ROOT).as_posix()) for n in ("city.json", "humanoid_skin.gltf")]}
+    (out_dir / "city.json").write_text(_dump(city), encoding="utf-8")
+    (out_dir / "humanoid_skin.gltf").write_text(_dump(skin), encoding="utf-8")
+    chd, chg = build_character()
+    (char_dir / "character.json").write_text(_dump(chd), encoding="utf-8")
+    (char_dir / "mannequin.gltf").write_text(_dump(chg), encoding="utf-8")
+    files = [out_dir / "city.json", out_dir / "humanoid_skin.gltf", char_dir / "character.json", char_dir / "mannequin.gltf"]
+    return {"written": [str(f.relative_to(ROOT).as_posix()) if f.is_relative_to(ROOT) else str(f) for f in files]}
 
 
-def in_sync(out_dir=OUT):
+def in_sync(out_dir=OUT, char_dir=CHAR_OUT):
     city, skin = build()
+    chd, chg = build_character()
+    want = {Path(out_dir) / "city.json": city, Path(out_dir) / "humanoid_skin.gltf": skin, Path(char_dir) / "character.json": chd, Path(char_dir) / "mannequin.gltf": chg}
     try:
-        a = json.loads((Path(out_dir) / "city.json").read_text(encoding="utf-8"))
-        b = json.loads((Path(out_dir) / "humanoid_skin.gltf").read_text(encoding="utf-8"))
+        return all(json.loads(f.read_text(encoding="utf-8")) == json.loads(json.dumps(v)) for f, v in want.items())
     except FileNotFoundError:
         return False
-    return a == json.loads(json.dumps(city)) and b == json.loads(json.dumps(skin))

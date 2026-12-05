@@ -1,0 +1,13 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "third-person-locomotion job",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "terrain": {
+   "type": "object",
+   "description": "character_controller schema #/$defs/terrain"
+  }
+ },
+ "description": "All keys optional; the default job uses the Foundry fixtures (foundry/production/fixtures.py)."
+}

@@ -16,9 +16,980 @@
     "P": "navigation (grid A*, reachability, re-planning, road routing, lane graphs, route progress)",
     "T": "traffic (lane-following simulation, signals, junction reservations, collision risk)",
     "Y": "vehicle dynamics (single-track reference model, drivetrain, brakes, state serialisation)",
-    "X": "interchange (glTF export validation, versioned department data schemas)"
+    "X": "interchange (glTF export validation, versioned department data schemas)",
+    "K": "inverse kinematics (two-bone limbs with poles and constraints, FABRIK chains, foot placement on terrain)",
+    "L": "character locomotion and third-person gameplay (character controller, orbit camera, targeting, interaction, NPC path following, combat queries)"
   },
   "operations": [
+    {
+      "name": "anim.animator_simulate",
+      "lane": "N",
+      "lane_description": "animation (state machines, blending)",
+      "summary": "Run an animation graph deterministically: states play clips or 1-D blend spaces (phase-synchronised), transitions with conditions, priorities, blend durations, exit times (one-shots), triggers and interruption rules (none / higher_priority / any, with an inertial pose snapshot), masked override / additive layers, animation events and root-motion accumulation.",
+      "params": {
+        "skeleton": {
+          "type": "object"
+        },
+        "clips": {
+          "type": "list"
+        },
+        "graph": {
+          "type": "object",
+          "doc": "{initial, parameters, triggers, states: {name: {clip | blend_space: {parameter, points}, speed}}, transitions: [{from, to, when, blend_s, priority, exit_time, min_time_s, interrupt}], layers: [{name, clip, mask, mode, weight | weight_parameter}], extract_root_motion}"
+        },
+        "timeline": {
+          "type": "list",
+          "doc": "parameter updates per tick"
+        },
+        "dt": {
+          "type": "number",
+          "min": 0.0001,
+          "max": 0.5,
+          "default": 0.016666666666666666
+        },
+        "pose_every": {
+          "type": "integer",
+          "min": 0,
+          "default": 0
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{final_state, trace: [{tick, state, phase, blend, events, pose_checksum}], root_motion: {position, yaw}, checksum, final_pose, poses?}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_GRAPH",
+          "when": "graph references undefined states, clips or parameters",
+          "hint": "fix the reported item"
+        }
+      ],
+      "examples": [
+        {
+          "op": "anim.animator_simulate",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            },
+            {
+              "id": "all",
+              "op": "anim.procedural_clips",
+              "args": {
+                "character": "$c",
+                "fps": 20
+              }
+            }
+          ],
+          "args": {
+            "skeleton": "$c.skeleton",
+            "clips": "$all",
+            "graph": {
+              "initial": "locomotion",
+              "parameters": {
+                "speed": 0.0,
+                "grounded": true,
+                "jump": false,
+                "vertical_speed": 0.0,
+                "turn": 0.0
+              },
+              "triggers": [
+                "jump"
+              ],
+              "states": {
+                "locomotion": {
+                  "blend_space": {
+                    "parameter": "speed",
+                    "points": [
+                      [
+                        0.0,
+                        "idle"
+                      ],
+                      [
+                        1.4,
+                        "walk"
+                      ],
+                      [
+                        3.5,
+                        "run"
+                      ],
+                      [
+                        6.0,
+                        "run"
+                      ]
+                    ]
+                  }
+                },
+                "jump": {
+                  "clip": "jump"
+                },
+                "fall": {
+                  "clip": "fall"
+                },
+                "turn_left": {
+                  "clip": "turn_left"
+                },
+                "turn_right": {
+                  "clip": "turn_right"
+                }
+              },
+              "transitions": [
+                {
+                  "from": "locomotion",
+                  "to": "jump",
+                  "when": [
+                    [
+                      "jump",
+                      "eq",
+                      true
+                    ],
+                    [
+                      "grounded",
+                      "eq",
+                      true
+                    ]
+                  ],
+                  "blend_s": 0.08,
+                  "priority": 10
+                },
+                {
+                  "from": "turn_left",
+                  "to": "jump",
+                  "when": [
+                    [
+                      "jump",
+                      "eq",
+                      true
+                    ]
+                  ],
+                  "blend_s": 0.08,
+                  "priority": 10,
+                  "interrupt": "any"
+                },
+                {
+                  "from": "jump",
+                  "to": "locomotion",
+                  "when": [
+                    [
+                      "grounded",
+                      "eq",
+                      true
+                    ]
+                  ],
+                  "blend_s": 0.2,
+                  "exit_time": 1.0
+                },
+                {
+                  "from": "jump",
+                  "to": "fall",
+                  "when": [
+                    [
+                      "grounded",
+                      "eq",
+                      false
+                    ],
+                    [
+                      "vertical_speed",
+                      "lt",
+                      -1.0
+                    ]
+                  ],
+                  "blend_s": 0.15,
+                  "exit_time": 0.55
+                },
+                {
+                  "from": "locomotion",
+                  "to": "fall",
+                  "when": [
+                    [
+                      "grounded",
+                      "eq",
+                      false
+                    ],
+                    [
+                      "vertical_speed",
+                      "lt",
+                      -1.0
+                    ]
+                  ],
+                  "blend_s": 0.2,
+                  "priority": 5
+                },
+                {
+                  "from": "fall",
+                  "to": "locomotion",
+                  "when": [
+                    [
+                      "grounded",
+                      "eq",
+                      true
+                    ]
+                  ],
+                  "blend_s": 0.15,
+                  "priority": 6,
+                  "interrupt": "any"
+                },
+                {
+                  "from": "locomotion",
+                  "to": "turn_left",
+                  "when": [
+                    [
+                      "turn",
+                      "gt",
+                      0.5
+                    ],
+                    [
+                      "speed",
+                      "lt",
+                      0.2
+                    ]
+                  ],
+                  "blend_s": 0.1
+                },
+                {
+                  "from": "locomotion",
+                  "to": "turn_right",
+                  "when": [
+                    [
+                      "turn",
+                      "lt",
+                      -0.5
+                    ],
+                    [
+                      "speed",
+                      "lt",
+                      0.2
+                    ]
+                  ],
+                  "blend_s": 0.1
+                },
+                {
+                  "from": "turn_left",
+                  "to": "locomotion",
+                  "when": [],
+                  "blend_s": 0.15,
+                  "exit_time": 1.0
+                },
+                {
+                  "from": "turn_right",
+                  "to": "locomotion",
+                  "when": [],
+                  "blend_s": 0.15,
+                  "exit_time": 1.0
+                }
+              ]
+            },
+            "timeline": [
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 1.4
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 3.5
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 0.0
+              },
+              {
+                "turn": 1.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              },
+              {
+                "turn": 0.0
+              }
+            ],
+            "dt": 0.016666666666666666
+          }
+        }
+      ]
+    },
+    {
+      "name": "anim.blend_poses",
+      "lane": "N",
+      "lane_description": "animation (state machines, blending)",
+      "summary": "Skeletal pose blending and layering: weighted blend of full poses (hemisphere-aligned nlerp), then optional layers applied in order - override (slerp) or additive (delta relative to a reference pose) - restricted to a body mask (upper_body, lower_body, full or a joint list).",
+      "params": {
+        "skeleton": {
+          "type": "object"
+        },
+        "poses": {
+          "type": "list",
+          "min_items": 1
+        },
+        "weights": {
+          "type": "list",
+          "default": null
+        },
+        "layers": {
+          "type": "list",
+          "default": [],
+          "doc": "[{pose, weight, mask, mode: override|additive, reference? (additive)}]"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{pose, checksum}"
+      },
+      "validation": [
+        "blending identical poses returns the pose",
+        "weights (1, 0) return the first pose"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WEIGHTS",
+          "when": "weights sum to zero or count mismatch",
+          "hint": "one positive weight per pose"
+        },
+        {
+          "code": "E_MASK",
+          "when": "unknown mask",
+          "hint": "use full, upper_body, lower_body or a joint list"
+        }
+      ],
+      "examples": [
+        {
+          "op": "anim.blend_poses",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            }
+          ],
+          "args": {
+            "skeleton": "$c.skeleton",
+            "poses": [
+              {},
+              {
+                "spine": {
+                  "r": [
+                    0.0872,
+                    0,
+                    0,
+                    0.9962
+                  ]
+                }
+              }
+            ],
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "layers": [
+              {
+                "pose": {
+                  "upperarm_L": {
+                    "r": [
+                      0,
+                      0.5,
+                      0,
+                      0.866
+                    ]
+                  }
+                },
+                "weight": 1.0,
+                "mask": "upper_body"
+              }
+            ]
+          }
+        }
+      ]
+    },
     {
       "name": "anim.blend_space",
       "lane": "N",
@@ -70,6 +1041,297 @@
               ]
             ],
             "value": 2.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "anim.procedural_clips",
+      "lane": "N",
+      "lane_description": "animation (state machines, blending)",
+      "summary": "Generate procedural engineering clips for a canonical humanoid (idle, walk, run, jump, fall, turn_left, turn_right): keyframed at a fixed rate, looping gaits with root motion and footstep events, a one-shot jump with takeoff / land events, in-place turns with root yaw. Engineering demonstrations, not motion capture.",
+      "params": {
+        "character": {
+          "type": "object",
+          "doc": "character from character.build_skeleton (or a skeleton with canonical joint names)"
+        },
+        "fps": {
+          "type": "integer",
+          "min": 5,
+          "max": 120,
+          "default": 30
+        },
+        "walk_speed": {
+          "type": "number",
+          "min": 0.2,
+          "max": 3.0,
+          "default": 1.4
+        },
+        "run_speed": {
+          "type": "number",
+          "min": 1.0,
+          "max": 10.0,
+          "default": 3.5
+        },
+        "which": {
+          "type": "list",
+          "default": [
+            "idle",
+            "walk",
+            "run",
+            "jump",
+            "fall",
+            "turn_left",
+            "turn_right"
+          ]
+        }
+      },
+      "returns": {
+        "type": "list",
+        "doc": "[clip]"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SKELETON",
+          "when": "canonical humanoid joints are missing",
+          "hint": "build with character.build_skeleton or retarget"
+        }
+      ],
+      "examples": [
+        {
+          "op": "anim.procedural_clips",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            }
+          ],
+          "args": {
+            "character": "$c",
+            "which": [
+              "walk",
+              "jump"
+            ],
+            "fps": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "anim.retarget",
+      "lane": "N",
+      "lane_description": "animation (state machines, blending)",
+      "summary": "Retarget a pose or an animation clip between humanoid skeletons with different proportions, joint names, rest poses (T / A) and up axes: global-rotation transfer with rest-pose bone alignment, missing-joint handling, scaled root / hips translation, root motion carried over, structured mapping errors.",
+      "params": {
+        "source": {
+          "type": "object",
+          "doc": "source skeleton"
+        },
+        "target": {
+          "type": "object",
+          "doc": "target skeleton"
+        },
+        "pose": {
+          "type": "object",
+          "default": null,
+          "doc": "source pose to retarget"
+        },
+        "clip": {
+          "type": "object",
+          "default": null,
+          "doc": "source clip to retarget (resampled)"
+        },
+        "mapping": {
+          "type": "object",
+          "default": null,
+          "doc": "{source joint: target joint} (default: rig.retarget_map)"
+        },
+        "root_mode": {
+          "type": "string",
+          "enum": [
+            "scaled",
+            "absolute",
+            "none"
+          ],
+          "default": "scaled"
+        },
+        "fps": {
+          "type": "integer",
+          "min": 5,
+          "max": 120,
+          "default": 30
+        },
+        "allow_missing": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{pose? | clip?, mapping, unmapped_target, warnings}"
+      },
+      "validation": [
+        "rest pose retargets to the target rest pose",
+        "mapped bone directions match the source pose directions"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_MAPPING_INCOMPLETE",
+          "when": "required joints have no counterpart",
+          "hint": "pass an explicit mapping or allow_missing"
+        },
+        {
+          "code": "E_MAPPING_SIDE",
+          "when": "left mapped to right",
+          "hint": "map same sides"
+        },
+        {
+          "code": "E_HIERARCHY",
+          "when": "mapped hierarchies disagree",
+          "hint": "fix the mapping"
+        },
+        {
+          "code": "E_COORDINATES",
+          "when": "unsupported up axis / handedness",
+          "hint": "convert first"
+        }
+      ],
+      "examples": [
+        {
+          "op": "anim.retarget",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            },
+            {
+              "id": "b",
+              "op": "character.build_skeleton",
+              "args": {
+                "spec": {
+                  "name": "short_a_pose",
+                  "height_m": 1.55,
+                  "rest_pose": "A",
+                  "a_pose_deg": 40,
+                  "build": 1.3,
+                  "prefix": "mixamorig:",
+                  "side_style": "Left",
+                  "proportions": {
+                    "hip_height": 0.48,
+                    "head": 0.15,
+                    "shoulder_width": 0.26,
+                    "thigh": 0.22,
+                    "shin": 0.215
+                  }
+                }
+              }
+            },
+            {
+              "id": "clips",
+              "op": "anim.procedural_clips",
+              "args": {
+                "character": "$c",
+                "which": [
+                  "idle",
+                  "walk"
+                ],
+                "fps": 20
+              }
+            }
+          ],
+          "args": {
+            "source": "$c.skeleton",
+            "target": "$b.skeleton",
+            "clip": "$clips.1",
+            "fps": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "anim.sample_clip",
+      "lane": "N",
+      "lane_description": "animation (state machines, blending)",
+      "summary": "Sample an animation clip at a time (looping or clamped): quaternion slerp / translation lerp / STEP keys, returning the local pose, events crossed since an optional previous time and the root-motion delta.",
+      "params": {
+        "clip": {
+          "type": "object"
+        },
+        "time_s": {
+          "type": "number"
+        },
+        "previous_time_s": {
+          "type": "number",
+          "default": null
+        },
+        "skeleton": {
+          "type": "object",
+          "default": null,
+          "doc": "fill missing joints with rest and strip root motion"
+        },
+        "in_place": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{pose, clip_time_s, events, root_delta, root_yaw_delta}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_CLIP",
+          "when": "clip fails anim.validate_clip",
+          "hint": "fix the reported track"
+        }
+      ],
+      "examples": [
+        {
+          "op": "anim.sample_clip",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            },
+            {
+              "id": "clips",
+              "op": "anim.procedural_clips",
+              "args": {
+                "character": "$c",
+                "which": [
+                  "idle",
+                  "walk"
+                ],
+                "fps": 20
+              }
+            }
+          ],
+          "args": {
+            "clip": "$clips.1",
+            "time_s": 0.6,
+            "previous_time_s": 0.2,
+            "skeleton": "$c.skeleton",
+            "in_place": true
           }
         }
       ]
@@ -412,6 +1674,66 @@
                 }
               ]
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "anim.validate_clip",
+      "lane": "N",
+      "lane_description": "animation (state machines, blending)",
+      "summary": "Validate an animation clip: key counts and ordering, key times inside the duration, quaternion / vector arity, interpolation modes, events, loop seams and (with a skeleton) track joints.",
+      "params": {
+        "clip": {
+          "type": "object"
+        },
+        "skeleton": {
+          "type": "object",
+          "default": null
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, errors, warnings, tracks, duration_s}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA",
+          "when": "no tracks object",
+          "hint": "pass {name, duration_s, tracks}"
+        }
+      ],
+      "examples": [
+        {
+          "op": "anim.validate_clip",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            },
+            {
+              "id": "clips",
+              "op": "anim.procedural_clips",
+              "args": {
+                "character": "$c",
+                "which": [
+                  "idle",
+                  "walk"
+                ],
+                "fps": 20
+              }
+            }
+          ],
+          "args": {
+            "clip": "$clips.1",
+            "skeleton": "$c.skeleton"
           }
         }
       ]
@@ -5373,6 +6695,289 @@
       ]
     },
     {
+      "name": "camera.orbit_follow",
+      "lane": "L",
+      "lane_description": "character locomotion and third-person gameplay (character controller, orbit camera, targeting, interaction, NPC path following, combat queries)",
+      "summary": "Third-person orbit camera over a target trajectory: yaw / pitch from look input with pitch limits, shoulder offset, obstruction handling (pull in against boxes and terrain, never through geometry; smooth recovery), returning camera position, look-at and the ground-plane basis for camera-relative movement.",
+      "params": {
+        "targets": {
+          "type": "list",
+          "doc": "target (character feet) positions per tick"
+        },
+        "look": {
+          "type": "list",
+          "default": null,
+          "doc": "[dyaw, dpitch] radians per tick"
+        },
+        "terrain": {
+          "type": "object",
+          "default": {
+            "base": {
+              "type": "plane",
+              "z": 0.0
+            }
+          },
+          "doc": "{base: plane|heightfield, boxes: [{min, max, id}]}"
+        },
+        "config": {
+          "type": "object",
+          "default": null,
+          "doc": "overrides of distance, min_distance, pivot_height, shoulder, pitch_min_deg, pitch_max_deg, probe_radius, recover_speed, terrain_step"
+        },
+        "initial": {
+          "type": "object",
+          "default": null,
+          "doc": "{yaw, pitch_deg}"
+        },
+        "dt": {
+          "type": "number",
+          "min": 0.0001,
+          "max": 0.1,
+          "default": 0.016666666666666666
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{frames: [{position, look_at, distance, obstructed, hit, yaw, pitch}], obstructed_frames, min_distance}"
+      },
+      "validation": [
+        "camera segment pivot -> position never intersects a box",
+        "pitch stays within limits"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "camera.orbit_follow",
+          "args": {
+            "targets": [
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ],
+              [
+                0,
+                -10,
+                0
+              ]
+            ],
+            "terrain": {
+              "base": {
+                "type": "plane",
+                "z": 0.0
+              },
+              "boxes": [
+                {
+                  "id": "wall_n",
+                  "min": [
+                    -12,
+                    -12.5,
+                    0
+                  ],
+                  "max": [
+                    12,
+                    -12,
+                    3
+                  ]
+                },
+                {
+                  "id": "wall_s",
+                  "min": [
+                    -12,
+                    12,
+                    0
+                  ],
+                  "max": [
+                    12,
+                    12.5,
+                    3
+                  ]
+                },
+                {
+                  "id": "wall_w",
+                  "min": [
+                    -12.5,
+                    -12,
+                    0
+                  ],
+                  "max": [
+                    -12,
+                    12,
+                    3
+                  ]
+                },
+                {
+                  "id": "wall_e",
+                  "min": [
+                    12,
+                    -12,
+                    0
+                  ],
+                  "max": [
+                    12.5,
+                    12,
+                    3
+                  ]
+                },
+                {
+                  "id": "step1",
+                  "min": [
+                    3,
+                    -6,
+                    0
+                  ],
+                  "max": [
+                    6,
+                    -3,
+                    0.25
+                  ]
+                },
+                {
+                  "id": "step2",
+                  "min": [
+                    3.6,
+                    -5.4,
+                    0.25
+                  ],
+                  "max": [
+                    5.4,
+                    -3.6,
+                    0.5
+                  ]
+                },
+                {
+                  "id": "crate",
+                  "min": [
+                    -5,
+                    -5,
+                    0
+                  ],
+                  "max": [
+                    -3.5,
+                    -3.5,
+                    1.2
+                  ]
+                },
+                {
+                  "id": "pillar",
+                  "min": [
+                    -1,
+                    4,
+                    0
+                  ],
+                  "max": [
+                    0,
+                    5,
+                    3
+                  ]
+                }
+              ]
+            },
+            "initial": {
+              "yaw": 3.14159,
+              "pitch_deg": 10
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "candidate.gate",
       "lane": "D",
       "lane_description": "sculpt / optional AI candidate interface (local only, validation-gated)",
@@ -5619,6 +7224,1402 @@
             "cage": "$g",
             "levels": 2,
             "iterations": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "character.assemble",
+      "lane": "R",
+      "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
+      "summary": "Modular character assembly: validate interchangeable components / equipment (unique ids and slots, sockets and joints exist, requirements and slot conflicts) and compute rigid attachment transforms at a pose.",
+      "params": {
+        "character": {
+          "type": "object",
+          "doc": "character from character.build_skeleton"
+        },
+        "components": {
+          "type": "list",
+          "doc": "[{id, slot, kind: rigid|skinned, socket? (rigid), joints? (skinned), requires: [ids], conflicts_with: [slots]}]"
+        },
+        "pose": {
+          "type": "object",
+          "default": null
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, errors, attached: [{id, slot, kind, socket, joint, world: {r, t}, matrix}], slots}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SLOT",
+          "when": "two components claim one slot",
+          "hint": "swap instead of stacking"
+        },
+        {
+          "code": "E_SOCKET",
+          "when": "a rigid component names an unknown socket",
+          "hint": "use a character socket"
+        }
+      ],
+      "examples": [
+        {
+          "op": "character.assemble",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            }
+          ],
+          "args": {
+            "character": "$c",
+            "components": [
+              {
+                "id": "sword",
+                "slot": "main_hand",
+                "kind": "rigid",
+                "socket": "grip_R"
+              },
+              {
+                "id": "shield",
+                "slot": "off_hand",
+                "kind": "rigid",
+                "socket": "grip_L"
+              },
+              {
+                "id": "scabbard",
+                "slot": "back",
+                "kind": "rigid",
+                "socket": "back",
+                "requires": [
+                  "sword"
+                ]
+              },
+              {
+                "id": "jacket",
+                "slot": "torso",
+                "kind": "skinned",
+                "joints": [
+                  "spine",
+                  "chest",
+                  "upperarm_L",
+                  "upperarm_R"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "character.build_mesh",
+      "lane": "R",
+      "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
+      "summary": "Labelled prototype mannequin mesh for a character: tapered (elliptical for the torso) tubes per bone with caps, normals, UVs and smooth two-joint skin weights across every joint (an engineering fixture, not a production model).",
+      "params": {
+        "character": {
+          "type": "object",
+          "doc": "character from character.build_skeleton"
+        },
+        "sides": {
+          "type": "integer",
+          "min": 4,
+          "max": 32,
+          "default": 10
+        },
+        "rings": {
+          "type": "integer",
+          "min": 3,
+          "max": 16,
+          "default": 5
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{positions, normals, uvs, joints, weights, indices, parts: {joint: [start, end]}, label}"
+      },
+      "validation": [
+        "weights pass rig.skin_weights_validate"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "character.build_mesh",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            }
+          ],
+          "args": {
+            "character": "$c",
+            "sides": 8,
+            "rings": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "character.build_skeleton",
+      "lane": "R",
+      "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
+      "summary": "Character construction from a proportion spec: humanoid skeleton (22 joints, world-aligned rest frames, T or A rest pose, joint constraints), standardized landmarks, equipment sockets, collision capsule and per-bone hurtboxes, dimensions and conventions.",
+      "params": {
+        "spec": {
+          "type": "object",
+          "default": {},
+          "doc": "{height_m, proportions: {hip_height, head, neck, shoulder_width, hip_width, upper_arm, forearm, hand, thigh, shin, foot} (fractions of height), rest_pose: T|A, a_pose_deg, build, prefix, side_style: _L|.L|Left, name}"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema: aaa-foundry/character/1, skeleton, landmarks, sockets, collision: {capsule, hurtboxes}, dimensions, rest_pose, conventions}"
+      },
+      "validation": [
+        "skeleton passes rig.validate_skeleton with mirrored pairs",
+        "landmarks lie on the joints they name"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_PROPORTION",
+          "when": "a proportion is outside its humanoid range or bones do not fit",
+          "hint": "use the documented ranges"
+        },
+        {
+          "code": "E_PARAM",
+          "when": "rest_pose or side_style unknown",
+          "hint": "rest_pose T|A, side_style _L|.L|Left"
+        }
+      ],
+      "examples": [
+        {
+          "op": "character.build_skeleton",
+          "args": {
+            "spec": {
+              "name": "short_a_pose",
+              "height_m": 1.55,
+              "rest_pose": "A",
+              "a_pose_deg": 40,
+              "build": 1.3,
+              "prefix": "mixamorig:",
+              "side_style": "Left",
+              "proportions": {
+                "hip_height": 0.48,
+                "head": 0.15,
+                "shoulder_width": 0.26,
+                "thigh": 0.22,
+                "shin": 0.215
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "character.controller_simulate",
+      "lane": "L",
+      "lane_description": "character locomotion and third-person gameplay (character controller, orbit camera, targeting, interaction, NPC path following, combat queries)",
+      "summary": "Deterministic kinematic character controller: camera-relative input, walk / run / sprint speeds with acceleration and deceleration, air control, gravity, jumping with coyote time, ground detection and snapping, step-up, slope limit, wall sliding against boxes, ceiling clamp, rate-limited facing (or strafe), fixed timestep.",
+      "params": {
+        "inputs": {
+          "type": "list",
+          "doc": "per tick: {move: [right, forward] in camera space, sprint, walk, jump, camera_yaw}"
+        },
+        "terrain": {
+          "type": "object",
+          "default": {
+            "base": {
+              "type": "plane",
+              "z": 0.0
+            }
+          },
+          "doc": "{base: plane|heightfield, boxes: [{min, max, id}]}"
+        },
+        "params": {
+          "type": "object",
+          "default": null,
+          "doc": "overrides of radius, height, walk_speed, run_speed, sprint_speed, accel, decel, air_accel, turn_rate_deg, gravity, jump_height, coyote_s, step_height, snap_down, slope_limit_deg, strafe"
+        },
+        "dt": {
+          "type": "number",
+          "min": 0.0001,
+          "max": 0.1,
+          "default": 0.016666666666666666
+        },
+        "state": {
+          "type": "object",
+          "default": null
+        },
+        "sample_every": {
+          "type": "integer",
+          "min": 0,
+          "default": 1
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{state, samples: [{t, pos, vel, yaw, grounded, gait}], events: [{tick, event}], checksum}"
+      },
+      "validation": [
+        "jump apex = jump_height within 2 %",
+        "never ends inside a wall box",
+        "same inputs give the same checksum"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_PARAM",
+          "when": "unknown or non-positive parameter",
+          "hint": "see the defaults list"
+        },
+        {
+          "code": "E_TERRAIN",
+          "when": "terrain malformed",
+          "hint": "pass {base, boxes}"
+        }
+      ],
+      "examples": [
+        {
+          "op": "character.controller_simulate",
+          "args": {
+            "inputs": [
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "move": [
+                  0,
+                  1
+                ],
+                "jump": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              },
+              {
+                "move": [
+                  1,
+                  0
+                ],
+                "sprint": true
+              }
+            ],
+            "terrain": {
+              "base": {
+                "type": "plane",
+                "z": 0.0
+              },
+              "boxes": [
+                {
+                  "id": "wall_n",
+                  "min": [
+                    -12,
+                    -12.5,
+                    0
+                  ],
+                  "max": [
+                    12,
+                    -12,
+                    3
+                  ]
+                },
+                {
+                  "id": "wall_s",
+                  "min": [
+                    -12,
+                    12,
+                    0
+                  ],
+                  "max": [
+                    12,
+                    12.5,
+                    3
+                  ]
+                },
+                {
+                  "id": "wall_w",
+                  "min": [
+                    -12.5,
+                    -12,
+                    0
+                  ],
+                  "max": [
+                    -12,
+                    12,
+                    3
+                  ]
+                },
+                {
+                  "id": "wall_e",
+                  "min": [
+                    12,
+                    -12,
+                    0
+                  ],
+                  "max": [
+                    12.5,
+                    12,
+                    3
+                  ]
+                },
+                {
+                  "id": "step1",
+                  "min": [
+                    3,
+                    -6,
+                    0
+                  ],
+                  "max": [
+                    6,
+                    -3,
+                    0.25
+                  ]
+                },
+                {
+                  "id": "step2",
+                  "min": [
+                    3.6,
+                    -5.4,
+                    0.25
+                  ],
+                  "max": [
+                    5.4,
+                    -3.6,
+                    0.5
+                  ]
+                },
+                {
+                  "id": "crate",
+                  "min": [
+                    -5,
+                    -5,
+                    0
+                  ],
+                  "max": [
+                    -3.5,
+                    -3.5,
+                    1.2
+                  ]
+                },
+                {
+                  "id": "pillar",
+                  "min": [
+                    -1,
+                    4,
+                    0
+                  ],
+                  "max": [
+                    0,
+                    5,
+                    3
+                  ]
+                }
+              ]
+            },
+            "sample_every": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "character.to_gltf",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Export a character fixture as glTF 2.0: joint hierarchy with rest transforms, inverse bind matrices, skinned mesh (POSITION / NORMAL / TEXCOORD_0 / JOINTS_0 / WEIGHTS_0), material with an embedded or referenced PNG base-colour texture, and animation samplers / channels from Foundry clips; validates the structure and checks deformation by re-skinning from the exported data alone.",
+      "params": {
+        "character": {
+          "type": "object"
+        },
+        "mesh": {
+          "type": "object",
+          "default": null,
+          "doc": "default: character.build_mesh"
+        },
+        "clips": {
+          "type": "list",
+          "default": []
+        },
+        "material": {
+          "type": "object",
+          "default": null
+        },
+        "texture": {
+          "type": "string",
+          "enum": [
+            "embedded",
+            "referenced",
+            "none"
+          ],
+          "default": "embedded"
+        },
+        "path": {
+          "type": "string",
+          "default": null
+        },
+        "check_deformation": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{gltf, joints, vertices, triangles, animations, validation: {valid, errors, stats}, deformation_check: {max_error_m, samples}, path?}"
+      },
+      "validation": [
+        "gltf.validate passes",
+        "deformation from exported data matches rig.lbs within 1e-5 m (float32)"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_ANIM",
+          "when": "a clip fails anim.validate_clip",
+          "hint": "fix the clip"
+        },
+        {
+          "code": "E_PARAM",
+          "when": "referenced texture without a path",
+          "hint": "pass path or embed"
+        }
+      ],
+      "examples": [
+        {
+          "op": "character.to_gltf",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            },
+            {
+              "id": "w",
+              "op": "anim.procedural_clips",
+              "args": {
+                "character": "$c",
+                "which": [
+                  "walk"
+                ],
+                "fps": 15
+              }
+            }
+          ],
+          "args": {
+            "character": "$c",
+            "clips": "$w"
+          }
+        }
+      ]
+    },
+    {
+      "name": "combat.hit_query",
+      "lane": "L",
+      "lane_description": "character locomotion and third-person gameplay (character controller, orbit camera, targeting, interaction, NPC path following, combat queries)",
+      "summary": "Combat-system interface: hitbox capsules on attacker joints vs hurtbox capsules on defender joints over posed frames, active only inside the attack timing window (from animation events), one hit per defender per attack; reports hit time, joints and the declared damage. Health, reactions, blocking and combos are not implemented.",
+      "params": {
+        "attacker": {
+          "type": "object",
+          "doc": "{skeleton, position, yaw}"
+        },
+        "defenders": {
+          "type": "list",
+          "doc": "[{id, skeleton, position, yaw, hurtboxes: [{joint, radius}]}]"
+        },
+        "attack": {
+          "type": "object",
+          "doc": "{hitboxes: [{joint, radius, a?, b?}], window: [start_s, end_s], damage}"
+        },
+        "frames": {
+          "type": "list",
+          "doc": "[{t, attacker_pose, defender_poses: {id: pose}}]"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{hits: [{t, defender, hitbox, hurtbox, damage}], checks, window, note}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_ATTACK",
+          "when": "missing or inverted timing window, or no hitboxes",
+          "hint": "derive the window from the clip's hit events"
+        },
+        {
+          "code": "E_HURTBOX",
+          "when": "a defender has no hurtboxes",
+          "hint": "use the character's collision.hurtboxes"
+        }
+      ],
+      "examples": [
+        {
+          "op": "combat.hit_query",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            }
+          ],
+          "args": {
+            "attacker": {
+              "skeleton": "$c.skeleton",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "yaw": 0.0
+            },
+            "defenders": [
+              {
+                "id": "dummy",
+                "skeleton": "$c.skeleton",
+                "position": [
+                  0.0,
+                  -0.9,
+                  0.0
+                ],
+                "yaw": 3.14159,
+                "hurtboxes": [
+                  {
+                    "joint": "chest",
+                    "radius": 0.2
+                  }
+                ]
+              }
+            ],
+            "attack": {
+              "hitboxes": [
+                {
+                  "joint": "hand_R",
+                  "radius": 0.08
+                }
+              ],
+              "window": [
+                0.1,
+                0.3
+              ],
+              "damage": 10
+            },
+            "frames": [
+              {
+                "t": 0.0,
+                "attacker_pose": {}
+              },
+              {
+                "t": 0.2,
+                "attacker_pose": {
+                  "upperarm_R": {
+                    "r": [
+                      0.0,
+                      0.0,
+                      -0.7071068,
+                      0.7071068
+                    ]
+                  }
+                }
+              }
+            ]
           }
         }
       ]
@@ -6791,6 +9792,74 @@
       ]
     },
     {
+      "name": "gameplay.interaction_query",
+      "lane": "L",
+      "lane_description": "character locomotion and third-person gameplay (character controller, orbit camera, targeting, interaction, NPC path following, combat queries)",
+      "summary": "Interaction detection: interactables within their radius and height band, inside a facing cone and with line of sight; returns the best prompt and everything in range.",
+      "params": {
+        "origin": {
+          "type": "list"
+        },
+        "yaw": {
+          "type": "number"
+        },
+        "interactables": {
+          "type": "list",
+          "doc": "[{id, position, radius, facing_deg, prompt, max_height_diff}]"
+        },
+        "terrain": {
+          "type": "object",
+          "default": null
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{available: {id, prompt, distance, angle_deg} | null, in_range}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "gameplay.interaction_query",
+          "args": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "yaw": 0.0,
+            "interactables": [
+              {
+                "id": "door",
+                "position": [
+                  0.2,
+                  -1.0,
+                  1.0
+                ],
+                "radius": 1.5,
+                "prompt": "open"
+              },
+              {
+                "id": "chest",
+                "position": [
+                  0,
+                  1.0,
+                  0.3
+                ],
+                "radius": 1.5
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "gameplay.mission_graph_validate",
       "lane": "G",
       "lane_description": "gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)",
@@ -6865,6 +9934,113 @@
                 }
               ]
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "gameplay.npc_follow_path",
+      "lane": "L",
+      "lane_description": "character locomotion and third-person gameplay (character controller, orbit camera, targeting, interaction, NPC path following, combat queries)",
+      "summary": "NPC movement along a navigation path: drives the character controller with look-ahead waypoint steering and arrival slowdown over a world-space path (or a grid path from nav.grid_path with cell size), on the same terrain; reports arrival, time and trajectory.",
+      "params": {
+        "path": {
+          "type": "list",
+          "doc": "world points [[x, y, z], ...] or grid cells [[x, y], ...] with cell_m"
+        },
+        "terrain": {
+          "type": "object",
+          "default": {
+            "base": {
+              "type": "plane",
+              "z": 0.0
+            }
+          },
+          "doc": "{base: plane|heightfield, boxes: [{min, max, id}]}"
+        },
+        "cell_m": {
+          "type": "number",
+          "default": null,
+          "doc": "set when path holds grid cells"
+        },
+        "origin": {
+          "type": "list",
+          "default": [
+            0.0,
+            0.0
+          ]
+        },
+        "params": {
+          "type": "object",
+          "default": null
+        },
+        "dt": {
+          "type": "number",
+          "min": 0.0001,
+          "max": 0.1,
+          "default": 0.016666666666666666
+        },
+        "max_steps": {
+          "type": "integer",
+          "min": 1,
+          "max": 200000,
+          "default": 6000
+        },
+        "arrive_radius": {
+          "type": "number",
+          "min": 0.05,
+          "default": 0.3
+        },
+        "lookahead": {
+          "type": "number",
+          "min": 0.1,
+          "default": 0.8
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{reached, steps, time_s, trajectory, final}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_PATH",
+          "when": "fewer than two points",
+          "hint": "pass a navigation path"
+        }
+      ],
+      "examples": [
+        {
+          "op": "gameplay.npc_follow_path",
+          "args": {
+            "path": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "cell_m": 1.0
           }
         }
       ]
@@ -6949,6 +10125,210 @@
                 "credits": 300
               }
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "gameplay.target_select",
+      "lane": "L",
+      "lane_description": "character locomotion and third-person gameplay (character controller, orbit camera, targeting, interaction, NPC path following, combat queries)",
+      "summary": "Target selection for third-person / action games: candidates within distance and a facing cone, optional line of sight against terrain boxes, scored by angle and distance (plus priority), with deterministic cycling from the current target.",
+      "params": {
+        "origin": {
+          "type": "list"
+        },
+        "yaw": {
+          "type": "number"
+        },
+        "candidates": {
+          "type": "list",
+          "doc": "[{id, position, height?, priority?, enabled?}]"
+        },
+        "max_distance": {
+          "type": "number",
+          "min": 0.1,
+          "default": 15.0
+        },
+        "fov_deg": {
+          "type": "number",
+          "min": 1.0,
+          "max": 360.0,
+          "default": 90.0
+        },
+        "terrain": {
+          "type": "object",
+          "default": null
+        },
+        "current": {
+          "type": "string",
+          "default": null
+        },
+        "cycle": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{selected, candidates: [{id, distance, angle_deg, score}]}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "gameplay.target_select",
+          "args": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "yaw": 0.0,
+            "terrain": {
+              "base": {
+                "type": "plane",
+                "z": 0.0
+              },
+              "boxes": [
+                {
+                  "id": "wall_n",
+                  "min": [
+                    -12,
+                    -12.5,
+                    0
+                  ],
+                  "max": [
+                    12,
+                    -12,
+                    3
+                  ]
+                },
+                {
+                  "id": "wall_s",
+                  "min": [
+                    -12,
+                    12,
+                    0
+                  ],
+                  "max": [
+                    12,
+                    12.5,
+                    3
+                  ]
+                },
+                {
+                  "id": "wall_w",
+                  "min": [
+                    -12.5,
+                    -12,
+                    0
+                  ],
+                  "max": [
+                    -12,
+                    12,
+                    3
+                  ]
+                },
+                {
+                  "id": "wall_e",
+                  "min": [
+                    12,
+                    -12,
+                    0
+                  ],
+                  "max": [
+                    12.5,
+                    12,
+                    3
+                  ]
+                },
+                {
+                  "id": "step1",
+                  "min": [
+                    3,
+                    -6,
+                    0
+                  ],
+                  "max": [
+                    6,
+                    -3,
+                    0.25
+                  ]
+                },
+                {
+                  "id": "step2",
+                  "min": [
+                    3.6,
+                    -5.4,
+                    0.25
+                  ],
+                  "max": [
+                    5.4,
+                    -3.6,
+                    0.5
+                  ]
+                },
+                {
+                  "id": "crate",
+                  "min": [
+                    -5,
+                    -5,
+                    0
+                  ],
+                  "max": [
+                    -3.5,
+                    -3.5,
+                    1.2
+                  ]
+                },
+                {
+                  "id": "pillar",
+                  "min": [
+                    -1,
+                    4,
+                    0
+                  ],
+                  "max": [
+                    0,
+                    5,
+                    3
+                  ]
+                }
+              ]
+            },
+            "candidates": [
+              {
+                "id": "a",
+                "position": [
+                  0.5,
+                  -4,
+                  0
+                ]
+              },
+              {
+                "id": "b",
+                "position": [
+                  -2,
+                  -6,
+                  0
+                ]
+              },
+              {
+                "id": "c",
+                "position": [
+                  0,
+                  6,
+                  0
+                ]
+              }
+            ]
           }
         }
       ]
@@ -7286,6 +10666,391 @@
           ],
           "args": {
             "gltf": "$skin.gltf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ik.fabrik",
+      "lane": "K",
+      "lane_description": "inverse kinematics (two-bone limbs with poles and constraints, FABRIK chains, foot placement on terrain)",
+      "summary": "FABRIK multi-joint IK: solve a joint chain (spine, tail, tentacle, finger) toward a target with optional per-joint bend limits; with a skeleton and joint names it returns the pose that realises the solved positions.",
+      "params": {
+        "points": {
+          "type": "list",
+          "default": null,
+          "doc": "chain positions root -> tip (or use skeleton + joints)"
+        },
+        "target": {
+          "type": "list"
+        },
+        "skeleton": {
+          "type": "object",
+          "default": null
+        },
+        "joints": {
+          "type": "list",
+          "default": null
+        },
+        "pose": {
+          "type": "object",
+          "default": null
+        },
+        "iterations": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000,
+          "default": 32
+        },
+        "tolerance": {
+          "type": "number",
+          "min": 1e-09,
+          "max": 0.1,
+          "default": 1e-05
+        },
+        "max_angle_deg": {
+          "type": "number",
+          "default": null,
+          "doc": "maximum bend between consecutive segments"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{positions, iterations, error_m, reachable, converged, reach_m, pose?}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_CHAIN",
+          "when": "fewer than two joints or zero-length segments",
+          "hint": "pass a valid chain"
+        }
+      ],
+      "examples": [
+        {
+          "op": "ik.fabrik",
+          "args": {
+            "points": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                2
+              ],
+              [
+                0,
+                0,
+                3
+              ]
+            ],
+            "target": [
+              1.5,
+              0,
+              2
+            ],
+            "max_angle_deg": 60
+          }
+        }
+      ]
+    },
+    {
+      "name": "ik.foot_placement",
+      "lane": "K",
+      "lane_description": "inverse kinematics (two-bone limbs with poles and constraints, FABRIK chains, foot placement on terrain)",
+      "summary": "Foot placement with terrain adaptation: project each foot onto the ground (plane, heightfield or box steps), lower the pelvis when a foot cannot reach, solve leg IK with knee poles along the facing direction and tilt feet to the ground normal (clamped).",
+      "params": {
+        "skeleton": {
+          "type": "object",
+          "doc": "skeleton (see rig.rest_matrices)"
+        },
+        "pose": {
+          "type": "object",
+          "default": null
+        },
+        "terrain": {
+          "type": "object",
+          "doc": "{base: plane|heightfield, boxes: [...]}"
+        },
+        "legs": {
+          "type": "list",
+          "doc": "[{thigh, shin, foot}]"
+        },
+        "forward": {
+          "type": "list",
+          "default": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "max_pelvis_drop": {
+          "type": "number",
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.35
+        },
+        "align_feet": {
+          "type": "boolean",
+          "default": true
+        },
+        "max_tilt_deg": {
+          "type": "number",
+          "min": 0.0,
+          "max": 80.0,
+          "default": 35.0
+        },
+        "pelvis": {
+          "type": "string",
+          "default": "hips"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{pose, pelvis_drop_m, feet: [{foot, ground_z, on_box, target, reached, error_m, tilt_deg}], all_reached}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_TERRAIN",
+          "when": "terrain malformed",
+          "hint": "pass {base, boxes}"
+        }
+      ],
+      "examples": [
+        {
+          "op": "ik.foot_placement",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            }
+          ],
+          "args": {
+            "skeleton": "$c.skeleton",
+            "terrain": {
+              "base": {
+                "type": "plane",
+                "z": 0.0
+              },
+              "boxes": [
+                {
+                  "id": "step",
+                  "min": [
+                    0.0,
+                    -0.5,
+                    0.0
+                  ],
+                  "max": [
+                    0.5,
+                    0.5,
+                    0.18
+                  ]
+                }
+              ]
+            },
+            "legs": [
+              {
+                "thigh": "thigh_L",
+                "shin": "shin_L",
+                "foot": "foot_L"
+              },
+              {
+                "thigh": "thigh_R",
+                "shin": "shin_R",
+                "foot": "foot_R"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ik.limb",
+      "lane": "K",
+      "lane_description": "inverse kinematics (two-bone limbs with poles and constraints, FABRIK chains, foot placement on terrain)",
+      "summary": "Skeleton limb IK (arm / leg): rotate an upper -> mid -> end joint chain so the end joint reaches a target, bend plane set by a pole point, hinge constraints honoured exactly (mid rotates only about its hinge axis, clamped to limits), ball limits applied to the upper joint, end-effector orientation kept or set (hand attachment / foot alignment).",
+      "params": {
+        "skeleton": {
+          "type": "object",
+          "doc": "skeleton (see rig.rest_matrices)"
+        },
+        "pose": {
+          "type": "object",
+          "default": null
+        },
+        "upper": {
+          "type": "string"
+        },
+        "mid": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "target": {
+          "type": "list"
+        },
+        "pole": {
+          "type": "list",
+          "default": null
+        },
+        "end_rotation": {
+          "type": "list",
+          "default": null,
+          "doc": "world quaternion for the end joint (grip / foot)"
+        },
+        "keep_end_rotation": {
+          "type": "boolean",
+          "default": true
+        },
+        "respect_constraints": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{pose, reachable, reached, error_m, end_position, mid_position, max_reach, min_reach, constraint_violations}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_CHAIN",
+          "when": "joints are not a parent chain",
+          "hint": "pass three consecutive joints"
+        },
+        {
+          "code": "E_JOINT",
+          "when": "unknown joint",
+          "hint": "use skeleton joint names"
+        }
+      ],
+      "examples": [
+        {
+          "op": "ik.limb",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            }
+          ],
+          "args": {
+            "skeleton": "$c.skeleton",
+            "upper": "upperarm_L",
+            "mid": "forearm_L",
+            "end": "hand_L",
+            "target": [
+              0.45,
+              -0.35,
+              1.25
+            ],
+            "pole": [
+              0.6,
+              0.3,
+              1.2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ik.two_bone",
+      "lane": "K",
+      "lane_description": "inverse kinematics (two-bone limbs with poles and constraints, FABRIK chains, foot placement on terrain)",
+      "summary": "Analytic two-bone IK on positions: given root, mid and end joint positions, a target and a pole point, return the solved mid / end positions, reachability (min / max reach) and the bend plane; bone lengths are preserved exactly.",
+      "params": {
+        "root": {
+          "type": "list"
+        },
+        "mid": {
+          "type": "list"
+        },
+        "end": {
+          "type": "list"
+        },
+        "target": {
+          "type": "list"
+        },
+        "pole": {
+          "type": "list",
+          "default": null
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{mid, end, reachable, distance, max_reach, min_reach, bend, dir}"
+      },
+      "validation": [
+        "bone lengths preserved to 1e-12",
+        "reachable targets are hit exactly; unreachable ones are approached along the target line"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_CHAIN",
+          "when": "a bone has zero length",
+          "hint": "use distinct joint positions"
+        }
+      ],
+      "examples": [
+        {
+          "op": "ik.two_bone",
+          "args": {
+            "root": [
+              0,
+              0,
+              1
+            ],
+            "mid": [
+              0.3,
+              0,
+              1
+            ],
+            "end": [
+              0.6,
+              0,
+              1
+            ],
+            "target": [
+              0.3,
+              -0.3,
+              0.8
+            ],
+            "pole": [
+              0.3,
+              0.5,
+              1.0
+            ]
           }
         }
       ]
@@ -15912,6 +19677,289 @@
       ]
     },
     {
+      "name": "rig.apply_constraints",
+      "lane": "R",
+      "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
+      "summary": "Clamp a pose to the skeleton's joint constraints (hinge: rotation about one axis within [min, max]; ball: swing cone and twist limits about the bone axis) and report violations in degrees.",
+      "params": {
+        "skeleton": {
+          "type": "object",
+          "doc": "skeleton {name, up: z|y, handedness: right, joints: [{name, parent, head, tail, rest_rotation?, constraint?}]}"
+        },
+        "pose": {
+          "type": "object",
+          "default": null,
+          "doc": "{joint: {r: [x,y,z,w] local absolute, t: [x,y,z] local}}; missing joints keep rest"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{pose, violations: {joint: degrees}, constrained_joints}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_CONSTRAINT",
+          "when": "unknown constraint type",
+          "hint": "use hinge or ball"
+        }
+      ],
+      "examples": [
+        {
+          "op": "rig.apply_constraints",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            }
+          ],
+          "args": {
+            "skeleton": "$c.skeleton",
+            "pose": {
+              "shin_L": {
+                "r": [
+                  -0.5,
+                  0.0,
+                  0.0,
+                  0.8660254
+                ]
+              },
+              "forearm_L": {
+                "r": [
+                  0.3826834,
+                  0.0,
+                  0.0,
+                  0.9238795
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "rig.forward_kinematics",
+      "lane": "R",
+      "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
+      "summary": "Hierarchical pose evaluation (forward kinematics): local absolute joint rotations / translations -> global joint transforms, head / tail positions and equipment-socket transforms.",
+      "params": {
+        "skeleton": {
+          "type": "object",
+          "doc": "skeleton {name, up: z|y, handedness: right, joints: [{name, parent, head, tail, rest_rotation?, constraint?}]}"
+        },
+        "pose": {
+          "type": "object",
+          "default": null,
+          "doc": "{joint: {r: [x,y,z,w] local absolute, t: [x,y,z] local}}; missing joints keep rest"
+        },
+        "sockets": {
+          "type": "list",
+          "default": [],
+          "doc": "[{name, joint, offset, rotation}] (local to the joint)"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{joints: {name: {r, t, head, tail}}, sockets: {name: {r, t, matrix}}}"
+      },
+      "validation": [
+        "rest pose reproduces rest heads / tails",
+        "child heads stay at constant distance from parent heads"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_POSE",
+          "when": "a pose entry is malformed",
+          "hint": "use {r: [x,y,z,w], t: [x,y,z]}"
+        },
+        {
+          "code": "E_JOINT",
+          "when": "a socket names an unknown joint",
+          "hint": "use a skeleton joint"
+        }
+      ],
+      "examples": [
+        {
+          "op": "rig.forward_kinematics",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            }
+          ],
+          "args": {
+            "skeleton": "$c.skeleton",
+            "pose": {
+              "forearm_L": {
+                "r": [
+                  0.0,
+                  0.0,
+                  -0.7071068,
+                  0.7071068
+                ]
+              }
+            },
+            "sockets": "$c.sockets"
+          }
+        }
+      ]
+    },
+    {
+      "name": "rig.normalize_weights",
+      "lane": "R",
+      "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
+      "summary": "Repair skin weights: drop invalid / negative / tiny influences, merge duplicates, keep the strongest max_influences, renormalise to 1, assign the nearest bone to vertices with no influence; output padded fixed-width lists.",
+      "params": {
+        "skeleton": {
+          "type": "object",
+          "doc": "skeleton {name, up: z|y, handedness: right, joints: [{name, parent, head, tail, rest_rotation?, constraint?}]}"
+        },
+        "mesh": {
+          "type": "object"
+        },
+        "max_influences": {
+          "type": "integer",
+          "min": 1,
+          "max": 8,
+          "default": 4
+        },
+        "prune_below": {
+          "type": "number",
+          "min": 0.0,
+          "max": 0.5,
+          "default": 0.0001
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{joints, weights, repaired_vertices, pruned_influences, report}"
+      },
+      "validation": [
+        "output passes rig.skin_weights_validate"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "rig.normalize_weights",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            }
+          ],
+          "args": {
+            "skeleton": "$c.skeleton",
+            "mesh": {
+              "positions": [
+                [
+                  0.5,
+                  0,
+                  1.45
+                ],
+                [
+                  0.1,
+                  0,
+                  0.7
+                ]
+              ],
+              "joints": [
+                [
+                  8,
+                  9,
+                  9
+                ],
+                [
+                  15,
+                  99
+                ]
+              ],
+              "weights": [
+                [
+                  0.6,
+                  0.3,
+                  0.3
+                ],
+                [
+                  -1.0,
+                  0.5
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "rig.rest_matrices",
+      "lane": "R",
+      "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
+      "summary": "Rest-pose evaluation of a skeleton: local and global rest transforms, column-major 4x4 rest matrices and inverse bind matrices (with the IBM * global = identity residual), topological order, bone lengths.",
+      "params": {
+        "skeleton": {
+          "type": "object",
+          "doc": "skeleton {name, up: z|y, handedness: right, joints: [{name, parent, head, tail, rest_rotation?, constraint?}]}"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{order, joints: [{name, parent, local: {r, t}, global_matrix, inverse_bind_matrix, length}], max_ibm_residual}"
+      },
+      "validation": [
+        "inverse_bind_matrix * global_matrix = identity within 1e-9"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SKELETON",
+          "when": "the skeleton fails rig.validate_skeleton",
+          "hint": "fix the reported joint"
+        },
+        {
+          "code": "E_COORDINATES",
+          "when": "unsupported up axis or left-handed frame",
+          "hint": "convert to z-up (or y-up) right-handed"
+        }
+      ],
+      "examples": [
+        {
+          "op": "rig.rest_matrices",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            }
+          ],
+          "args": {
+            "skeleton": "$c.skeleton"
+          }
+        }
+      ]
+    },
+    {
       "name": "rig.retarget_map",
       "lane": "R",
       "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
@@ -16532,6 +20580,162 @@
                 }
               ]
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "rig.skin_mesh",
+      "lane": "R",
+      "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
+      "summary": "Linear blend skinning: deform mesh vertices (and normals) by a pose using S_j = G_j * inverse(G_rest_j); returns deformed positions and displacement statistics.",
+      "params": {
+        "skeleton": {
+          "type": "object",
+          "doc": "skeleton {name, up: z|y, handedness: right, joints: [{name, parent, head, tail, rest_rotation?, constraint?}]}"
+        },
+        "mesh": {
+          "type": "object",
+          "doc": "{positions, normals?, joints, weights} in skeleton space (rest pose)"
+        },
+        "pose": {
+          "type": "object",
+          "default": null,
+          "doc": "{joint: {r: [x,y,z,w] local absolute, t: [x,y,z] local}}; missing joints keep rest"
+        },
+        "validate": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{positions, normals, max_displacement_m, moved_vertices}"
+      },
+      "validation": [
+        "rest pose leaves vertices unchanged",
+        "a vertex weighted 1.0 to a joint moves rigidly with it"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WEIGHTS",
+          "when": "weights fail rig.skin_weights_validate",
+          "hint": "run rig.normalize_weights"
+        }
+      ],
+      "examples": [
+        {
+          "op": "rig.skin_mesh",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            },
+            {
+              "id": "m",
+              "op": "character.build_mesh",
+              "args": {
+                "character": "$c",
+                "sides": 8,
+                "rings": 4
+              }
+            }
+          ],
+          "args": {
+            "skeleton": "$c.skeleton",
+            "mesh": "$m",
+            "pose": {
+              "forearm_L": {
+                "r": [
+                  0.0,
+                  0.0,
+                  -0.7071068,
+                  0.7071068
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "rig.skin_weights_validate",
+      "lane": "R",
+      "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
+      "summary": "Detect invalid skin influences: count mismatches, out-of-range joint indices, negative / non-finite / zero / unnormalised weights, too many influences, duplicates, tiny weights, vertices weighted to distant bones, unused joints.",
+      "params": {
+        "skeleton": {
+          "type": "object",
+          "doc": "skeleton {name, up: z|y, handedness: right, joints: [{name, parent, head, tail, rest_rotation?, constraint?}]}"
+        },
+        "mesh": {
+          "type": "object",
+          "doc": "{positions, joints: [[j...]], weights: [[w...]]}"
+        },
+        "max_influences": {
+          "type": "integer",
+          "min": 1,
+          "max": 8,
+          "default": 4
+        },
+        "tolerance": {
+          "type": "number",
+          "min": 1e-09,
+          "max": 0.1,
+          "default": 0.001
+        },
+        "distant_factor": {
+          "type": "number",
+          "default": null,
+          "doc": "warn when a vertex is farther than factor x bone length from an influencing bone"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, errors: [{code, message, hint, count, vertices}], warnings, unused_joints, max_influences_found}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA",
+          "when": "mesh lists missing",
+          "hint": "pass positions, joints and weights"
+        }
+      ],
+      "examples": [
+        {
+          "op": "rig.skin_weights_validate",
+          "setup": [
+            {
+              "id": "c",
+              "op": "character.build_skeleton",
+              "args": {}
+            },
+            {
+              "id": "m",
+              "op": "character.build_mesh",
+              "args": {
+                "character": "$c",
+                "sides": 8,
+                "rings": 4
+              }
+            }
+          ],
+          "args": {
+            "skeleton": "$c.skeleton",
+            "mesh": "$m",
+            "distant_factor": 2.0
           }
         }
       ]
@@ -17274,7 +21478,7 @@
       "name": "schema.validate",
       "lane": "X",
       "lane_description": "interchange (glTF export validation, versioned department data schemas)",
-      "summary": "Validate department data against a versioned Foundry JSON schema (material, skeleton, state_machine, blend_space, heightfield, biomes, road_network, world_chunks, navigation, traffic, vehicle, entities, mission_graph, input_map, save_state, hud_layout; '#/$defs/<name>' selects a sub-schema) with path-addressed errors, repair hints and major-version checks.",
+      "summary": "Validate department data against a versioned Foundry JSON schema (material, skeleton, character, animation_clip, animation_graph, character_controller, state_machine, blend_space, heightfield, biomes, road_network, world_chunks, navigation, traffic, vehicle, entities, mission_graph, input_map, save_state, hud_layout; '#/$defs/<name>' selects a sub-schema) with path-addressed errors, repair hints and major-version checks.",
       "params": {
         "name": {
           "type": "string",

@@ -2,8 +2,8 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "aaa-foundry/skeleton/1",
  "title": "skeleton",
- "description": "Joint hierarchy in metres, rest pose (rig.validate_skeleton).",
- "x-foundry-version": "1.0.0",
+ "description": "Joint hierarchy in metres, rest pose; optional world rest rotations and joint constraints (rig.validate_skeleton, character.build_skeleton).",
+ "x-foundry-version": "1.1.0",
  "x-migrations": {},
  "type": "object",
  "properties": {
@@ -15,6 +15,17 @@
     "z",
     "y"
    ]
+  },
+  "handedness": {
+   "enum": [
+    "right"
+   ]
+  },
+  "facing": {
+   "type": "string"
+  },
+  "joint_orientation": {
+   "type": "string"
   },
   "joints": {
    "type": "array",
@@ -47,6 +58,75 @@
       },
       "minItems": 3,
       "maxItems": 3
+     },
+     "rest_rotation": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+     },
+     "constraint": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "const": "hinge"
+         },
+         "axis": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+         },
+         "min_deg": {
+          "type": "number"
+         },
+         "max_deg": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "type",
+         "axis"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "const": "ball"
+         },
+         "swing_deg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 180
+         },
+         "twist_deg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 180
+         },
+         "twist_axis": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+         }
+        },
+        "required": [
+         "type"
+        ],
+        "additionalProperties": false
+       }
+      ]
      }
     },
     "required": [

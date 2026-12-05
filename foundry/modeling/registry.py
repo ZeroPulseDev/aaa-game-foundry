@@ -43,6 +43,8 @@ LANES = {
     "T": "traffic (lane-following simulation, signals, junction reservations, collision risk)",
     "Y": "vehicle dynamics (single-track reference model, drivetrain, brakes, state serialisation)",
     "X": "interchange (glTF export validation, versioned department data schemas)",
+    "K": "inverse kinematics (two-bone limbs with poles and constraints, FABRIK chains, foot placement on terrain)",
+    "L": "character locomotion and third-person gameplay (character controller, orbit camera, targeting, interaction, NPC path following, combat queries)",
 }
 
 

@@ -469,9 +469,33 @@ def validate_doc(doc, base_dir=None):
     for ti, t in enumerate(doc.get("textures", [])):
         if t.get("source", -1) >= img_n:
             e("E_INDEX", f"texture {ti}: image missing", "")
+    images_checked = 0
+    for ii, im in enumerate(doc.get("images", [])):  # embedded images must decode; referenced files are checked when present
+        uri = im.get("uri")
+        data = None
+        if uri is None:
+            if "bufferView" not in im or "mimeType" not in im:
+                e("E_IMAGE", f"image {ii}: needs a uri or bufferView + mimeType", "")
+            continue
+        if uri.startswith("data:"):
+            try:
+                data = base64.b64decode(uri.split(",", 1)[1])
+            except Exception:
+                e("E_IMAGE", f"image {ii}: data URI does not decode", "re-encode the image as base64")
+                continue
+        elif base_dir is not None:
+            fp = Path(base_dir) / uri
+            if fp.is_file():
+                data = fp.read_bytes()
+            else:
+                warn.append({"code": "W_IMAGE_MISSING", "message": f"image {ii}: referenced file {uri!r} not found next to the glTF", "hint": "ship the texture with the asset"})
+        if data is not None:
+            images_checked += 1
+            if not (data[:8] == b"\x89PNG\r\n\x1a\n" or data[:3] == b"\xff\xd8\xff"):
+                e("E_IMAGE", f"image {ii}: not a PNG or JPEG", "glTF core supports image/png and image/jpeg")
     stats = {"nodes": len(N), "meshes": len(doc.get("meshes", [])), "skins": len(doc.get("skins", [])), "joints": joints_total,
              "animations": len(doc.get("animations", [])), "channels": chans, "materials": len(doc.get("materials", [])),
-             "accessors": len(doc.get("accessors", [])), "buffer_bytes": sum(len(b) for b in bufs)}
+             "accessors": len(doc.get("accessors", [])), "buffer_bytes": sum(len(b) for b in bufs), "images": len(doc.get("images", [])), "images_checked": images_checked}
     return {"valid": not err, "errors": err, "warnings": warn, "stats": stats}
 
 

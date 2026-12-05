@@ -1,0 +1,41 @@
+{
+  "skill_id": "animation-retargeting-ik",
+  "version": "1.0.0",
+  "domain": "animation_production_retargeting_ik",
+  "phase_introduced": 3,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Generate and validate procedural engineering clips (idle, walk, run, jump, fall, turns; labelled, not motion capture), run the runtime animator over a locomotion graph (blend space, transitions, events, root motion), retarget a clip onto a skeleton with different proportions, names and rest pose with bone-direction agreement, and solve IK (reachable + unreachable limb targets, terrain foot placement).",
+    "deterministic_outputs": [
+      "report JSON (character_skill_report.schema.json)",
+      "<out>/walk_retargeted_<target>.json (retargeted clip) when --out is given"
+    ],
+    "max_runtime_s": 120
+  },
+  "dependencies": {
+    "engines": [
+      "engine-neutral (Python reference); outputs consumed by runtime/threejs"
+    ],
+    "tools": [
+      "python>=3.11"
+    ],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": [
+    "skills/animation-retargeting-ik/scripts/run.py"
+  ],
+  "input_schema": "skills/animation-retargeting-ik/schemas/job.schema.json",
+  "output_schema": "foundry/schemas/character_skill_report.schema.json",
+  "examples": [
+    "python skills/animation-retargeting-ik/scripts/run.py --out workspace/skills/animation",
+    "python skills/animation-retargeting-ik/scripts/run.py --job job.json"
+  ],
+  "rejection_criteria": [
+    "Any check fails (invalid clip, animator states or events missing, unmapped target joints, retargeted bone directions differ by >= 1e-3 deg, reachable IK target missed, unreachable target not reported, feet not placed): exit 1.",
+    "Invalid job, spec, graph or mapping (structured OpError such as E_GRAPH, E_MAPPING_INCOMPLETE, E_MAPPING_SIDE, E_COORDINATES): exit 2."
+  ],
+  "automated_tests": [
+    "tests/test_character_animation.py::test_skill_animation_retargeting_ik_pipeline",
+    "tests/test_character_animation.py::test_skill_scripts_reject_invalid_jobs"
+  ]
+}

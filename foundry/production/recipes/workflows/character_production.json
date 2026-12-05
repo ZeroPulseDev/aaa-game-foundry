@@ -1,0 +1,25 @@
+{
+ "workflow": "character_production",
+ "description": "Batch-3 character and animation engineering: skeleton / locomotion contracts, character + animation pipeline, third-person gameplay foundations (reference implementations; PROTOTYPE mannequin and procedural clips; prototype quality).",
+ "stages": [
+  {
+   "id": "character_locomotion",
+   "recipe": "foundry/production/recipes/character_locomotion.json",
+   "depends_on": []
+  },
+  {
+   "id": "character_animation",
+   "recipe": "foundry/production/recipes/character_animation.json",
+   "depends_on": [
+    "character_locomotion"
+   ]
+  },
+  {
+   "id": "third_person_gameplay",
+   "recipe": "foundry/production/recipes/third_person_gameplay.json",
+   "depends_on": [
+    "character_animation"
+   ]
+  }
+ ]
+}

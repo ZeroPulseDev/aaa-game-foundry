@@ -1,0 +1,29 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "character-engineering job",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "spec": {
+   "type": "object",
+   "description": "character.build_skeleton spec (height_m, proportions, rest_pose T|A, a_pose_deg, build, prefix, side_style, name)"
+  },
+  "equipment": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  },
+  "mesh_sides": {
+   "type": "integer",
+   "minimum": 4,
+   "maximum": 32
+  },
+  "mesh_rings": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 16
+  }
+ },
+ "description": "All keys optional; the default job uses the Foundry fixtures (foundry/production/fixtures.py)."
+}

@@ -1,0 +1,175 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/animation_graph/1",
+ "title": "animation_graph",
+ "description": "Animation graph for the runtime animator (anim.animator_simulate): blend-space or clip states, prioritised transitions with exit times and interruption rules, triggers, masked override / additive layers.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "initial": {
+   "type": "string",
+   "minLength": 1
+  },
+  "parameters": {
+   "type": "object"
+  },
+  "triggers": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "extract_root_motion": {
+   "type": "boolean"
+  },
+  "states": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "clip": {
+      "type": "string",
+      "minLength": 1
+     },
+     "speed": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "blend_space": {
+      "type": "object",
+      "properties": {
+       "parameter": {
+        "type": "string",
+        "minLength": 1
+       },
+       "points": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2
+        }
+       }
+      },
+      "required": [
+       "parameter",
+       "points"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   }
+  },
+  "transitions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "string",
+      "minLength": 1
+     },
+     "to": {
+      "type": "string",
+      "minLength": 1
+     },
+     "blend_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "priority": {
+      "type": "integer"
+     },
+     "min_time_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "exit_time": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "interrupt": {
+      "enum": [
+       "none",
+       "higher_priority",
+       "any"
+      ]
+     },
+     "when": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3
+      }
+     }
+    },
+    "required": [
+     "from",
+     "to"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "layers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "clip": {
+      "type": "string",
+      "minLength": 1
+     },
+     "mask": {
+      "anyOf": [
+       {
+        "enum": [
+         "full",
+         "upper_body",
+         "lower_body"
+        ]
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      ]
+     },
+     "weight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "weight_parameter": {
+      "type": "string"
+     },
+     "mode": {
+      "enum": [
+       "override",
+       "additive"
+      ]
+     }
+    },
+    "required": [
+     "clip"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "initial",
+  "states",
+  "transitions"
+ ],
+ "additionalProperties": false
+}

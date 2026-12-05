@@ -118,7 +118,43 @@ explicit `prototype_substitutions` (prototype profile only, via `engine.prototyp
 production profile accepts only owner-accepted capabilities or Tier >= 3 verified ones that are neither reference
 implementations nor prototype aids, so a racing brief currently reports every production gap explicitly.
 
-## 7. Remaining gaps (not implemented; do not count)
+## 7. Batch 3 — character and animation engineering
+
+New registry ops (26, total 135) in lanes N (animation), K (IK, new) and L (character locomotion / third person, new):
+`character.build_skeleton`, `character.build_mesh`, `character.assemble`, `character.to_gltf`, `rig.forward_kinematics`,
+`rig.rest_matrices`, `rig.skin_mesh`, `rig.skin_weights_validate`, `rig.normalize_weights`, `rig.apply_constraints`,
+`ik.two_bone`, `ik.limb`, `ik.fabrik`, `ik.foot_placement`, `anim.validate_clip`, `anim.sample_clip`, `anim.blend_poses`,
+`anim.procedural_clips`, `anim.animator_simulate`, `anim.retarget`, `character.controller_simulate`, `camera.orbit_follow`,
+`gameplay.target_select`, `gameplay.interaction_query`, `gameplay.npc_follow_path`, `combat.hit_query`.
+
+| system | Python reference | Three.js (`runtime/threejs/foundry-character.mjs`) |
+|---|---|---|
+| skeleton / character specification, sockets, collision proxies | `characters.py` | consumes Python output |
+| FK, rest matrices, linear-blend skinning, weight validation, joint constraints | `rig.py` | port, ≤1e-9 |
+| two-bone / limb IK, FABRIK, foot placement | `ik.py`, `ground.py` | port, ≤1e-9 |
+| clips, sampling, blending, additive layers, root motion, animator | `animation.py` | port; states / events exact |
+| retargeting between proportions | `retarget.py` | port, ≤1e-9 |
+| controller, orbit camera, targeting, interaction, NPC path following, hit queries | `locomotion.py` | port, ≤1e-9 (hit queries Python only) |
+| glTF character export + deformation check | `gltf_character.py` | three.js loads it (Tier 3, deferred) |
+
+Schemas: `character`, `animation_clip`, `animation_graph`, `character_controller` (new), `skeleton` 1.1.0 (joint
+constraints, rest rotations); 20 department schemas in total. Executable skills: `character-engineering`,
+`animation-retargeting-ik`, `third-person-locomotion` (`python skills/<name>/scripts/run.py [--job job.json] [--report FILE]`, exit 0 / 1 / 2, report schema
+`foundry/schemas/character_skill_report.schema.json`). Recipes `character_animation.json`, `third_person_gameplay.json`
+and workflow `character_production.json` (Tier 2).
+
+Quality labels: the capsule mannequin (`character.prototype_mannequin_mesh`), the procedural clips
+(`animation.procedural_engineering_clips`) and the character page (`engine.prototype_character`) are prototype aids
+and `reference_only`; the controller is a reference implementation. The planner uses them only as labelled prototype
+substitutions; production plans for third-person action, fighting, RPG, first-person and survival briefs report the
+missing capabilities (automatic weighting, clip import, first-person camera, combat system, Tier-3 verification).
+glTF export validation and deformation are reported separately (deformation re-skins from the exported data only).
+
+## 8. Remaining gaps (not implemented; do not count)
+
+- Character: automatic skin weighting, clip import (FBX / glTF / BVH), first-person camera, combat system (only
+  hit / hurt-box queries and attack windows), capsule-capsule and moving-platform collision, production character
+  meshes. Tier-3 browser verification of both fixtures is deferred by the resource guard (not passed).
 
 - Navmesh generation, opponent AI, NPC behaviour beyond state machines; lane changes / overtaking in traffic.
 - Tyre model beyond linear-saturating single-track (no load transfer, combined-slip curves, suspension, gearbox inertia).
@@ -129,7 +165,7 @@ implementations nor prototype aids, so a racing brief currently reports every pr
 - Skill contracts: 7 skills remain contract-incomplete and 2 documentation-only (`python -m foundry skills`).
 - Kestrel GT V3 evaluation (paused by owner at 5d7231d).
 
-## 8. Proposed next batch (lightweight, Tier 1–2 first)
+## 9. Proposed next batch (lightweight, Tier 1–2 first)
 
 1. Opponent AI on the lane graph (racing line + overtaking) reusing `nav.lane_graph` and `vehicle.step`.
 2. Unreal adapter compile check in a UE project when the owner authorises it (Tier 3, guarded).

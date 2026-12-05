@@ -1,0 +1,69 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/character-skill-report/1",
+ "title": "character_skill_report",
+ "description": "Report of the Batch-3 character skills (foundry/production/character_skills.py). pass = all checks ok.",
+ "type": "object",
+ "required": [
+  "schema",
+  "skill",
+  "quality",
+  "label",
+  "checks",
+  "metrics",
+  "artifacts",
+  "pass"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/character-skill-report/1"
+  },
+  "skill": {
+   "enum": [
+    "character-engineering",
+    "animation-retargeting-ik",
+    "third-person-locomotion"
+   ]
+  },
+  "quality": {
+   "const": "prototype"
+  },
+  "label": {
+   "type": "string",
+   "minLength": 10
+  },
+  "checks": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "ok",
+     "value",
+     "requirement"
+    ],
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "value": {},
+     "requirement": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "metrics": {
+   "type": "object"
+  },
+  "artifacts": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "pass": {
+   "type": "boolean"
+  }
+ }
+}

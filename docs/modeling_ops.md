@@ -20,6 +20,8 @@ Generated from `foundry/modeling/registry.py` contracts by `python -m foundry mo
 - **T**: traffic (lane-following simulation, signals, junction reservations, collision risk)
 - **Y**: vehicle dynamics (single-track reference model, drivetrain, brakes, state serialisation)
 - **X**: interchange (glTF export validation, versioned department data schemas)
+- **K**: inverse kinematics (two-bone limbs with poles and constraints, FABRIK chains, foot placement on terrain)
+- **L**: character locomotion and third-person gameplay (character controller, orbit camera, targeting, interaction, NPC path following, combat queries)
 
 ## Lane A
 
@@ -1611,6 +1613,138 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEM
 
 ## Lane R
 
+### `character.assemble`
+
+Modular character assembly: validate interchangeable components / equipment (unique ids and slots, sockets and joints exist, requirements and slot conflicts) and compute rigid attachment transforms at a pose.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `character` | object | required |  | character from character.build_skeleton |
+| `components` | list | required |  | [{id, slot, kind: rigid|skinned, socket? (rigid), joints? (skinned), requires: [ids], conflicts_with: [slots]}] |
+| `pose` | object | null |  |  |
+
+Returns: object: {valid, errors, attached: [{id, slot, kind, socket, joint, world: {r, t}, matrix}], slots}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SLOT` (two components claim one slot); `E_SOCKET` (a rigid component names an unknown socket)
+
+```json
+{"op": "character.assemble", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}], "args": {"character": "$c", "components": [{"id": "sword", "slot": "main_hand", "kind": "rigid", "socket": "grip_R"}, {"id": "shield", "slot": "off_hand", "kind": "rigid", "socket": "grip_L"}, {"id": "scabbard", "slot": "back", "kind": "rigid", "socket": "back", "requires": ["sword"]}, {"id": "jacket", "slot": "torso", "kind": "skinned", "joints": ["spine", "chest", "upperarm_L", "upperarm_R"]}]}}
+```
+
+### `character.build_mesh`
+
+Labelled prototype mannequin mesh for a character: tapered (elliptical for the torso) tubes per bone with caps, normals, UVs and smooth two-joint skin weights across every joint (an engineering fixture, not a production model).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `character` | object | required |  | character from character.build_skeleton |
+| `sides` | integer | 10 | [4, 32] |  |
+| `rings` | integer | 5 | [3, 16] |  |
+
+Returns: object: {positions, normals, uvs, joints, weights, indices, parts: {joint: [start, end]}, label}
+
+Validation: weights pass rig.skin_weights_validate
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "character.build_mesh", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}], "args": {"character": "$c", "sides": 8, "rings": 4}}
+```
+
+### `character.build_skeleton`
+
+Character construction from a proportion spec: humanoid skeleton (22 joints, world-aligned rest frames, T or A rest pose, joint constraints), standardized landmarks, equipment sockets, collision capsule and per-bone hurtboxes, dimensions and conventions.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | {} |  | {height_m, proportions: {hip_height, head, neck, shoulder_width, hip_width, upper_arm, forearm, hand, thigh, shin, foot} (fractions of height), rest_pose: T|A, a_pose_deg, build, prefix, side_style: _L|.L|Left, name} |
+
+Returns: object: {schema: aaa-foundry/character/1, skeleton, landmarks, sockets, collision: {capsule, hurtboxes}, dimensions, rest_pose, conventions}
+
+Validation: skeleton passes rig.validate_skeleton with mirrored pairs; landmarks lie on the joints they name
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PROPORTION` (a proportion is outside its humanoid range or bones do not fit); `E_PARAM` (rest_pose or side_style unknown)
+
+```json
+{"op": "character.build_skeleton", "args": {"spec": {"name": "short_a_pose", "height_m": 1.55, "rest_pose": "A", "a_pose_deg": 40, "build": 1.3, "prefix": "mixamorig:", "side_style": "Left", "proportions": {"hip_height": 0.48, "head": 0.15, "shoulder_width": 0.26, "thigh": 0.22, "shin": 0.215}}}}
+```
+
+### `rig.apply_constraints`
+
+Clamp a pose to the skeleton's joint constraints (hinge: rotation about one axis within [min, max]; ball: swing cone and twist limits about the bone axis) and report violations in degrees.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `skeleton` | object | required |  | skeleton {name, up: z|y, handedness: right, joints: [{name, parent, head, tail, rest_rotation?, constraint?}]} |
+| `pose` | object | null |  | {joint: {r: [x,y,z,w] local absolute, t: [x,y,z] local}}; missing joints keep rest |
+
+Returns: object: {pose, violations: {joint: degrees}, constrained_joints}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_CONSTRAINT` (unknown constraint type)
+
+```json
+{"op": "rig.apply_constraints", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}], "args": {"skeleton": "$c.skeleton", "pose": {"shin_L": {"r": [-0.5, 0.0, 0.0, 0.8660254]}, "forearm_L": {"r": [0.3826834, 0.0, 0.0, 0.9238795]}}}}
+```
+
+### `rig.forward_kinematics`
+
+Hierarchical pose evaluation (forward kinematics): local absolute joint rotations / translations -> global joint transforms, head / tail positions and equipment-socket transforms.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `skeleton` | object | required |  | skeleton {name, up: z|y, handedness: right, joints: [{name, parent, head, tail, rest_rotation?, constraint?}]} |
+| `pose` | object | null |  | {joint: {r: [x,y,z,w] local absolute, t: [x,y,z] local}}; missing joints keep rest |
+| `sockets` | list | [] |  | [{name, joint, offset, rotation}] (local to the joint) |
+
+Returns: object: {joints: {name: {r, t, head, tail}}, sockets: {name: {r, t, matrix}}}
+
+Validation: rest pose reproduces rest heads / tails; child heads stay at constant distance from parent heads
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_POSE` (a pose entry is malformed); `E_JOINT` (a socket names an unknown joint)
+
+```json
+{"op": "rig.forward_kinematics", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}], "args": {"skeleton": "$c.skeleton", "pose": {"forearm_L": {"r": [0.0, 0.0, -0.7071068, 0.7071068]}}, "sockets": "$c.sockets"}}
+```
+
+### `rig.normalize_weights`
+
+Repair skin weights: drop invalid / negative / tiny influences, merge duplicates, keep the strongest max_influences, renormalise to 1, assign the nearest bone to vertices with no influence; output padded fixed-width lists.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `skeleton` | object | required |  | skeleton {name, up: z|y, handedness: right, joints: [{name, parent, head, tail, rest_rotation?, constraint?}]} |
+| `mesh` | object | required |  |  |
+| `max_influences` | integer | 4 | [1, 8] |  |
+| `prune_below` | number | 0.0001 | [0.0, 0.5] |  |
+
+Returns: object: {joints, weights, repaired_vertices, pruned_influences, report}
+
+Validation: output passes rig.skin_weights_validate
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "rig.normalize_weights", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}], "args": {"skeleton": "$c.skeleton", "mesh": {"positions": [[0.5, 0, 1.45], [0.1, 0, 0.7]], "joints": [[8, 9, 9], [15, 99]], "weights": [[0.6, 0.3, 0.3], [-1.0, 0.5]]}}}
+```
+
+### `rig.rest_matrices`
+
+Rest-pose evaluation of a skeleton: local and global rest transforms, column-major 4x4 rest matrices and inverse bind matrices (with the IBM * global = identity residual), topological order, bone lengths.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `skeleton` | object | required |  | skeleton {name, up: z|y, handedness: right, joints: [{name, parent, head, tail, rest_rotation?, constraint?}]} |
+
+Returns: object: {order, joints: [{name, parent, local: {r, t}, global_matrix, inverse_bind_matrix, length}], max_ibm_residual}
+
+Validation: inverse_bind_matrix * global_matrix = identity within 1e-9
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SKELETON` (the skeleton fails rig.validate_skeleton); `E_COORDINATES` (unsupported up axis or left-handed frame)
+
+```json
+{"op": "rig.rest_matrices", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}], "args": {"skeleton": "$c.skeleton"}}
+```
+
 ### `rig.retarget_map`
 
 Build a joint-name retargeting map from a source skeleton to a target skeleton (canonical names, side suffixes and common aliases); reports unmapped required joints instead of guessing.
@@ -1627,6 +1761,47 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEM
 
 ```json
 {"op": "rig.retarget_map", "args": {"source": {"name": "humanoid", "up": "z", "joints": [{"name": "mixamorig:root", "parent": null, "head": [0, 0, 0], "tail": [0, 0, 0.1]}, {"name": "mixamorig:hips", "parent": "mixamorig:root", "head": [0, 0, 0.95], "tail": [0, 0, 1.05]}, {"name": "mixamorig:spine", "parent": "mixamorig:hips", "head": [0, 0, 1.05], "tail": [0, 0, 1.25]}, {"name": "mixamorig:chest", "parent": "mixamorig:spine", "head": [0, 0, 1.25], "tail": [0, 0, 1.45]}, {"name": "mixamorig:neck", "parent": "mixamorig:chest", "head": [0, 0, 1.45], "tail": [0, 0, 1.55]}, {"name": "mixamorig:head", "parent": "mixamorig:neck", "head": [0, 0, 1.55], "tail": [0, 0, 1.75]}, {"name": "mixamorig:upperarmLeft", "parent": "mixamorig:chest", "head": [0.18, 0, 1.42], "tail": [0.45, 0, 1.42]}, {"name": "mixamorig:forearmLeft", "parent": "mixamorig:upperarmLeft", "head": [0.45, 0, 1.42], "tail": [0.7, 0, 1.42]}, {"name": "mixamorig:handLeft", "parent": "mixamorig:forearmLeft", "head": [0.7, 0, 1.42], "tail": [0.8, 0, 1.42]}, {"name": "mixamorig:thighLeft", "parent": "mixamorig:hips", "head": [0.1, 0, 0.95], "tail": [0.1, 0, 0.52]}, {"name": "mixamorig:shinLeft", "parent": "mixamorig:thighLeft", "head": [0.1, 0, 0.52], "tail": [0.1, 0, 0.09]}, {"name": "mixamorig:footLeft", "parent": "mixamorig:shinLeft", "head": [0.1, 0, 0.09], "tail": [0.1, 0.14, 0.02]}, {"name": "mixamorig:toeLeft", "parent": "mixamorig:footLeft", "head": [0.1, 0.14, 0.02], "tail": [0.1, 0.2, 0.02]}, {"name": "mixamorig:upperarmRight", "parent": "mixamorig:chest", "head": [-0.18, 0, 1.42], "tail": [-0.45, 0, 1.42]}, {"name": "mixamorig:forearmRight", "parent": "mixamorig:upperarmRight", "head": [-0.45, 0, 1.42], "tail": [-0.7, 0, 1.42]}, {"name": "mixamorig:handRight", "parent": "mixamorig:forearmRight", "head": [-0.7, 0, 1.42], "tail": [-0.8, 0, 1.42]}, {"name": "mixamorig:thighRight", "parent": "mixamorig:hips", "head": [-0.1, 0, 0.95], "tail": [-0.1, 0, 0.52]}, {"name": "mixamorig:shinRight", "parent": "mixamorig:thighRight", "head": [-0.1, 0, 0.52], "tail": [-0.1, 0, 0.09]}, {"name": "mixamorig:footRight", "parent": "mixamorig:shinRight", "head": [-0.1, 0, 0.09], "tail": [-0.1, 0.14, 0.02]}, {"name": "mixamorig:toeRight", "parent": "mixamorig:footRight", "head": [-0.1, 0.14, 0.02], "tail": [-0.1, 0.2, 0.02]}]}, "target": {"name": "humanoid", "up": "z", "joints": [{"name": "root", "parent": null, "head": [0, 0, 0], "tail": [0, 0, 0.1]}, {"name": "hips", "parent": "root", "head": [0, 0, 0.95], "tail": [0, 0, 1.05]}, {"name": "spine", "parent": "hips", "head": [0, 0, 1.05], "tail": [0, 0, 1.25]}, {"name": "chest", "parent": "spine", "head": [0, 0, 1.25], "tail": [0, 0, 1.45]}, {"name": "neck", "parent": "chest", "head": [0, 0, 1.45], "tail": [0, 0, 1.55]}, {"name": "head", "parent": "neck", "head": [0, 0, 1.55], "tail": [0, 0, 1.75]}, {"name": "upperarm_L", "parent": "chest", "head": [0.18, 0, 1.42], "tail": [0.45, 0, 1.42]}, {"name": "forearm_L", "parent": "upperarm_L", "head": [0.45, 0, 1.42], "tail": [0.7, 0, 1.42]}, {"name": "hand_L", "parent": "forearm_L", "head": [0.7, 0, 1.42], "tail": [0.8, 0, 1.42]}, {"name": "thigh_L", "parent": "hips", "head": [0.1, 0, 0.95], "tail": [0.1, 0, 0.52]}, {"name": "shin_L", "parent": "thigh_L", "head": [0.1, 0, 0.52], "tail": [0.1, 0, 0.09]}, {"name": "foot_L", "parent": "shin_L", "head": [0.1, 0, 0.09], "tail": [0.1, 0.14, 0.02]}, {"name": "toe_L", "parent": "foot_L", "head": [0.1, 0.14, 0.02], "tail": [0.1, 0.2, 0.02]}, {"name": "upperarm_R", "parent": "chest", "head": [-0.18, 0, 1.42], "tail": [-0.45, 0, 1.42]}, {"name": "forearm_R", "parent": "upperarm_R", "head": [-0.45, 0, 1.42], "tail": [-0.7, 0, 1.42]}, {"name": "hand_R", "parent": "forearm_R", "head": [-0.7, 0, 1.42], "tail": [-0.8, 0, 1.42]}, {"name": "thigh_R", "parent": "hips", "head": [-0.1, 0, 0.95], "tail": [-0.1, 0, 0.52]}, {"name": "shin_R", "parent": "thigh_R", "head": [-0.1, 0, 0.52], "tail": [-0.1, 0, 0.09]}, {"name": "foot_R", "parent": "shin_R", "head": [-0.1, 0, 0.09], "tail": [-0.1, 0.14, 0.02]}, {"name": "toe_R", "parent": "foot_R", "head": [-0.1, 0.14, 0.02], "tail": [-0.1, 0.2, 0.02]}]}}}
+```
+
+### `rig.skin_mesh`
+
+Linear blend skinning: deform mesh vertices (and normals) by a pose using S_j = G_j * inverse(G_rest_j); returns deformed positions and displacement statistics.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `skeleton` | object | required |  | skeleton {name, up: z|y, handedness: right, joints: [{name, parent, head, tail, rest_rotation?, constraint?}]} |
+| `mesh` | object | required |  | {positions, normals?, joints, weights} in skeleton space (rest pose) |
+| `pose` | object | null |  | {joint: {r: [x,y,z,w] local absolute, t: [x,y,z] local}}; missing joints keep rest |
+| `validate` | boolean | true |  |  |
+
+Returns: object: {positions, normals, max_displacement_m, moved_vertices}
+
+Validation: rest pose leaves vertices unchanged; a vertex weighted 1.0 to a joint moves rigidly with it
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WEIGHTS` (weights fail rig.skin_weights_validate)
+
+```json
+{"op": "rig.skin_mesh", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}, {"id": "m", "op": "character.build_mesh", "args": {"character": "$c", "sides": 8, "rings": 4}}], "args": {"skeleton": "$c.skeleton", "mesh": "$m", "pose": {"forearm_L": {"r": [0.0, 0.0, -0.7071068, 0.7071068]}}}}
+```
+
+### `rig.skin_weights_validate`
+
+Detect invalid skin influences: count mismatches, out-of-range joint indices, negative / non-finite / zero / unnormalised weights, too many influences, duplicates, tiny weights, vertices weighted to distant bones, unused joints.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `skeleton` | object | required |  | skeleton {name, up: z|y, handedness: right, joints: [{name, parent, head, tail, rest_rotation?, constraint?}]} |
+| `mesh` | object | required |  | {positions, joints: [[j...]], weights: [[w...]]} |
+| `max_influences` | integer | 4 | [1, 8] |  |
+| `tolerance` | number | 0.001 | [1e-09, 0.1] |  |
+| `distant_factor` | number | null |  | warn when a vertex is farther than factor x bone length from an influencing bone |
+
+Returns: object: {valid, errors: [{code, message, hint, count, vertices}], warnings, unused_joints, max_influences_found}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEMA` (mesh lists missing)
+
+```json
+{"op": "rig.skin_weights_validate", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}, {"id": "m", "op": "character.build_mesh", "args": {"character": "$c", "sides": 8, "rings": 4}}], "args": {"skeleton": "$c.skeleton", "mesh": "$m", "distant_factor": 2.0}}
 ```
 
 ### `rig.to_gltf_skin`
@@ -1668,6 +1843,48 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEM
 
 ## Lane N
 
+### `anim.animator_simulate`
+
+Run an animation graph deterministically: states play clips or 1-D blend spaces (phase-synchronised), transitions with conditions, priorities, blend durations, exit times (one-shots), triggers and interruption rules (none / higher_priority / any, with an inertial pose snapshot), masked override / additive layers, animation events and root-motion accumulation.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `skeleton` | object | required |  |  |
+| `clips` | list | required |  |  |
+| `graph` | object | required |  | {initial, parameters, triggers, states: {name: {clip | blend_space: {parameter, points}, speed}}, transitions: [{from, to, when, blend_s, priority, exit_time, min_time_s, interrupt}], layers: [{name, clip, mask, mode, weight | weight_parameter}], extract_root_motion} |
+| `timeline` | list | required |  | parameter updates per tick |
+| `dt` | number | 0.016666666666666666 | [0.0001, 0.5] |  |
+| `pose_every` | integer | 0 | [0, ] |  |
+
+Returns: object: {final_state, trace: [{tick, state, phase, blend, events, pose_checksum}], root_motion: {position, yaw}, checksum, final_pose, poses?}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_GRAPH` (graph references undefined states, clips or parameters)
+
+```json
+{"op": "anim.animator_simulate", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}, {"id": "all", "op": "anim.procedural_clips", "args": {"character": "$c", "fps": 20}}], "args": {"skeleton": "$c.skeleton", "clips": "$all", "graph": {"initial": "locomotion", "parameters": {"speed": 0.0, "grounded": true, "jump": false, "vertical_speed": 0.0, "turn": 0.0}, "triggers": ["jump"], "states": {"locomotion": {"blend_space": {"parameter": "speed", "points": [[0.0, "idle"], [1.4, "walk"], [3.5, "run"], [6.0, "run"]]}}, "jump": {"clip": "jump"}, "fall": {"clip": "fall"}, "turn_left": {"clip": "turn_left"}, "turn_right": {"clip": "turn_right"}}, "transitions": [{"from": "locomotion", "to": "jump", "when": [["jump", "eq", true], ["grounded", "eq", true]], "blend_s": 0.08, "priority": 10}, {"from": "turn_left", "to": "jump", "when": [["jump", "eq", true]], "blend_s": 0.08, "priority": 10, "interrupt": "any"}, {"from": "jump", "to": "locomotion", "when": [["grounded", "eq", true]], "blend_s": 0.2, "exit_time": 1.0}, {"from": "jump", "to": "fall", "when": [["grounded", "eq", false], ["vertical_speed", "lt", -1.0]], "blend_s": 0.15, "exit_time": 0.55}, {"from": "locomotion", "to": "fall", "when": [["grounded", "eq", false], ["vertical_speed", "lt", -1.0]], "blend_s": 0.2, "priority": 5}, {"from": "fall", "to": "locomotion", "when": [["grounded", "eq", true]], "blend_s": 0.15, "priority": 6, "interrupt": "any"}, {"from": "locomotion", "to": "turn_left", "when": [["turn", "gt", 0.5], ["speed", "lt", 0.2]], "blend_s": 0.1}, {"from": "locomotion", "to": "turn_right", "when": [["turn", "lt", -0.5], ["speed", "lt", 0.2]], "blend_s": 0.1}, {"from": "turn_left", "to": "locomotion", "when": [], "blend_s": 0.15, "exit_time": 1.0}, {"from": "turn_right", "to": "locomotion", "when": [], "blend_s": 0.15, "exit_time": 1.0}]}, "timeline": [{"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 1.4}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 3.5}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"speed": 0.0}, {"turn": 1.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}, {"turn": 0.0}], "dt": 0.016666666666666666}}
+```
+
+### `anim.blend_poses`
+
+Skeletal pose blending and layering: weighted blend of full poses (hemisphere-aligned nlerp), then optional layers applied in order - override (slerp) or additive (delta relative to a reference pose) - restricted to a body mask (upper_body, lower_body, full or a joint list).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `skeleton` | object | required |  |  |
+| `poses` | list | required |  |  |
+| `weights` | list | null |  |  |
+| `layers` | list | [] |  | [{pose, weight, mask, mode: override|additive, reference? (additive)}] |
+
+Returns: object: {pose, checksum}
+
+Validation: blending identical poses returns the pose; weights (1, 0) return the first pose
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WEIGHTS` (weights sum to zero or count mismatch); `E_MASK` (unknown mask)
+
+```json
+{"op": "anim.blend_poses", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}], "args": {"skeleton": "$c.skeleton", "poses": [{}, {"spine": {"r": [0.0872, 0, 0, 0.9962]}}], "weights": [0.5, 0.5], "layers": [{"pose": {"upperarm_L": {"r": [0, 0.5, 0, 0.866]}}, "weight": 1.0, "mask": "upper_body"}]}}
+```
+
 ### `anim.blend_space`
 
 1-D blend space: weights of the two clips bracketing a parameter value (e.g. speed between idle / walk / run thresholds); clamps outside the range.
@@ -1683,6 +1900,71 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PARAM
 
 ```json
 {"op": "anim.blend_space", "args": {"points": [[0.0, "idle"], [1.5, "walk"], [5.0, "run"]], "value": 2.0}}
+```
+
+### `anim.procedural_clips`
+
+Generate procedural engineering clips for a canonical humanoid (idle, walk, run, jump, fall, turn_left, turn_right): keyframed at a fixed rate, looping gaits with root motion and footstep events, a one-shot jump with takeoff / land events, in-place turns with root yaw. Engineering demonstrations, not motion capture.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `character` | object | required |  | character from character.build_skeleton (or a skeleton with canonical joint names) |
+| `fps` | integer | 30 | [5, 120] |  |
+| `walk_speed` | number | 1.4 | [0.2, 3.0] |  |
+| `run_speed` | number | 3.5 | [1.0, 10.0] |  |
+| `which` | list | ["idle", "walk", "run", "jump", "fall", "turn_left", "turn_right"] |  |  |
+
+Returns: list: [clip]
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SKELETON` (canonical humanoid joints are missing)
+
+```json
+{"op": "anim.procedural_clips", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}], "args": {"character": "$c", "which": ["walk", "jump"], "fps": 20}}
+```
+
+### `anim.retarget`
+
+Retarget a pose or an animation clip between humanoid skeletons with different proportions, joint names, rest poses (T / A) and up axes: global-rotation transfer with rest-pose bone alignment, missing-joint handling, scaled root / hips translation, root motion carried over, structured mapping errors.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `source` | object | required |  | source skeleton |
+| `target` | object | required |  | target skeleton |
+| `pose` | object | null |  | source pose to retarget |
+| `clip` | object | null |  | source clip to retarget (resampled) |
+| `mapping` | object | null |  | {source joint: target joint} (default: rig.retarget_map) |
+| `root_mode` | string | "scaled" | ['scaled', 'absolute', 'none'] |  |
+| `fps` | integer | 30 | [5, 120] |  |
+| `allow_missing` | boolean | false |  |  |
+
+Returns: object: {pose? | clip?, mapping, unmapped_target, warnings}
+
+Validation: rest pose retargets to the target rest pose; mapped bone directions match the source pose directions
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_MAPPING_INCOMPLETE` (required joints have no counterpart); `E_MAPPING_SIDE` (left mapped to right); `E_HIERARCHY` (mapped hierarchies disagree); `E_COORDINATES` (unsupported up axis / handedness)
+
+```json
+{"op": "anim.retarget", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}, {"id": "b", "op": "character.build_skeleton", "args": {"spec": {"name": "short_a_pose", "height_m": 1.55, "rest_pose": "A", "a_pose_deg": 40, "build": 1.3, "prefix": "mixamorig:", "side_style": "Left", "proportions": {"hip_height": 0.48, "head": 0.15, "shoulder_width": 0.26, "thigh": 0.22, "shin": 0.215}}}}, {"id": "clips", "op": "anim.procedural_clips", "args": {"character": "$c", "which": ["idle", "walk"], "fps": 20}}], "args": {"source": "$c.skeleton", "target": "$b.skeleton", "clip": "$clips.1", "fps": 20}}
+```
+
+### `anim.sample_clip`
+
+Sample an animation clip at a time (looping or clamped): quaternion slerp / translation lerp / STEP keys, returning the local pose, events crossed since an optional previous time and the root-motion delta.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `clip` | object | required |  |  |
+| `time_s` | number | required |  |  |
+| `previous_time_s` | number | null |  |  |
+| `skeleton` | object | null |  | fill missing joints with rest and strip root motion |
+| `in_place` | boolean | false |  |  |
+
+Returns: object: {pose, clip_time_s, events, root_delta, root_yaw_delta}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_CLIP` (clip fails anim.validate_clip)
+
+```json
+{"op": "anim.sample_clip", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}, {"id": "clips", "op": "anim.procedural_clips", "args": {"character": "$c", "which": ["idle", "walk"], "fps": 20}}], "args": {"clip": "$clips.1", "time_s": 0.6, "previous_time_s": 0.2, "skeleton": "$c.skeleton", "in_place": true}}
 ```
 
 ### `anim.state_machine_simulate`
@@ -1719,6 +2001,23 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEM
 
 ```json
 {"op": "anim.state_machine_validate", "args": {"machine": {"initial": "idle", "parameters": {"speed": 0.0, "grounded": true, "jump": false}, "states": {"idle": {"clip": "idle", "loop": true}, "walk": {"clip": "walk", "loop": true}, "run": {"clip": "run", "loop": true}, "jump": {"clip": "jump"}, "fall": {"clip": "fall", "loop": true}}, "transitions": [{"from": "idle", "to": "walk", "when": [["speed", ">", 0.2]], "blend_s": 0.2}, {"from": "walk", "to": "idle", "when": [["speed", "<=", 0.2]], "blend_s": 0.25}, {"from": "walk", "to": "run", "when": [["speed", ">", 3.0]], "blend_s": 0.2}, {"from": "run", "to": "walk", "when": [["speed", "<=", 3.0]], "blend_s": 0.2}, {"from": "*", "to": "jump", "when": [["jump", "eq", true], ["grounded", "eq", true]], "blend_s": 0.05, "priority": 10}, {"from": "jump", "to": "fall", "when": [["grounded", "eq", false]], "blend_s": 0.1, "min_time_s": 0.1}, {"from": "fall", "to": "idle", "when": [["grounded", "eq", true]], "blend_s": 0.15}]}}}
+```
+
+### `anim.validate_clip`
+
+Validate an animation clip: key counts and ordering, key times inside the duration, quaternion / vector arity, interpolation modes, events, loop seams and (with a skeleton) track joints.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `clip` | object | required |  |  |
+| `skeleton` | object | null |  |  |
+
+Returns: object: {valid, errors, warnings, tracks, duration_s}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEMA` (no tracks object)
+
+```json
+{"op": "anim.validate_clip", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}, {"id": "clips", "op": "anim.procedural_clips", "args": {"character": "$c", "which": ["idle", "walk"], "fps": 20}}], "args": {"clip": "$clips.1", "skeleton": "$c.skeleton"}}
 ```
 
 ## Lane W
@@ -2193,6 +2492,30 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract)
 
 ## Lane X
 
+### `character.to_gltf`
+
+Export a character fixture as glTF 2.0: joint hierarchy with rest transforms, inverse bind matrices, skinned mesh (POSITION / NORMAL / TEXCOORD_0 / JOINTS_0 / WEIGHTS_0), material with an embedded or referenced PNG base-colour texture, and animation samplers / channels from Foundry clips; validates the structure and checks deformation by re-skinning from the exported data alone.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `character` | object | required |  |  |
+| `mesh` | object | null |  | default: character.build_mesh |
+| `clips` | list | [] |  |  |
+| `material` | object | null |  |  |
+| `texture` | string | "embedded" | ['embedded', 'referenced', 'none'] |  |
+| `path` | string | null |  |  |
+| `check_deformation` | boolean | true |  |  |
+
+Returns: object: {gltf, joints, vertices, triangles, animations, validation: {valid, errors, stats}, deformation_check: {max_error_m, samples}, path?}
+
+Validation: gltf.validate passes; deformation from exported data matches rig.lbs within 1e-5 m (float32)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_ANIM` (a clip fails anim.validate_clip); `E_PARAM` (referenced texture without a path)
+
+```json
+{"op": "character.to_gltf", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}, {"id": "w", "op": "anim.procedural_clips", "args": {"character": "$c", "which": ["walk"], "fps": 15}}], "args": {"character": "$c", "clips": "$w"}}
+```
+
 ### `gltf.validate`
 
 Structural glTF 2.0 validation for the features Foundry exports: asset version, buffers / views / accessors in range and aligned, node hierarchy (single parent, no cycles, scene roots), mesh attributes and indices, normalised WEIGHTS_0 and in-range JOINTS_0, inverse bind matrices that invert the joint rest pose, animation sampler / channel consistency, PBR factor ranges, alpha modes and declared extensions.
@@ -2227,7 +2550,7 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract)
 
 ### `schema.validate`
 
-Validate department data against a versioned Foundry JSON schema (material, skeleton, state_machine, blend_space, heightfield, biomes, road_network, world_chunks, navigation, traffic, vehicle, entities, mission_graph, input_map, save_state, hud_layout; '#/$defs/<name>' selects a sub-schema) with path-addressed errors, repair hints and major-version checks.
+Validate department data against a versioned Foundry JSON schema (material, skeleton, character, animation_clip, animation_graph, character_controller, state_machine, blend_space, heightfield, biomes, road_network, world_chunks, navigation, traffic, vehicle, entities, mission_graph, input_map, save_state, hud_layout; '#/$defs/<name>' selects a sub-schema) with path-addressed errors, repair hints and major-version checks.
 
 | param | type | default | range / values | description |
 |---|---|---|---|---|
@@ -2240,4 +2563,233 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEM
 
 ```json
 {"op": "schema.validate", "args": {"name": "road_network", "data": {"nodes": {"j00": [0, 0, 0], "j10": [150, 0, 0], "j20": [300, 0, 0], "j01": [0, 150, 0], "j11": [150, 150, 0], "j21": [300, 150, 0], "gW": [-120, 0, 0], "gS": [150, -120, 0], "gS2": [300, -120, 0], "gN": [150, 270, 0], "gE": [420, 150, 0]}, "edges": [{"id": "w0", "a": "gW", "b": "j00", "speed_kph": 50, "lanes": 1}, {"id": "h00", "a": "j00", "b": "j10", "speed_kph": 50, "lanes": 2}, {"id": "h01", "a": "j10", "b": "j20", "speed_kph": 50, "lanes": 2}, {"id": "h10", "a": "j01", "b": "j11", "speed_kph": 40, "lanes": 1}, {"id": "h11", "a": "j11", "b": "j21", "speed_kph": 40, "lanes": 1}, {"id": "v0", "a": "j00", "b": "j01", "speed_kph": 40, "lanes": 1}, {"id": "v1", "a": "j10", "b": "j11", "speed_kph": 50, "lanes": 1}, {"id": "v2", "a": "j20", "b": "j21", "speed_kph": 40, "lanes": 1, "direction": "forward"}, {"id": "s1", "a": "gS", "b": "j10", "speed_kph": 50, "lanes": 1}, {"id": "s2", "a": "gS2", "b": "j20", "speed_kph": 40, "lanes": 1}, {"id": "n1", "a": "j11", "b": "gN", "speed_kph": 50, "lanes": 1}, {"id": "e1", "a": "j21", "b": "gE", "speed_kph": 50, "lanes": 1}]}}}
+```
+
+## Lane K
+
+### `ik.fabrik`
+
+FABRIK multi-joint IK: solve a joint chain (spine, tail, tentacle, finger) toward a target with optional per-joint bend limits; with a skeleton and joint names it returns the pose that realises the solved positions.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `points` | list | null |  | chain positions root -> tip (or use skeleton + joints) |
+| `target` | list | required |  |  |
+| `skeleton` | object | null |  |  |
+| `joints` | list | null |  |  |
+| `pose` | object | null |  |  |
+| `iterations` | integer | 32 | [1, 1000] |  |
+| `tolerance` | number | 1e-05 | [1e-09, 0.1] |  |
+| `max_angle_deg` | number | null |  | maximum bend between consecutive segments |
+
+Returns: object: {positions, iterations, error_m, reachable, converged, reach_m, pose?}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_CHAIN` (fewer than two joints or zero-length segments)
+
+```json
+{"op": "ik.fabrik", "args": {"points": [[0, 0, 0], [0, 0, 1], [0, 0, 2], [0, 0, 3]], "target": [1.5, 0, 2], "max_angle_deg": 60}}
+```
+
+### `ik.foot_placement`
+
+Foot placement with terrain adaptation: project each foot onto the ground (plane, heightfield or box steps), lower the pelvis when a foot cannot reach, solve leg IK with knee poles along the facing direction and tilt feet to the ground normal (clamped).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `skeleton` | object | required |  | skeleton (see rig.rest_matrices) |
+| `pose` | object | null |  |  |
+| `terrain` | object | required |  | {base: plane|heightfield, boxes: [...]} |
+| `legs` | list | required |  | [{thigh, shin, foot}] |
+| `forward` | list | [0.0, -1.0, 0.0] |  |  |
+| `max_pelvis_drop` | number | 0.35 | [0.0, 1.0] |  |
+| `align_feet` | boolean | true |  |  |
+| `max_tilt_deg` | number | 35.0 | [0.0, 80.0] |  |
+| `pelvis` | string | "hips" |  |  |
+
+Returns: object: {pose, pelvis_drop_m, feet: [{foot, ground_z, on_box, target, reached, error_m, tilt_deg}], all_reached}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_TERRAIN` (terrain malformed)
+
+```json
+{"op": "ik.foot_placement", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}], "args": {"skeleton": "$c.skeleton", "terrain": {"base": {"type": "plane", "z": 0.0}, "boxes": [{"id": "step", "min": [0.0, -0.5, 0.0], "max": [0.5, 0.5, 0.18]}]}, "legs": [{"thigh": "thigh_L", "shin": "shin_L", "foot": "foot_L"}, {"thigh": "thigh_R", "shin": "shin_R", "foot": "foot_R"}]}}
+```
+
+### `ik.limb`
+
+Skeleton limb IK (arm / leg): rotate an upper -> mid -> end joint chain so the end joint reaches a target, bend plane set by a pole point, hinge constraints honoured exactly (mid rotates only about its hinge axis, clamped to limits), ball limits applied to the upper joint, end-effector orientation kept or set (hand attachment / foot alignment).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `skeleton` | object | required |  | skeleton (see rig.rest_matrices) |
+| `pose` | object | null |  |  |
+| `upper` | string | required |  |  |
+| `mid` | string | required |  |  |
+| `end` | string | required |  |  |
+| `target` | list | required |  |  |
+| `pole` | list | null |  |  |
+| `end_rotation` | list | null |  | world quaternion for the end joint (grip / foot) |
+| `keep_end_rotation` | boolean | true |  |  |
+| `respect_constraints` | boolean | true |  |  |
+
+Returns: object: {pose, reachable, reached, error_m, end_position, mid_position, max_reach, min_reach, constraint_violations}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_CHAIN` (joints are not a parent chain); `E_JOINT` (unknown joint)
+
+```json
+{"op": "ik.limb", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}], "args": {"skeleton": "$c.skeleton", "upper": "upperarm_L", "mid": "forearm_L", "end": "hand_L", "target": [0.45, -0.35, 1.25], "pole": [0.6, 0.3, 1.2]}}
+```
+
+### `ik.two_bone`
+
+Analytic two-bone IK on positions: given root, mid and end joint positions, a target and a pole point, return the solved mid / end positions, reachability (min / max reach) and the bend plane; bone lengths are preserved exactly.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `root` | list | required |  |  |
+| `mid` | list | required |  |  |
+| `end` | list | required |  |  |
+| `target` | list | required |  |  |
+| `pole` | list | null |  |  |
+
+Returns: object: {mid, end, reachable, distance, max_reach, min_reach, bend, dir}
+
+Validation: bone lengths preserved to 1e-12; reachable targets are hit exactly; unreachable ones are approached along the target line
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_CHAIN` (a bone has zero length)
+
+```json
+{"op": "ik.two_bone", "args": {"root": [0, 0, 1], "mid": [0.3, 0, 1], "end": [0.6, 0, 1], "target": [0.3, -0.3, 0.8], "pole": [0.3, 0.5, 1.0]}}
+```
+
+## Lane L
+
+### `camera.orbit_follow`
+
+Third-person orbit camera over a target trajectory: yaw / pitch from look input with pitch limits, shoulder offset, obstruction handling (pull in against boxes and terrain, never through geometry; smooth recovery), returning camera position, look-at and the ground-plane basis for camera-relative movement.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `targets` | list | required |  | target (character feet) positions per tick |
+| `look` | list | null |  | [dyaw, dpitch] radians per tick |
+| `terrain` | object | {"base": {"type": "plane", "z": 0.0}} |  | {base: plane|heightfield, boxes: [{min, max, id}]} |
+| `config` | object | null |  | overrides of distance, min_distance, pivot_height, shoulder, pitch_min_deg, pitch_max_deg, probe_radius, recover_speed, terrain_step |
+| `initial` | object | null |  | {yaw, pitch_deg} |
+| `dt` | number | 0.016666666666666666 | [0.0001, 0.1] |  |
+
+Returns: object: {frames: [{position, look_at, distance, obstructed, hit, yaw, pitch}], obstructed_frames, min_distance}
+
+Validation: camera segment pivot -> position never intersects a box; pitch stays within limits
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "camera.orbit_follow", "args": {"targets": [[0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0], [0, -10, 0]], "terrain": {"base": {"type": "plane", "z": 0.0}, "boxes": [{"id": "wall_n", "min": [-12, -12.5, 0], "max": [12, -12, 3]}, {"id": "wall_s", "min": [-12, 12, 0], "max": [12, 12.5, 3]}, {"id": "wall_w", "min": [-12.5, -12, 0], "max": [-12, 12, 3]}, {"id": "wall_e", "min": [12, -12, 0], "max": [12.5, 12, 3]}, {"id": "step1", "min": [3, -6, 0], "max": [6, -3, 0.25]}, {"id": "step2", "min": [3.6, -5.4, 0.25], "max": [5.4, -3.6, 0.5]}, {"id": "crate", "min": [-5, -5, 0], "max": [-3.5, -3.5, 1.2]}, {"id": "pillar", "min": [-1, 4, 0], "max": [0, 5, 3]}]}, "initial": {"yaw": 3.14159, "pitch_deg": 10}}}
+```
+
+### `character.controller_simulate`
+
+Deterministic kinematic character controller: camera-relative input, walk / run / sprint speeds with acceleration and deceleration, air control, gravity, jumping with coyote time, ground detection and snapping, step-up, slope limit, wall sliding against boxes, ceiling clamp, rate-limited facing (or strafe), fixed timestep.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `inputs` | list | required |  | per tick: {move: [right, forward] in camera space, sprint, walk, jump, camera_yaw} |
+| `terrain` | object | {"base": {"type": "plane", "z": 0.0}} |  | {base: plane|heightfield, boxes: [{min, max, id}]} |
+| `params` | object | null |  | overrides of radius, height, walk_speed, run_speed, sprint_speed, accel, decel, air_accel, turn_rate_deg, gravity, jump_height, coyote_s, step_height, snap_down, slope_limit_deg, strafe |
+| `dt` | number | 0.016666666666666666 | [0.0001, 0.1] |  |
+| `state` | object | null |  |  |
+| `sample_every` | integer | 1 | [0, ] |  |
+
+Returns: object: {state, samples: [{t, pos, vel, yaw, grounded, gait}], events: [{tick, event}], checksum}
+
+Validation: jump apex = jump_height within 2 %; never ends inside a wall box; same inputs give the same checksum
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PARAM` (unknown or non-positive parameter); `E_TERRAIN` (terrain malformed)
+
+```json
+{"op": "character.controller_simulate", "args": {"inputs": [{"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1]}, {"move": [0, 1], "jump": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}, {"move": [1, 0], "sprint": true}], "terrain": {"base": {"type": "plane", "z": 0.0}, "boxes": [{"id": "wall_n", "min": [-12, -12.5, 0], "max": [12, -12, 3]}, {"id": "wall_s", "min": [-12, 12, 0], "max": [12, 12.5, 3]}, {"id": "wall_w", "min": [-12.5, -12, 0], "max": [-12, 12, 3]}, {"id": "wall_e", "min": [12, -12, 0], "max": [12.5, 12, 3]}, {"id": "step1", "min": [3, -6, 0], "max": [6, -3, 0.25]}, {"id": "step2", "min": [3.6, -5.4, 0.25], "max": [5.4, -3.6, 0.5]}, {"id": "crate", "min": [-5, -5, 0], "max": [-3.5, -3.5, 1.2]}, {"id": "pillar", "min": [-1, 4, 0], "max": [0, 5, 3]}]}, "sample_every": 30}}
+```
+
+### `combat.hit_query`
+
+Combat-system interface: hitbox capsules on attacker joints vs hurtbox capsules on defender joints over posed frames, active only inside the attack timing window (from animation events), one hit per defender per attack; reports hit time, joints and the declared damage. Health, reactions, blocking and combos are not implemented.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `attacker` | object | required |  | {skeleton, position, yaw} |
+| `defenders` | list | required |  | [{id, skeleton, position, yaw, hurtboxes: [{joint, radius}]}] |
+| `attack` | object | required |  | {hitboxes: [{joint, radius, a?, b?}], window: [start_s, end_s], damage} |
+| `frames` | list | required |  | [{t, attacker_pose, defender_poses: {id: pose}}] |
+
+Returns: object: {hits: [{t, defender, hitbox, hurtbox, damage}], checks, window, note}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_ATTACK` (missing or inverted timing window, or no hitboxes); `E_HURTBOX` (a defender has no hurtboxes)
+
+```json
+{"op": "combat.hit_query", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}], "args": {"attacker": {"skeleton": "$c.skeleton", "position": [0, 0, 0], "yaw": 0.0}, "defenders": [{"id": "dummy", "skeleton": "$c.skeleton", "position": [0.0, -0.9, 0.0], "yaw": 3.14159, "hurtboxes": [{"joint": "chest", "radius": 0.2}]}], "attack": {"hitboxes": [{"joint": "hand_R", "radius": 0.08}], "window": [0.1, 0.3], "damage": 10}, "frames": [{"t": 0.0, "attacker_pose": {}}, {"t": 0.2, "attacker_pose": {"upperarm_R": {"r": [0.0, 0.0, -0.7071068, 0.7071068]}}}]}}
+```
+
+### `gameplay.interaction_query`
+
+Interaction detection: interactables within their radius and height band, inside a facing cone and with line of sight; returns the best prompt and everything in range.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `origin` | list | required |  |  |
+| `yaw` | number | required |  |  |
+| `interactables` | list | required |  | [{id, position, radius, facing_deg, prompt, max_height_diff}] |
+| `terrain` | object | null |  |  |
+
+Returns: object: {available: {id, prompt, distance, angle_deg} | null, in_range}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "gameplay.interaction_query", "args": {"origin": [0, 0, 0], "yaw": 0.0, "interactables": [{"id": "door", "position": [0.2, -1.0, 1.0], "radius": 1.5, "prompt": "open"}, {"id": "chest", "position": [0, 1.0, 0.3], "radius": 1.5}]}}
+```
+
+### `gameplay.npc_follow_path`
+
+NPC movement along a navigation path: drives the character controller with look-ahead waypoint steering and arrival slowdown over a world-space path (or a grid path from nav.grid_path with cell size), on the same terrain; reports arrival, time and trajectory.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `path` | list | required |  | world points [[x, y, z], ...] or grid cells [[x, y], ...] with cell_m |
+| `terrain` | object | {"base": {"type": "plane", "z": 0.0}} |  | {base: plane|heightfield, boxes: [{min, max, id}]} |
+| `cell_m` | number | null |  | set when path holds grid cells |
+| `origin` | list | [0.0, 0.0] |  |  |
+| `params` | object | null |  |  |
+| `dt` | number | 0.016666666666666666 | [0.0001, 0.1] |  |
+| `max_steps` | integer | 6000 | [1, 200000] |  |
+| `arrive_radius` | number | 0.3 | [0.05, ] |  |
+| `lookahead` | number | 0.8 | [0.1, ] |  |
+
+Returns: object: {reached, steps, time_s, trajectory, final}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PATH` (fewer than two points)
+
+```json
+{"op": "gameplay.npc_follow_path", "args": {"path": [[0, 0], [1, 1], [2, 1], [3, 2], [4, 2]], "cell_m": 1.0}}
+```
+
+### `gameplay.target_select`
+
+Target selection for third-person / action games: candidates within distance and a facing cone, optional line of sight against terrain boxes, scored by angle and distance (plus priority), with deterministic cycling from the current target.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `origin` | list | required |  |  |
+| `yaw` | number | required |  |  |
+| `candidates` | list | required |  | [{id, position, height?, priority?, enabled?}] |
+| `max_distance` | number | 15.0 | [0.1, ] |  |
+| `fov_deg` | number | 90.0 | [1.0, 360.0] |  |
+| `terrain` | object | null |  |  |
+| `current` | string | null |  |  |
+| `cycle` | integer | 0 |  |  |
+
+Returns: object: {selected, candidates: [{id, distance, angle_deg, score}]}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "gameplay.target_select", "args": {"origin": [0, 0, 0], "yaw": 0.0, "terrain": {"base": {"type": "plane", "z": 0.0}, "boxes": [{"id": "wall_n", "min": [-12, -12.5, 0], "max": [12, -12, 3]}, {"id": "wall_s", "min": [-12, 12, 0], "max": [12, 12.5, 3]}, {"id": "wall_w", "min": [-12.5, -12, 0], "max": [-12, 12, 3]}, {"id": "wall_e", "min": [12, -12, 0], "max": [12.5, 12, 3]}, {"id": "step1", "min": [3, -6, 0], "max": [6, -3, 0.25]}, {"id": "step2", "min": [3.6, -5.4, 0.25], "max": [5.4, -3.6, 0.5]}, {"id": "crate", "min": [-5, -5, 0], "max": [-3.5, -3.5, 1.2]}, {"id": "pillar", "min": [-1, 4, 0], "max": [0, 5, 3]}]}, "candidates": [{"id": "a", "position": [0.5, -4, 0]}, {"id": "b", "position": [-2, -6, 0]}, {"id": "c", "position": [0, 6, 0]}]}}
 ```

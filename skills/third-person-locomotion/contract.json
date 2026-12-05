@@ -1,0 +1,41 @@
+{
+  "skill_id": "third-person-locomotion",
+  "version": "1.0.0",
+  "domain": "locomotion_third_person_gameplay",
+  "phase_introduced": 3,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Run the deterministic character controller (walk / run / sprint, acceleration, gravity, exact jump apex, walls, steps, slopes, camera-relative input, fixed step) on an arena, the obstruction-aware orbit camera, an NPC following a nav.grid_path route, target selection with line of sight, interaction prompts and the combat hit-query interface (interface only; no combat system).",
+    "deterministic_outputs": [
+      "report JSON (character_skill_report.schema.json)",
+      "<out>/controller_trace.json when --out is given"
+    ],
+    "max_runtime_s": 120
+  },
+  "dependencies": {
+    "engines": [
+      "engine-neutral (Python reference); outputs consumed by runtime/threejs"
+    ],
+    "tools": [
+      "python>=3.11"
+    ],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": [
+    "skills/third-person-locomotion/scripts/run.py"
+  ],
+  "input_schema": "skills/third-person-locomotion/schemas/job.schema.json",
+  "output_schema": "foundry/schemas/character_skill_report.schema.json",
+  "examples": [
+    "python skills/third-person-locomotion/scripts/run.py --out workspace/skills/third_person",
+    "python skills/third-person-locomotion/scripts/run.py --job job.json"
+  ],
+  "rejection_criteria": [
+    "Any check fails (non-deterministic controller, sprint speed or jump apex off, missing jump / land / wall events, camera does not pull in when obstructed, NPC does not arrive, wrong target, no interaction prompt, no hit inside the active window): exit 1.",
+    "Invalid job or terrain (structured OpError such as E_TERRAIN, E_PARAM, E_PATH, E_HURTBOX): exit 2."
+  ],
+  "automated_tests": [
+    "tests/test_character_animation.py::test_skill_third_person_locomotion_pipeline",
+    "tests/test_character_animation.py::test_skill_scripts_reject_invalid_jobs"
+  ]
+}

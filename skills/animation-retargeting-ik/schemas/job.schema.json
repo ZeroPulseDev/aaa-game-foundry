@@ -1,0 +1,27 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "animation-retargeting-ik job",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "source_spec": {
+   "type": "object",
+   "description": "character.build_skeleton spec (height_m, proportions, rest_pose T|A, a_pose_deg, build, prefix, side_style, name)"
+  },
+  "target_spec": {
+   "type": "object",
+   "description": "character.build_skeleton spec (height_m, proportions, rest_pose T|A, a_pose_deg, build, prefix, side_style, name)"
+  },
+  "graph": {
+   "type": "object",
+   "description": "animation_graph schema"
+  },
+  "timeline": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  }
+ },
+ "description": "All keys optional; the default job uses the Foundry fixtures (foundry/production/fixtures.py)."
+}

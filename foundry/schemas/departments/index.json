@@ -1,4 +1,14 @@
 {
+ "animation_clip": {
+  "id": "aaa-foundry/animation_clip/1",
+  "version": "1.0.0",
+  "file": "animation_clip.schema.json"
+ },
+ "animation_graph": {
+  "id": "aaa-foundry/animation_graph/1",
+  "version": "1.0.0",
+  "file": "animation_graph.schema.json"
+ },
  "biomes": {
   "id": "aaa-foundry/biomes/1",
   "version": "1.0.0",
@@ -8,6 +18,16 @@
   "id": "aaa-foundry/blend_space/1",
   "version": "1.0.0",
   "file": "blend_space.schema.json"
+ },
+ "character": {
+  "id": "aaa-foundry/character/1",
+  "version": "1.0.0",
+  "file": "character.schema.json"
+ },
+ "character_controller": {
+  "id": "aaa-foundry/character_controller/1",
+  "version": "1.0.0",
+  "file": "character_controller.schema.json"
  },
  "entities": {
   "id": "aaa-foundry/entities/1",
@@ -56,7 +76,7 @@
  },
  "skeleton": {
   "id": "aaa-foundry/skeleton/1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "file": "skeleton.schema.json"
  },
  "state_machine": {

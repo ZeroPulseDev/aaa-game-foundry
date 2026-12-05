@@ -1,0 +1,361 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/character_controller/1",
+ "title": "character_controller",
+ "description": "Deterministic character-controller scenario (character.controller_simulate): capsule parameters, per-tick inputs (camera-relative move), terrain (plane / heightfield + boxes), fixed dt.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "params": {
+   "type": "object",
+   "properties": {
+    "radius": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "walk_speed": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "run_speed": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "sprint_speed": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "accel": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "decel": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "gravity": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "air_accel": {
+     "type": "number",
+     "minimum": 0
+    },
+    "turn_rate_deg": {
+     "type": "number",
+     "minimum": 0
+    },
+    "jump_height": {
+     "type": "number",
+     "minimum": 0
+    },
+    "coyote_s": {
+     "type": "number",
+     "minimum": 0
+    },
+    "step_height": {
+     "type": "number",
+     "minimum": 0
+    },
+    "snap_down": {
+     "type": "number",
+     "minimum": 0
+    },
+    "slope_limit_deg": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 90
+    },
+    "strafe": {
+     "type": "boolean"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "terrain": {
+   "type": "object",
+   "properties": {
+    "base": {
+     "type": "object",
+     "properties": {
+      "type": {
+       "enum": [
+        "plane",
+        "heightfield"
+       ]
+      },
+      "z": {
+       "type": "number"
+      },
+      "slope": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "heights": {
+       "type": "array"
+      },
+      "cell_m": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "origin": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    "boxes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "min": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "max": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       }
+      },
+      "required": [
+       "min",
+       "max"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "dt": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 0.1
+  },
+  "state": {
+   "type": "object"
+  },
+  "sample_every": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "inputs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "move": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "sprint": {
+      "type": "boolean"
+     },
+     "walk": {
+      "type": "boolean"
+     },
+     "jump": {
+      "type": "boolean"
+     },
+     "camera_yaw": {
+      "type": "number"
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "inputs"
+ ],
+ "additionalProperties": false,
+ "$defs": {
+  "params": {
+   "type": "object",
+   "properties": {
+    "radius": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "walk_speed": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "run_speed": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "sprint_speed": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "accel": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "decel": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "gravity": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "air_accel": {
+     "type": "number",
+     "minimum": 0
+    },
+    "turn_rate_deg": {
+     "type": "number",
+     "minimum": 0
+    },
+    "jump_height": {
+     "type": "number",
+     "minimum": 0
+    },
+    "coyote_s": {
+     "type": "number",
+     "minimum": 0
+    },
+    "step_height": {
+     "type": "number",
+     "minimum": 0
+    },
+    "snap_down": {
+     "type": "number",
+     "minimum": 0
+    },
+    "slope_limit_deg": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 90
+    },
+    "strafe": {
+     "type": "boolean"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "terrain": {
+   "type": "object",
+   "properties": {
+    "base": {
+     "type": "object",
+     "properties": {
+      "type": {
+       "enum": [
+        "plane",
+        "heightfield"
+       ]
+      },
+      "z": {
+       "type": "number"
+      },
+      "slope": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "heights": {
+       "type": "array"
+      },
+      "cell_m": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "origin": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    "boxes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "min": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "max": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       }
+      },
+      "required": [
+       "min",
+       "max"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  }
+ }
+}

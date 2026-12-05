@@ -1,0 +1,315 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/character/1",
+ "title": "character",
+ "description": "Character construction output (character.build_skeleton): skeleton with constraints, landmarks, sockets, collision capsule and hurtboxes, dimensions, rest pose, conventions.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/character/1"
+  },
+  "name": {
+   "type": "string"
+  },
+  "spec": {
+   "type": "object"
+  },
+  "skeleton": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "up": {
+     "enum": [
+      "z",
+      "y"
+     ]
+    },
+    "handedness": {
+     "enum": [
+      "right"
+     ]
+    },
+    "facing": {
+     "type": "string"
+    },
+    "joint_orientation": {
+     "type": "string"
+    },
+    "joints": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "parent": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "head": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "tail": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "rest_rotation": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 4,
+        "maxItems": 4
+       },
+       "constraint": {
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "type": {
+            "const": "hinge"
+           },
+           "axis": {
+            "type": "array",
+            "items": {
+             "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+           },
+           "min_deg": {
+            "type": "number"
+           },
+           "max_deg": {
+            "type": "number"
+           }
+          },
+          "required": [
+           "type",
+           "axis"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "type": {
+            "const": "ball"
+           },
+           "swing_deg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 180
+           },
+           "twist_deg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 180
+           },
+           "twist_axis": {
+            "type": "array",
+            "items": {
+             "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+           }
+          },
+          "required": [
+           "type"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       }
+      },
+      "required": [
+       "name",
+       "head",
+       "tail"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "joints"
+   ],
+   "additionalProperties": false
+  },
+  "landmarks": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "number"
+    },
+    "minItems": 3,
+    "maxItems": 3
+   }
+  },
+  "sockets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "joint": {
+      "type": "string",
+      "minLength": 1
+     },
+     "offset": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "rotation": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+     }
+    },
+    "required": [
+     "name",
+     "joint"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "collision": {
+   "type": "object",
+   "properties": {
+    "capsule": {
+     "type": "object",
+     "properties": {
+      "radius": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "height": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "center": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 3,
+       "maxItems": 3
+      }
+     },
+     "required": [
+      "radius",
+      "height"
+     ],
+     "additionalProperties": false
+    },
+    "hurtboxes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "joint": {
+        "type": "string",
+        "minLength": 1
+       },
+       "a": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "b": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "radius": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       }
+      },
+      "required": [
+       "joint",
+       "a",
+       "b",
+       "radius"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "dimensions": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number",
+    "exclusiveMinimum": 0
+   }
+  },
+  "rest_pose": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "T",
+      "A"
+     ]
+    },
+    "arm_angle_deg": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "conventions": {
+   "type": "object"
+  }
+ },
+ "required": [
+  "schema",
+  "skeleton"
+ ],
+ "additionalProperties": false
+}

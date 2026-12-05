@@ -6,6 +6,8 @@ Tolerances (absolute):
   exact      grid paths, route node / edge sequences, input actions, fixed-step counts, schema verdicts, traffic counters
   1e-9       route lengths, route progress, traffic vehicle s / v / x / y, chase-camera positions, HUD rects, ECS values
   1e-6       vehicle state after 8.5 s (transcendental functions may differ by ~1 ulp between libm implementations)
+  1e-9       character sections (FK, skinning, constraints, IK, FABRIK, foot placement, clip sampling / blending, animator,
+             retargeting, controller, orbit camera, targeting, interaction); animator states / events and targeting order are exact
 """
 from __future__ import annotations
 
@@ -18,12 +20,12 @@ import tempfile
 from pathlib import Path
 
 from . import fixtures as FX
-from . import gameplay, navigation, schemas, traffic, vehicle
+from . import animation, characters, gameplay, ik, locomotion, navigation, retarget, rig, schemas, traffic, vehicle
 
 ROOT = Path(__file__).resolve().parents[2]
 JS_DIR = ROOT / "runtime" / "threejs"
 CPP_DIR = ROOT / "runtime" / "cpp"
-TOL = {"route": 1e-9, "progress": 1e-9, "traffic": 1e-9, "camera": 1e-9, "hud": 1e-9, "ecs": 1e-9, "vehicle": 1e-6, "fixed": 1e-12}
+TOL = {"character": 1e-9, "route": 1e-9, "progress": 1e-9, "traffic": 1e-9, "camera": 1e-9, "hud": 1e-9, "ecs": 1e-9, "vehicle": 1e-6, "fixed": 1e-12}
 
 ECS = {"entities": [{"transform": {"x": 0.0, "y": 0.0}, "velocity": {"vx": 3.0, "vy": -1.25}, "drag": {"k": 0.4}},
                     {"transform": {"x": 5.0, "y": 2.0, "z": 1.0}, "velocity": {"vx": -0.5, "vz": 0.25}, "lifetime": {"t": 0.0}},
@@ -39,8 +41,113 @@ SCHEMA_CASES = [("road_network", FX.CITY, ""), ("vehicle", {"params": FX.VEHICLE
                 ("vehicle", {"x": 0, "y": 0, "yaw": 0, "vx": -1, "vy": 0, "yaw_rate": 0, "steer": 0, "gear": 0, "t": 0, "odometer": 0}, "/$defs/state"),
                 ("input_map", FX.INPUT_MAP, ""), ("hud_layout", {"widgets": FX.HUD_BOUND}, ""), ("traffic", {"network": FX.CITY, "signals": FX.CITY_SIGNALS}, ""),
                 ("navigation", {"grid": FX.NAV_GRID, "start": [0, 0], "goal": [4, 3]}, ""), ("navigation", {"grid": [], "start": [0], "goal": "x"}, ""),
-                ("material", FX.MATERIALS[3], ""), ("material", {"name": "bad name", "base_color": "#zzzzzz", "metallic": 2}, "")]
+                ("material", FX.MATERIALS[3], ""), ("material", {"name": "bad name", "base_color": "#zzzzzz", "metallic": 2}, ""),
+                ("animation_graph", FX.LOCOMOTION_GRAPH, ""),
+                ("animation_graph", {"initial": "a", "states": {"a": {"clip": "x"}}, "transitions": [{"from": "a", "to": "b", "interrupt": "sometimes", "exit_time": 2}]}, ""),
+                ("skeleton", {"joints": [{"name": "a", "head": [0, 0, 0], "tail": [0, 0, 1], "constraint": {"type": "hinge"}}, {"name": "b", "head": [0, 0, 1], "tail": [0, 0, 2],
+                                                                                                                              "rest_rotation": [0, 0, 1]}]}, ""),
+                ("character_controller", {"inputs": [{"move": [0, 1], "jump": True}], "terrain": FX.ARENA, "params": {"radius": -1, "slope_limit_deg": 120}}, "")]
 TRAFFIC_STEPS = 1200
+
+
+def character_case():
+    ch = characters.build({})
+    short = characters.build(FX.CHAR_SHORT)
+    mesh = characters.build_mesh(ch, sides=6, rings=2)
+    clips = animation.procedural_clips(ch, fps=20)
+    src, dst = rig.Rig(ch["skeleton"]), rig.Rig(short["skeleton"])
+    mp, err, _, _ = retarget.plan_mapping(src, dst)
+    assert not err, err
+    pose = {"spine": {"r": [0.06, 0.02, -0.03, 0.9975]}, "upperarm_L": {"r": [0.1, -0.35, 0.25, 0.9]}, "forearm_L": {"r": [0.0, 0.0, -0.55, 0.83]},
+            "thigh_R": {"r": [-0.3, 0.05, 0.0, 0.95]}, "shin_R": {"r": [0.45, 0.0, 0.0, 0.89]}, "hips": {"t": [0.02, -0.05, 0.95]}}
+    bad = {"shin_L": {"r": [-0.5, 0.0, 0.0, 0.8660254]}, "forearm_L": {"r": [0.3826834, 0.0, 0.0, 0.9238795]}, "upperarm_R": {"r": [0.0, 0.8, 0.0, 0.6]}}
+    cam_yaws = [0.0] * 90 + [0.0] * 90 + [1.2] * 150 + [0.4] * 90
+    moves = ([{"move": [0.0, 1.0]}] * 90 + [{"move": [-1.0, 0.5], "sprint": True}] * 90 + [{"move": [0.0, 1.0], "jump": True}] * 2
+             + [{"move": [0.3, 1.0]}] * 148 + [{"move": [0.0, 0.0]}] * 30 + [{"move": [1.0, 0.0], "walk": True}] * 60)
+    inputs = [dict(m, camera_yaw=c) for m, c in zip(moves, cam_yaws)]
+    return {
+        "skeleton": ch["skeleton"], "short": short["skeleton"], "mapping": mp, "mesh": {k: mesh[k] for k in ("positions", "joints", "weights")},
+        "pose": pose, "bad_pose": bad, "clips": clips, "graph": FX.LOCOMOTION_GRAPH, "timeline": FX.LOCOMOTION_TIMELINE, "dt": 1 / 60,
+        "ik": [{"upper": "upperarm_L", "mid": "forearm_L", "end": "hand_L", "target": [0.45, -0.35, 1.25], "pole": [0.6, 0.3, 1.2]},
+               {"upper": "thigh_R", "mid": "shin_R", "end": "foot_R", "target": [-0.12, -0.25, 0.35], "pole": [-0.1, -1.0, 0.5]},
+               {"upper": "upperarm_R", "mid": "forearm_R", "end": "hand_R", "target": [-2.0, 0.0, 1.4], "pole": None}],
+        "fabrik": {"points": [[0, 0, 0], [0, 0, 1], [0, 0, 2], [0, 0, 3]], "target": [1.5, 0.2, 2.0], "max_angle_deg": 60},
+        "foot": {"terrain": {"base": {"type": "plane", "z": 0.0, "slope": [0.0, 0.12]}, "boxes": [{"id": "step", "min": [0.0, -0.5, 0.0], "max": [0.5, 0.5, 0.18]}]},
+                 "legs": [{"thigh": "thigh_L", "shin": "shin_L", "foot": "foot_L"}, {"thigh": "thigh_R", "shin": "shin_R", "foot": "foot_R"}]},
+        "sample": {"clip": "walk", "times": [0.0, 0.37, 0.81, 1.9]},
+        "controller": {"inputs": inputs, "terrain": FX.ARENA, "dt": 1 / 60},
+        "camera": {"targets": [[0.0, -6.0 - 0.05 * k, 0.0] for k in range(80)], "looks": [[0.02, 0.004 * ((k % 7) - 3)] for k in range(80)],
+                   "terrain": FX.ARENA, "initial": {"yaw": 3.0, "pitch": 0.25, "dist": 4.0}, "dt": 1 / 60},
+        "targets": {"origin": [0.0, 0.0, 0.0], "yaw": 3.14159, "terrain": FX.ARENA,
+                    "candidates": [{"id": "a", "position": [0.5, 4.0, 0.0]}, {"id": "b", "position": [-0.5, 7.0, 0.0]}, {"id": "c", "position": [2.5, 5.0, 0.0], "priority": 1},
+                                   {"id": "d", "position": [0.0, -3.0, 0.0]}, {"id": "e", "position": [3.0, 3.5, 0.0], "enabled": False}]},
+        "interact": {"origin": [-2.0, -4.25, 0.0], "yaw": -1.5707963, "terrain": FX.ARENA,
+                     "items": [{"id": "crate", "position": [-3.2, -4.25, 0.6], "radius": 1.6, "prompt": "open crate"}, {"id": "door", "position": [-2.0, -3.2, 1.0]},
+                               {"id": "far", "position": [-9.0, -4.0, 0.5]}, {"id": "behind", "position": [-0.8, -4.25, 0.5]}]},
+    }
+
+
+def character_python(c):
+    """Python reference results for the character sections (shapes mirrored by runtime/threejs/conformance.mjs)."""
+    R, S = rig.Rig(c["skeleton"]), rig.Rig(c["short"])
+    out = {}
+    G = R.fk(c["pose"])
+    out["fk"] = [[list(g[0]), list(g[1])] for g in G]
+    out["skin"] = rig.lbs(R, c["mesh"], c["pose"])[0]
+    cp, viol = rig.apply_constraints_pose(R, c["bad_pose"])
+    out["constraints"] = {"pose": cp, "violations": viol}
+    out["ik"] = []
+    for k in c["ik"]:
+        r = ik.limb_ik(R, {}, k["upper"], k["mid"], k["end"], k["target"], k["pole"])
+        out["ik"].append({"pose": r["pose"], "reachable": r["reachable"], "reached": r["reached"], "error_m": r["error_m"], "end_position": r["end_position"]})
+    f = c["fabrik"]
+    r = ik.fabrik_chain(f["points"], f["target"], max_angle_deg=f["max_angle_deg"])
+    out["fabrik"] = {"positions": r["positions"], "iterations": r["iterations"], "error_m": r["error_m"]}
+    r = ik.foot_placement_pose(R, {}, c["foot"]["terrain"], c["foot"]["legs"])
+    out["foot"] = {"pose": r["pose"], "pelvis_drop_m": r["pelvis_drop_m"], "feet": r["feet"]}
+    clips = {cl["name"]: cl for cl in c["clips"]}
+    out["sample"] = [animation.fill_pose(R, animation.sample_clip(clips[c["sample"]["clip"]], t)) for t in c["sample"]["times"]]
+    walk, run = (animation.fill_pose(R, animation.sample_clip(clips[n], 0.3)) for n in ("walk", "run"))
+    idle = animation.fill_pose(R, animation.sample_clip(clips["idle"], 0.7))
+    b = animation.blend_poses([walk, run], [0.35, 0.65])
+    b = animation.apply_layer(b, idle, 0.6, animation.mask_joints(R, "upper_body"), "override")
+    b = animation.apply_layer(b, animation.additive_delta(run, walk), 0.5, animation.mask_joints(R, "lower_body"), "additive")
+    out["blend"] = b
+    a = animation.run_animator(R, c["clips"], c["graph"], c["timeline"], c["dt"])
+    out["animator"] = {"states": [t["state"] for t in a["trace"]], "events": [t["events"] for t in a["trace"]], "phases": [t["phase"] for t in a["trace"]],
+                       "blends": [t["blend"] for t in a["trace"]], "root_motion": a["root_motion"], "final_pose": a["final_pose"]}
+    out["retarget"] = retarget.retarget_pose_rigs(R, S, c["mapping"], c["pose"])
+    p = locomotion.params_with_defaults({})
+    s = locomotion.new_state()
+    rows, events = [], []
+    for k, inp in enumerate(c["controller"]["inputs"]):
+        for e in locomotion.controller_step(p, s, inp, c["controller"]["terrain"], c["controller"]["dt"], float(inp.get("camera_yaw", 0.0))):
+            events.append([k, e])
+        rows.append(s["pos"] + s["vel"] + [s["yaw"]])
+    out["controller"] = {"rows": rows, "events": events}
+    cam = c["camera"]
+    cfg, cs = dict(locomotion.CAMERA_DEFAULTS), dict(cam["initial"])
+    out["camera"] = []
+    for tgt, look in zip(cam["targets"], cam["looks"]):
+        r = locomotion.orbit_camera_step(cfg, cs, tgt, look, cam["terrain"], cam["dt"])
+        out["camera"].append({"position": r["position"], "distance": r["distance"], "obstructed": r["obstructed"], "hit": r["hit"]})
+    t = c["targets"]
+    out["targets"] = locomotion.select_targets(t["origin"], t["yaw"], t["candidates"], terrain=t["terrain"])
+    t = c["interact"]
+    out["interact"] = locomotion.interaction(t["origin"], t["yaw"], t["items"], terrain=t["terrain"])
+    return out
+
+
+def character_compare(py, js):
+    rep = {}
+    for k in ("fk", "skin", "constraints", "ik", "fabrik", "foot", "sample", "blend", "retarget", "controller", "camera", "targets", "interact"):
+        d = _maxdiff(py[k], js[k])
+        rep[k] = {"ok": d <= TOL["character"], "max_abs_diff": d, "tolerance": TOL["character"]}
+    pa, ja = py["animator"], js["animator"]
+    exact = pa["states"] == ja["states"] and pa["events"] == ja["events"]
+    d = _maxdiff({k: pa[k] for k in ("phases", "blends", "root_motion", "final_pose")}, {k: ja[k] for k in ("phases", "blends", "root_motion", "final_pose")})
+    rep["animator"] = {"ok": exact and d <= TOL["character"], "max_abs_diff": d, "tolerance": TOL["character"], "note": f"{len(pa['states'])} ticks; states and events equal: {exact}"}
+    return rep
 
 
 def build_case():
@@ -62,6 +169,7 @@ def build_case():
                 "resolution": [2560, 1080]},
         "fixed": {"frame_dts": [0.016, 0.017, 0.033, 0.25, 0.008, 0.0, 0.1], "dt": 1 / 120, "max_substeps": 8},
         "schema": [{"name": n, "data": d, "fragment": f} for n, d, f in SCHEMA_CASES],
+        "character": character_case(),
     }
 
 
@@ -106,6 +214,8 @@ def python_results(case):
     guard("fixed", lambda: gameplay.fixed_steps(c["fixed"]["frame_dts"], c["fixed"]["dt"], c["fixed"]["max_substeps"]))
     guard("schema", lambda: [{"valid": (r := schemas.validate(s["name"] + ("#" + s["fragment"] if s["fragment"] else ""), s["data"]))["valid"],
                               "errors": sorted([e["path"], e["code"]] for e in r["errors"] if e["code"] != "E_SCHEMA_VERSION")} for s in c["schema"]])
+    if "character" in c:
+        guard("character", lambda: character_python(c["character"]))
     return out
 
 
@@ -166,6 +276,9 @@ def compare(py, js):
     d = _maxdiff(py["fixed"]["alphas"], js["fixed"]["alphas"])
     put("fixed", py["fixed"]["steps"] == js["fixed"]["steps"] and py["fixed"]["dropped_steps"] == js["fixed"]["dropped_steps"] and d <= TOL["fixed"], d, TOL["fixed"])
     put("schema", py["schema"] == js["schema"], None, "exact verdicts and (path, code) error sets")
+    if "character" in py:
+        for k, v in character_compare(py["character"], js["character"]).items():
+            rep["character." + k] = v
     return rep
 
 
@@ -192,6 +305,20 @@ def python_vs_js():
     if errs:
         return {"status": "error", "js_errors": errs}
     rep = compare(py, js["results"])
+    return {"status": "pass" if all(v["ok"] for v in rep.values()) else "fail", "sections": rep}
+
+
+def character_vs_js():
+    """Character sections only (Python vs runtime/threejs/foundry-character.mjs); blocked when Node.js is missing."""
+    case = {"character": character_case()}
+    py = character_python(case["character"])
+    js = run_js(case)
+    if "results" not in js:
+        return {"status": "blocked" if "blocked" in js else "error", **js}
+    jr = js["results"].get("character", {})
+    if "error" in jr:
+        return {"status": "error", "js_errors": jr["error"]}
+    rep = character_compare(py, jr)
     return {"status": "pass" if all(v["ok"] for v in rep.values()) else "fail", "sections": rep}
 
 

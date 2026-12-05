@@ -32,6 +32,7 @@ Run from the repository root with `PYTHONPATH=.` (Python 3.11+, numpy). Every co
 | schemas | `python -m foundry schemas` · `--check` · `--write` (versioned department schemas, `foundry/schemas/departments/`) |
 | runtimes | `python -m foundry conformance --js [--cpp]` (Python vs JS / C++) · `python -m foundry runtime-fixture [--check]` (see `runtime/threejs/README.md`) |
 | MCP | `python -m foundry mcp` (stdio JSON-RPC; same functions as the CLI) |
+| character | `python skills/character-engineering/scripts/run.py` (also `animation-retargeting-ik`, `third-person-locomotion`) · `node runtime/threejs/character/sim_selftest.mjs` |
 | tests | `python -m foundry test --tier 1` (ordinary development) |
 
 Existing commands (`probe`, `audit-skills`, `modeling-contracts`, `phase2b*`, ...) are unchanged.

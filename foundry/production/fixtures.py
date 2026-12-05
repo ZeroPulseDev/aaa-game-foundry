@@ -114,3 +114,54 @@ HUD_BOUND = [{"id": "speed", "anchor": "bottom_right", "size": [0.16, 0.1], "off
              {"id": "gear", "anchor": "bottom_right", "size": [0.06, 0.06], "offset": [-0.06, -0.17], "bind": "vehicle.gear", "format": "G{value:d}"},
              {"id": "position", "anchor": "top_left", "size": [0.12, 0.08], "offset": [0.06, 0.06], "bind": "race.position", "format": "P{value}"},
              {"id": "traffic", "anchor": "top_right", "size": [0.2, 0.08], "offset": [-0.06, 0.06], "bind": "traffic.active", "format": "{value} vehicles"}]
+
+# ------------------------------------------------------------------------------------- Batch 3: characters
+CHAR_SHORT = {"name": "short_a_pose", "height_m": 1.55, "rest_pose": "A", "a_pose_deg": 40, "build": 1.3, "prefix": "mixamorig:", "side_style": "Left",
+              "proportions": {"hip_height": 0.48, "head": 0.15, "shoulder_width": 0.26, "thigh": 0.22, "shin": 0.215}}
+
+ARENA = {"base": {"type": "plane", "z": 0.0},
+         "boxes": [{"id": "wall_n", "min": [-12, -12.5, 0], "max": [12, -12, 3]}, {"id": "wall_s", "min": [-12, 12, 0], "max": [12, 12.5, 3]},
+                   {"id": "wall_w", "min": [-12.5, -12, 0], "max": [-12, 12, 3]}, {"id": "wall_e", "min": [12, -12, 0], "max": [12.5, 12, 3]},
+                   {"id": "step1", "min": [3, -6, 0], "max": [6, -3, 0.25]}, {"id": "step2", "min": [3.6, -5.4, 0.25], "max": [5.4, -3.6, 0.5]},
+                   {"id": "crate", "min": [-5, -5, 0], "max": [-3.5, -3.5, 1.2]}, {"id": "pillar", "min": [-1, 4, 0], "max": [0, 5, 3]}]}
+
+INPUT_MAP_ON_FOOT = {
+    "actions": {"move_x": {"type": "axis"}, "move_y": {"type": "axis"}, "look_x": {"type": "axis"}, "look_y": {"type": "axis"}, "sprint": {"type": "button"},
+                "walk": {"type": "button"}, "jump": {"type": "button"}, "interact": {"type": "button"}, "target": {"type": "button"}},
+    "contexts": {"on_foot": [
+        {"action": "move_y", "device": "keyboard", "key": "W", "scale": 1}, {"action": "move_y", "device": "keyboard", "key": "S", "scale": -1},
+        {"action": "move_x", "device": "keyboard", "key": "D", "scale": 1}, {"action": "move_x", "device": "keyboard", "key": "A", "scale": -1},
+        {"action": "look_x", "device": "keyboard", "key": "ArrowRight", "scale": 1}, {"action": "look_x", "device": "keyboard", "key": "ArrowLeft", "scale": -1},
+        {"action": "look_y", "device": "keyboard", "key": "ArrowDown", "scale": 1}, {"action": "look_y", "device": "keyboard", "key": "ArrowUp", "scale": -1},
+        {"action": "look_x", "device": "mouse", "key": "DeltaX", "scale": 1}, {"action": "look_y", "device": "mouse", "key": "DeltaY", "scale": 1},
+        {"action": "sprint", "device": "keyboard", "key": "Shift"}, {"action": "walk", "device": "keyboard", "key": "Control"},
+        {"action": "jump", "device": "keyboard", "key": "Space"}, {"action": "interact", "device": "keyboard", "key": "E"}, {"action": "target", "device": "keyboard", "key": "Tab"},
+        {"action": "move_x", "device": "gamepad", "key": "LeftStickX", "scale": 1}, {"action": "move_y", "device": "gamepad", "key": "LeftStickY", "scale": 1},
+        {"action": "look_x", "device": "gamepad", "key": "RightStickX", "scale": 1}, {"action": "look_y", "device": "gamepad", "key": "RightStickY", "scale": 1},
+        {"action": "sprint", "device": "gamepad", "key": "LeftStickPress"}, {"action": "walk", "device": "gamepad", "key": "DPadDown"},
+        {"action": "jump", "device": "gamepad", "key": "FaceButtonBottom"}, {"action": "interact", "device": "gamepad", "key": "FaceButtonLeft"},
+        {"action": "target", "device": "gamepad", "key": "RightShoulder"}]}}
+
+LOCOMOTION_GRAPH = {
+    "initial": "locomotion", "parameters": {"speed": 0.0, "grounded": True, "jump": False, "vertical_speed": 0.0, "turn": 0.0}, "triggers": ["jump"],
+    "states": {"locomotion": {"blend_space": {"parameter": "speed", "points": [[0.0, "idle"], [1.4, "walk"], [3.5, "run"], [6.0, "run"]]}},
+               "jump": {"clip": "jump"}, "fall": {"clip": "fall"}, "turn_left": {"clip": "turn_left"}, "turn_right": {"clip": "turn_right"}},
+    "transitions": [
+        {"from": "locomotion", "to": "jump", "when": [["jump", "eq", True], ["grounded", "eq", True]], "blend_s": 0.08, "priority": 10},
+        {"from": "turn_left", "to": "jump", "when": [["jump", "eq", True]], "blend_s": 0.08, "priority": 10, "interrupt": "any"},
+        {"from": "jump", "to": "locomotion", "when": [["grounded", "eq", True]], "blend_s": 0.2, "exit_time": 1.0},
+        {"from": "jump", "to": "fall", "when": [["grounded", "eq", False], ["vertical_speed", "lt", -1.0]], "blend_s": 0.15, "exit_time": 0.55},
+        {"from": "locomotion", "to": "fall", "when": [["grounded", "eq", False], ["vertical_speed", "lt", -1.0]], "blend_s": 0.2, "priority": 5},
+        {"from": "fall", "to": "locomotion", "when": [["grounded", "eq", True]], "blend_s": 0.15, "priority": 6, "interrupt": "any"},
+        {"from": "locomotion", "to": "turn_left", "when": [["turn", "gt", 0.5], ["speed", "lt", 0.2]], "blend_s": 0.1},
+        {"from": "locomotion", "to": "turn_right", "when": [["turn", "lt", -0.5], ["speed", "lt", 0.2]], "blend_s": 0.1},
+        {"from": "turn_left", "to": "locomotion", "when": [], "blend_s": 0.15, "exit_time": 1.0},
+        {"from": "turn_right", "to": "locomotion", "when": [], "blend_s": 0.15, "exit_time": 1.0}]}
+
+LOCOMOTION_TIMELINE = ([{"speed": 0.0}] * 30 + [{"speed": 1.4}] * 60 + [{"speed": 3.5}] * 60 + [{"speed": 0.0}] * 30 + [{"turn": 1.0}] + [{"turn": 0.0}] * 59
+                       + [{"jump": True}] + [{"grounded": False, "vertical_speed": 3.0}] * 25 + [{"grounded": False, "vertical_speed": -3.0}] * 25
+                       + [{"grounded": True, "vertical_speed": 0.0}] * 40)
+
+EQUIPMENT = [{"id": "sword", "slot": "main_hand", "kind": "rigid", "socket": "grip_R"}, {"id": "shield", "slot": "off_hand", "kind": "rigid", "socket": "grip_L"},
+             {"id": "scabbard", "slot": "back", "kind": "rigid", "socket": "back", "requires": ["sword"]},
+             {"id": "jacket", "slot": "torso", "kind": "skinned", "joints": ["spine", "chest", "upperarm_L", "upperarm_R"]}]

@@ -37,32 +37,41 @@ Boundary: consumes material names from geometry; emits engine parameter sets; do
 
 ## Character Foundry (`character`)
 
-Responsibilities: skeleton hierarchy contracts; retargeting maps; glTF skin export (joints, inverse bind matrices, JOINTS_0 / WEIGHTS_0); automatic skin weighting and character meshes (planned); facial rigs (planned).
+Responsibilities: parametric humanoid construction (proportions, landmarks, skeleton, joint orientation, constraints, sockets, collision, dimensions, rest pose); modular components and equipment attachment; forward kinematics, rest / inverse bind matrices, joint constraints; skin-weight validation / normalisation and linear blend skinning; glTF character export (skin, weights, IBMs, animations, textures); retargeting maps; automatic skin weighting for arbitrary meshes (planned); production character meshes and facial rigs (planned).
 
-Engines: engine-neutral skeleton JSON, glTF 2.0 skins (loaded by three.js GLTFLoader at Tier 3), Unreal skeletal import (planned). Dependencies: required python>=3.11; optional blender (skinning, export).
+Engines: engine-neutral skeleton / character JSON, glTF 2.0 skins + animations (three.js GLTFLoader / SkinnedMesh), Unreal skeletal import (planned). Dependencies: required python>=3.11; optional blender (skinning, export).
 
-Boundary: provides validated skeletons to Animation; character meshes come from Geometry. Validation tiers: [1, 2, 3]. Registry ops: 3. Recipes: foundry/production/recipes/character_locomotion.json.
+Boundary: provides validated skeletons to Animation; character meshes come from Geometry. Validation tiers: [1, 2, 3]. Registry ops: 12. Recipes: foundry/production/recipes/character_locomotion.json, foundry/production/recipes/character_animation.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
 | `character.skeleton_contract` | verified | operation | 1 | ops: rig.validate_skeleton |  |
-| `character.retarget_map` | verified | operation | 1 | ops: rig.retarget_map | name mapping only; pose retargeting (rest-pose alignment, bone-length scaling) is planned |
+| `character.retarget_map` | verified | operation | 1 | ops: rig.retarget_map | joint-name mapping; pose / clip retargeting is animation.pose_retargeting |
+| `character.construction_contracts` | verified | operation | 1 | ops: character.build_skeleton, character.assemble | parametric humanoid skeleton (22 joints, z-up, faces -Y, world-aligned rest frames) with constraints, landmarks, sockets, capsule + hurtboxes, dimensions, T / A rest pose, naming prefixes; modular component / equipment validation. Engineering skeletons, not photoreal human generation |
+| `character.prototype_mannequin_mesh` | verified | prototype | 1 | ops: character.build_mesh | primitive tube mannequin with procedural two-joint weights, labelled PROTOTYPE; satisfies prototype plans only, never a production character asset |
+| `character.linear_blend_skinning` | verified | operation | 1 | ops: rig.rest_matrices, rig.forward_kinematics, rig.skin_mesh, rig.skin_weights_validate, rig.normalize_weights | FK, rest / inverse bind matrices, weight validation (invalid / duplicate / excess influences) and normalisation, LBS with demonstrated vertex deformation; Python = JS (Tier 2). Weights for arbitrary meshes are character.automatic_skin_weighting (planned) |
+| `character.joint_constraints` | verified | operation | 1 | ops: rig.apply_constraints | hinge (swing-twist, angle range) and ball (swing cone, twist limit) constraints with violation report |
+| `character.gltf_character_export` | verified | operation | 2 | ops: character.to_gltf, gltf.validate | joints, skin, JOINTS_0 / WEIGHTS_0, IBMs, samplers / channels, material with embedded or referenced PNG; structure validated and deformation re-evaluated from the exported data alone (matches rig.lbs within float32). Visual playback in three.js (Tier 3) deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 | `character.gltf_skin_export` | verified | operation | 2 | ops: rig.to_gltf_skin, gltf.validate | joint hierarchy, inverse bind matrices, JOINTS_0 / WEIGHTS_0 on a diagnostic bone-box mesh; the Tier-3 three.js GLTFLoader check (tests/test_runtime_browser.py) is deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 | `character.automatic_skin_weighting` | planned | operation |  |  | weights for arbitrary production meshes are not computed |
 
 ## Animation Foundry (`animation`)
 
-Responsibilities: animation / behaviour state machines; blend spaces; retargeting interface; clip import and IK (planned).
+Responsibilities: animation / behaviour state machines; blend spaces; clip sampling, pose blending, additive layers, masks, root motion, events; runtime animator (transitions, exit times, interruption); pose / clip retargeting; IK (two-bone, limb, FABRIK, foot placement); procedural engineering clips (labelled); motion-capture clip import (planned).
 
-Engines: engine-neutral graph JSON (reference simulator), Unreal AnimBP / Three.js AnimationMixer (planned exporters). Dependencies: required python>=3.11.
+Engines: engine-neutral clip / graph JSON (Python reference + JS runtime, conformance-tested), glTF animation channels (three.js AnimationMixer), Unreal AnimBP (planned exporter). Dependencies: required python>=3.11.
 
-Boundary: consumes skeletons (Character); drives NPC behaviour (Gameplay) through the same state-machine contract. Validation tiers: [1, 2, 3]. Registry ops: 3. Recipes: foundry/production/recipes/character_locomotion.json.
+Boundary: consumes skeletons (Character); drives NPC behaviour (Gameplay) through the same state-machine contract. Validation tiers: [1, 2, 3]. Registry ops: 13. Recipes: foundry/production/recipes/character_locomotion.json, foundry/production/recipes/character_animation.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
 | `animation.state_machines` | verified | operation | 1 | ops: anim.state_machine_validate, anim.state_machine_simulate |  |
 | `animation.blend_space` | verified | operation | 1 | ops: anim.blend_space |  |
-| `animation.pose_retargeting_ik` | planned | operation |  |  |  |
+| `animation.clip_engine` | verified | operation | 1 | ops: anim.validate_clip, anim.sample_clip, anim.blend_poses | clip validation, slerp sampling (loop / clamp), weighted pose blending, override / additive layers with upper / lower-body masks, root motion, events |
+| `animation.runtime_animator` | verified | operation | 2 | ops: anim.animator_simulate; files: runtime/threejs/foundry-character.mjs | blend-space states with phase sync, prioritised transitions, exit times, triggers, interruption rules with pose snapshot, layers; Python = JS |
+| `animation.pose_retargeting_ik` | verified | operation | 1 | ops: anim.retarget, ik.two_bone, ik.limb, ik.fabrik, ik.foot_placement | retargeting: global-rotation transfer with rest-pose bone alignment (T / A), different proportions and names, y-up / z-up, missing joints, scaled root translation, root motion; validated on two humanoids of different proportions, structured errors for unsupported cases. IK: analytic two-bone with pole vector and hinge limits, reachability report, FABRIK with angle limits, terrain foot placement with pelvis drop and foot tilt. Python = JS |
+| `animation.procedural_engineering_clips` | verified | prototype | 1 | ops: anim.procedural_clips | idle / walk / run / jump / fall / turn clips generated from joint angles, labelled engineering demonstrations (not motion capture, not production animation) |
+| `animation.clip_import` | planned | operation |  |  | FBX / BVH / glTF motion-capture clip import and cleanup |
 | `animation.gltf_channel_export` | verified | operation | 2 | ops: rig.to_gltf_skin | translation / rotation / scale channels are exported and structurally validated; playback correctness in an engine is not verified |
 
 ## World Foundry (`world`)
@@ -94,6 +103,7 @@ Boundary: consumes assembled scenes; existing work is in skill scripts (see inve
 | `graphics.atmosphere_fx_skills` | implemented | skill |  | skills: aaa-vfx-foundry | VFX skill scripts present (contract incomplete per audit-skills); cinematic-atmosphere-and-fx is documentation-only and not counted |
 | `graphics.lod_performance_budgets` | planned | operation |  |  |  |
 | `engine.threejs_skill_templates` | implemented | skill |  | skills: aaa-game-director | WebGL assembly templates in the director skill |
+| `engine.prototype_character` | implemented | prototype |  | files: runtime/threejs/character/main.mjs, runtime/threejs/character/data/mannequin.gltf | Tier-3 browser character self-test deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 | `engine.prototype_geometry` | implemented | prototype |  | files: runtime/threejs/fixture/main.mjs | Tier-3 browser fixture test deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 
 ## Gameplay Foundry (`gameplay`)
@@ -102,7 +112,7 @@ Responsibilities: entity-component architecture; input mapping; cameras; mission
 
 Engines: Python reference simulator (oracle), Three.js runtime adapter (runtime/threejs, verified Tier 2; browser Tier 3 deferred), standalone C++ (runtime/cpp, vehicle model implemented; compile check deferred by resource guard), Unreal adapter (runtime/unreal, not compiled). Dependencies: required python>=3.11, numpy; optional node>=18 (JS conformance, browser fixture), C++17 compiler (MSVC / GCC / Clang), Unreal Engine 5 (adapter, unverified).
 
-Boundary: engine-neutral contracts + deterministic reference implementations; engine code must reproduce the oracle checksums. Validation tiers: [1, 2, 3]. Registry ops: 17. Recipes: foundry/production/recipes/gameplay_core.json.
+Boundary: engine-neutral contracts + deterministic reference implementations; engine code must reproduce the oracle checksums. Validation tiers: [1, 2, 3]. Registry ops: 23. Recipes: foundry/production/recipes/gameplay_core.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
@@ -112,7 +122,14 @@ Boundary: engine-neutral contracts + deterministic reference implementations; en
 | `gameplay.fixed_step_scheduling` | verified | operation | 2 | ops: gameplay.fixed_step_schedule |  |
 | `gameplay.missions_progression` | verified | operation | 1 | ops: gameplay.mission_graph_validate |  |
 | `gameplay.save_load` | verified | operation | 2 | ops: gameplay.save_roundtrip |  |
-| `gameplay.npc_behaviour` | verified | operation | 1 | ops: anim.state_machine_validate, anim.state_machine_simulate | NPC behaviour reuses the state-machine contract; perception / navigation are planned |
+| `gameplay.npc_behaviour` | verified | operation | 1 | ops: anim.state_machine_validate, anim.state_machine_simulate | NPC behaviour reuses the state-machine contract; movement along nav paths is gameplay.npc_path_following; perception is planned |
+| `gameplay.character_controller` | verified | operation | 2 | ops: character.controller_simulate; files: runtime/threejs/foundry-character.mjs | deterministic kinematic capsule: walk / run / sprint, acceleration, gravity + exact ballistic jump, coyote time, ground snap, step-up, slope limit, wall slide, ceilings, camera-relative input, fixed step; collides with plane / heightfield + axis-aligned boxes only (no general mesh collision); Python = JS |
+| `gameplay.third_person_camera` | verified | operation | 2 | ops: camera.orbit_follow | orbit camera with shoulder offset, pitch limits, box and terrain obstruction pull-in and smooth recovery; Python = JS |
+| `gameplay.targeting_interaction` | verified | operation | 1 | ops: gameplay.target_select, gameplay.interaction_query | field-of-view / distance / line-of-sight target scoring and cycling; interaction prompts by radius, facing and line of sight; Python = JS |
+| `gameplay.npc_path_following` | verified | operation | 2 | ops: gameplay.npc_follow_path, nav.grid_path | NPCs drive the character controller along nav.grid_path routes (lookahead, arrival); no crowd avoidance |
+| `gameplay.combat_interface` | verified | operation | 1 | ops: combat.hit_query | interface only: hitbox (attack capsule on a joint) vs hurtbox capsules with active frames, single-hit rules and damage payload pass-through |
+| `gameplay.first_person_camera` | planned | operation |  |  | head-anchored first-person camera with view-model arms; not implemented |
+| `gameplay.combat_system` | planned | operation |  |  | damage model, hit reactions, combos, stamina, AI combat behaviour; not implemented |
 | `gameplay.navigation` | verified | operation | 2 | ops: nav.grid_path, nav.grid_reachability, nav.grid_replan, nav.road_route, nav.lane_graph, nav.route_progress | grid A*, re-planning, directed road routing, lane graphs; Python = JS exactly |
 | `gameplay.navmesh_generation` | planned | operation |  |  | navmesh from geometry, hierarchical / large-world navigation |
 | `gameplay.vehicle_dynamics` | verified | operation | 2 | ops: vehicle.simulate, vehicle.validate_params; files: runtime/cpp/include/foundry/vehicle_dynamics.hpp | single-track reference model (no load transfer, suspension or combined-slip tyre curves); Python = JS = C++ within 1e-6 |
@@ -130,7 +147,7 @@ Responsibilities: HUD layout and safe areas; HUD data binding; menus and UI flow
 
 Engines: engine-neutral layout JSON, Three.js DOM overlay (runtime fixture), Unreal UMG (planned). Dependencies: required python>=3.11.
 
-Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 5. Recipes: foundry/production/recipes/gameplay_core.json.
+Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 6. Recipes: foundry/production/recipes/gameplay_core.json, foundry/production/recipes/character_animation.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
@@ -143,11 +160,12 @@ Boundary: layout contracts only; widget rendering is engine-side. Validation tie
 | capability | state | tier | refs | note |
 |---|---|---|---|---|
 | `engine.threejs_runtime_adapter` | verified | 2 | files: runtime/threejs/foundry-runtime.mjs, runtime/threejs/fixture/main.mjs | JS runtime for vehicle, routing, traffic, input, camera, ECS, save, HUD, fixed step; verified by Python/JS agreement (Tier 2). The Tier-3 headless-browser fixture self-test (runtime prototype, not an AAA visual benchmark) is deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
+| `engine.threejs_character_runtime` | verified | 2 | files: runtime/threejs/foundry-character.mjs, runtime/threejs/character/sim.mjs, runtime/threejs/character/main.mjs | JS skeleton / FK / LBS / constraints / IK / clips / animator / retarget / controller / orbit camera / targeting; Python = JS within 1e-9 (14 sections) and the renderer-free fixture self-test passes in Node (Tier 2). The Tier-3 browser self-test (WebGL, glTF load, glTF playback vs sampler, renderer skinning vs rig.lbs) is deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 | `engine.cpp_contracts` | verified | 1 | files: runtime/cpp/include/foundry/contracts.hpp | header contracts; field names checked against the JSON schemas (Tier 1). Compilation is exercised by the C++ conformance test, currently deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 | `engine.unreal_adapter` | implemented |  | files: runtime/unreal/FoundryRuntime/FoundryRuntime.uplugin | UE plugin source (types + fixed-step vehicle component); NOT compiled against Unreal Engine; standalone C++ compilation is not Unreal acceptance |
 | `infra.capability_discovery_cli` | verified | 1 | modules: foundry.agent.discovery, foundry.agent.cli |  |
 | `infra.mcp_adapter` | verified | 2 | modules: foundry.agent.mcp_server | protocol-level test launches the server process; external MCP client acceptance unverified |
-| `infra.department_schemas` | verified | 1 | ops: schema.validate, schema.catalog | 16 versioned schemas; same verdicts in Python and JS (Tier 2) |
+| `infra.department_schemas` | verified | 1 | ops: schema.validate, schema.catalog | 20 versioned schemas; same verdicts in Python and JS (Tier 2) |
 | `infra.cross_runtime_conformance` | verified | 2 | modules: foundry.production.conformance |  |
 | `infra.production_planner` | verified | 1 | modules: foundry.agent.planner |  |
 | `infra.workflow_resume` | verified | 1 | modules: foundry.agent.workflow |  |

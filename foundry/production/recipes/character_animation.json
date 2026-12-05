@@ -1,0 +1,1272 @@
+{
+ "schema": "aaa-foundry/modeling-recipe/1",
+ "recipe": "character_animation",
+ "tier": 2,
+ "description": "Character and animation engineering: parametric skeleton (two proportions), prototype mannequin mesh, equipment, FK / IBMs, constraints, weight validation + LBS deformation, IK (limb, FABRIK, foot placement), procedural engineering clips, sampling / blending, runtime animator, retargeting between differently proportioned skeletons, glTF character export with deformation check. PROTOTYPE mannequin and clips.",
+ "steps": [
+  {
+   "id": "build_skeleton",
+   "op": "character.build_skeleton",
+   "args": {
+    "spec": {
+     "name": "short_a_pose",
+     "height_m": 1.55,
+     "rest_pose": "A",
+     "a_pose_deg": 40,
+     "build": 1.3,
+     "prefix": "mixamorig:",
+     "side_style": "Left",
+     "proportions": {
+      "hip_height": 0.48,
+      "head": 0.15,
+      "shoulder_width": 0.26,
+      "thigh": 0.22,
+      "shin": 0.215
+     }
+    }
+   }
+  },
+  {
+   "id": "c",
+   "op": "character.build_skeleton",
+   "args": {}
+  },
+  {
+   "id": "build_mesh",
+   "op": "character.build_mesh",
+   "args": {
+    "character": "$c",
+    "sides": 8,
+    "rings": 4
+   }
+  },
+  {
+   "id": "assemble",
+   "op": "character.assemble",
+   "args": {
+    "character": "$c",
+    "components": [
+     {
+      "id": "sword",
+      "slot": "main_hand",
+      "kind": "rigid",
+      "socket": "grip_R"
+     },
+     {
+      "id": "shield",
+      "slot": "off_hand",
+      "kind": "rigid",
+      "socket": "grip_L"
+     },
+     {
+      "id": "scabbard",
+      "slot": "back",
+      "kind": "rigid",
+      "socket": "back",
+      "requires": [
+       "sword"
+      ]
+     },
+     {
+      "id": "jacket",
+      "slot": "torso",
+      "kind": "skinned",
+      "joints": [
+       "spine",
+       "chest",
+       "upperarm_L",
+       "upperarm_R"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "rest_matrices",
+   "op": "rig.rest_matrices",
+   "args": {
+    "skeleton": "$c.skeleton"
+   }
+  },
+  {
+   "id": "forward_kinematics",
+   "op": "rig.forward_kinematics",
+   "args": {
+    "skeleton": "$c.skeleton",
+    "pose": {
+     "forearm_L": {
+      "r": [
+       0.0,
+       0.0,
+       -0.7071068,
+       0.7071068
+      ]
+     }
+    },
+    "sockets": "$c.sockets"
+   }
+  },
+  {
+   "id": "apply_constraints",
+   "op": "rig.apply_constraints",
+   "args": {
+    "skeleton": "$c.skeleton",
+    "pose": {
+     "shin_L": {
+      "r": [
+       -0.5,
+       0.0,
+       0.0,
+       0.8660254
+      ]
+     },
+     "forearm_L": {
+      "r": [
+       0.3826834,
+       0.0,
+       0.0,
+       0.9238795
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "m",
+   "op": "character.build_mesh",
+   "args": {
+    "character": "$c",
+    "sides": 8,
+    "rings": 4
+   }
+  },
+  {
+   "id": "skin_weights_validate",
+   "op": "rig.skin_weights_validate",
+   "args": {
+    "skeleton": "$c.skeleton",
+    "mesh": "$m",
+    "distant_factor": 2.0
+   }
+  },
+  {
+   "id": "normalize_weights",
+   "op": "rig.normalize_weights",
+   "args": {
+    "skeleton": "$c.skeleton",
+    "mesh": {
+     "positions": [
+      [
+       0.5,
+       0,
+       1.45
+      ],
+      [
+       0.1,
+       0,
+       0.7
+      ]
+     ],
+     "joints": [
+      [
+       8,
+       9,
+       9
+      ],
+      [
+       15,
+       99
+      ]
+     ],
+     "weights": [
+      [
+       0.6,
+       0.3,
+       0.3
+      ],
+      [
+       -1.0,
+       0.5
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "skin_mesh",
+   "op": "rig.skin_mesh",
+   "args": {
+    "skeleton": "$c.skeleton",
+    "mesh": "$m",
+    "pose": {
+     "forearm_L": {
+      "r": [
+       0.0,
+       0.0,
+       -0.7071068,
+       0.7071068
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "limb",
+   "op": "ik.limb",
+   "args": {
+    "skeleton": "$c.skeleton",
+    "upper": "upperarm_L",
+    "mid": "forearm_L",
+    "end": "hand_L",
+    "target": [
+     0.45,
+     -0.35,
+     1.25
+    ],
+    "pole": [
+     0.6,
+     0.3,
+     1.2
+    ]
+   }
+  },
+  {
+   "id": "fabrik",
+   "op": "ik.fabrik",
+   "args": {
+    "points": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      2
+     ],
+     [
+      0,
+      0,
+      3
+     ]
+    ],
+    "target": [
+     1.5,
+     0,
+     2
+    ],
+    "max_angle_deg": 60
+   }
+  },
+  {
+   "id": "foot_placement",
+   "op": "ik.foot_placement",
+   "args": {
+    "skeleton": "$c.skeleton",
+    "terrain": {
+     "base": {
+      "type": "plane",
+      "z": 0.0
+     },
+     "boxes": [
+      {
+       "id": "step",
+       "min": [
+        0.0,
+        -0.5,
+        0.0
+       ],
+       "max": [
+        0.5,
+        0.5,
+        0.18
+       ]
+      }
+     ]
+    },
+    "legs": [
+     {
+      "thigh": "thigh_L",
+      "shin": "shin_L",
+      "foot": "foot_L"
+     },
+     {
+      "thigh": "thigh_R",
+      "shin": "shin_R",
+      "foot": "foot_R"
+     }
+    ]
+   }
+  },
+  {
+   "id": "procedural_clips",
+   "op": "anim.procedural_clips",
+   "args": {
+    "character": "$c",
+    "which": [
+     "walk",
+     "jump"
+    ],
+    "fps": 20
+   }
+  },
+  {
+   "id": "clips",
+   "op": "anim.procedural_clips",
+   "args": {
+    "character": "$c",
+    "which": [
+     "idle",
+     "walk"
+    ],
+    "fps": 20
+   }
+  },
+  {
+   "id": "validate_clip",
+   "op": "anim.validate_clip",
+   "args": {
+    "clip": "$clips.1",
+    "skeleton": "$c.skeleton"
+   }
+  },
+  {
+   "id": "sample_clip",
+   "op": "anim.sample_clip",
+   "args": {
+    "clip": "$clips.1",
+    "time_s": 0.6,
+    "previous_time_s": 0.2,
+    "skeleton": "$c.skeleton",
+    "in_place": true
+   }
+  },
+  {
+   "id": "blend_poses",
+   "op": "anim.blend_poses",
+   "args": {
+    "skeleton": "$c.skeleton",
+    "poses": [
+     {},
+     {
+      "spine": {
+       "r": [
+        0.0872,
+        0,
+        0,
+        0.9962
+       ]
+      }
+     }
+    ],
+    "weights": [
+     0.5,
+     0.5
+    ],
+    "layers": [
+     {
+      "pose": {
+       "upperarm_L": {
+        "r": [
+         0,
+         0.5,
+         0,
+         0.866
+        ]
+       }
+      },
+      "weight": 1.0,
+      "mask": "upper_body"
+     }
+    ]
+   }
+  },
+  {
+   "id": "all",
+   "op": "anim.procedural_clips",
+   "args": {
+    "character": "$c",
+    "fps": 20
+   }
+  },
+  {
+   "id": "animator_simulate",
+   "op": "anim.animator_simulate",
+   "args": {
+    "skeleton": "$c.skeleton",
+    "clips": "$all",
+    "graph": {
+     "initial": "locomotion",
+     "parameters": {
+      "speed": 0.0,
+      "grounded": true,
+      "jump": false,
+      "vertical_speed": 0.0,
+      "turn": 0.0
+     },
+     "triggers": [
+      "jump"
+     ],
+     "states": {
+      "locomotion": {
+       "blend_space": {
+        "parameter": "speed",
+        "points": [
+         [
+          0.0,
+          "idle"
+         ],
+         [
+          1.4,
+          "walk"
+         ],
+         [
+          3.5,
+          "run"
+         ],
+         [
+          6.0,
+          "run"
+         ]
+        ]
+       }
+      },
+      "jump": {
+       "clip": "jump"
+      },
+      "fall": {
+       "clip": "fall"
+      },
+      "turn_left": {
+       "clip": "turn_left"
+      },
+      "turn_right": {
+       "clip": "turn_right"
+      }
+     },
+     "transitions": [
+      {
+       "from": "locomotion",
+       "to": "jump",
+       "when": [
+        [
+         "jump",
+         "eq",
+         true
+        ],
+        [
+         "grounded",
+         "eq",
+         true
+        ]
+       ],
+       "blend_s": 0.08,
+       "priority": 10
+      },
+      {
+       "from": "turn_left",
+       "to": "jump",
+       "when": [
+        [
+         "jump",
+         "eq",
+         true
+        ]
+       ],
+       "blend_s": 0.08,
+       "priority": 10,
+       "interrupt": "any"
+      },
+      {
+       "from": "jump",
+       "to": "locomotion",
+       "when": [
+        [
+         "grounded",
+         "eq",
+         true
+        ]
+       ],
+       "blend_s": 0.2,
+       "exit_time": 1.0
+      },
+      {
+       "from": "jump",
+       "to": "fall",
+       "when": [
+        [
+         "grounded",
+         "eq",
+         false
+        ],
+        [
+         "vertical_speed",
+         "lt",
+         -1.0
+        ]
+       ],
+       "blend_s": 0.15,
+       "exit_time": 0.55
+      },
+      {
+       "from": "locomotion",
+       "to": "fall",
+       "when": [
+        [
+         "grounded",
+         "eq",
+         false
+        ],
+        [
+         "vertical_speed",
+         "lt",
+         -1.0
+        ]
+       ],
+       "blend_s": 0.2,
+       "priority": 5
+      },
+      {
+       "from": "fall",
+       "to": "locomotion",
+       "when": [
+        [
+         "grounded",
+         "eq",
+         true
+        ]
+       ],
+       "blend_s": 0.15,
+       "priority": 6,
+       "interrupt": "any"
+      },
+      {
+       "from": "locomotion",
+       "to": "turn_left",
+       "when": [
+        [
+         "turn",
+         "gt",
+         0.5
+        ],
+        [
+         "speed",
+         "lt",
+         0.2
+        ]
+       ],
+       "blend_s": 0.1
+      },
+      {
+       "from": "locomotion",
+       "to": "turn_right",
+       "when": [
+        [
+         "turn",
+         "lt",
+         -0.5
+        ],
+        [
+         "speed",
+         "lt",
+         0.2
+        ]
+       ],
+       "blend_s": 0.1
+      },
+      {
+       "from": "turn_left",
+       "to": "locomotion",
+       "when": [],
+       "blend_s": 0.15,
+       "exit_time": 1.0
+      },
+      {
+       "from": "turn_right",
+       "to": "locomotion",
+       "when": [],
+       "blend_s": 0.15,
+       "exit_time": 1.0
+      }
+     ]
+    },
+    "timeline": [
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 1.4
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 3.5
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 0.0
+     },
+     {
+      "turn": 1.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     },
+     {
+      "turn": 0.0
+     }
+    ],
+    "dt": 0.016666666666666666
+   }
+  },
+  {
+   "id": "b",
+   "op": "character.build_skeleton",
+   "args": {
+    "spec": {
+     "name": "short_a_pose",
+     "height_m": 1.55,
+     "rest_pose": "A",
+     "a_pose_deg": 40,
+     "build": 1.3,
+     "prefix": "mixamorig:",
+     "side_style": "Left",
+     "proportions": {
+      "hip_height": 0.48,
+      "head": 0.15,
+      "shoulder_width": 0.26,
+      "thigh": 0.22,
+      "shin": 0.215
+     }
+    }
+   }
+  },
+  {
+   "id": "retarget",
+   "op": "anim.retarget",
+   "args": {
+    "source": "$c.skeleton",
+    "target": "$b.skeleton",
+    "clip": "$clips.1",
+    "fps": 20
+   }
+  },
+  {
+   "id": "w",
+   "op": "anim.procedural_clips",
+   "args": {
+    "character": "$c",
+    "which": [
+     "walk"
+    ],
+    "fps": 15
+   }
+  },
+  {
+   "id": "to_gltf",
+   "op": "character.to_gltf",
+   "args": {
+    "character": "$c",
+    "clips": "$w"
+   }
+  }
+ ],
+ "outputs": {
+  "tall_dimensions": "$c.dimensions",
+  "short_dimensions": "$build_skeleton.dimensions",
+  "equipment_valid": "$assemble.valid",
+  "ibm_residual": "$rest_matrices.max_ibm_residual",
+  "weights_valid": "$skin_weights_validate.valid",
+  "skin_max_displacement_m": "$skin_mesh.max_displacement_m",
+  "ik_reached": "$limb.reached",
+  "fabrik_error_m": "$fabrik.error_m",
+  "feet_reached": "$foot_placement.all_reached",
+  "clip_valid": "$validate_clip.valid",
+  "animator_final_state": "$animator_simulate.final_state",
+  "retarget_unmapped": "$retarget.unmapped_target",
+  "gltf_valid": "$to_gltf.validation.valid",
+  "gltf_deformation_error_m": "$to_gltf.deformation_check.max_error_m"
+ }
+}

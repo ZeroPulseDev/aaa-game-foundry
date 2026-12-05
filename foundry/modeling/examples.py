@@ -79,6 +79,10 @@ NET_JOINS = [{"a": "demo", "a_edge": "v1", "b": "demo2", "b_edge": "v0", "contin
 NET_OPEN = [["demo", "u0"], ["demo", "u1"], ["demo", "v0"], ["demo2", "u0"], ["demo2", "u1"], ["demo2", "v1"]]
 NET = {"id": "net", "op": "network.build", "args": {"patches": ["$p", "$p2"], "joins": NET_JOINS, "open_edges": NET_OPEN}}
 
+CH = {"id": "c", "op": "character.build_skeleton", "args": {}}
+MESH = {"id": "m", "op": "character.build_mesh", "args": {"character": "$c", "sides": 8, "rings": 4}}
+CLIPS = {"id": "clips", "op": "anim.procedural_clips", "args": {"character": "$c", "which": ["idle", "walk"], "fps": 20}}
+
 EXAMPLES = {
     "assembly.build": {"setup": [G3, S], "args": {"name": "demo", "nodes": [{"name": "a", "mesh": "$s"},
                                                                             {"name": "b", "mesh": "$s", "translate": [0, 0, 0.2], "materials": ["paint"]}],
@@ -226,6 +230,43 @@ EXAMPLES = {
     "gltf.validate": {"setup": [{"id": "skin", "op": "rig.to_gltf_skin", "args": {"skeleton": FX.humanoid()}}], "args": {"gltf": "$skin.gltf"}},
     "schema.validate": {"args": {"name": "road_network", "data": FX.CITY}},
     "schema.catalog": {"args": {}},
+    # Batch 3: character and animation engineering
+    "character.build_skeleton": {"args": {"spec": FX.CHAR_SHORT}},
+    "character.build_mesh": {"setup": [CH], "args": {"character": "$c", "sides": 8, "rings": 4}},
+    "character.assemble": {"setup": [CH], "args": {"character": "$c", "components": FX.EQUIPMENT}},
+    "rig.rest_matrices": {"setup": [CH], "args": {"skeleton": "$c.skeleton"}},
+    "rig.forward_kinematics": {"setup": [CH], "args": {"skeleton": "$c.skeleton", "pose": {"forearm_L": {"r": [0.0, 0.0, -0.7071068, 0.7071068]}}, "sockets": "$c.sockets"}},
+    "rig.apply_constraints": {"setup": [CH], "args": {"skeleton": "$c.skeleton", "pose": {"shin_L": {"r": [-0.5, 0.0, 0.0, 0.8660254]}, "forearm_L": {"r": [0.3826834, 0.0, 0.0, 0.9238795]}}}},
+    "rig.skin_weights_validate": {"setup": [CH, MESH], "args": {"skeleton": "$c.skeleton", "mesh": "$m", "distant_factor": 2.0}},
+    "rig.normalize_weights": {"setup": [CH], "args": {"skeleton": "$c.skeleton", "mesh": {"positions": [[0.5, 0, 1.45], [0.1, 0, 0.7]], "joints": [[8, 9, 9], [15, 99]], "weights": [[0.6, 0.3, 0.3], [-1.0, 0.5]]}}},
+    "rig.skin_mesh": {"setup": [CH, MESH], "args": {"skeleton": "$c.skeleton", "mesh": "$m", "pose": {"forearm_L": {"r": [0.0, 0.0, -0.7071068, 0.7071068]}}}},
+    "ik.two_bone": {"args": {"root": [0, 0, 1], "mid": [0.3, 0, 1], "end": [0.6, 0, 1], "target": [0.3, -0.3, 0.8], "pole": [0.3, 0.5, 1.0]}},
+    "ik.limb": {"setup": [CH], "args": {"skeleton": "$c.skeleton", "upper": "upperarm_L", "mid": "forearm_L", "end": "hand_L", "target": [0.45, -0.35, 1.25], "pole": [0.6, 0.3, 1.2]}},
+    "ik.fabrik": {"args": {"points": [[0, 0, 0], [0, 0, 1], [0, 0, 2], [0, 0, 3]], "target": [1.5, 0, 2], "max_angle_deg": 60}},
+    "ik.foot_placement": {"setup": [CH], "args": {"skeleton": "$c.skeleton", "terrain": {"base": {"type": "plane", "z": 0.0}, "boxes": [{"id": "step", "min": [0.0, -0.5, 0.0], "max": [0.5, 0.5, 0.18]}]},
+                                                   "legs": [{"thigh": "thigh_L", "shin": "shin_L", "foot": "foot_L"}, {"thigh": "thigh_R", "shin": "shin_R", "foot": "foot_R"}]}},
+    "anim.procedural_clips": {"setup": [CH], "args": {"character": "$c", "which": ["walk", "jump"], "fps": 20}},
+    "anim.validate_clip": {"setup": [CH, CLIPS], "args": {"clip": "$clips.1", "skeleton": "$c.skeleton"}},
+    "anim.sample_clip": {"setup": [CH, CLIPS], "args": {"clip": "$clips.1", "time_s": 0.6, "previous_time_s": 0.2, "skeleton": "$c.skeleton", "in_place": True}},
+    "anim.blend_poses": {"setup": [CH], "args": {"skeleton": "$c.skeleton", "poses": [{}, {"spine": {"r": [0.0872, 0, 0, 0.9962]}}], "weights": [0.5, 0.5],
+                                                 "layers": [{"pose": {"upperarm_L": {"r": [0, 0.5, 0, 0.866]}}, "weight": 1.0, "mask": "upper_body"}]}},
+    "anim.animator_simulate": {"setup": [CH, {"id": "all", "op": "anim.procedural_clips", "args": {"character": "$c", "fps": 20}}],
+                               "args": {"skeleton": "$c.skeleton", "clips": "$all", "graph": FX.LOCOMOTION_GRAPH, "timeline": FX.LOCOMOTION_TIMELINE[:200], "dt": 1 / 60}},
+    "anim.retarget": {"setup": [CH, {"id": "b", "op": "character.build_skeleton", "args": {"spec": FX.CHAR_SHORT}}, CLIPS],
+                      "args": {"source": "$c.skeleton", "target": "$b.skeleton", "clip": "$clips.1", "fps": 20}},
+    "character.controller_simulate": {"args": {"inputs": [{"move": [0, 1]}] * 60 + [{"move": [0, 1], "jump": True}] + [{"move": [1, 0], "sprint": True}] * 60, "terrain": FX.ARENA, "sample_every": 30}},
+    "camera.orbit_follow": {"args": {"targets": [[0, -10, 0]] * 20, "terrain": FX.ARENA, "initial": {"yaw": 3.14159, "pitch_deg": 10}}},
+    "gameplay.target_select": {"args": {"origin": [0, 0, 0], "yaw": 0.0, "terrain": FX.ARENA, "candidates": [{"id": "a", "position": [0.5, -4, 0]}, {"id": "b", "position": [-2, -6, 0]},
+                                                                                                          {"id": "c", "position": [0, 6, 0]}]}},
+    "gameplay.interaction_query": {"args": {"origin": [0, 0, 0], "yaw": 0.0, "interactables": [{"id": "door", "position": [0.2, -1.0, 1.0], "radius": 1.5, "prompt": "open"},
+                                                                                              {"id": "chest", "position": [0, 1.0, 0.3], "radius": 1.5}]}},
+    "gameplay.npc_follow_path": {"args": {"path": [[0, 0], [1, 1], [2, 1], [3, 2], [4, 2]], "cell_m": 1.0}},
+    "combat.hit_query": {"setup": [CH], "args": {"attacker": {"skeleton": "$c.skeleton", "position": [0, 0, 0], "yaw": 0.0},
+                                                 "defenders": [{"id": "dummy", "skeleton": "$c.skeleton", "position": [0.0, -0.9, 0.0], "yaw": 3.14159, "hurtboxes": [{"joint": "chest", "radius": 0.2}]}],
+                                                 "attack": {"hitboxes": [{"joint": "hand_R", "radius": 0.08}], "window": [0.1, 0.3], "damage": 10},
+                                                 "frames": [{"t": 0.0, "attacker_pose": {}}, {"t": 0.2, "attacker_pose": {"upperarm_R": {"r": [0.0, 0.0, -0.7071068, 0.7071068]}}}]}},
+    "character.to_gltf": {"setup": [CH, {"id": "w", "op": "anim.procedural_clips", "args": {"character": "$c", "which": ["walk"], "fps": 15}}],
+                          "args": {"character": "$c", "clips": "$w"}},
     "validate.mesh": {"setup": [G3, S], "args": {"mesh": "$s", "threshold_deg": 8.0, "check_self_intersections": True}},
     "validate.sections": {"setup": [G3, S], "args": {"mesh": "$s", "normal": [1, 0, 0], "offsets": [0.25, 0.5], "step": 0.02}},
 }

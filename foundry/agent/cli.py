@@ -12,9 +12,9 @@ from . import discovery as D
 # test files per validation tier (unlisted files are 'unclassified': run them with --all or by path)
 TIER_FILES = {
     1: ["tests/test_production_layer.py", "tests/test_seam_metrics.py", "tests/test_v3_ops.py", "tests/test_phase2b3.py", "tests/test_modeling_core.py",
-        "tests/test_runtime_foundations.py"],
-    2: ["tests/test_trim_conform.py", "tests/test_runtime_integration.py"],
-    3: ["tests/test_runtime_browser.py"],
+        "tests/test_runtime_foundations.py", "tests/test_character_animation.py"],
+    2: ["tests/test_trim_conform.py", "tests/test_runtime_integration.py", "tests/test_character_integration.py"],
+    3: ["tests/test_runtime_browser.py", "tests/test_character_browser.py"],
     4: [],
 }
 

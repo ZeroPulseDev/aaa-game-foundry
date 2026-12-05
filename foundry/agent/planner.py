@@ -6,7 +6,12 @@ The planner never substitutes placeholders silently. Execution profiles:
                deliverable must carry the prototype label.
   production - every capability accepted by the owner, or verified at Tier >= 3 and not ``reference_only``.
                No substitutions.
-The engine adapter node is chosen from the brief (Unreal if named, otherwise the Three.js runtime).
+The engine adapter node is chosen from the brief (Unreal if named, otherwise the Three.js runtime). Character genres
+(third-person action, fighting, RPG, first-person, survival) resolve character construction, skinning, animation, IK /
+retargeting, controller, cameras, targeting, combat and the engine character runtime; the prototype mannequin, the
+procedural engineering clips and the prototype character page are explicit, labelled prototype substitutes and never
+satisfy production plans (reference implementations and prototype aids need owner acceptance or Tier >= 3 non-reference
+verification).
 """
 from __future__ import annotations
 
@@ -17,10 +22,21 @@ NODES = {
     "vehicle_assets": {"caps": ["geometry.procedural_parts", "geometry.precision_surfaces", "geometry.assembly_interfaces",
                                 "geometry.vehicle_exterior_benchmark"], "deps": ["materials"],
                        "prototype_substitute": "engine.prototype_geometry"},
-    "character_assets": {"caps": ["geometry.subdivision_cages", "character.skeleton_contract", "character.gltf_skin_export",
-                                  "character.automatic_skin_weighting"], "deps": ["materials"], "prototype_substitute": "engine.prototype_geometry"},
-    "character_animation": {"caps": ["animation.state_machines", "animation.blend_space", "character.retarget_map", "animation.gltf_channel_export",
-                                     "animation.pose_retargeting_ik"], "deps": ["character_assets"]},
+    "character_construction": {"caps": ["character.skeleton_contract", "character.construction_contracts", "character.joint_constraints"], "deps": []},
+    "character_assets": {"caps": ["geometry.subdivision_cages", "character.automatic_skin_weighting", "character.linear_blend_skinning",
+                                  "character.gltf_character_export", "character.gltf_skin_export"], "deps": ["materials", "character_construction"],
+                         "prototype_substitute": "character.prototype_mannequin_mesh"},
+    "character_animation": {"caps": ["animation.state_machines", "animation.blend_space", "animation.clip_engine", "animation.runtime_animator",
+                                     "character.retarget_map", "animation.pose_retargeting_ik", "animation.gltf_channel_export", "animation.clip_import"],
+                            "deps": ["character_assets"], "prototype_substitute": "animation.procedural_engineering_clips"},
+    "character_controller": {"caps": ["gameplay.character_controller"], "deps": ["gameplay_core", "input", "character_construction"]},
+    "third_person_camera": {"caps": ["gameplay.third_person_camera"], "deps": ["cameras", "character_controller"]},
+    "first_person_camera": {"caps": ["gameplay.first_person_camera"], "deps": ["cameras", "character_controller"]},
+    "targeting": {"caps": ["gameplay.targeting_interaction"], "deps": ["character_controller"]},
+    "combat": {"caps": ["gameplay.combat_interface", "gameplay.combat_system"], "deps": ["character_animation", "targeting"]},
+    "engine_threejs_character": {"caps": ["engine.threejs_character_runtime"], "deps": ["engine_threejs", "character_animation", "character_controller"],
+                                 "prototype_substitute": "engine.prototype_character"},
+    "engine_unreal_character": {"caps": ["engine.unreal_runtime"], "deps": ["engine_unreal", "character_animation", "character_controller"]},
     "terrain": {"caps": ["world.terrain_heightfield", "world.biome_rules", "world.terrain_meshing_scatter"], "deps": ["materials"],
                 "prototype_substitute": "engine.prototype_geometry"},
     "road_network": {"caps": ["world.road_network"], "deps": ["terrain"]},
@@ -32,7 +48,7 @@ NODES = {
     "vehicle_dynamics": {"caps": ["gameplay.vehicle_dynamics"], "deps": ["gameplay_core", "input"]},
     "traffic": {"caps": ["gameplay.traffic_simulation", "gameplay.navigation"], "deps": ["road_network", "navigation"]},
     "opponents": {"caps": ["gameplay.opponent_ai", "gameplay.navigation"], "deps": ["road_network", "vehicle_dynamics"]},
-    "npc_behaviour": {"caps": ["gameplay.npc_behaviour", "gameplay.navigation", "gameplay.navmesh_generation"], "deps": ["gameplay_core"]},
+    "npc_behaviour": {"caps": ["gameplay.npc_behaviour", "gameplay.navigation", "gameplay.npc_path_following", "gameplay.navmesh_generation"], "deps": ["gameplay_core"]},
     "audio": {"caps": ["gameplay.audio"], "deps": ["gameplay_core"]},
     "hud": {"caps": ["interface.hud_layout", "interface.hud_binding"], "deps": ["gameplay_core"]},
     "menus": {"caps": ["interface.menus_flows"], "deps": ["hud"]},
@@ -51,7 +67,15 @@ FEATURES = [  # (pattern, nodes)
     (r"traffic|commut|city driving", ["traffic"]),
     (r"opponent|rival|race against|\bai\b", ["opponents"]),
     (r"enem(y|ies)|npc|pedestrian", ["npc_behaviour"]),
-    (r"shooter|action|adventure|rpg|platformer|melee|third[- ]person|first[- ]person", ["character_assets", "character_animation", "npc_behaviour", "progression"]),
+    (r"third[- ]person|action|adventure|platformer|shooter", ["character_assets", "character_animation", "character_controller", "third_person_camera", "targeting",
+                                                            "npc_behaviour", "progression"]),
+    (r"fighting|fighter|brawler|beat[- ]?'?em|melee|martial", ["character_assets", "character_animation", "character_controller", "targeting", "combat"]),
+    (r"\brpg\b|role[- ]playing", ["character_assets", "character_animation", "character_controller", "third_person_camera", "targeting", "combat",
+                                 "npc_behaviour", "progression"]),
+    (r"first[- ]person|\bfps\b", ["character_assets", "character_animation", "character_controller", "first_person_camera", "targeting"]),
+    (r"survival|crafting|scaveng", ["character_assets", "character_animation", "character_controller", "third_person_camera", "targeting", "npc_behaviour",
+                                   "terrain", "progression"]),
+    (r"combat|sword|weapon|fight|hitbox", ["combat"]),
     (r"mission|campaign|career|progression|unlock", ["progression"]),
     (r"city|urban|town", ["road_network", "terrain", "traffic"]),
 ]
@@ -114,6 +138,8 @@ def plan(brief: str, quality: str = "prototype") -> dict:
             matched.append(pat)
             want += ns
     nodes = _expand(want)
+    if any(n in nodes for n in ("character_animation", "character_controller")):  # character runtime on the chosen engine
+        nodes = _expand(nodes + ["engine_threejs_character" if engine_for(brief) == "engine_threejs" else "engine_unreal_character"])
     order = _topo(nodes)
     out, missing, subs = [], [], []
     for n in order:

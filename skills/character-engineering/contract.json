@@ -1,0 +1,41 @@
+{
+  "skill_id": "character-engineering",
+  "version": "1.0.0",
+  "domain": "character_construction_rigging_skinning",
+  "phase_introduced": 3,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Build a parametric humanoid (proportions, landmarks, 22-joint skeleton with joint orientation and constraints, sockets, capsule + hurtboxes, dimensions, T / A rest pose), validate rest / inverse bind matrices and skin weights, demonstrate linear-blend-skinning vertex deformation and constraint clamping, validate equipment attachment and export a skinned, animated glTF whose deformation is re-checked from the exported data. Mesh is a PROTOTYPE mannequin.",
+    "deterministic_outputs": [
+      "report JSON (character_skill_report.schema.json)",
+      "<out>/<name>.gltf (embedded PNG texture, walk clip) when --out is given"
+    ],
+    "max_runtime_s": 120
+  },
+  "dependencies": {
+    "engines": [
+      "engine-neutral (Python reference); outputs consumed by runtime/threejs"
+    ],
+    "tools": [
+      "python>=3.11"
+    ],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": [
+    "skills/character-engineering/scripts/run.py"
+  ],
+  "input_schema": "skills/character-engineering/schemas/job.schema.json",
+  "output_schema": "foundry/schemas/character_skill_report.schema.json",
+  "examples": [
+    "python skills/character-engineering/scripts/run.py --out workspace/skills/character",
+    "python skills/character-engineering/scripts/run.py --job job.json --report report.json"
+  ],
+  "rejection_criteria": [
+    "Any check fails (IBM residual, weight errors, rest-pose skinning not identity, posed vertices do not move, constraint violations not reported, equipment errors, invalid glTF, exported deformation differs from rig.lbs by >= 1e-5 m): exit 1.",
+    "Invalid job or spec (structured OpError such as E_PROPORTION, E_PARAM, E_SOCKET): exit 2."
+  ],
+  "automated_tests": [
+    "tests/test_character_animation.py::test_skill_character_engineering_pipeline",
+    "tests/test_character_animation.py::test_skill_scripts_reject_invalid_jobs"
+  ]
+}

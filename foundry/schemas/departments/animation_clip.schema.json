@@ -1,0 +1,127 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/animation_clip/1",
+ "title": "animation_clip",
+ "description": "Animation clip: per-joint local rotation [x, y, z, w] / translation tracks, loop / one-shot, root motion, events (anim.validate_clip, anim.sample_clip).",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "name": {
+   "type": "string",
+   "minLength": 1
+  },
+  "duration_s": {
+   "type": "number",
+   "exclusiveMinimum": 0
+  },
+  "loop": {
+   "type": "boolean"
+  },
+  "root_motion": {
+   "type": "boolean"
+  },
+  "root_joint": {
+   "type": "string"
+  },
+  "label": {
+   "type": "string"
+  },
+  "retargeted_from": {
+   "type": "string"
+  },
+  "events": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "t": {
+      "type": "number",
+      "minimum": 0
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "required": [
+     "t",
+     "name"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "tracks": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "r": {
+      "type": "object",
+      "properties": {
+       "times": {
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": 0
+        },
+        "minItems": 1
+       },
+       "values": {
+        "type": "array",
+        "minItems": 1
+       },
+       "interpolation": {
+        "enum": [
+         "LINEAR",
+         "STEP"
+        ]
+       }
+      },
+      "required": [
+       "times",
+       "values"
+      ],
+      "additionalProperties": false
+     },
+     "t": {
+      "type": "object",
+      "properties": {
+       "times": {
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": 0
+        },
+        "minItems": 1
+       },
+       "values": {
+        "type": "array",
+        "minItems": 1
+       },
+       "interpolation": {
+        "enum": [
+         "LINEAR",
+         "STEP"
+        ]
+       }
+      },
+      "required": [
+       "times",
+       "values"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "name",
+  "duration_s",
+  "tracks"
+ ],
+ "additionalProperties": false
+}

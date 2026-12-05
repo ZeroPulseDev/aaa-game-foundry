@@ -68,6 +68,28 @@ VEHICLE_STATE = _obj({"x": NUM, "y": NUM, "yaw": NUM, "vx": {"type": "number", "
                      ["x", "y", "yaw", "vx", "vy", "yaw_rate", "steer", "gear", "t", "odometer"])
 VEHICLE_INPUT = _obj({"throttle": UNIT, "brake": UNIT, "steer": {"type": "number", "minimum": -1, "maximum": 1}, "handbrake": {"type": "boolean"}},
                      ["throttle", "brake", "steer"])
+QUAT = {"type": "array", "items": NUM, "minItems": 4, "maxItems": 4}
+CONSTRAINT = {"oneOf": [_obj({"type": {"const": "hinge"}, "axis": VEC3, "min_deg": NUM, "max_deg": NUM}, ["type", "axis"]),
+                        _obj({"type": {"const": "ball"}, "swing_deg": {"type": "number", "minimum": 0, "maximum": 180},
+                              "twist_deg": {"type": "number", "minimum": 0, "maximum": 180}, "twist_axis": VEC3}, ["type"])]}
+SKELETON = _obj({"name": {"type": "string"}, "up": {"enum": ["z", "y"]}, "handedness": {"enum": ["right"]}, "facing": {"type": "string"},
+                 "joint_orientation": {"type": "string"},
+                 "joints": {"type": "array", "minItems": 1, "items": _obj({"name": ID, "parent": {"type": ["string", "null"]}, "head": VEC3, "tail": VEC3,
+                                                                           "rest_rotation": QUAT, "constraint": CONSTRAINT}, ["name", "head", "tail"])}},
+                ["joints"])
+TRACK = _obj({"times": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 1}, "values": {"type": "array", "minItems": 1},
+              "interpolation": {"enum": ["LINEAR", "STEP"]}}, ["times", "values"])
+CLIP = _obj({"name": ID, "duration_s": {"type": "number", "exclusiveMinimum": 0}, "loop": {"type": "boolean"}, "root_motion": {"type": "boolean"},
+             "root_joint": {"type": "string"}, "label": {"type": "string"}, "retargeted_from": {"type": "string"},
+             "events": {"type": "array", "items": _obj({"t": {"type": "number", "minimum": 0}, "name": ID}, ["t", "name"])},
+             "tracks": {"type": "object", "additionalProperties": _obj({"r": TRACK, "t": TRACK})}}, ["name", "duration_s", "tracks"])
+TERRAIN = _obj({"base": _obj({"type": {"enum": ["plane", "heightfield"]}, "z": NUM, "slope": VEC2, "heights": {"type": "array"}, "cell_m": {"type": "number", "exclusiveMinimum": 0},
+                              "origin": VEC2}, ["type"]),
+                "boxes": {"type": "array", "items": _obj({"id": {"type": "string"}, "min": VEC3, "max": VEC3}, ["min", "max"])}})
+CONTROLLER_PARAMS = _obj({**{k: {"type": "number", "exclusiveMinimum": 0} for k in ("radius", "height", "walk_speed", "run_speed", "sprint_speed", "accel", "decel", "gravity")},
+                          **{k: {"type": "number", "minimum": 0} for k in ("air_accel", "turn_rate_deg", "jump_height", "coyote_s", "step_height", "snap_down")},
+                          "slope_limit_deg": {"type": "number", "minimum": 0, "maximum": 90}, "strafe": {"type": "boolean"}})
+SEG = _obj({"name": {"type": "string"}, "joint": ID, "a": VEC3, "b": VEC3, "radius": {"type": "number", "exclusiveMinimum": 0}}, ["joint", "a", "b", "radius"])
 WIDGET = _obj({"id": ID, "anchor": {"enum": ["top_left", "top", "top_right", "left", "center", "right", "bottom_left", "bottom", "bottom_right"]},
                "size": VEC2, "offset": VEC2, "relative": {"type": "boolean"}, "layer": {"type": "integer"}, "min_px": VEC2,
                "bind": {"type": "string", "doc": "data-binding path, e.g. vehicle.speed_kph"}, "format": {"type": "string"}}, ["id", "anchor", "size"])
@@ -79,10 +101,35 @@ SCHEMAS = {
         "normal_strength": {"type": "number", "minimum": 0, "maximum": 4}, "clearcoat": UNIT, "clearcoat_roughness": UNIT,
         "textures": _obj({k: ID for k in ("base_color", "orm", "normal", "emissive", "opacity", "height")}),
         "texel_density_px_per_m": {"type": "number", "exclusiveMinimum": 0}, "category": {"type": "string"}}, ["name", "base_color", "metallic", "roughness"])),
-    "skeleton": _s("skeleton", "Joint hierarchy in metres, rest pose (rig.validate_skeleton).", _obj({
-        "name": {"type": "string"}, "up": {"enum": ["z", "y"]},
-        "joints": {"type": "array", "minItems": 1, "items": _obj({"name": ID, "parent": {"type": ["string", "null"]}, "head": VEC3, "tail": VEC3}, ["name", "head", "tail"])}},
-        ["joints"])),
+    "skeleton": _s("skeleton", "Joint hierarchy in metres, rest pose; optional world rest rotations and joint constraints (rig.validate_skeleton, character.build_skeleton).",
+                   SKELETON, version="1.1.0"),
+    "character": _s("character", "Character construction output (character.build_skeleton): skeleton with constraints, landmarks, sockets, collision capsule and hurtboxes, dimensions, rest pose, conventions.",
+                    _obj({"schema": {"const": "aaa-foundry/character/1"}, "name": {"type": "string"}, "spec": {"type": "object"}, "skeleton": SKELETON,
+                          "landmarks": {"type": "object", "additionalProperties": VEC3},
+                          "sockets": {"type": "array", "items": _obj({"name": ID, "joint": ID, "offset": VEC3, "rotation": QUAT}, ["name", "joint"])},
+                          "collision": _obj({"capsule": _obj({"radius": {"type": "number", "exclusiveMinimum": 0}, "height": {"type": "number", "exclusiveMinimum": 0}, "center": VEC3}, ["radius", "height"]),
+                                             "hurtboxes": {"type": "array", "items": SEG}}),
+                          "dimensions": {"type": "object", "additionalProperties": {"type": "number", "exclusiveMinimum": 0}},
+                          "rest_pose": _obj({"name": {"enum": ["T", "A"]}, "arm_angle_deg": NUM}, ["name"]), "conventions": {"type": "object"}},
+                         ["schema", "skeleton"])),
+    "animation_clip": _s("animation_clip", "Animation clip: per-joint local rotation [x, y, z, w] / translation tracks, loop / one-shot, root motion, events (anim.validate_clip, anim.sample_clip).", CLIP),
+    "animation_graph": _s("animation_graph", "Animation graph for the runtime animator (anim.animator_simulate): blend-space or clip states, prioritised transitions with exit times and interruption rules, triggers, masked override / additive layers.",
+                          _obj({"initial": ID, "parameters": {"type": "object"}, "triggers": {"type": "array", "items": ID}, "extract_root_motion": {"type": "boolean"},
+                                "states": {"type": "object", "additionalProperties": _obj({"clip": ID, "speed": {"type": "number", "exclusiveMinimum": 0},
+                                                                                           "blend_space": _obj({"parameter": ID, "points": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 2, "maxItems": 2}}}, ["parameter", "points"])})},
+                                "transitions": {"type": "array", "items": _obj({"from": ID, "to": ID, "blend_s": {"type": "number", "minimum": 0}, "priority": {"type": "integer"},
+                                                                               "min_time_s": {"type": "number", "minimum": 0}, "exit_time": UNIT,
+                                                                               "interrupt": {"enum": ["none", "higher_priority", "any"]},
+                                                                               "when": {"type": "array", "items": {"type": "array", "minItems": 3, "maxItems": 3}}}, ["from", "to"])},
+                                "layers": {"type": "array", "items": _obj({"clip": ID, "mask": {"anyOf": [{"enum": ["full", "upper_body", "lower_body"]}, {"type": "array", "items": ID}]},
+                                                                          "weight": UNIT, "weight_parameter": {"type": "string"}, "mode": {"enum": ["override", "additive"]}}, ["clip"])}},
+                               ["initial", "states", "transitions"])),
+    "character_controller": _s("character_controller", "Deterministic character-controller scenario (character.controller_simulate): capsule parameters, per-tick inputs (camera-relative move), terrain (plane / heightfield + boxes), fixed dt.",
+                               _obj({"params": CONTROLLER_PARAMS, "terrain": TERRAIN, "dt": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.1}, "state": {"type": "object"},
+                                     "sample_every": {"type": "integer", "minimum": 0},
+                                     "inputs": {"type": "array", "items": _obj({"move": VEC2, "sprint": {"type": "boolean"}, "walk": {"type": "boolean"}, "jump": {"type": "boolean"},
+                                                                                "camera_yaw": NUM})}}, ["inputs"]),
+                               defs={"params": CONTROLLER_PARAMS, "terrain": TERRAIN}),
     "state_machine": _s("state_machine", "Animation / behaviour state machine (anim.state_machine_validate).", _obj({
         "initial": ID, "parameters": {"type": "object"}, "states": {"type": "object", "additionalProperties": _obj({"clip": {"type": "string"}, "loop": {"type": "boolean"}})},
         "transitions": {"type": "array", "items": _obj({"from": ID, "to": ID, "blend_s": {"type": "number", "minimum": 0}, "priority": {"type": "integer"},
@@ -282,7 +329,7 @@ def files_in_sync(out_dir=SCHEMA_DIR):
     return stale
 
 
-@op("schema.validate", "X", "Validate department data against a versioned Foundry JSON schema (material, skeleton, state_machine, blend_space, heightfield, biomes, road_network, world_chunks, navigation, traffic, vehicle, entities, mission_graph, input_map, save_state, hud_layout; '#/$defs/<name>' selects a sub-schema) with path-addressed errors, repair hints and major-version checks.",
+@op("schema.validate", "X", "Validate department data against a versioned Foundry JSON schema (material, skeleton, character, animation_clip, animation_graph, character_controller, state_machine, blend_space, heightfield, biomes, road_network, world_chunks, navigation, traffic, vehicle, entities, mission_graph, input_map, save_state, hud_layout; '#/$defs/<name>' selects a sub-schema) with path-addressed errors, repair hints and major-version checks.",
     params={"name": {"type": "string", "doc": "schema name, optionally with #/$defs/<def>"}, "data": {"type": "any"}},
     returns={"type": "object", "doc": "{schema, version, valid, errors: [{path, code, message, hint}], error_count}"},
     failure_modes=[{"code": "E_SCHEMA_NAME", "when": "unknown schema", "hint": "use schema.catalog"}])
