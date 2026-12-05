@@ -27,8 +27,16 @@ def grid_faces(nr: int, nc: int, wrap_c: bool = False, offset: int = 0) -> list[
     return f
 
 
-def lathe(profile: np.ndarray, n: int, axis_origin: np.ndarray, axis: np.ndarray, ref: np.ndarray) -> tuple[np.ndarray, list]:
-    """Revolve a profile of (radius, axial) pairs about an axis. Returns verts, faces (rows = profile)."""
+def lathe(profile: np.ndarray, n: int, axis_origin: np.ndarray, axis: np.ndarray, ref: np.ndarray, collapse_poles: bool = False) -> tuple[np.ndarray, list]:
+    """Revolve a profile of (radius, axial) pairs about an axis. Returns verts, faces (rows = profile).
+
+    ``collapse_poles=True`` delegates to ``radial.revolve`` (on-axis points become single pole vertices
+    with triangle fans: no zero-area faces). The default keeps the original row layout, so earlier
+    designs (V1 / V2) rebuild bit-identically."""
+    if collapse_poles:
+        from ..modeling.radial import revolve_vf
+        v, f, _ = revolve_vf(profile, n, axis_origin, axis, ref)
+        return v, f
     axis = unit(axis)
     ref = unit(ref - np.dot(ref, axis) * axis)
     third = np.cross(axis, ref)
@@ -137,7 +145,7 @@ def tyre(width: float, rim_r: float, outer_r: float, n: int = 192, grooves: int 
     return v, f
 
 
-def rim(rim_r: float, width: float, spokes: int = 10, dish: float = 0.03, n: int = 160):
+def rim(rim_r: float, width: float, spokes: int = 10, dish: float = 0.03, n: int = 160, collapse_poles: bool = False):
     """Alloy wheel around local +Y: barrel, lip, split-Y spokes, hub, lug nuts, centre cap."""
     hw = width / 2
     barrel = np.array([(rim_r - 0.012, hw * 0.95), (rim_r + 0.006, hw * 0.95), (rim_r + 0.008, hw * 0.85),
@@ -169,12 +177,12 @@ def rim(rim_r: float, width: float, spokes: int = 10, dish: float = 0.03, n: int
                     verts.append(path[i] + a * wv[i] * side + b * dv[i] * axial)
             parts.append((np.array(verts), grid_faces(n_s, 4, wrap_c=True)))
     hub = np.array([(0.0, face_y + 0.012), (0.03, face_y + 0.012), (hub_r, face_y + 0.004), (hub_r + 0.004, face_y - 0.03), (hub_r, -0.02)])
-    vh, fh = lathe(hub, 48, np.zeros(3), np.array([0, 1.0, 0]), np.array([1.0, 0, 0]))
+    vh, fh = lathe(hub, 48, np.zeros(3), np.array([0, 1.0, 0]), np.array([1.0, 0, 0]), collapse_poles)
     parts.append((vh, fh))
     for k in range(5):
         a = 2 * math.pi * k / 5
         c = np.array([0.058 * math.cos(a), face_y + 0.016, 0.058 * math.sin(a)])
-        vn, fn = lathe(np.array([(0.0, 0.012), (0.009, 0.012), (0.011, 0.0), (0.011, -0.012)]), 6, c, np.array([0, 1.0, 0]), np.array([1.0, 0, 0]))
+        vn, fn = lathe(np.array([(0.0, 0.012), (0.009, 0.012), (0.011, 0.0), (0.011, -0.012)]), 6, c, np.array([0, 1.0, 0]), np.array([1.0, 0, 0]), collapse_poles)
         parts.append((vn, fn))
     return merge(*parts)
 

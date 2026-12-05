@@ -25,7 +25,9 @@ from pathlib import Path
 
 import numpy as np
 
+from ..modeling import interface as IF
 from ..modeling import network as NW
+from ..modeling import radial as RA
 from ..modeling import nurbs as N
 from ..modeling import shell as SH
 from ..modeling import validate as VV
@@ -178,9 +180,11 @@ def panel_openings(spec, pats):
                 ops.setdefault(pn, []).append(dict(base, name=f"door_handle_{side}", outline_3d=ol.tolist()))
             continue
         ol = np.asarray(f["outline_3d"], float)
-        ops.setdefault(panel, []).append(dict(base, name=name, outline_3d=ol.tolist()))
+        b_l = dict(base, draw_direction=list(f["draw_direction"])) if f.get("draw_direction") else base
+        ops.setdefault(panel, []).append(dict(b_l, name=name, outline_3d=ol.tolist()))
         if name.endswith("_L"):
-            ops[panel].append(dict(base, name=name[:-2] + "_R", outline_3d=_mirror_pts(ol).tolist()))
+            b_r = dict(base, draw_direction=[f["draw_direction"][0], -f["draw_direction"][1], f["draw_direction"][2]]) if f.get("draw_direction") else base
+            ops[panel].append(dict(b_r, name=name[:-2] + "_R", outline_3d=_mirror_pts(ol).tolist()))
     return ops
 
 
@@ -213,7 +217,9 @@ def _outer_loop_index(m):
 
 def cabin_adapter(spec):
     c = spec["cabin"]
-    return {"construction": {"ring": c["ring"], "ring_order": c["params"]["ring_order"], "roof_crown_point": c["roof_crown_point"]},
+    return {"construction": {"ring": c["ring"], "ring_order": c["params"]["ring_order"], "roof_crown_point": c["roof_crown_point"],
+                             # denser ring controls: the 2B.2.4 defaults (9 / 18 x 12) leave the belt row 2.0 mm off the loop
+                             "fit": {"corner": [15, 16], "face": [36, 16]}},
             "glazing": c["glazing"], "budget": dict(BUDGET, trim_max_edge_m=0.010), "belt_loop": c["belt_loop"]}
 
 
@@ -241,29 +247,51 @@ def pane(loop, inward, name, tag, controls=(10, 10)):
 
 # ================================================================================ Lane A / B parts
 
-def lamp_contents(outline, normal, depth, name):
-    """Projector lenses (lathe) and a light-guide tube (sweep) inside a lamp housing - modelled volumes."""
-    O = np.asarray(outline, float)
-    c = O.mean(0)
-    n = np.asarray(normal, float) / np.linalg.norm(normal)
-    out = []
-    # light guide: the outline shrunk 30 % toward its centroid, 40 % of the housing depth in
-    path = c + (O - c) * 0.70 - n * depth * 0.40
-    path = path[:: max(1, len(path) // 160)]
-    sec = np.stack([0.0045 * np.cos(np.linspace(0, 2 * np.pi, 12, endpoint=False)), 0.0045 * np.sin(np.linspace(0, 2 * np.pi, 12, endpoint=False))], 1)
-    v, f = P.sweep(np.vstack([path, path[:1]]), sec, up=n)
+def lamp_contents(host, outline, draw, depth, name, la, surface_tag, lens=None):
+    """Lamp internals placed from the real pocket (interface.seat_loop on the host fascia): a light-guide tube
+    (radial.sweep, closed path) `la["guide_depth_frac"]` x depth down the draw direction with
+    `la["guide_wall_clearance_m"]` surface clearance to the pocket walls, and two projectors (radial.revolve)
+    on the draw axis. Returns parts and the seating report."""
+    D = np.asarray(draw, float) / np.linalg.norm(draw)
+    out, rep = [], {}
+    r_tube = la["guide_radius_m"]
+    G, rg = IF.seat_loop_points(host, outline, depth * la["guide_depth_frac"], r_tube + la["guide_wall_clearance_m"], D,
+                                surface_tag=surface_tag, smooth=20)
+    G = G[:: max(1, len(G) // 180)]
+    sec = np.stack([r_tube * np.cos(np.linspace(0, 2 * np.pi, 12, endpoint=False)), r_tube * np.sin(np.linspace(0, 2 * np.pi, 12, endpoint=False))], 1)
+    v, f, sw = RA.sweep_vf(G, sec, closed_path=True, up=D)
     out.append((f"{name}_light_guide", "lamp", "lens", (v, f)))
-    # two projectors along the long axis of the outline
-    Q = O - c
-    ax = np.linalg.svd(Q, full_matrices=False)[2][0]
-    span = float(np.ptp(Q @ ax))
-    for k, off in enumerate((-0.18, 0.18)):
-        pc = c + ax * span * off - n * depth * 0.55
-        prof = np.array([[0.0, 0.0], [0.020, 0.0], [0.022, 0.012], [0.018, 0.026], [0.0, 0.030]])
-        ref = np.cross(n, [0, 0, 1.0]) if abs(n[2]) < 0.9 else np.array([1.0, 0, 0])
-        v, f = P.lathe(prof, 32, pc, n, ref / np.linalg.norm(ref))
-        out.append((f"{name}_projector_{k}", "lamp", "chrome", (v, f)))
-    return out
+    rep["light_guide"] = {"seat": rg, "sweep": sw}
+    if la.get("projectors"):
+        O = np.asarray(outline, float)
+        c = O.mean(0)
+        Q = O - c
+        Q = Q - np.outer(Q @ D, D)
+        ax = np.linalg.svd(Q, full_matrices=False)[2][0]
+        span = float(np.ptp(Q @ ax))
+        base = c + D * float(np.max((O - c) @ D))  # outline's outermost station along the draw axis
+        for k, off in enumerate((-0.18, 0.18)):
+            pc = base + ax * span * off - D * depth * la["projector_depth_frac"]
+            prof = np.array([[0.0, 0.0], [0.020, 0.0], [0.022, 0.012], [0.018, 0.026], [0.0, 0.030]])
+            ref = np.cross(D, [0, 0, 1.0]) if abs(D[2]) < 0.9 else np.array([1.0, 0, 0])
+            v, f, rr = RA.revolve_vf(prof, 32, pc, D, ref / np.linalg.norm(ref))
+            shift = 0.0
+            if lens is not None:  # set back along the draw axis until the face is the nominal gap behind the real lens
+                gl = IF.TriGrid.of(lens, 0.02)
+                for _ in range(12):
+                    dl, _ = gl.nearest(v, radius=0.08)
+                    gap = float(dl.min())
+                    crossing = len(VV.cross_hits(PolyMesh(v, f), lens)) > 0
+                    if not crossing and abs(gap - la["projector_lens_gap_m"]) < 5e-4:
+                        break
+                    step = la["projector_lens_gap_m"] - gap + (0.030 if crossing else 0.0)  # < 0 moves it forward again
+                    v = v - D * step
+                    shift += step
+                rr["lens_gap_m"] = float(gl.nearest(v, radius=0.08)[0].min())
+            rr["set_back_m"] = shift
+            out.append((f"{name}_projector_{k}", "lamp", "chrome", (v, f)))
+            rep[f"projector_{k}"] = rr
+    return out, rep
 
 
 def mirror_parts(spec):
@@ -291,33 +319,22 @@ def mirror_parts(spec):
         V = V + base
         F = [tuple(f) if side > 0 else tuple(f[::-1]) for f in lim.faces]
         out.append(Component(f"mirror_housing_{'L' if side > 0 else 'R'}", "trim", "paint", V, F, {"lane": "B", "evaluator": "foundry.modeling.subd level 2"}))
-        sv, sf = P.box(base + np.array([-0.04, side * 0.045, -0.005]), (0.05, 0.13, 0.014))  # root 20 mm into the greenhouse base
+        dz = spec.get("assembly", {}).get("mirror", {}).get("stalk_z_offset_m", -0.005)
+        sv, sf = P.box(base + np.array([-0.04, side * 0.045, dz]), (0.05, 0.13, 0.014))  # root 20 mm into the greenhouse base
         out.append(Component(f"mirror_stalk_{'L' if side > 0 else 'R'}", "trim", "satin_black", sv, [tuple(q) for q in sf], {"lane": "A"}))
     return out
 
 
-def slats(fascia: PolyMesh, outline, n, back, name, thick=0.004, chord=0.022):
-    """Horizontal slats behind an opening (Lane A sweeps), each spanning the opening's width at its height."""
-    O = np.asarray(outline, float)
-    z0, z1 = O[:, 2].min(), O[:, 2].max()
+def slats(host: PolyMesh, outline, draw, n, back, name, embed=0.002, thick=0.004, chord=0.022):
+    """Horizontal slats across a through duct (interface.span_aperture on the real duct walls, ends embedded
+    `embed` = a bonded joint of declared depth), swept with radial.sweep and capped."""
+    paths, rep = IF.span_aperture_paths(host, outline, draw, [(k + 1) / (n + 1) for k in range(n)], back, embed, 24)
+    sec = np.array([[-thick / 2, -chord / 2], [thick / 2, -chord / 2], [thick / 2, chord / 2], [-thick / 2, chord / 2]])
     out = []
-    Vf = fascia.verts
-    for k, z in enumerate(np.linspace(z0, z1, n + 2)[1:-1]):
-        band = O[np.abs(O[:, 2] - z) < 0.006]
-        if len(band) < 2:
-            continue
-        ys = np.sort(band[:, 1])
-        y0, y1 = ys[0] + 0.010, ys[-1] - 0.010
-        if y1 - y0 < 0.03:
-            continue
-        path = []
-        for y in np.linspace(y0, y1, 24):
-            j = int(np.argmin((Vf[:, 1] - y) ** 2 + (Vf[:, 2] - z) ** 2))
-            path.append([Vf[j, 0] - back * np.sign(Vf[j, 0]), y, z])
-        sec = np.array([[-chord / 2, -thick / 2], [chord / 2, -thick / 2], [chord / 2, thick / 2], [-chord / 2, thick / 2]])
-        v, f = P.sweep(np.array(path), sec, up=np.array([0, 0, 1.0]), closed_section=True)
+    for k, path in enumerate(paths):
+        v, f, _ = RA.sweep_vf(path, sec, closed_path=False, up=np.array([0, 0, 1.0]), caps=True)
         out.append((f"{name}_slat_{k}", "trim", "satin_black", (v, f)))
-    return out
+    return out, rep
 
 
 def splitter(fascia_bottom: np.ndarray, sp):
@@ -343,34 +360,38 @@ def _arch_lip(spec, front):
 
 
 def liners(spec, shim):
-    """Arch liners (Lane A): partial cylinder bands just inside each arch radius, from inboard of the tyre out to
-    3 mm short of the skin at the lip, so they overlap the 9 mm return flange behind the arch edge without
-    reaching the visible skin (overlap_flange interface)."""
+    """Arch liners (Lane A) from the spec's envelope-driven profile (spec "liners", revision 8): a band about the
+    arch axis whose radius per angle clears the swept wheel envelope and sits outside the skin's rolled arch edge,
+    from the authored inboard edge to 2 mm inboard of the skin's return-flange end (no overlap with the skin)."""
+    out = {}
     out = []
     flange = spec["panel_edges"]["flange_depth_m"]
     for name, c in shim.wheel_centres().items():
         front = name[0] == "F"
+        key = "front" if front else "rear"
+        L = spec["liners"][key]
         lip, a = _arch_lip(spec, front)
-        tire = shim.tire_f if front else shim.tire_r
         side = 1 if name[1] == "L" else -1
-        R = a["r"] - 0.001
-        y_in = abs(c[1]) - tire.width / 2 - 0.045
-        th = np.radians(np.linspace(-8, 188, 49))
+        ang = np.asarray(L["angles_deg"], float)
+        Rr = np.asarray(L["radius_m"], float)
+        th = np.radians(np.linspace(ang[0], ang[-1], 4 * (len(ang) - 1) + 1))
+        R = np.interp(np.degrees(th), ang, Rr)
         ang_lip = np.degrees(np.arctan2(lip[:, 2] - a["cz"], lip[:, 0] - a["cx"]))
         o = np.argsort(ang_lip)
         y_lip = np.interp(np.degrees(th), ang_lip[o], lip[o, 1])  # arch-leg ends held at the lowest lip point
-        y_out = y_lip - (flange - 0.003)
+        y_out = y_lip - flange - 0.002
+        y_in = L["y_in_m"]
         V, F = [], []
         nj = 6
         for i, t in enumerate(th):
             for j, w in enumerate(np.linspace(0, 1, nj)):
                 y = y_in + (y_out[i] - y_in) * w
-                V.append([a["cx"] + R * math.cos(t), side * y, a["cz"] + R * math.sin(t)])
+                V.append([a["cx"] + R[i] * math.cos(t), side * y, a["cz"] + R[i] * math.sin(t)])
         for i in range(len(th) - 1):
             for j in range(nj - 1):
                 q = (i * nj + j, i * nj + j + 1, (i + 1) * nj + j + 1, (i + 1) * nj + j)
                 F.append(q if side < 0 else q[::-1])
-        out.append(Component(f"liner_{name}", "liner", "satin_black", np.array(V), F, {"lane": "A"}))
+        out.append(Component(f"liner_{name}", "liner", "satin_black", np.array(V), F, {"lane": "A", "recipe": ["package.arch_requirement (spec liners)"]}))
     return out
 
 
@@ -401,7 +422,7 @@ def wheels(spec, shim):
             v, f = vf
             return (P.place(v, c, not left), P.flip_faces(f) if not left else f)
         out.append(comp_vf(f"tyre_{name}", "wheel", "rubber", put(P.tyre(tire.width, tire.rim_radius, tire.radius)), **ms))
-        out.append(comp_vf(f"rim_{name}", "wheel", "dark_alloy", put(P.rim(tire.rim_radius, rim_w, spec["wheels"]["spokes"], spec["wheels"]["dish"])), **ms))
+        out.append(comp_vf(f"rim_{name}", "wheel", "dark_alloy", put(P.rim(tire.rim_radius, rim_w, spec["wheels"]["spokes"], spec["wheels"]["dish"], collapse_poles=True)), **ms))
         dv, df = P.brake_disc(tire.rim_radius - 0.045, 0.105, 0.034)
         out.append(comp_vf(f"brake_disc_{name}", "brake", "brake_disc", put((dv + np.array([0, -0.012, 0]), df)), **ms))
         cv, cf = P.caliper(tire.rim_radius - 0.045, 0.034, 62, 150 if front else 30)
@@ -469,35 +490,44 @@ def build(spec) -> tuple[list[Component], dict]:
                           "belt_seat_max_m": float(seat.max()), "roof_fit": cb["roof"].fit_report, "openings": [{kk: o.get(kk) for kk in ("name", "depth_m", "trim_max_error_m")} for o in cb["ring"].meta.get("openings", [])],
                           "s": round(time.perf_counter() - t1, 2)}
     info["ops"] |= {"network.crown_surface", "network.fill_loop"}
-    # glazing panes
+    # glazing panes: seated inside each aperture (interface.seat_loop on the greenhouse), not pushed along a mean normal
+    asm = spec["assembly"]
     gl_info = {}
     for g in spec["cabin"]["glazing"]:
-        gm, gi = pane(g["outline_3d"], 0.004, g["name"], "glass_" + g["name"])
-        comps.append(comp(f"glass_{g['name']}", "glass", "glass", gm, lane="C"))
+        face_tag = next((t for t in cm.face_tags if t == g["face"]), g["face"])
+        loop, sr = IF.seat_loop_points(cm, g["outline_3d"], asm["glazing"]["seat_depth_m"], asm["glazing"]["clearance_m"], None,
+                                       surface_tag=face_tag, smooth=5)
+        gm, gi = pane(loop, 0.0, g["name"], "glass_" + g["name"])
+        comps.append(comp(f"glass_{g['name']}", "glass", "glass", gm, lane="C", recipe=["interface.seat_loop", "network.crown_surface", "network.fill_loop"]))
+        gi["seat"] = sr
         gl_info[g["name"]] = gi
     info["glazing"] = gl_info
-    # lamp lenses + contents, inserts
+    # lamp lenses + contents, inserts (all placed from the real pockets / ducts)
     fascias = {k: panel_meshes[k][0] for k in ("fascia_front", "fascia_rear")}
     lam = {}
     for pn, olist in opens.items():
         for o in olist:
             nm = o["name"]
             feat = spec["features"].get(nm) or spec["features"].get(nm[:-2] + "_L") or {}
+            fm = fascias.get(pn)
             if feat.get("lens"):
-                lm, li = pane(o["outline_3d"], 0.0012, nm + "_lens", "lens_" + nm, controls=(8, 8))
-                comps.append(comp(f"{nm}_lens", "lamp", "lens" if "head" in nm else "lens_red", lm, lane="C"))
-                ax, nrm = _fit_axis(o["outline_3d"])
-                c = np.mean(o["outline_3d"], 0)
-                if np.dot(nrm, c - np.array([0, 0, 0.55])) < 0:
-                    nrm = -nrm
-                for cname, cat, mat, vf in lamp_contents(o["outline_3d"], nrm, o["depth"], nm):
-                    comps.append(comp_vf(cname, cat, mat, vf, lane="A"))
+                la = asm["lamps"]
+                loop, sr = IF.seat_loop_points(fm, o["outline_3d"], la["lens_seat_depth_m"], la["lens_clearance_m"], o["draw_direction"],
+                                               surface_tag=pn, smooth=5)
+                lm, li = pane(loop, 0.0, nm + "_lens", "lens_" + nm, controls=(8, 8))
+                comps.append(comp(f"{nm}_lens", "lamp", "lens" if "head" in nm else "lens_red", lm, lane="C", recipe=["interface.seat_loop", "network.crown_surface", "network.fill_loop"]))
+                li["seat"] = sr
+                parts_, rep_ = lamp_contents(fm, o["outline_3d"], o["draw_direction"], o["depth"], nm, dict(la, projectors="head" in nm), pn, lens=lm)
+                for cname, cat, mat, vf in parts_:
+                    comps.append(comp_vf(cname, cat, mat, vf, lane="A", recipe=["interface.seat_loop", "radial.sweep"] if "guide" in cname else ["radial.revolve"]))
+                li["contents"] = rep_
                 lam[nm] = li
-            elif feat.get("insert"):
-                fm = fascias.get(pn)
-                if fm is not None and ("grille" in nm or "intake" in nm):
-                    for cname, cat, mat, vf in slats(fm, o["outline_3d"], 6 if "grille" in nm else 4, 0.040, nm):
-                        comps.append(comp_vf(cname, cat, mat, vf, lane="A"))
+            elif feat.get("insert") and fm is not None and ("grille" in nm or "intake" in nm):
+                sl = asm["slats"]
+                parts_, rep_ = slats(fm, o["outline_3d"], o["draw_direction"], 6 if "grille" in nm else 4, sl["back_m"], nm, sl["embed_m"])
+                for cname, cat, mat, vf in parts_:
+                    comps.append(comp_vf(cname, cat, mat, vf, lane="A", recipe=["interface.span_aperture", "radial.sweep"]))
+                lam[nm] = {"slats": rep_}
     info["lamps"] = lam
     # aero
     fb = panel_meshes["fascia_front"][0]
@@ -509,7 +539,8 @@ def build(spec) -> tuple[list[Component], dict]:
     comps.append(floor_part(spec))
     comps += mirror_parts(spec)
     comps += wheels(spec, shim)
-    info["ops"] |= {"automotive.parts.tyre/rim/brake_disc/caliper", "automotive.parts.sweep", "automotive.parts.lathe", "cage.from_rows", "subd.evaluate"}
+    info["ops"] |= {"automotive.parts.tyre/rim/brake_disc/caliper", "radial.revolve", "radial.sweep", "interface.seat_loop", "interface.span_aperture",
+                    "cage.from_rows", "subd.evaluate"}
     info["timings_s"]["total"] = round(time.perf_counter() - t0, 2)
     info["ops"] = sorted(info["ops"])
     return comps, info

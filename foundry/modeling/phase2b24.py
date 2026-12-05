@@ -126,11 +126,12 @@ def cabin_network(spec: dict):
     construction grids, joined end to end along u (G1), open at the belt (v0) and roof (v1)."""
     R = spec["construction"]["ring"]
     order = spec["construction"]["ring_order"]
+    fit = spec["construction"].get("fit") or {}  # optional (V3): control counts per segment kind; 2B.2.4 defaults unchanged
     pats = []
     for seg in order:
         S = np.asarray(R[seg]["grid"])
-        nu = 9 if seg.startswith("corner") else 18
-        pats.append(N.fit_grid(S, np.linspace(0, 1, S.shape[0]), np.linspace(0, 1, S.shape[1]), nu, 12, 3, name=seg))
+        nu, nv = fit.get("corner" if seg.startswith("corner") else "face", (9 if seg.startswith("corner") else 18, 12))
+        pats.append(N.fit_grid(S, np.linspace(0, 1, S.shape[0]), np.linspace(0, 1, S.shape[1]), nu, nv, 3, name=seg))
     J = [{"a": order[k], "a_edge": "u1", "b": order[(k + 1) % len(order)], "b_edge": "u0", "continuity": "G1"} for k in range(len(order))]
     net = NW.build(pats, J, open_edges=[[s, e] for s in order for e in ("v0", "v1")])
     raw = [{"join": j["join"], "gap_m": j["gap_max_m"], "normal_jump_max_deg": j["normal_jump_max_deg"]} for j in net.meta["joins"]]

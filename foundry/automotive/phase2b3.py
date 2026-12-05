@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from ..modeling import interface as SM
 from ..modeling import validate as VV
 from ..modeling.mesh import PolyMesh
 from . import drawings as D
@@ -81,24 +82,6 @@ def _surface_normals(c) -> np.ndarray:
     return PolyMesh(np.asarray(c.verts, float), F).vertex_normals()
 
 
-def _closest_on_polyline(X, P, closed=True):
-    A = P
-    B = np.roll(P, -1, 0) if closed else np.vstack([P[1:], P[-1:]])
-    d = B - A
-    dd = np.maximum((d * d).sum(1), 1e-30)
-    out_d, out_q, out_k = np.empty(len(X)), np.empty((len(X), 3)), np.empty(len(X), int)
-    for c in range(0, len(X), 256):
-        x = X[c:c + 256]
-        s = np.clip(((x[:, None] - A[None]) * d[None]).sum(2) / dd[None], 0, 1)
-        Q = A[None] + s[..., None] * d[None]
-        dist = np.linalg.norm(x[:, None] - Q, axis=2)
-        k = dist.argmin(1)
-        out_d[c:c + 256] = dist[np.arange(len(x)), k]
-        out_q[c:c + 256] = Q[np.arange(len(x)), k]
-        out_k[c:c + 256] = k
-    return out_d, out_q, out_k
-
-
 def shut_lines(comps, spec) -> list:
     by = {c.name: c for c in comps}
     radius = spec["panel_edges"]["edge_radius_m"]
@@ -118,22 +101,23 @@ def shut_lines(comps, spec) -> list:
             continue
         EA, NA = edge(a)
         EB, NB = edge(b)
-        d, q, k = _closest_on_polyline(EA, EB)
-        shared = d < 2 * want + 0.005  # the two panel edges along their common shut line
+        r = SM.seam_metrics(EA, NA, EB, NB, radius, want, closed_a=True)
+        shared = r["distance"] < 2 * want + 0.005  # the two panel edges along their common shut line
         if shared.sum() < 4:
             out.append({"a": a, "b": b, "kind": kind, "shared_points": int(shared.sum()), "note": "no common shut line found"})
             continue
-        ds, qs = d[shared], q[shared]
-        flush = np.abs(((qs - EA[shared]) * NA[shared]).sum(1))
-        nb = NB[k[shared]]
-        ang = np.degrees(np.arccos(np.clip(np.abs((NA[shared] * nb).sum(1)), -1, 1)))
-        vis = ds - 2 * radius
+        ds, vis, ang = r["distance"][shared], r["visible_gap"][shared], r["normal_angle_deg"][shared]
+        fn, fs = r["flush_normal"][shared], r["flush_section"][shared]
+        seg = np.linalg.norm(np.diff(EA[shared], axis=0), axis=1)
         out.append({"a": a, "b": b, "kind": kind, "shared_points": int(shared.sum()),
-                    "length_m": round(float(np.linalg.norm(np.diff(EA[shared], axis=0), axis=1)[np.linalg.norm(np.diff(EA[shared], axis=0), axis=1) < 0.05].sum()), 3),
+                    "length_m": round(float(seg[seg < 0.05].sum()), 3),
                     "edge_distance_m": {"min": float(ds.min()), "median": float(np.median(ds)), "max": float(ds.max())},
                     "visible_gap_m": {"p5": float(np.percentile(vis, 5)), "median": float(np.median(vis)), "p95": float(np.percentile(vis, 95)),
                                       "min": float(vis.min()), "max": float(vis.max())},
-                    "flush_m": {"median": float(np.median(flush)), "p95": float(np.percentile(flush, 95)), "max": float(flush.max())},
+                    # flush_m: section flush (interface.seam_metrics; valid on tangent and crease seams). flush_normal_m: the
+                    # original first-evaluation measurement (step along A's normal), kept for comparison.
+                    "flush_m": {"median": float(np.median(fs)), "p95": float(np.percentile(fs, 95)), "max": float(fs.max())},
+                    "flush_normal_m": {"median": float(np.median(fn)), "p95": float(np.percentile(fn, 95)), "max": float(fn.max())},
                     "normal_angle_deg": {"median": float(np.median(ang)), "p95": float(np.percentile(ang, 95)), "max": float(ang.max())}})
     return out
 
@@ -177,6 +161,82 @@ def lens_flush(comps) -> dict:
     return out
 
 
+def steer_bump_envelope(comps, spec, shim) -> dict:
+    """V3_C4 on the swept wheel envelope (package.envelope_states): every corner through the full steering range
+    about the spec kingpin axis (front) and rebound..bump, against body panels, liners, trim, aero and underbody
+    parts within 0.7 m of the wheel. Both sides are measured (the build is not assumed symmetric)."""
+    from ..modeling import package as PKG
+    sus = spec["suspension"]
+    obstacle_cats = {"body_panel", "liner", "trim", "aero", "underbody"}
+    out = {"model": {"steer_axis": "kingpin (inclination %.1f deg, caster %.1f deg, scrub %.0f mm)" % (sus["kingpin"]["inclination_deg"], sus["kingpin"]["caster_deg"], sus["kingpin"]["scrub_radius_m"] * 1000),
+                     "steer_lock_deg": sus["steer_lock_deg"], "bump_m": {"front": sus["front_bump"], "rear": sus["rear_bump"]},
+                     "rebound_m": {"front": sus.get("front_rebound"), "rear": sus.get("rear_rebound")}, "obstacles": sorted(obstacle_cats),
+                     "limits": PKG.LIMITS}, "wheels": {}}
+    worst = None
+    for name, c in shim.wheel_centres().items():
+        front = name[0] == "F"
+        side = 1 if name[1] == "L" else -1
+        t = shim.tire_f if front else shim.tire_r
+        obs = []
+        for comp_ in comps:
+            if comp_.category not in obstacle_cats:
+                continue
+            V = np.asarray(comp_.verts, float)
+            if np.min(np.linalg.norm(V - c, axis=1)) > 0.7:
+                continue
+            pm = _pm(comp_)
+            keep = [f for f in pm.faces if np.min(np.linalg.norm(V[list(f)] - c, axis=1)) < 0.7]
+            obs.append((comp_.name, PolyMesh(V, keep)))
+        st = PKG.envelope_states(c, t.radius, t.width, t.rim_radius, side, sus["steer_lock_deg"] if front else 0.0,
+                                 sus["front_bump" if front else "rear_bump"], sus.get("front_rebound" if front else "rear_rebound", 0.0),
+                                 sus["kingpin"] if front else None, front, 9, 5, 96)
+        rep = PKG.envelope_clearance_report(st, obs, sus["min_clearance"])
+        worst_states = sorted(rep["states"], key=lambda r: r["min_clearance_m"])[:5]
+        out["wheels"][name] = {"min_clearance_m": rep["min_clearance_m"], "worst": rep["worst"], "states": len(rep["states"]), "worst_states": worst_states}
+        if worst is None or rep["min_clearance_m"] < worst["min_clearance_m"]:
+            worst = dict(rep["worst"], wheel=name)
+    out["min_clearance_m"] = worst["min_clearance_m"] if worst else None
+    out["worst"] = worst
+    return out
+
+
+def clearances(comps, spec) -> list:
+    """Prospective clearance contracts (spec "clearances"): smallest distance from every vertex of part a to
+    the surface of part b, per matching pair; for contracts with max_m (lens rims) also the largest rim
+    distance. Crossings between the pair are caught by the intersection scan (no contact contract covers them)."""
+    import fnmatch
+    from ..modeling.interface import TriGrid
+    grids = {}
+    by = {c.name: c for c in comps}
+    out = []
+    for ct in spec.get("clearances", []):
+        for a in sorted(by):
+            if not fnmatch.fnmatch(a, ct["a"]):
+                continue
+            for b in sorted(by):
+                if not fnmatch.fnmatch(b, ct["b"]) or a == b:
+                    continue
+                if b not in grids:
+                    grids[b] = TriGrid.of(_pm(by[b]), 0.02)
+                ca = by[a]
+                Va = np.asarray(ca.verts, float)
+                lo, hi = grids[b].T.min((0, 1)) - 0.06, grids[b].T.max((0, 1)) + 0.06
+                if not np.any(np.all((Va >= lo) & (Va <= hi), axis=1)):
+                    continue  # pattern matched a part on the other side / end of the car
+                d, _ = grids[b].nearest(Va, radius=0.06)
+                rec = {"contract": ct["name"], "a": a, "b": b, "min_m": float(d.min()), "required_min_m": ct["min_m"]}
+                ok = bool(d.min() >= ct["min_m"])
+                if "max_m" in ct:
+                    pm = _pm(ca)
+                    rim = sorted({i for lp in pm.boundary_loops() for i in lp})
+                    rec["rim_max_m"] = float(np.max(d[rim]))
+                    rec["required_max_m"] = ct["max_m"]
+                    ok = ok and rec["rim_max_m"] <= ct["max_m"]
+                rec["pass"] = ok
+                out.append(rec)
+    return out
+
+
 def evaluate(spec, comps, info) -> dict:
     t0 = time.perf_counter()
     shim = K.SpecShim(spec)
@@ -195,13 +255,16 @@ def evaluate(spec, comps, info) -> dict:
     isect = find_intersections(comps, contracts=contracts)
     T["intersections_s"] = round(time.perf_counter() - t, 1)
     t = time.perf_counter()
-    st = stance.evaluate(shim, comps)
+    st = steer_bump_envelope(comps, spec, shim)
     T["stance_s"] = round(time.perf_counter() - t, 1)
     t = time.perf_counter()
     sl = shut_lines(comps, spec)
     T["shut_lines_s"] = round(time.perf_counter() - t, 1)
     cov = wheel_coverage(comps, spec, shim)
     lf = lens_flush(comps)
+    t = time.perf_counter()
+    clr = clearances(comps, spec)
+    T["clearances_s"] = round(time.perf_counter() - t, 1)
     body_like = [c for c in comps if c.category not in ("wheel", "brake")]
     ground = float(min(np.asarray(c.verts)[:, 2].min() for c in body_like))
     C = {c["id"]: c for c in spec["contracts"]}
@@ -215,21 +278,27 @@ def evaluate(spec, comps, info) -> dict:
     gmin = min(s["visible_gap_m"]["p5"] for s in pan + belt)
     gmax = max(s["visible_gap_m"]["p95"] for s in pan + belt)
     fl = max(s["flush_m"]["p95"] for s in pan + belt)
+    fl_normal = max(s["flush_normal_m"]["p95"] for s in pan + belt)
     nmax = max(s["normal_angle_deg"]["p95"] for s in pan)
-    add("V3_C1_shut_lines", {"visible_gap_p5_min_m": gmin, "visible_gap_p95_max_m": gmax, "flush_p95_max_m": fl, "panel_seam_normal_p95_max_deg": nmax,
+    add("V3_C1_shut_lines", {"visible_gap_p5_min_m": gmin, "visible_gap_p95_max_m": gmax, "flush_p95_max_m": fl, "flush_normal_p95_max_m (original measurement)": fl_normal,
+                             "panel_seam_normal_p95_max_deg": nmax,
                              "belt_seam_normal_p95_deg": {f"{s['a']}~{s['b']}": round(s["normal_angle_deg"]["p95"], 2) for s in belt},
                              "missing_pairs": [f"{s['a']}~{s['b']}" for s in sl if "visible_gap_m" not in s]},
         c1["gap_m"][0] <= gmin and gmax <= c1["gap_m"][1] and fl <= c1["flush_max_m"] and nmax <= c1["normal_max_deg"]
         and all("visible_gap_m" in s for s in sl),
         "p5 / p95 over every shared shut-line point; belt seams (greenhouse base, a designed crease) are held to the gap and flush "
-        "criteria; their normal angle is reported for owner review, not scored")
+        "criteria; their normal angle is reported for owner review, not scored. Flush is the section flush "
+        "(interface.seam_metrics, validated on synthetic coplanar / crease fixtures); the original step-along-normal value, which "
+        "adds inset x sin(theta) on a crease, is reported beside it")
     add("V3_C2_cabin_seat", {"belt_seat_max_m": info["greenhouse"]["belt_seat_max_m"]}, info["greenhouse"]["belt_seat_max_m"] <= C["V3_C2_cabin_seat"]["max_gap_m"])
     covs = [r["coverage_m"] for w in cov for r in w["rows"]]
     add("V3_C3_wheel_coverage", {"min_coverage_m": min(x for x in covs if x is not None) if any(x is not None for x in covs) else None, "wheels": cov},
         all(x is not None and x >= C["V3_C3_wheel_coverage"]["min_m"] for x in covs), "lip half-width minus static tyre outer face, in plan")
-    add("V3_C4_steer_bump", {"min_clearance_m": st.get("min_clearance_m"), "worst": st.get("worst")},
+    add("V3_C4_steer_bump", {"min_clearance_m": st.get("min_clearance_m"), "worst": st.get("worst"),
+                             "per_wheel_min_m": {k: v["min_clearance_m"] for k, v in st["wheels"].items()}, "model": st["model"]},
         st.get("min_clearance_m") is not None and st["min_clearance_m"] >= C["V3_C4_steer_bump"]["min_clearance_m"],
-        "steer axis vertical through the wheel centre (kingpin geometry not applied: logged)")
+        "swept envelope: kingpin steering over the full lock range combined with rebound..bump, all four corners; "
+        "vertical travel is a straight translation (no linkage camber gain), tyre rigid")
     add("V3_C5_ground", {"lowest_body_z_m": ground}, ground >= C["V3_C5_ground"]["min_m"])
     gop = info["greenhouse"]["openings"]
     add("V3_C6_glazing", {"openings": gop}, all(o["depth_m"] >= C["V3_C6_glazing"]["min_flange_depth_m"] and o["trim_max_error_m"] <= C["V3_C6_glazing"]["outline_max_m"] for o in gop))
@@ -237,19 +306,24 @@ def evaluate(spec, comps, info) -> dict:
     c7 = C["V3_C7_handle"]
     add("V3_C7_handle", hd, bool(hd) and all(h["flat_floor_width_m"] is not None and h["flat_floor_width_m"] >= c7["min_floor_width_m"]
                                             and h["depth_m"] >= c7["min_depth_m"] for h in hd.values()))
-    add("V3_C8_lamps", lf, bool(lf) and all(v["max_m"] <= C["V3_C8_lamps"]["max_m"] for v in lf.values()))
+    lamp_clr = [c for c in clr if "lamp" in c["a"]]
+    add("V3_C8_lamps", {"lens_rim_to_surface": lf, "lamp_assembly_clearances": lamp_clr},
+        bool(lf) and all(v["max_m"] <= C["V3_C8_lamps"]["max_m"] for v in lf.values()) and bool(lamp_clr) and all(c["pass"] for c in lamp_clr),
+        "lens rim distance to the host fascia (contract limit) and the prospective lamp-assembly clearance contracts (spec 'clearances')")
     needles = sum(q["needles"] for q in quality.values())
     degen = sum(q["degenerate"] for q in quality.values())
     sx = sum(selfx.values())
     unint = isect["unintended_pairs"]
+    other_clr = [c for c in clr if "lamp" not in c["a"]]
     add("V3_C9_quality", {"needles": needles, "degenerate": degen, "self_intersections": sx, "unintended_intersection_pairs": unint,
+                          "clearance_contracts": other_clr,
                           "components_with_needles": sorted(k for k, q in quality.items() if q["needles"]),
                           "components_with_self_intersections": sorted(k for k, v in selfx.items() if v)},
-        needles == 0 and degen == 0 and sx == 0 and unint == 0)
+        needles == 0 and degen == 0 and sx == 0 and unint == 0 and all(c["pass"] for c in other_clr))
     T["total_s"] = round(time.perf_counter() - t0, 1)
     return {"design_id": spec["design_id"], "components": len(comps), "faces": int(sum(len(c.faces) for c in comps)),
             "vertices": int(sum(len(c.verts) for c in comps)), "checks": checks, "failed": [c["contract"] for c in checks if not c["pass"]],
-            "quality": quality, "self_intersections": selfx, "intersections": isect, "stance": st, "shut_lines": sl,
+            "quality": quality, "self_intersections": selfx, "intersections": isect, "stance": st, "shut_lines": sl, "clearances": clr,
             "mirror_symmetry": V.mirror_symmetry(comps), "package": V.measure_package(comps, shim), "timings_s": T}
 
 

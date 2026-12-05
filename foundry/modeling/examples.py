@@ -36,6 +36,16 @@ SEC = [[[0.0, 0.0, 0.0], [0.0, 0.5, 0.05], [0.0, 1.0, 0.0]], [[0.5, 0.0, 0.02], 
 P = {"id": "p", "op": "nurbs.from_sections", "args": {"sections": SEC, "samples": 6, "degree": 2, "name": "demo"}}
 P2 = {"id": "p2", "op": "nurbs.from_sections", "args": {"sections": [[[x + 1.0, y, z] for x, y, z in s] for s in SEC], "samples": 6, "degree": 2,
                                                          "name": "demo2"}}
+# a flanged round duct (aperture rim r = 30 mm at z = 0) and a plug standing in it, for the interface examples
+DUCT = {"id": "duct", "op": "radial.revolve", "args": {"profile": [[0.06, 0.0], [0.03, 0.0], [0.03, -0.05]], "segments": 48, "tag": "duct"}}
+PLUG = {"id": "plug", "op": "radial.revolve", "args": {"profile": [[0.0, -0.02], [0.02, -0.02], [0.02, -0.005], [0.0, -0.005]], "segments": 32, "tag": "plug"}}
+# the outline on the flange skin sits 2 mm outside the duct wall (as an aperture outline does above its entry roll)
+RIM_SKIN = [[0.032 * float(np.cos(t)), 0.032 * float(np.sin(t)), 0.0] for t in np.linspace(0, 2 * np.pi, 48, endpoint=False)]
+RIM = [[0.03 * float(np.cos(t)), 0.03 * float(np.sin(t)), 0.0] for t in np.linspace(0, 2 * np.pi, 48, endpoint=False)]
+WHEEL = {"centre": [0.0, 0.80, 0.33], "radius": 0.33, "width": 0.25, "rim_radius": 0.25, "side": 1, "steer_lock_deg": 30.0, "bump_m": 0.05,
+         "rebound_m": 0.06, "kingpin": {"inclination_deg": 12.0, "caster_deg": 6.5, "scrub_radius_m": 0.012}, "n_steer": 3, "n_travel": 2}
+ARCH_SHELL = {"id": "arch", "op": "radial.revolve", "args": {"profile": [[0.42, -0.2], [0.42, 0.2]], "segments": 64, "origin": [0.0, 0.80, 0.33],
+                                                             "axis": [0.0, 1.0, 0.0], "tag": "arch"}}
 P3 = {"id": "p3", "op": "nurbs.from_sections", "args": {"sections": [[[x, y + 1.0, z] for x, y, z in s] for s in SEC], "samples": 6, "degree": 2,
                                                          "name": "demo3"}}
 SQUARE = [[0.35, 0.35], [0.65, 0.35], [0.65, 0.65], [0.35, 0.65]]
@@ -157,6 +167,22 @@ EXAMPLES = {
     "procedural.wheel_package": {"setup": [], "args": {"spec_path": "references/phase2b/zp_kestrel_gt_v2/design_spec.json", "corner": "FL"}},
     "sculpt.brush": {"setup": [G3, S], "args": {"mesh": "$s", "kind": "draw", "center": [0.5, 0.5, 0.03], "radius": 0.3, "strength": 0.004}},
     "subd.evaluate": {"setup": [G3], "args": {"mesh": "$g", "levels": 2}},
+    "radial.revolve": {"args": {"profile": [[0.0, 0.0], [0.02, 0.0], [0.022, 0.012], [0.018, 0.026], [0.0, 0.03]], "segments": 32,
+                                "origin": [0.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "ref": [1.0, 0.0, 0.0], "closed_profile": False, "tag": "projector"}},
+    "radial.sweep": {"args": {"path": [[0.1 * float(np.cos(t)), 0.05 * float(np.sin(t)), 0.0] for t in np.linspace(0, 2 * np.pi, 120, endpoint=False)],
+                              "section": [[0.0045 * float(np.cos(t)), 0.0045 * float(np.sin(t))] for t in np.linspace(0, 2 * np.pi, 12, endpoint=False)],
+                              "closed_path": True, "closed_section": True, "up": [0.0, 0.0, 1.0], "caps": False, "tag": "light_guide"}},
+    "interface.seat_loop": {"setup": [DUCT], "args": {"host": "$duct", "outline": RIM_SKIN, "depth": 0.005, "clearance": 0.001, "direction": [0.0, 0.0, 1.0]}},
+    "interface.span_aperture": {"setup": [DUCT], "args": {"host": "$duct", "outline": RIM, "direction": [0.0, 0.0, 1.0], "levels": [0.35, 0.65],
+                                                          "back": 0.01, "embed": 0.001, "axis": [0.0, 1.0, 0.0]}},
+    "interface.clearance": {"setup": [DUCT, PLUG], "args": {"a": "$duct", "b": "$plug", "radius": 0.05}},
+    "interface.seam_metrics": {"args": {"edge_a": [[x, -0.00355, 0.0] for x in np.linspace(0, 0.2, 11).tolist()], "normals_a": [[0.0, 0.0, 1.0]] * 11,
+                                        "edge_b": [[x, 0.0, -0.00355] for x in np.linspace(0, 0.2, 11).tolist()], "normals_b": [[0.0, 1.0, 0.0]] * 11,
+                                        "edge_radius": 0.0018, "inset": 0.00355}},
+    "package.wheel_envelope": {"args": WHEEL},
+    "package.envelope_clearance": {"setup": [ARCH_SHELL], "args": dict({k: v for k, v in WHEEL.items() if not k.startswith("n_")}, obstacles=["$arch"], min_clearance=0.01)},
+    "package.arch_requirement": {"setup": [{"id": "env", "op": "package.wheel_envelope", "args": WHEEL}],
+                                 "args": {"points": "$env.points", "cx": 0.0, "cz": 0.33, "y_band": [0.6, 0.95], "clearance": 0.01}},
     "validate.mesh": {"setup": [G3, S], "args": {"mesh": "$s", "threshold_deg": 8.0, "check_self_intersections": True}},
     "validate.sections": {"setup": [G3, S], "args": {"mesh": "$s", "normal": [1, 0, 0], "offsets": [0.25, 0.5], "step": 0.02}},
 }

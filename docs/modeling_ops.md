@@ -13,6 +13,52 @@ Generated from `foundry/modeling/registry.py` contracts by `python -m foundry mo
 
 ## Lane A
 
+### `package.arch_requirement`
+
+Smallest arch / liner radius about a lateral axis that keeps a stated clearance from a swept envelope inside a lateral band, per angle.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `points` | polyline3 | required |  | envelope points (package.wheel_envelope) |
+| `cx` | number | required |  |  |
+| `cz` | number | required |  |  |
+| `y_band` | vec2 | required |  | [|y| min, |y| max] of the band considered |
+| `clearance` | number | required | [0.0, 0.2] |  |
+
+Returns: any: {per_angle: [{angle_deg, required_radius_m}], required_radius_m}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "package.arch_requirement", "setup": [{"id": "env", "op": "package.wheel_envelope", "args": {"centre": [0.0, 0.8, 0.33], "radius": 0.33, "width": 0.25, "rim_radius": 0.25, "side": 1, "steer_lock_deg": 30.0, "bump_m": 0.05, "rebound_m": 0.06, "kingpin": {"inclination_deg": 12.0, "caster_deg": 6.5, "scrub_radius_m": 0.012}, "n_steer": 3, "n_travel": 2}}], "args": {"points": "$env.points", "cx": 0.0, "cz": 0.33, "y_band": [0.6, 0.95], "clearance": 0.01}}
+```
+
+### `package.wheel_envelope`
+
+Swept tyre envelope of one corner: tread, shoulders and sidewalls moved through the full steering range about the kingpin axis (inclination, caster, scrub) combined with bump and rebound travel.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `centre` | vec3 | required |  |  |
+| `radius` | number | required | [0.05, 2.0] |  |
+| `width` | number | required | [0.02, 1.0] |  |
+| `rim_radius` | number | required | [0.02, 1.0] |  |
+| `side` | enum | required | [1, -1] | +1 left (+y), -1 right |
+| `steer_lock_deg` | number | 0.0 | [0.0, 70.0] |  |
+| `bump_m` | number | 0.0 | [0.0, 0.5] |  |
+| `rebound_m` | number | 0.0 | [0.0, 0.5] |  |
+| `kingpin` | any | null |  | {inclination_deg, caster_deg, scrub_radius_m}; None = vertical axis through the wheel centre |
+| `n_steer` | integer | 9 | [1, 61] |  |
+| `n_travel` | integer | 5 | [2, 41] |  |
+
+Returns: any: {states: [{steer_deg, travel_m, axis}], points: (n_states x m, 3) list, limits}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PARAM` (rim radius >= tyre radius)
+
+```json
+{"op": "package.wheel_envelope", "args": {"centre": [0.0, 0.8, 0.33], "radius": 0.33, "width": 0.25, "rim_radius": 0.25, "side": 1, "steer_lock_deg": 30.0, "bump_m": 0.05, "rebound_m": 0.06, "kingpin": {"inclination_deg": 12.0, "caster_deg": 6.5, "scrub_radius_m": 0.012}, "n_steer": 3, "n_travel": 2}}
+```
+
 ### `procedural.surfacing_panel`
 
 Phase 2B.2.1 surfacing-library demonstration panel (layout + sculpt field + recessed openings): door, fender or hood.
@@ -46,6 +92,54 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SPEC`
 
 ```json
 {"op": "procedural.wheel_package", "setup": [], "args": {"spec_path": "references/phase2b/zp_kestrel_gt_v2/design_spec.json", "corner": "FL"}}
+```
+
+### `radial.revolve`
+
+Revolve a (radius, axial) half-section about an axis into a valid mesh: on-axis profile points become single pole vertices with triangle fans (no zero-area faces), duplicates are dropped, self-crossing profiles are refused.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `profile` | polyline2 | required |  | [[radius, axial], ...] half-section; radius >= 0 |
+| `segments` | integer | 32 | [3, 1024] |  |
+| `origin` | vec3 | [0.0, 0.0, 0.0] |  |  |
+| `axis` | vec3 | [0.0, 0.0, 1.0] |  |  |
+| `ref` | vec3 | [1.0, 0.0, 0.0] |  | angle-zero direction (projected perpendicular to the axis) |
+| `closed_profile` | boolean | false |  | join the last profile point to the first (torus-like sections) |
+| `tag` | string | "revolve" |  |  |
+
+Returns: mesh: PolyMesh; meta.radial reports poles, dropped duplicates and segments
+
+Validation: 0 degenerate faces by construction (pole fans); profile simple and r >= 0
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_GEOMETRY` (profile crosses itself or the axis, two consecutive points lie on the axis, or a closed profile touches the axis)
+
+```json
+{"op": "radial.revolve", "args": {"profile": [[0.0, 0.0], [0.02, 0.0], [0.022, 0.012], [0.018, 0.026], [0.0, 0.03]], "segments": 32, "origin": [0.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "ref": [1.0, 0.0, 0.0], "closed_profile": false, "tag": "projector"}}
+```
+
+### `radial.sweep`
+
+Sweep a 2-D section along a 3-D path with rotation-minimising frames; closed paths share their seam ring (closing twist distributed), open paths can be capped; refuses bends tighter than the section.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `path` | polyline3 | required |  |  |
+| `section` | polyline2 | required |  | section points (u, v) in the frame normal plane |
+| `closed_path` | boolean | false |  |  |
+| `closed_section` | boolean | true |  |  |
+| `up` | vec3 | [0.0, 0.0, 1.0] |  | initial frame normal hint (projected off the first tangent) |
+| `caps` | boolean | false |  | close both ends of an open path (star-shaped sections) |
+| `tag` | string | "sweep" |  |  |
+
+Returns: mesh: PolyMesh; meta.sweep reports bend radius vs section extent and the closing twist
+
+Validation: min path bend radius > section extent; closed path: no duplicate seam ring
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_GEOMETRY` (the path bends tighter than the section extent, or caps requested on a non star-shaped section)
+
+```json
+{"op": "radial.sweep", "args": {"path": [[0.1, 0.0, 0.0], [0.09986295347545739, 0.0026167978121471916, 0.0], [0.09945218953682733, 0.005226423163382673, 0.0], [0.09876883405951378, 0.007821723252011544, 0.0], [0.09781476007338058, 0.010395584540887966, 0.0], [0.09659258262890684, 0.012940952255126037, 0.0], [0.09510565162951536, 0.01545084971874737, 0.0], [0.09335804264972018, 0.01791839747726501, 0.0], [0.0913545457642601, 0.020336832153790008, 0.0], [0.0891006524188368, 0.02269952498697734, 0.0], [0.08660254037844388, 0.024999999999999998, 0.0], [0.08386705679454241, 0.02723195175075135, 0.0], [0.08090169943749476, 0.029389262614623657, 0.0], [0.07771459614569709, 0.03146601955249187, 0.0], [0.07431448254773944, 0.033456530317942906, 0.0], [0.07071067811865477, 0.03535533905932738, 0.0], [0.06691306063588583, 0.037157241273869705, 0.0], [0.06293203910498375, 0.038857298072848545, 0.0], [0.058778525229247314, 0.04045084971874738, 0.0], [0.05446390350150272, 0.0419335283972712, 0.0], [0.05000000000000002, 0.04330127018922193, 0.0], [0.045399049973954685, 0.044550326209418394, 0.0], [0.04067366430758004, 0.04567727288213005, 0.0], [0.03583679495453004, 0.04667902132486009, 0.0], [0.030901699437494747, 0.04755282581475768, 0.0], [0.025881904510252098, 0.04829629131445341, 0.0], [0.020791169081775945, 0.04890738003669028, 0.0], [0.015643446504023092, 0.04938441702975689, 0.0], [0.010452846326765368, 0.049726094768413664, 0.0], [0.005233595624294397, 0.04993147673772869, 0.0], [6.123233995736766e-18, 0.05, 0.0], [-0.0052335956242943625, 0.04993147673772869, 0.0], [-0.010452846326765334, 0.04972609476841367, 0.0], [-0.015643446504023082, 0.04938441702975689, 0.0], [-0.020791169081775914, 0.04890738003669029, 0.0], [-0.025881904510252064, 0.04829629131445342, 0.0], [-0.030901699437494736, 0.047552825814757685, 0.0], [-0.03583679495453001, 0.0466790213248601, 0.0], [-0.040673664307580015, 0.045677272882130054, 0.0], [-0.04539904997395468, 0.0445503262094184, 0.0], [-0.04999999999999998, 0.04330127018922194, 0.0], [-0.05446390350150268, 0.041933528397271214, 0.0], [-0.05877852522924731, 0.04045084971874738, 0.0], [-0.06293203910498373, 0.03885729807284855, 0.0], [-0.0669130606358858, 0.037157241273869726, 0.0], [-0.07071067811865475, 0.03535533905932738, 0.0], [-0.07431448254773941, 0.03345653031794292, 0.0], [-0.07771459614569708, 0.03146601955249189, 0.0], [-0.08090169943749474, 0.029389262614623664, 0.0], [-0.0838670567945424, 0.027231951750751368, 0.0], [-0.08660254037844385, 0.02500000000000002, 0.0], [-0.08910065241883679, 0.022699524986977346, 0.0], [-0.09135454576426008, 0.02033683215379002, 0.0], [-0.09335804264972017, 0.017918397477265032, 0.0], [-0.09510565162951536, 0.015450849718747377, 0.0], [-0.09659258262890683, 0.01294095225512605, 0.0], [-0.09781476007338057, 0.010395584540887987, 0.0], [-0.09876883405951377, 0.00782172325201155, 0.0], [-0.09945218953682733, 0.005226423163382687, 0.0], [-0.09986295347545739, 0.002616797812147213, 0.0], [-0.1, 6.123233995736766e-18, 0.0], [-0.09986295347545739, -0.002616797812147178, 0.0], [-0.09945218953682734, -0.005226423163382653, 0.0], [-0.09876883405951378, -0.007821723252011538, 0.0], [-0.09781476007338058, -0.010395584540887954, 0.0], [-0.09659258262890685, -0.012940952255126018, 0.0], [-0.09510565162951537, -0.015450849718747365, 0.0], [-0.0933580426497202, -0.017918397477265, 0.0], [-0.09135454576426011, -0.020336832153789994, 0.0], [-0.0891006524188368, -0.022699524986977332, 0.0], [-0.08660254037844389, -0.024999999999999988, 0.0], [-0.08386705679454243, -0.02723195175075134, 0.0], [-0.08090169943749476, -0.029389262614623653, 0.0], [-0.07771459614569712, -0.03146601955249186, 0.0], [-0.07431448254773945, -0.0334565303179429, 0.0], [-0.07071067811865477, -0.035355339059327376, 0.0], [-0.06691306063588585, -0.037157241273869705, 0.0], [-0.06293203910498378, -0.03885729807284853, 0.0], [-0.05877852522924733, -0.04045084971874737, 0.0], [-0.05446390350150278, -0.041933528397271186, 0.0], [-0.050000000000000044, -0.043301270189221926, 0.0], [-0.04539904997395469, -0.044550326209418394, 0.0], [-0.0406736643075801, -0.04567727288213003, 0.0], [-0.03583679495453007, -0.046679021324860084, 0.0], [-0.030901699437494757, -0.04755282581475768, 0.0], [-0.025881904510252154, -0.048296291314453406, 0.0], [-0.02079116908177598, -0.04890738003669028, 0.0], [-0.015643446504023103, -0.049384417029756884, 0.0], [-0.010452846326765424, -0.049726094768413664, 0.0], [-0.005233595624294431, -0.04993147673772869, 0.0], [-1.8369701987210297e-17, -0.05, 0.0], [0.005233595624294306, -0.0499314767377287, 0.0], [0.010452846326765299, -0.04972609476841367, 0.0], [0.015643446504023068, -0.04938441702975689, 0.0], [0.02079116908177586, -0.04890738003669029, 0.0], [0.025881904510252032, -0.04829629131445343, 0.0], [0.030901699437494726, -0.047552825814757685, 0.0], [0.03583679495452995, -0.046679021324860105, 0.0], [0.04067366430757998, -0.045677272882130054, 0.0], [0.045399049973954664, -0.0445503262094184, 0.0], [0.04999999999999993, -0.04330127018922195, 0.0], [0.05446390350150267, -0.041933528397271214, 0.0], [0.05877852522924729, -0.04045084971874738, 0.0], [0.06293203910498368, -0.03885729807284857, 0.0], [0.06691306063588578, -0.03715724127386973, 0.0], [0.07071067811865474, -0.03535533905932738, 0.0], [0.07431448254773937, -0.03345653031794294, 0.0], [0.07771459614569706, -0.03146601955249189, 0.0], [0.08090169943749474, -0.02938926261462367, 0.0], [0.08386705679454237, -0.02723195175075139, 0.0], [0.08660254037844384, -0.025000000000000022, 0.0], [0.08910065241883679, -0.02269952498697735, 0.0], [0.09135454576426005, -0.02033683215379005, 0.0], [0.09335804264972015, -0.01791839747726504, 0.0], [0.09510565162951536, -0.015450849718747384, 0.0], [0.09659258262890681, -0.012940952255126079, 0.0], [0.09781476007338057, -0.010395584540887993, 0.0], [0.09876883405951377, -0.007821723252011555, 0.0], [0.09945218953682733, -0.005226423163382715, 0.0], [0.09986295347545739, -0.0026167978121472185, 0.0]], "section": [[0.0045, 0.0], [0.003897114317029974, 0.0022499999999999994], [0.0022500000000000003, 0.0038971143170299736], [2.7554552980815444e-19, 0.0045], [-0.002249999999999999, 0.003897114317029974], [-0.0038971143170299727, 0.002250000000000001], [-0.0045, 5.510910596163089e-19], [-0.0038971143170299745, -0.0022499999999999985], [-0.002250000000000002, -0.0038971143170299727], [-8.266365894244633e-19, -0.0045], [0.002249999999999997, -0.0038971143170299753], [0.0038971143170299723, -0.002250000000000002]], "closed_path": true, "closed_section": true, "up": [0.0, 0.0, 1.0], "caps": false, "tag": "light_guide"}}
 ```
 
 ## Lane B
@@ -1039,7 +1133,7 @@ Several recessed or through openings on one precision surface (single or composi
 | param | type | default | range / values | description |
 |---|---|---|---|---|
 | `surface` | surface | required |  |  |
-| `openings` | list | required |  | list of {outline_uv, depth, name?, draft_deg?, entry_radius?, floor_radius?, wall_rows?, corner_mode?, corner_deg?, depth_end?, depth_axis?, depth_direction?, through?} with the nurbs.trimmed_recess meanings; depth_direction [x,y,z] picks depth_axis and the ramp sense from the surface |
+| `openings` | list | required |  | list of {outline_uv, depth, name?, draft_deg?, entry_radius?, floor_radius?, wall_rows?, corner_mode?, corner_deg?, depth_end?, depth_axis?, depth_direction?, through?, draw_direction?} with the nurbs.trimmed_recess meanings; depth_direction [x,y,z] picks depth_axis and the ramp sense from the surface; draw_direction [x,y,z] (outward unit vector) sinks walls and floor along one die-draw direction instead of the local normals, for pockets in tightly curved skins (a normal offset deeper than the local convex radius folds) |
 | `max_edge` | number | 0.02 | [0.002, 0.2] |  |
 | `max_angle_deg` | number | 4.0 | [0.5, 30] |  |
 | `trim_max_edge` | number | null | [0.0005, 0.2] | edge length (m) around every opening |
@@ -1200,6 +1294,56 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_DUPLI
 {"op": "assembly.build", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}, {"id": "s", "op": "subd.evaluate", "args": {"mesh": "$g", "levels": 2}}], "args": {"name": "demo", "nodes": [{"name": "a", "mesh": "$s"}, {"name": "b", "mesh": "$s", "translate": [0, 0, 0.2], "materials": ["paint"]}], "interfaces": []}}
 ```
 
+### `interface.seat_loop`
+
+Seat an insert's rim inside an aperture: each outline point moves down by `depth` (along a draw direction or the local host normal), then inward past the aperture wall until it is exactly `clearance` from the host. The loop cannot intersect the wall; the achieved clearance is measured.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `host` | mesh | required |  |  |
+| `outline` | polyline3 | required |  | aperture outline on the host (closed loop) |
+| `depth` | number | required | [0.0, 0.5] | how far below the outline the rim sits (m) |
+| `clearance` | number | required | [0.0001, 0.05] | gap between the rim and the host (m) |
+| `direction` | any | null |  | outward draw direction [x,y,z]; None = local host normal |
+| `surface_tag` | any | null |  | host face tag used for normals (skip roll / wall faces) |
+| `max_inset` | number | 0.05 | [0.001, 0.5] |  |
+| `smooth` | integer | 0 | [0, 200] | Taubin smoothing passes after even resampling (removes corner bunching); clearance re-enforced |
+
+Returns: polyline3: seated loop; the measured report comes from interface.seat_loop_points
+
+Validation: achieved clearance within 1e-5 m of the request at every point; no point leaves the aperture
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_GEOMETRY` (no aperture wall is found inward of an outline point at that depth, or no host faces near the outline)
+
+```json
+{"op": "interface.seat_loop", "setup": [{"id": "duct", "op": "radial.revolve", "args": {"profile": [[0.06, 0.0], [0.03, 0.0], [0.03, -0.05]], "segments": 48, "tag": "duct"}}], "args": {"host": "$duct", "outline": [[0.032, 0.0, 0.0], [0.03172623556396193, 0.00417683815104165, 0.0], [0.030909626441250188, 0.008282209443280664, 0.0], [0.029564145040361176, 0.012245869835682873, 0.0], [0.027712812921102038, 0.015999999999999997, 0.0], [0.02538730688931953, 0.019480365728279058, 0.0], [0.022627416997969524, 0.022627416997969524, 0.0], [0.01948036572827906, 0.025387306889319526, 0.0], [0.016000000000000004, 0.027712812921102035, 0.0], [0.012245869835682875, 0.029564145040361176, 0.0], [0.008282209443280671, 0.030909626441250185, 0.0], [0.004176838151041655, 0.03172623556396193, 0.0], [1.959434878635765e-18, 0.032, 0.0], [-0.004176838151041644, 0.03172623556396194, 0.0], [-0.008282209443280661, 0.030909626441250188, 0.0], [-0.012245869835682864, 0.02956414504036118, 0.0], [-0.015999999999999993, 0.027712812921102038, 0.0], [-0.01948036572827905, 0.025387306889319533, 0.0], [-0.02262741699796952, 0.022627416997969524, 0.0], [-0.025387306889319523, 0.01948036572827907, 0.0], [-0.02771281292110203, 0.01600000000000001, 0.0], [-0.029564145040361176, 0.012245869835682877, 0.0], [-0.030909626441250185, 0.008282209443280673, 0.0], [-0.03172623556396193, 0.004176838151041664, 0.0], [-0.032, 3.91886975727153e-18, 0.0], [-0.03172623556396194, -0.004176838151041642, 0.0], [-0.03090962644125019, -0.008282209443280652, 0.0], [-0.029564145040361183, -0.012245869835682856, 0.0], [-0.02771281292110204, -0.01599999999999999, 0.0], [-0.025387306889319533, -0.01948036572827905, 0.0], [-0.022627416997969534, -0.02262741699796951, 0.0], [-0.01948036572827907, -0.02538730688931952, 0.0], [-0.016000000000000014, -0.02771281292110203, 0.0], [-0.01224586983568289, -0.02956414504036117, 0.0], [-0.008282209443280689, -0.030909626441250178, 0.0], [-0.00417683815104168, -0.03172623556396193, 0.0], [-5.8783046359072955e-18, -0.032, 0.0], [0.0041768381510416406, -0.03172623556396194, 0.0], [0.00828220944328065, -0.03090962644125019, 0.0], [0.012245869835682854, -0.029564145040361183, 0.0], [0.01599999999999998, -0.02771281292110205, 0.0], [0.019480365728279037, -0.025387306889319543, 0.0], [0.022627416997969517, -0.022627416997969527, 0.0], [0.02538730688931952, -0.019480365728279072, 0.0], [0.027712812921102028, -0.016000000000000014, 0.0], [0.02956414504036117, -0.012245869835682892, 0.0], [0.030909626441250178, -0.00828220944328069, 0.0], [0.03172623556396193, -0.004176838151041682, 0.0]], "depth": 0.005, "clearance": 0.001, "direction": [0.0, 0.0, 1.0]}}
+```
+
+### `interface.span_aperture`
+
+Straight members (slats, louvres, bars) across a through duct: at each level they sit `back` behind the outline along the draw direction and run wall to wall (found by ray casting the real duct), each end embedded `embed` into the wall (a bonded joint of declared depth).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `host` | mesh | required |  |  |
+| `outline` | polyline3 | required |  |  |
+| `direction` | vec3 | required |  | outward draw direction of the duct |
+| `levels` | list | required |  | fractions (0,1) of the outline's extent along axis |
+| `back` | number | required | [0.0, 0.5] |  |
+| `embed` | number | required | [0.0, 0.05] |  |
+| `n` | integer | 24 | [2, 200] |  |
+| `axis` | vec3 | [0.0, 0.0, 1.0] |  |  |
+| `max_span` | number | 2.0 | [0.01, 5.0] |  |
+| `inset` | number | 0.0 | [0.0, 0.05] |  |
+
+Returns: list: one polyline per level (member centre line)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_GEOMETRY` (a level does not cross the outline twice, or no duct wall is found behind it)
+
+```json
+{"op": "interface.span_aperture", "setup": [{"id": "duct", "op": "radial.revolve", "args": {"profile": [[0.06, 0.0], [0.03, 0.0], [0.03, -0.05]], "segments": 48, "tag": "duct"}}], "args": {"host": "$duct", "outline": [[0.03, 0.0, 0.0], [0.02974334584121431, 0.003915785766601547, 0.0], [0.02897777478867205, 0.007764571353075622, 0.0], [0.0277163859753386, 0.011480502970952693, 0.0], [0.02598076211353316, 0.014999999999999998, 0.0], [0.023800600208737057, 0.018262842870261614, 0.0], [0.021213203435596427, 0.021213203435596427, 0.0], [0.018262842870261618, 0.023800600208737054, 0.0], [0.015000000000000003, 0.025980762113533156, 0.0], [0.011480502970952695, 0.0277163859753386, 0.0], [0.007764571353075628, 0.028977774788672046, 0.0], [0.003915785766601551, 0.02974334584121431, 0.0], [1.8369701987210296e-18, 0.03, 0.0], [-0.0039157857666015415, 0.029743345841214314, 0.0], [-0.007764571353075619, 0.02897777478867205, 0.0], [-0.011480502970952685, 0.027716385975338605, 0.0], [-0.014999999999999993, 0.02598076211353316, 0.0], [-0.01826284287026161, 0.02380060020873706, 0.0], [-0.021213203435596423, 0.021213203435596427, 0.0], [-0.02380060020873705, 0.018262842870261625, 0.0], [-0.025980762113533153, 0.01500000000000001, 0.0], [-0.0277163859753386, 0.011480502970952697, 0.0], [-0.028977774788672046, 0.00776457135307563, 0.0], [-0.02974334584121431, 0.00391578576660156, 0.0], [-0.03, 3.673940397442059e-18, 0.0], [-0.029743345841214314, -0.00391578576660154, 0.0], [-0.028977774788672053, -0.00776457135307561, 0.0], [-0.027716385975338608, -0.011480502970952676, 0.0], [-0.025980762113533163, -0.01499999999999999, 0.0], [-0.02380060020873706, -0.01826284287026161, 0.0], [-0.021213203435596437, -0.021213203435596413, 0.0], [-0.018262842870261625, -0.023800600208737047, 0.0], [-0.015000000000000013, -0.025980762113533153, 0.0], [-0.011480502970952709, -0.027716385975338594, 0.0], [-0.007764571353075646, -0.028977774788672042, 0.0], [-0.0039157857666015745, -0.029743345841214307, 0.0], [-5.510910596163089e-18, -0.03, 0.0], [0.003915785766601538, -0.029743345841214314, 0.0], [0.007764571353075608, -0.028977774788672053, 0.0], [0.011480502970952674, -0.027716385975338608, 0.0], [0.014999999999999979, -0.02598076211353317, 0.0], [0.018262842870261597, -0.02380060020873707, 0.0], [0.02121320343559642, -0.02121320343559643, 0.0], [0.023800600208737047, -0.018262842870261628, 0.0], [0.02598076211353315, -0.015000000000000013, 0.0], [0.027716385975338594, -0.01148050297095271, 0.0], [0.028977774788672042, -0.0077645713530756465, 0.0], [0.029743345841214307, -0.003915785766601577, 0.0]], "direction": [0.0, 0.0, 1.0], "levels": [0.35, 0.65], "back": 0.01, "embed": 0.001, "axis": [0.0, 1.0, 0.0]}}
+```
+
 ### `mesh.join`
 
 Join meshes into one (optionally welding coincident vertices, e.g. patches sharing exact boundaries).
@@ -1262,6 +1406,74 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_GEOME
 ```
 
 ## Lane V
+
+### `interface.clearance`
+
+Clearance between two meshes: smallest vertex-to-surface distance both ways and the number of edge/triangle crossings (an intersection shows as crossings > 0 even when the vertex distance is small).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `a` | mesh | required |  |  |
+| `b` | mesh | required |  |  |
+| `radius` | number | 0.05 | [0.001, 1.0] |  |
+
+Returns: any: {min_m, a_to_b_min_m, b_to_a_min_m, crossings, search_radius_m} (inf when nothing is within radius)
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "interface.clearance", "setup": [{"id": "duct", "op": "radial.revolve", "args": {"profile": [[0.06, 0.0], [0.03, 0.0], [0.03, -0.05]], "segments": 48, "tag": "duct"}}, {"id": "plug", "op": "radial.revolve", "args": {"profile": [[0.0, -0.02], [0.02, -0.02], [0.02, -0.005], [0.0, -0.005]], "segments": 32, "tag": "plug"}}], "args": {"a": "$duct", "b": "$plug", "radius": 0.05}}
+```
+
+### `interface.seam_metrics`
+
+Shut-line measurements between two panel edges: visible gap, flush along A's normal (valid on tangent seams), section flush (each edge extrapolated in its own surface to the design line; valid on tangent and crease seams), and the normal angle across the seam.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `edge_a` | polyline3 | required |  |  |
+| `normals_a` | polyline3 | required |  | outward unit normals at edge_a |
+| `edge_b` | polyline3 | required |  |  |
+| `normals_b` | polyline3 | required |  | outward unit normals at edge_b |
+| `edge_radius` | number | 0.0018 | [0.0, 0.05] |  |
+| `inset` | number | 0.00355 | [0.0, 0.05] | set-back of each edge from the design line inside its surface (gap / 2 + edge radius) |
+| `closed` | boolean | false |  |  |
+
+Returns: any: {visible_gap_m, flush_normal_m, flush_section_m, normal_angle_deg}: each {median, p95, max} (gap also p5, min)
+
+Validation: synthetic fixtures (tests/test_seam_metrics.py): coplanar, coplanar with a known step, 40 / 90 deg creases with and without a step, a tangent cylinder seam
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PARAM` (point / normal counts differ)
+
+```json
+{"op": "interface.seam_metrics", "args": {"edge_a": [[0.0, -0.00355, 0.0], [0.02, -0.00355, 0.0], [0.04, -0.00355, 0.0], [0.06, -0.00355, 0.0], [0.08, -0.00355, 0.0], [0.1, -0.00355, 0.0], [0.12, -0.00355, 0.0], [0.14, -0.00355, 0.0], [0.16, -0.00355, 0.0], [0.18, -0.00355, 0.0], [0.2, -0.00355, 0.0]], "normals_a": [[0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0]], "edge_b": [[0.0, 0.0, -0.00355], [0.02, 0.0, -0.00355], [0.04, 0.0, -0.00355], [0.06, 0.0, -0.00355], [0.08, 0.0, -0.00355], [0.1, 0.0, -0.00355], [0.12, 0.0, -0.00355], [0.14, 0.0, -0.00355], [0.16, 0.0, -0.00355], [0.18, 0.0, -0.00355], [0.2, 0.0, -0.00355]], "normals_b": [[0.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.0]], "edge_radius": 0.0018, "inset": 0.00355}}
+```
+
+### `package.envelope_clearance`
+
+Clearance of a swept wheel envelope against obstacle meshes per motion state: worst state, closest component and location.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `centre` | vec3 | required |  |  |
+| `radius` | number | required | [0.05, 2.0] |  |
+| `width` | number | required | [0.02, 1.0] |  |
+| `rim_radius` | number | required | [0.02, 1.0] |  |
+| `side` | enum | required | [1, -1] |  |
+| `obstacles` | list | required |  | list of meshes (results of earlier steps) |
+| `min_clearance` | number | 0.01 | [0.0, 0.2] |  |
+| `steer_lock_deg` | number | 0.0 | [0.0, 70.0] |  |
+| `bump_m` | number | 0.0 | [0.0, 0.5] |  |
+| `rebound_m` | number | 0.0 | [0.0, 0.5] |  |
+| `kingpin` | any | null |  |  |
+
+Returns: any: {states: [...], worst, min_clearance_m, required_m, all_ok, limits}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PARAM` (an obstacle is not a mesh)
+
+```json
+{"op": "package.envelope_clearance", "setup": [{"id": "arch", "op": "radial.revolve", "args": {"profile": [[0.42, -0.2], [0.42, 0.2]], "segments": 64, "origin": [0.0, 0.8, 0.33], "axis": [0.0, 1.0, 0.0], "tag": "arch"}}], "args": {"centre": [0.0, 0.8, 0.33], "radius": 0.33, "width": 0.25, "rim_radius": 0.25, "side": 1, "steer_lock_deg": 30.0, "bump_m": 0.05, "rebound_m": 0.06, "kingpin": {"inclination_deg": 12.0, "caster_deg": 6.5, "scrub_radius_m": 0.012}, "obstacles": ["$arch"], "min_clearance": 0.01}}
+```
 
 ### `validate.mesh`
 

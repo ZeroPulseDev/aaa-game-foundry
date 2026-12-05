@@ -165,3 +165,19 @@ def test_several_openings_on_one_surface():
     with pytest.raises(OpError) as e:
         N.trimmed_openings(PANEL, [dict(ops[0], colour="red")])
     assert e.value.code == "E_PARAM"
+
+
+def test_drawn_pocket_floor_is_the_rim_translated_along_the_draw_direction():
+    """draw_direction (V3 revision 6): walls and floor sink along one die-draw direction, so the floor is a rigid
+    translation of the footprint (cannot fold on a tightly curved skin). A direction the rim faces away from is refused."""
+    D = np.array([0.15, 0.0, -1.0]) / np.linalg.norm([0.15, 0.0, -1.0])  # PANEL's outward side is -z
+    op_ = {"name": "pk", "outline_uv": CV.rounded_outline([[0.3, 0.2], [0.6, 0.2], [0.6, 0.6], [0.3, 0.6]], 0.02, S_PANEL), "depth": 0.02,
+           "draft_deg": 0, "entry_radius": 0.003, "draw_direction": D.tolist()}
+    m = N.trimmed_openings(PANEL, [op_], max_edge=0.015, trim_max_edge=0.006)
+    # floor = inset footprint on the curved skin, translated by depth along D: measured from the rim it reads depth plus
+    # the skin's rise between rim and footprint (about 0.5 mm on this panel)
+    assert valid(m) and 0.02 - 1e-6 <= m.meta["openings"][0]["depth_m"] <= 0.021
+    assert "patch_pk_floor" in set(m.face_tags) and VV.self_intersections(m)["hits"] == 0
+    with pytest.raises(OpError) as e:
+        N.trimmed_openings(PANEL, [dict(op_, draw_direction=[1.0, 0.0, -0.05])], max_edge=0.015, trim_max_edge=0.006)
+    assert e.value.code == "E_GEOMETRY"

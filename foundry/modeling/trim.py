@@ -663,7 +663,7 @@ def section_profile(depth, draft_deg, r_entry, entry_rows, r_floor=0.0, floor_ro
 
 # ------------------------------------------------------------------------------- the recess
 OPENING_KEYS = {"outline_uv", "depth", "draft_deg", "entry_radius", "entry_rows", "floor_radius", "floor_rows", "wall_rows", "corner_mode",
-                "corner_deg", "max_turn_deg", "depth_end", "depth_axis", "through", "name"}
+                "corner_deg", "max_turn_deg", "depth_end", "depth_axis", "through", "name", "draw_direction"}
 
 
 def _mitre_monotone(X, ref, is_corner, frac=0.5):
@@ -719,6 +719,7 @@ def _prep_opening(s, o, u, v, UV0, h_trim, n_vis_sign, V0=None):
     depth_end = o.get("depth_end")
     depth_axis = o.get("depth_axis", "u")
     through = bool(o.get("through", False))
+    draw = o.get("draw_direction")  # optional die-draw direction (outward, unit): walls/floor sink along it, not along local normals
     outline = np.asarray(o["outline_uv"], float)
     if np.linalg.norm(outline[0] - outline[-1]) < 1e-12:
         outline = outline[:-1]
@@ -813,6 +814,14 @@ def _prep_opening(s, o, u, v, UV0, h_trim, n_vis_sign, V0=None):
                       "corners, or reduce draft / entry radius")
     # ---- floor footprint (uv) and feasibility
     t_uv = tangent_to_uv(Su, Sv, t3)
+    D_draw = None
+    if draw is not None:
+        D_draw = np.asarray(draw, float)
+        D_draw = D_draw / max(float(np.linalg.norm(D_draw)), 1e-30)
+        cmin = float((n_vis @ D_draw).min())
+        if cmin < 0.2:
+            raise OpError("E_GEOMETRY", f"draw_direction is {np.degrees(np.arccos(max(cmin, -1.0))):.0f} deg from the surface normal at the rim: "
+                          "the pocket would leave the skin sideways", "pick a draw direction within ~75 deg of every rim normal (e.g. the outline's mean normal)")
     lim_floor = taper_limit(o_floor, rho_in, ds_rim) * scale if not keep else np.where(is_corner, o_floor * scale, taper_limit(o_floor, rho_in, ds_rim))
     foot = rim_uv + t_uv * lim_floor[:, None]
     if keep and is_corner.any():
@@ -840,7 +849,7 @@ def _prep_opening(s, o, u, v, UV0, h_trim, n_vis_sign, V0=None):
     return dict(name=o.get("name", ""), depth=depth, draft_deg=draft_deg, entry_rows=entry_rows, wall_rows=wall_rows, floor_radius=floor_radius,
                 corner_mode=corner_mode, through=through, keep=keep, S=S, h=h, rim_uv=rim_uv, is_corner=is_corner, N=N, P=P, t3=t3, scale=scale,
                 n_vis=n_vis, rho_in=rho_in, ds_rim=ds_rim, depth_at=depth_at, D_rim=D_rim, r=r, prof=prof, foot=foot, rings_out=rings_out,
-                dense=dense, gone_v=gone_v)
+                dense=dense, gone_v=gone_v, t_uv=t_uv, draw=D_draw, rim_uv_raw=rim_uv)
 
 
 def conform_openings(s, openings, u, v, h_trim=None, tag="panel", n_vis_sign=None):
@@ -941,7 +950,17 @@ def conform_openings(s, openings, u, v, h_trim=None, tag="panel", n_vis_sign=Non
             if p["keep"]:
                 lim = np.where(p["is_corner"], o * p["scale"], lim)
             lims.append(lim)
-            Xr = P + t3 * lim[:, None] - n_vis * prof[:, rr, 1][:, None]
+            if p["draw"] is None:
+                Xr = P + t3 * lim[:, None] - n_vis * prof[:, rr, 1][:, None]
+            else:
+                # drawn pocket: offset along the surface (uv), then sink along a direction that turns from
+                # the rim normal into the draw direction across the entry roll (G1 with the skin at the rim)
+                b = prof[:, rr, 1]
+                beta = np.clip(b / max(p["r"], 1e-9), 0.0, 1.0)
+                beta = beta * beta * (3 - 2 * beta)
+                dd = (1 - beta)[:, None] * n_vis + beta[:, None] * p["draw"][None]
+                dd /= np.maximum(np.linalg.norm(dd, axis=1, keepdims=True), 1e-30)
+                Xr = s.points(np.clip(p["rim_uv"] + p["t_uv"] * lim[:, None], 1e-9, 1 - 1e-9)) - dd * b[:, None]
             if p["keep"] and p["is_corner"].any():
                 Xr = _mitre_monotone(Xr, P, p["is_corner"])
             nxt = _decimate_loop(Xr, cur, corner, min_edge)
@@ -996,7 +1015,7 @@ def conform_openings(s, openings, u, v, h_trim=None, tag="panel", n_vis_sign=Non
                 if _signed_area(UV0[il] * S) < 0:
                     il = il[::-1]
                 Pi, _, _, ni_ = frame(s, UV0[il])  # needle check on the real 3D floor (ring from the wall profile)
-                Xi = Pi - (ni_ * n_vis_sign) * p["depth_at"](UV0[il])[:, None]
+                Xi = Pi - ((ni_ * n_vis_sign) if p["draw"] is None else p["draw"][None]) * p["depth_at"](UV0[il])[:, None]
                 for ruv in rings_uv:
                     try:
                         z_ = zipper(UV0[il] * S, ruv)
@@ -1014,7 +1033,7 @@ def conform_openings(s, openings, u, v, h_trim=None, tag="panel", n_vis_sign=Non
                 used = sorted(set(i for f in floor_faces_grid for i in f))
                 fuv = UV0[used]
                 Pf, _, _, nf = frame(s, fuv)
-                Xf = Pf - (nf * n_vis_sign) * p["depth_at"](fuv)[:, None]
+                Xf = Pf - ((nf * n_vis_sign) if p["draw"] is None else p["draw"][None]) * p["depth_at"](fuv)[:, None]
                 gmap = {gi: base + k_ for k_, gi in enumerate(used)}
                 verts.append(Xf)
                 uvs.append(np.full((len(used), 2), np.nan))
@@ -1040,7 +1059,8 @@ def conform_openings(s, openings, u, v, h_trim=None, tag="panel", n_vis_sign=Non
         rim_uv, dense, is_corner = p["rim_uv"], p["dense"], p["is_corner"]
         trim_err = float(np.max(_dist_to_loop(rim_uv * S, dense * S)))
         trim_err_uv = float(np.max(_dist_to_loop(rim_uv, dense)))
-        meas = float(np.max(((P - Vfl) * n_vis).sum(1))) if not p["through"] else float(np.max(prof[:, -1, 1]))
+        meas = (float(np.max(((P - Vfl) * (n_vis if p["draw"] is None else p["draw"][None])).sum(1))) if not p["through"]
+                else float(np.max(prof[:, -1, 1])))
         wi = er + wr - 1  # last straight-wall row (before any floor fillet)
         eff = np.degrees(np.arctan(np.maximum(lims[wi] - lims[er - 1], 0) / np.maximum(prof[:, wi, 1] - prof[:, er - 1, 1], 1e-9)))
         D_rim = p["D_rim"]

@@ -39,10 +39,102 @@ def tyre_r(t):
 
 RF, RR = tyre_r(TYRES["front"]), tyre_r(TYRES["rear"])
 CZF, CZR = RF - TYRES["static_deflection"], RR - TYRES["static_deflection"]
-ARCH = {"front": {"cx": 1.34, "cz": CZF + 0.022, "r": RF + 0.046, "lip": 0.010},
-        "rear": {"cx": -1.34, "cz": CZR + 0.022, "r": RR + 0.048, "lip": 0.012}}
-SUSPENSION = {"front_bump": 0.060, "rear_bump": 0.065, "steer_lock_deg": 32.0, "min_clearance": 0.010,
+SUSPENSION = {"front_bump": 0.060, "rear_bump": 0.065, "front_rebound": 0.075, "rear_rebound": 0.080, "steer_lock_deg": 32.0, "min_clearance": 0.010,
               "kingpin": {"inclination_deg": 12.0, "caster_deg": 6.5, "scrub_radius_m": 0.012}}
+
+
+# ---------------------------------------------------------------- packaging (revision 8): swept wheel envelope
+def wheel_envelope(front, n_theta=180, n_steer=13, n_travel=7):
+    """Tyre outer surface (tread, shoulders, sidewalls) of the left corner moved through the full steering range
+    about the kingpin axis (inclination, caster, scrub) and over rebound..bump. Package arithmetic on the design
+    inputs only (no modelling lane)."""
+    t = TYRES["front" if front else "rear"]
+    r, w, rr = tyre_r(t), t["width"], t["rim_in"] * 0.0254 / 2
+    c = np.array([PK["front_axle_x"] if front else PK["rear_axle_x"], PK["track_front" if front else "track_rear"] / 2,
+                  r - TYRES["static_deflection"]])
+    th = np.linspace(0, 2 * np.pi, n_theta, endpoint=False)
+    rings = []
+    for y in np.linspace(-w / 2, w / 2, 9):
+        e = max(0.0, abs(y) - (w / 2 - 0.03))
+        rad = r - (0.03 - math.sqrt(max(0.03 ** 2 - e * e, 0.0)))
+        rings.append(np.stack([rad * np.cos(th), np.full_like(th, y), rad * np.sin(th)], 1))
+    for y in (-w / 2, w / 2):
+        for rad in np.linspace(rr, r - 0.03, 4):
+            rings.append(np.stack([rad * np.cos(th), np.full_like(th, y), rad * np.sin(th)], 1))
+    base = np.vstack(rings) + c
+    kp = SUSPENSION["kingpin"]
+    ti, tc = math.tan(math.radians(kp["inclination_deg"])), math.tan(math.radians(kp["caster_deg"]))
+    d = np.array([-tc, -ti, 1.0]) / math.sqrt(tc * tc + ti * ti + 1.0)
+    G = np.array([c[0] + c[2] * tc, c[1] - kp["scrub_radius_m"], 0.0])
+    K = np.array([[0, -d[2], d[1]], [d[2], 0, -d[0]], [-d[1], d[0], 0]])
+    steers = np.linspace(-SUSPENSION["steer_lock_deg"], SUSPENSION["steer_lock_deg"], n_steer) if front else [0.0]
+    trav = np.linspace(-SUSPENSION["front_rebound" if front else "rear_rebound"], SUSPENSION["front_bump" if front else "rear_bump"], n_travel)
+    out = []
+    for st in steers:
+        a = math.radians(st)
+        R = np.eye(3) + math.sin(a) * K + (1 - math.cos(a)) * (K @ K)
+        for tz in trav:
+            out.append((base - G) @ R.T + G + np.array([0.0, 0.0, tz]))
+    return np.vstack(out), c
+
+
+def radial_requirement(P, cx, cz, ylo, yhi, clearance, angles):
+    sel = (P[:, 1] >= ylo) & (P[:, 1] <= yhi)
+    Q = P[sel]
+    rho = np.hypot(Q[:, 0] - cx, Q[:, 2] - cz)
+    ang = np.degrees(np.arctan2(Q[:, 2] - cz, Q[:, 0] - cx))
+    req = []
+    for a in angles:
+        m = np.abs(((ang - a + 180) % 360) - 180) <= 2.5
+        req.append(float(rho[m].max() + clearance) if m.any() else 0.0)
+    return np.array(req)
+
+
+PACKAGE_MARGIN = 0.003  # design margin on top of the 10 mm clearance
+LINER_ANGLES = np.arange(-8.0, 189.0, 4.0)
+
+
+def _package():
+    out = {}
+    for front, key in ((True, "front"), (False, "rear")):
+        P, c = wheel_envelope(front)
+        cz = c[2] + 0.022  # arch centre 22 mm above the static wheel centre (unchanged design input)
+        skin = radial_requirement(P, c[0], cz, 0.90, 9.0, SUSPENSION["min_clearance"], LINER_ANGLES)
+        out[key] = {"P": P, "c": c, "cz": cz, "skin_req": skin}
+    return out
+
+
+_PKG = _package()
+_ARCH_R_REQ = {k: float(v["skin_req"].max()) for k, v in _PKG.items()}
+# arch radius: the swept envelope's requirement in the skin band (|y| >= 0.90) plus the design margin, in whole mm
+ARCH = {"front": {"cx": 1.34, "cz": round(_PKG["front"]["cz"], 5), "r": math.ceil((_ARCH_R_REQ["front"] + PACKAGE_MARGIN) * 1000) / 1000, "lip": 0.010},
+        "rear": {"cx": -1.34, "cz": round(_PKG["rear"]["cz"], 5), "r": math.ceil((_ARCH_R_REQ["rear"] + PACKAGE_MARGIN) * 1000) / 1000, "lip": 0.012}}
+PANEL_EDGES = {"gap_m": 0.0035, "edge_radius_m": 0.0018, "flange_depth_m": 0.009, "glazing_flange_m": 0.008}
+
+
+def _liners():
+    """Arch liner per axle (revision 8): a band about the arch axis whose radius per angle clears the swept envelope
+    by 10 mm + margin, and never lies inside the skin's rolled arch edge (trim radius + panel-edge inset + roll
+    + 2 mm), from 45 mm inboard of the static tyre to 2 mm inboard of the return flange's end."""
+    out = {}
+    pe = PANEL_EDGES
+    for key in ("front", "rear"):
+        a, pk = ARCH[key], _PKG[key]
+        t = TYRES[key]
+        y_in = pk["c"][1] - t["width"] / 2 - 0.045
+        req = radial_requirement(pk["P"], a["cx"], a["cz"], y_in, 9.0, SUSPENSION["min_clearance"] + PACKAGE_MARGIN, LINER_ANGLES)
+        floor_r = a["r"] + pe["gap_m"] / 2 + pe["edge_radius_m"] + pe["edge_radius_m"] + 0.002
+        R = np.maximum(req, floor_r)
+        R = np.array([R[max(0, i - 2):i + 3].max() for i in range(len(R))])  # +-8 deg running max, then light smoothing
+        R = np.convolve(np.r_[R[:1], R[:1], R, R[-1:], R[-1:]], np.ones(5) / 5, mode="valid")
+        R = np.maximum(R, np.maximum(req, floor_r))
+        out[key] = {"angles_deg": r6(LINER_ANGLES), "radius_m": r6(R), "y_in_m": round(float(y_in), 4),
+                    "outer_edge": "flange end - 2 mm (lip y - flange depth - 0.002)", "envelope_requirement_m": r6(req), "skin_edge_floor_m": round(floor_r, 5)}
+    return out
+
+
+# front fender crest raised over the front wheel (revision 8): hood edges lift into the crest, the side shoulder rides higher
+FENDER_CREST = {"x": 1.34, "lift_m": 0.030, "half_length_m": 0.60, "shoulder_lift_m": 0.050, "shoulder_half_length_m": 0.55}
 
 # panel seams (x of the shut lines on the body side) and the centreline stations of the top panels
 SEAM = {"fascia_f": 1.81, "door_f": 0.30, "door_r": -0.80, "fascia_r": -1.84}
@@ -72,7 +164,8 @@ def shoulder_y(x):
 
 def shoulder_z(x):
     x = np.asarray(x, float)
-    return 0.600 + 0.020 * bump((x - 1.30) / 0.62) + 0.035 * bump((x + 1.32) / 0.66) + 0.010 * x / 2.2
+    return (0.600 + 0.020 * bump((x - 1.30) / 0.62) + 0.035 * bump((x + 1.32) / 0.66) + 0.010 * x / 2.2
+            + FENDER_CREST["shoulder_lift_m"] * bump((x - FENDER_CREST["x"]) / FENDER_CREST["shoulder_half_length_m"]))
 
 
 def concave_depth(x):
@@ -95,6 +188,10 @@ def hood_edge_y(x):
     return 0.645 - 0.080 * smooth((x - 1.15) / 1.0)
 
 
+# hood contour ridges end before the cowl (revision 9): the cabin base loop crosses the hood at the cowl and must be fair
+RIDGE_END_X, RIDGE_RUNOUT_M = 0.70, 0.20
+
+
 def hood_z(x, y):
     """Valley hood with a raised power bulge and two contour ridges; edges rise into the fender crests."""
     x = np.asarray(x, float)
@@ -103,8 +200,9 @@ def hood_z(x, y):
     w = hood_edge_y(np.minimum(x, 2.3))
     valley = 0.048 * (y / w) ** 2 * smooth((2.30 - x) / 0.6)
     bulge = 0.014 * bump(y / 0.30) * bump((x - 1.25) / 0.80)
-    ridge = 0.0035 * smooth((y - 0.36) / 0.035) - 0.0035 * smooth((y - 0.44) / 0.035)
-    return zc + valley + bulge + ridge
+    ridge = (0.0035 * smooth((y - 0.36) / 0.035) - 0.0035 * smooth((y - 0.44) / 0.035)) * smooth((x - RIDGE_END_X) / RIDGE_RUNOUT_M)
+    crest = FENDER_CREST["lift_m"] * bump((x - FENDER_CREST["x"]) / FENDER_CREST["half_length_m"]) * np.clip(y / w, 0, 1.2) ** 4
+    return zc + valley + bulge + ridge + crest
 
 
 def deck_width(x):
@@ -245,8 +343,12 @@ def top_edge_left(n=1200):
     return P, A, s
 
 
+BETA_MIN_END_EXP = 3.0
+
+
 def _beta(v, vp, k):
     """Smooth bump on [0, 1] peaking (value 1) at vp; zero with zero slope at both ends for k*min(vp, 1-vp) > 1."""
+    k = max(k, BETA_MIN_END_EXP / min(vp, 1 - vp))  # revision 10: end exponents >= 3 (finite curvature at the shut line)
     a, b = k * vp, k * (1 - vp)
     v = np.clip(np.asarray(v, float), 1e-9, 1 - 1e-9)
     return (v / vp) ** a * ((1 - v) / (1 - vp)) ** b
@@ -440,31 +542,100 @@ def _seam_column(front, v):
 
 
 FASCIA_N = {"front": 2.25, "rear": 2.4}
+# revision 10: shared boundaries. The fascia leaves each side seam along the side skin's own station tangent, and its
+# top band turns into the hood / deck tangent plane at the shut line (G1 on both interfaces, gap and edge unchanged).
+FASCIA_SEAM_FADE_RAD = 0.45   # phi over which the side-seam tangent continuation fades out
+FASCIA_TOP_BAND = 0.30        # v band (from the top) over which the fascia turns into the hood / deck tangent plane
+FASCIA_TOP_SPEED = 0.5        # shut-line tangent length relative to the base fascia's (sets how far the hood plane runs on)
+FASCIA_TOP_FADE_RAD = 0.30    # phi from each seam over which the top-band turn fades in (the side skin is already tangent there)
 
 
-def fascia_point(front, phi, v):
-    """Fascia: superellipse wrap from the right seam (phi = pi) round the end to the left seam (phi = 0). The
-    top edge is the hood / decklid shut line and lies on the hood / deck surface."""
+@functools.lru_cache(maxsize=None)
+def _seam_dx(front, nv=401):
+    """d(side skin)/dx at the fascia seam station, sampled in v: one-sided from inside the side skin (its top edge
+    starts at the seam station, so a central difference would straddle the end of the authored edge)."""
+    x, h = SEAM["fascia_f" if front else "fascia_r"], (1e-3 if front else -1e-3)
+    v = np.linspace(0, 1, nv)
+    return v, (side_surface_column(x, v) - side_surface_column(x - h, v)) / h
+
+
+def _fascia_base(front, phi, v):
+    """Superellipse wrap from the right seam (phi = pi) round the end to the left seam (phi = 0), continuing the
+    side skin's station tangent across each seam; top edge corrected onto the hood / deck surface."""
     phi = np.asarray(phi, float)
     v = np.asarray(v, float)
-    S = _seam_column(front, v.ravel()).reshape(v.shape + (3,))
-    xe, ze = nose_profile(v) if front else tail_profile(v)
     n = FASCIA_N["front" if front else "rear"]
     c, s = np.cos(phi), np.sin(phi)
     ex = np.abs(s) ** (2 / n)
     ey = np.sign(c) * np.abs(c) ** (2 / n)
-    x = S[..., 0] + (xe - S[..., 0]) * ex
-    y = S[..., 1] * ey
-    z = S[..., 2] + (ze - S[..., 2]) * np.abs(s) ** 1.6
-    # top edge on the hood / deck surface: correct z by the residual at v = 1, faded in toward the top
-    S1 = _seam_column(front, np.array([1.0]))[0]
-    xe1, ze1 = nose_profile(1.0) if front else tail_profile(1.0)
-    x1 = S1[0] + (xe1 - S1[0]) * ex
-    y1 = S1[1] * ey
-    z1 = S1[2] + (ze1 - S1[2]) * np.abs(s) ** 1.6
+    g = 1 - smooth(np.minimum(phi, np.pi - phi) / FASCIA_SEAM_FADE_RAD)
+    vt, D = _seam_dx(front)
+
+    def wrap(vv):
+        S = _seam_column(front, vv.ravel()).reshape(vv.shape + (3,))
+        xe, ze = nose_profile(vv) if front else tail_profile(vv)
+        x = S[..., 0] + (xe - S[..., 0]) * ex
+        dx = x - S[..., 0]
+        dy = np.interp(vv, vt, D[:, 1]) * dx * g
+        dz = np.interp(vv, vt, D[:, 2]) * dx * g
+        y = S[..., 1] * ey + np.sign(c) * dy
+        z = S[..., 2] + (ze - S[..., 2]) * np.abs(s) ** 1.6 + dz
+        return x, y, z
+    x, y, z = wrap(v)
+    x1, y1, z1 = wrap(np.ones_like(v))
     fz = hood_z if front else deck_z
     z = z + (fz(x1, y1) - z1) * v ** 3
     return np.stack([x, y, z], -1)
+
+
+def fascia_point(front, phi, v):
+    """Fascia surface. The top edge is the hood / decklid shut line and lies on the hood / deck surface; across it
+    the fascia is tangent to the hood / deck: over the top band its v-derivative at the edge is turned from the base
+    value Fb to T = -FASCIA_TOP_SPEED |Fb| u (u: the hood / deck's in-plane direction normal to the edge, pointing
+    off the panel), blended by q(v) = -(1 - v) t^2, t = (v - v0) / (1 - v0) (q(1) = 0, q'(1) = 1, q(v0) = q'(v0) = 0)."""
+    phi = np.asarray(phi, float)
+    v = np.asarray(v, float)
+    F = _fascia_base(front, phi, v)
+    e = 1e-5
+    one = np.ones_like(v)
+    E = _fascia_base(front, phi, one)
+    Fb = (E - _fascia_base(front, phi, one - e)) / e
+    tE = _fascia_base(front, np.clip(phi + e, 0, np.pi), one) - _fascia_base(front, np.clip(phi - e, 0, np.pi), one)
+    fz = hood_z if front else deck_z
+    gx = (fz(E[..., 0] + e, E[..., 1]) - fz(E[..., 0] - e, E[..., 1])) / (2 * e)
+    gy = (fz(E[..., 0], E[..., 1] + e) - fz(E[..., 0], E[..., 1] - e)) / (2 * e)
+    nrm = np.stack([-gx, -gy, np.ones_like(gx)], -1)
+    u = np.cross(tE, nrm)
+    u /= np.linalg.norm(u, axis=-1, keepdims=True)
+    off = E[..., :2] - np.array([COWL_X if front else BACKLIGHT_X, 0.0])
+    u *= np.sign((u[..., :2] * off).sum(-1))[..., None]
+    T = -FASCIA_TOP_SPEED * np.linalg.norm(Fb, axis=-1, keepdims=True) * u
+    v0 = 1 - FASCIA_TOP_BAND
+    t = np.clip((v - v0) / (1 - v0), 0, 1)
+    q = -(1 - v) * t * t
+    w = smooth(np.minimum(phi, np.pi - phi) / FASCIA_TOP_FADE_RAD)
+    return F + (w * q)[..., None] * (T - Fb)
+
+
+def fascia_mean_normal(front, outline, nphi=241, nv=81):
+    """Mean outward unit normal of the analytic fascia over an outline's points (each point's nearest
+    (phi, v) on a dense parameter grid, normal from central differences). Used as the die-draw
+    direction of a pocket or duct (revision 6)."""
+    ph, vv = np.meshgrid(np.linspace(0.0, np.pi, nphi), np.linspace(0.0, 1.0, nv), indexing="ij")
+    G = fascia_point(front, ph, vv)
+    O = np.asarray(outline, float)
+    k = np.argmin(((G.reshape(-1, 3)[None] - O[:, None]) ** 2).sum(2), axis=1)
+    pi_, vi_ = np.unravel_index(k, ph.shape)
+    e = 1e-4
+    p0, v0 = ph[pi_, vi_], vv[pi_, vi_]
+    Su = fascia_point(front, np.clip(p0 + e, 0, np.pi), v0) - fascia_point(front, np.clip(p0 - e, 0, np.pi), v0)
+    Sv = fascia_point(front, p0, np.clip(v0 + e, 0, 1)) - fascia_point(front, p0, np.clip(v0 - e, 0, 1))
+    n = np.cross(Su, Sv)
+    n /= np.linalg.norm(n, axis=1, keepdims=True)
+    P = fascia_point(front, p0, v0)
+    n *= np.sign(((P - np.array([0.0, 0.0, 0.55])) * n).sum(1))[:, None]
+    m = n.mean(0)
+    return m / np.linalg.norm(m)
 
 
 def fascia_top_edge(front, t):
@@ -722,6 +893,9 @@ def main():
                           "outline_x_z_centre": [-0.30, 0.745], "size": [0.150, 0.052], "corner_radius": 0.016,
                           "note": "2B.2.4 revised handle section (>= 25 mm flat floor)"},
     }
+    for nm_, f_ in feats.items():  # revision 6: fascia pockets and ducts are drawn along one die direction
+        if f_["panel"].startswith("fascia"):
+            f_["draw_direction"] = r6(fascia_mean_normal(f_["panel"] == "fascia_front", f_["outline_3d"]))
     # prospective interface contracts: where two parts are designed to meet and how deep (from part geometry,
     # authored before any intersection measurement of V3)
     def bbox(pts, grow, back=0.0):
@@ -734,26 +908,49 @@ def main():
     bl = belt[belt[:, 1] > 0]
     mb = bl[int(np.argmin(np.abs(bl[:, 0] - (SEAM["door_f"] - 0.12))))] + np.array([0.0, 0.0, 0.03])
     rim_r = {k: v["rim_in"] * 0.0127 for k, v in TYRES.items() if k in ("front", "rear")}
+    # revision 7: prospective assembly parameters and clearance contracts (authored before rebuilding)
+    assembly = {
+        "lamps": {"lens_seat_depth_m": 0.005, "lens_clearance_m": 0.0006, "guide_radius_m": 0.0045, "guide_depth_frac": 0.40,
+                  "guide_wall_clearance_m": 0.002, "projector_depth_frac": 0.55, "projector_lens_gap_m": 0.005,
+                  "note": "lens rim 5 mm down the pocket's draw direction (below the 4 mm entry radius), 0.6 mm shadow gap to the pocket wall "
+                          "(gasket not modelled); light guide 40 % down the pocket with 2 mm surface clearance to its walls"},
+        "glazing": {"seat_depth_m": 0.004, "clearance_m": 0.0006,
+                    "note": "pane edge 4 mm into the 8-9 mm bonding flange (below the 3 mm entry radius), 0.6 mm from the flange wall"},
+        "slats": {"back_m": 0.040, "embed_m": 0.002, "note": "slats 40 mm behind the duct rim, wall to wall, ends embedded 2 mm (bonded)"},
+        "mirror": {"stalk_z_offset_m": -0.016, "note": "stalk box centre 16 mm below the housing base point (belt + 30 mm): stalk spans belt "
+                                                       "+7 .. +21 mm, below the side glass (lower edge belt + 33 mm), root still in the sail"},
+    }
+    clearances = [
+        {"name": "lens~pocket", "a": "*lamp_?_lens", "b": "fascia_*", "min_m": 0.0004, "max_m": 0.0015,
+         "reason": "lens sits in the pocket with a shadow gap: no contact, rim within 1.5 mm of the surrounding surface (V3_C8)",
+         "derivation": "prospective: 0.6 mm nominal gap (assembly.lamps), tolerance 0.2 mm"},
+        {"name": "light_guide~pocket", "a": "*lamp_?_light_guide", "b": "fascia_*", "min_m": 0.0015,
+         "reason": "the light-guide tube clears the pocket walls and floor", "derivation": "prospective: 2.0 mm nominal surface clearance, tolerance 0.5 mm"},
+        {"name": "projector~pocket", "a": "headlamp_?_projector_?", "b": "fascia_front", "min_m": 0.003,
+         "reason": "projector lenses clear the pocket", "derivation": "prospective: projector diameter 44 mm inside a 115 mm pocket"},
+        {"name": "projector~lens", "a": "headlamp_?_projector_?", "b": "headlamp_?_lens", "min_m": 0.003,
+         "reason": "projectors sit behind the lens", "derivation": "prospective: projector set back along the draw axis to a 5 mm nominal gap behind the real lens (assembly.lamps), tolerance 2 mm"},
+        {"name": "projector~light_guide", "a": "headlamp_?_projector_?", "b": "headlamp_?_light_guide", "min_m": 0.0015,
+         "reason": "projectors clear the light guide", "derivation": "prospective"},
+        {"name": "side_glass~mirror_stalk", "a": "glass_side_*", "b": "mirror_stalk_?", "min_m": 0.003,
+         "reason": "the mirror stalk passes below the side glass", "derivation": "prospective: stalk top belt + 21 mm, glass lower edge belt + 33 mm (minus seat); 3 mm minimum"},
+        {"name": "glazing~aperture", "a": "glass_*", "b": "greenhouse", "min_m": 0.0004,
+         "reason": "panes sit in their bonding flanges without touching the flange wall", "derivation": "prospective: 0.6 mm nominal (assembly.glazing)"},
+    ]
     interfaces = [
         {"name": "brake_disc~caliper", "a": "brake_disc_??", "b": "caliper_??", "kind": "seated",
          "region": {"type": "wheel_band", "r": [round(min(rim_r.values()) - 0.045 - 0.100, 4), round(max(rim_r.values()) - 0.045 + 0.010, 4)], "half_width": 0.05},
          "max_depth_m": 0.0629, "reason": "caliper modelled straddling the disc (wheel package simplification)",
          "derivation": "prospective: same library disc / caliper parts and 20 / 21 in rims as V2; band = disc outer radius - 100 mm ... + 10 mm; depth limit carried from the V2 contract for these parts"},
         {"name": "mirror_stalk~mirror_housing", "a": "mirror_stalk_?", "b": "mirror_housing_?", "kind": "bonded",
-         "region": {"type": "aabb", "lo": r6(mb + [-0.070, 0.000, -0.016]), "hi": r6(mb + [-0.010, 0.115, 0.006]), "mirror_y": True},
+         "region": {"type": "aabb", "lo": r6(mb + [-0.070, 0.000, -0.027]), "hi": r6(mb + [-0.010, 0.115, 0.006]), "mirror_y": True},
          "max_depth_m": 0.05, "reason": "stalk end bonded inside the housing", "derivation": "prospective: stalk box 50 x 130 x 14 mm ending inside the housing; depth bounded by the box length in the housing"},
         {"name": "mirror_stalk~greenhouse", "a": "mirror_stalk_?", "b": "greenhouse", "kind": "bonded",
-         "region": {"type": "aabb", "lo": r6(mb + [-0.070, -0.030, -0.016]), "hi": r6(mb + [-0.010, 0.025, 0.006]), "mirror_y": True},
+         "region": {"type": "aabb", "lo": r6(mb + [-0.070, -0.030, -0.027]), "hi": r6(mb + [-0.010, 0.025, 0.006]), "mirror_y": True},
          "max_depth_m": 0.025, "reason": "stalk root bonded into the greenhouse base (sail)", "derivation": "prospective: root 20 mm inboard of the belt point"},
-        {"name": "headlamp_lens~fascia_front", "a": "headlamp_?_lens", "b": "fascia_front", "kind": "seated",
-         "region": bbox(feats["headlamp_L"]["outline_3d"], 0.008), "max_depth_m": 0.006,
-         "reason": "lens rim seated on the recess entry", "derivation": "prospective: lens rim on the opening outline; depth <= entry radius 4 mm + 2 mm"},
-        {"name": "taillamp_lens~fascia_rear", "a": "taillamp_?_lens", "b": "fascia_rear", "kind": "seated",
-         "region": bbox(feats["taillamp_L"]["outline_3d"], 0.008), "max_depth_m": 0.006,
-         "reason": "lens rim seated on the recess entry", "derivation": "prospective: lens rim on the opening outline; depth <= entry radius 4 mm + 2 mm"},
         {"name": "grille_slats~fascia_front", "a": "grille_slat_*", "b": "fascia_front", "kind": "bonded",
          "region": bbox(feats["grille"]["outline_3d"], 0.015, back=0.09), "max_depth_m": 0.012,
-         "reason": "slat ends bonded into the grille duct walls", "derivation": "prospective: slats span the opening 40 mm behind its rim; depth <= 3 x slat thickness"},
+         "reason": "slat ends bonded into the grille duct walls", "derivation": "prospective: slats span the opening 40 mm behind its rim, ends embedded 2 mm (assembly.slats); depth <= 3 x slat thickness"},
         {"name": "intake_slats~fascia_front", "a": "side_intake_?_slat_*", "b": "fascia_front", "kind": "bonded",
          "region": bbox(feats["side_intake_L"]["outline_3d"], 0.015, back=0.09), "max_depth_m": 0.012,
          "reason": "slat ends bonded into the intake duct walls", "derivation": "prospective: as the grille slats"},
@@ -801,14 +998,68 @@ def main():
                        "why": "the step left a cliff across every ring seam (up to 26 mm at the rear corners; normal jumps up to 42 deg "
                               "and a 69 deg tangent turn in the authored grid), which no surface fit should reproduce or hide; the "
                               "first V3 cabin build then put the backlight outline 6.34 mm off the fitted surface. Bulge values, belt "
-                              "and roof loops unchanged."}],
+                              "and roof loops unchanged."},
+                      {"rev": 6, "what": "fascia pockets and ducts (headlamp / taillamp recesses, grille, side intakes, diffuser): walls and floor offset "
+                                         "along each rim point's local normal -> sunk along one die-draw direction per feature (draw_direction = the "
+                                         "analytic fascia's mean outward normal over the outline); depth, draft, radii and outlines unchanged",
+                       "why": "the headlamp's outboard end sits on the fascia wrap, whose convex radius is 82 mm on the outline: a 75 mm "
+                              "normal offset leaves a 7 mm offset radius, so the 10 mm floor fillet folded (first evaluation: 50 self-intersection "
+                              "hits in the headlamp fillets / floors and 10 in the grille duct walls, 67 in fascia_front including the panel "
+                              "edge count). A drawn pocket is a rigid translation of its footprint, which cannot fold."},
+                      {"rev": 7, "what": "lamp and glazing assembly: lens / glass panes were their outline pushed 1.2 / 4 mm along the outline's "
+                                         "mean normal and allowed to sink up to 6 mm into the fascia (contract 'seated'); light guides / projectors "
+                                         "were offset along the same mean normal -> panes seated inside their apertures with a stated depth and "
+                                         "clearance (assembly.*), internals placed from the real pocket, and clearance contracts (no contact) "
+                                         "replace the two 'seated' lens contracts",
+                       "why": "on wrapped outlines a mean normal is up to 50 deg off the local normal: the first evaluation measured glass "
+                              "panes 3.4-6.0 mm into the window frames, light guides 11-14 mm through the fascias and lens rims up to "
+                              "1.54 mm from the surface (V3_C8 limit 1.5 mm). Seating against the measured aperture wall removes the guess."},
+                      {"rev": 8, "what": "packaging from a swept wheel envelope (kingpin 12 deg / 6.5 deg / 12 mm, +-32 deg lock, rebound 75 / 80 mm "
+                                         "(new design inputs) and bump 60 / 65 mm): arch radius front 0.39275 -> 0.405 m, rear 0.4062 -> 0.415 m "
+                                         "(envelope requirement + 3 mm); arch liners sized per angle from the same envelope (liners.*); front fender "
+                                         "crest raised over the wheel (FENDER_CREST: hood edges +30 mm, side shoulder +50 mm at x = 1.34 m); "
+                                         "ride height, track, tyres and steering lock unchanged",
+                       "why": "first evaluation: front-left tyre 20.5 mm outside the arch lip at 70-90 deg (V3_C3), 0.3 mm from the liner "
+                              "at full lock + bump and 3.9 mm at the rear (V3_C4, 10 mm required, vertical steer axis). The envelope "
+                              "needs R >= 0.4013 / 0.4112 m with 10 mm clearance; the fender above the old front arch was only 37 mm "
+                              "tall and already rolled 20-60 mm inboard of the tyre at lip height."},
+                      {"rev": 9, "what": "hood contour ridges (deliberate styling creases, 3.5 mm over 35 mm) now run out before the cowl: "
+                                         "full height from x = 0.90 m, zero at x <= 0.70 m (RIDGE_END_X / RIDGE_RUNOUT_M); previously full "
+                                         "height up to the belt loop; ridge height, width and lateral position unchanged",
+                       "why": "the cabin base loop (greenhouse / body mating interface) crosses the hood at the cowl, so it inherited "
+                              "both ridge steps as a 0.6 mm wave over 30 mm (belt turning 4 deg / -4 deg / 4 deg on 9 mm segments). "
+                              "A glazing base seal cannot seat across a 35 mm-wide step, and the cabin's belt row fitted 0.60 mm "
+                              "off the loop there (V3_C2 limit 0.5 mm). The ridges remain creases on the hood; the interface is "
+                              "made fair instead of densifying the cabin surface to chase them."},
+                      {"rev": 10, "what": "shared panel boundaries: (a) fascias continue the side skin's station tangent across both side seams "
+                                          "(fading out over 0.45 rad of phi) and their top band (top 30 % of v) turns into the hood / deck "
+                                          "tangent plane at the shut line (tangent length 0.5 x the base fascia's; fades in over 0.30 rad from "
+                                          "each side seam, where the side skin is already tangent); (b) side-section shoulder and concavity "
+                                          "bumps keep end exponents >= 3 (_beta). Positions of every shut line, seam station, gap and outline "
+                                          "unchanged; the nose and tail tops now roll into the hood / deck instead of meeting them at a crease",
+                       "why": "first evaluation: hood~fascia_front 59.6 deg median / 79.9 deg p95 and decklid~fascia_rear 81.7 / 89.7 deg "
+                              "across the shut line (V3_C1 requires tangency within 3 deg), fascia~side seams up to 7.2 / 8.2 deg and "
+                              "hood~fender 5.8 deg. The analytic design surfaces already differed by up to 83 / 90 / 16 / 3.4 deg; a beta "
+                              "exponent of 1.5 at the shut line gave a sqrt-type slope (normal turning 3 deg in the last millimetre). "
+                              "Analytic seam angles after: <= 1.6 deg on every seam."},
+                      {"rev": 11, "what": "mirror stalk lowered 11 mm (assembly.mirror.stalk_z_offset_m -0.005 -> -0.016) with its two bonded "
+                                          "regions extended down to match; new clearance contract side_glass~mirror_stalk >= 3 mm",
+                       "why": "first evaluation: the stalk box (belt + 18 .. 32 mm) ran 1.5 mm into each side glass, whose lower edge is "
+                              "belt + 33 mm at the mirror station. Housing position unchanged."}],
         "units": "m", "axes": "+X forward, +Y left, +Z up; origin on the ground midway between the axles",
         "package": PK, "tires": TYRES, "wheel_arches": ARCH, "suspension": SUSPENSION,
         "wheels": {"spokes": 7, "spoke_style": "twisted_y", "dish": 0.030, "rim_lip": 0.012},
         "seams": SEAM, "hood_nose_x": X_HOOD_NOSE, "cowl_x": COWL_X, "deck_tail_x": X_DECK_TAIL, "backlight_x": BACKLIGHT_X,
         "pillar_base_psi_deg": {"A_left": round(pA, 3), "C_left": round(pC, 3)},
         "interfaces": interfaces,
-        "panel_edges": {"gap_m": 0.0035, "edge_radius_m": 0.0018, "flange_depth_m": 0.009, "glazing_flange_m": 0.008},
+        "assembly": assembly,
+        "clearances": clearances,
+        "panel_edges": PANEL_EDGES,
+        "liners": _liners(),
+        "package_envelope": {"arch_radius_required_m": {k: round(v, 5) for k, v in _ARCH_R_REQ.items()}, "margin_m": PACKAGE_MARGIN,
+                             "model": "tyre tread + shoulders + sidewalls; steer -lock..+lock about the kingpin axis (front); rebound..bump vertical travel; "
+                                      "clearance 10 mm; arch band |y| >= 0.90 m",
+                             "limits": ["vertical travel is a straight translation (no linkage camber gain / wheel-centre arc)", "rigid tyre"]},
         "panels": {k: dict({"grid": r6(v["grid"]), "lane": v["lane"], "kind": v["kind"], "mirror": k.endswith("_L")},
                             **({"outline_3d": r6(v["outline_3d"]), "construction": v["construction"]} if "outline_3d" in v else {})) for k, v in panels.items()},
         "panel_note": "u along the panel, v bottom -> top (side / fascia), s front -> rear and t right -> left (hood, decklid); *_L panels are mirrored to *_R",
