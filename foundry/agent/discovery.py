@@ -196,6 +196,26 @@ def _compact(v, depth=0):
     return {"type": type(v).__name__}
 
 
+def op_run(name: str, args: dict | None = None, full: bool = False) -> dict:
+    """Execute one registered operation with JSON arguments; structured errors, compact result unless full."""
+    REG, _ = _registry()
+    if name not in REG:
+        return op_contract(name)
+    from foundry.modeling.registry import OpError, _jsonable, call
+    t0 = time.time()
+    try:
+        r = call(name, **(args or {}))
+    except OpError as e:
+        return {"ok": False, "op": name, "error": e.as_dict()}
+    except TypeError as e:
+        return {"ok": False, "op": name, "error": {"code": "E_PARAM", "message": str(e)[:300], "hint": f"python -m foundry op {name}"}}
+    out = json.loads(json.dumps(r, default=_jsonable))
+    text = json.dumps(out)
+    big = len(text) > 200_000
+    return {"ok": True, "op": name, "seconds": round(time.time() - t0, 3), "result": _compact(out) if (big or not full) else out,
+            **({"note": "result compacted (> 200 kB)"} if big and full else {})}
+
+
 def recipe_run(recipe: dict, report: str | Path | None = None) -> dict:
     v = recipe_validate(recipe)
     t0 = time.time()
@@ -297,6 +317,9 @@ def check_inventory() -> dict:
         for m in refs.get("modules", []):
             if importlib.util.find_spec(m) is None:
                 problems.append((c["id"], f"module {m} missing"))
+        for f in refs.get("files", []):
+            if not (ROOT / f).exists():
+                problems.append((c["id"], f"file {f} missing"))
         for s in refs.get("skills", []):
             if s not in skill_rec or skill_rec[s]["executable_artifact_count"] == 0:
                 problems.append((c["id"], f"skill {s} missing or documentation-only"))

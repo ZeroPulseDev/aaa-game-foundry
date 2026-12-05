@@ -1,0 +1,17 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0-unverified",
+	"FriendlyName": "Foundry Runtime (contracts adapter)",
+	"Description": "Unreal adapter for AAA Game Foundry runtime contracts: Blueprint types mirroring foundry/schemas/departments and a fixed-step vehicle simulation component wrapping the shared C++ model. Not compiled or run inside Unreal Engine in this batch.",
+	"Category": "Gameplay",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "FoundryRuntime",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

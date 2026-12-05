@@ -71,3 +71,46 @@ HUD = [{"id": "speedometer", "anchor": "bottom_right", "size": [0.16, 0.2], "off
        {"id": "minimap", "anchor": "bottom_left", "size": [0.16, 0.25], "offset": [0.06, -0.06], "min_px": [160, 160]},
        {"id": "position", "anchor": "top_left", "size": [0.12, 0.08], "offset": [0.06, 0.06]},
        {"id": "lap_timer", "anchor": "top_right", "size": [0.14, 0.08], "offset": [-0.06, 0.06]}]
+
+# ------------------------------------------------------------------ Batch 2: navigation / traffic / vehicle
+NAV_GRID = ["............",
+            "..####......",
+            "..#..#..~~..",
+            "..#..#..~~..",
+            "..#.....~~..",
+            "..######....",
+            "......,,,,..",
+            "............"]
+
+# two-intersection signalised street grid with five gates (degree-1 nodes) as traffic sources / sinks
+CITY = {"nodes": {"j00": [0, 0, 0], "j10": [150, 0, 0], "j20": [300, 0, 0], "j01": [0, 150, 0], "j11": [150, 150, 0], "j21": [300, 150, 0],
+                  "gW": [-120, 0, 0], "gS": [150, -120, 0], "gS2": [300, -120, 0], "gN": [150, 270, 0], "gE": [420, 150, 0]},
+        "edges": [{"id": "w0", "a": "gW", "b": "j00", "speed_kph": 50, "lanes": 1},
+                  {"id": "h00", "a": "j00", "b": "j10", "speed_kph": 50, "lanes": 2},
+                  {"id": "h01", "a": "j10", "b": "j20", "speed_kph": 50, "lanes": 2},
+                  {"id": "h10", "a": "j01", "b": "j11", "speed_kph": 40, "lanes": 1},
+                  {"id": "h11", "a": "j11", "b": "j21", "speed_kph": 40, "lanes": 1},
+                  {"id": "v0", "a": "j00", "b": "j01", "speed_kph": 40, "lanes": 1},
+                  {"id": "v1", "a": "j10", "b": "j11", "speed_kph": 50, "lanes": 1},
+                  {"id": "v2", "a": "j20", "b": "j21", "speed_kph": 40, "lanes": 1, "direction": "forward"},
+                  {"id": "s1", "a": "gS", "b": "j10", "speed_kph": 50, "lanes": 1},
+                  {"id": "s2", "a": "gS2", "b": "j20", "speed_kph": 40, "lanes": 1},
+                  {"id": "n1", "a": "j11", "b": "gN", "speed_kph": 50, "lanes": 1},
+                  {"id": "e1", "a": "j21", "b": "gE", "speed_kph": 50, "lanes": 1}]}
+CITY_SIGNALS = {"j10": {"phases": [{"green": ["h00", "h01"], "duration_s": 20}, {"green": ["v1", "s1"], "duration_s": 15}], "yellow_s": 4},
+                "j11": {"phases": [{"green": ["h10", "h11"], "duration_s": 18}, {"green": ["v1", "n1"], "duration_s": 14}], "yellow_s": 4, "offset_s": 10}}
+CITY_SPAWNS = [{"node": "gW", "rate_per_min": 6}, {"node": "gS", "rate_per_min": 5}, {"node": "gS2", "rate_per_min": 4},
+               {"node": "gN", "rate_per_min": 5}, {"node": "gE", "rate_per_min": 6}]
+CITY_INITIAL = [{"origin": "gW", "destination": "gE", "lane_index": 0, "s": 30.0, "v": 10.0},
+                {"origin": "gE", "destination": "gS", "lane_index": 0, "s": 20.0, "v": 8.0},
+                {"origin": "gN", "destination": "gW", "lane_index": 0, "s": 10.0, "v": 5.0},
+                {"origin": "gS2", "destination": "gN", "lane_index": 0, "s": 15.0, "v": 6.0}]
+
+VEHICLE = {"mass_kg": 1400.0, "wheelbase_m": 2.6, "cg_to_front_m": 1.15, "max_power_kw": 220.0, "mu": 1.0}
+VEHICLE_SCHEDULE = [{"duration_s": 4.0, "throttle": 1.0}, {"duration_s": 2.0, "throttle": 0.5, "steer": 0.15},
+                    {"duration_s": 1.5, "brake": 0.6, "steer": -0.1, "mu": 0.7}, {"duration_s": 1.0, "throttle": 0.3}]
+
+HUD_BOUND = [{"id": "speed", "anchor": "bottom_right", "size": [0.16, 0.1], "offset": [-0.06, -0.06], "bind": "vehicle.speed_kph", "format": "{value:.0f} km/h"},
+             {"id": "gear", "anchor": "bottom_right", "size": [0.06, 0.06], "offset": [-0.06, -0.17], "bind": "vehicle.gear", "format": "G{value:d}"},
+             {"id": "position", "anchor": "top_left", "size": [0.12, 0.08], "offset": [0.06, 0.06], "bind": "race.position", "format": "P{value}"},
+             {"id": "traffic", "anchor": "top_right", "size": [0.2, 0.08], "offset": [-0.06, 0.06], "bind": "traffic.active", "format": "{value} vehicles"}]

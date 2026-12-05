@@ -11,9 +11,10 @@ from . import discovery as D
 
 # test files per validation tier (unlisted files are 'unclassified': run them with --all or by path)
 TIER_FILES = {
-    1: ["tests/test_production_layer.py", "tests/test_seam_metrics.py", "tests/test_v3_ops.py", "tests/test_phase2b3.py", "tests/test_modeling_core.py"],
-    2: ["tests/test_trim_conform.py"],
-    3: [],
+    1: ["tests/test_production_layer.py", "tests/test_seam_metrics.py", "tests/test_v3_ops.py", "tests/test_phase2b3.py", "tests/test_modeling_core.py",
+        "tests/test_runtime_foundations.py"],
+    2: ["tests/test_trim_conform.py", "tests/test_runtime_integration.py"],
+    3: ["tests/test_runtime_browser.py"],
     4: [],
 }
 
@@ -93,7 +94,7 @@ def plan() -> int:
     a = ap.parse_args()
     p = planner.plan(a.brief, a.quality)
     if a.compact and "nodes" in p:
-        p = {k: p[k] for k in ("quality", "order", "executable", "missing", "placeholder_policy")} | {
+        p = {k: p[k] for k in ("quality", "engine", "order", "executable", "missing", "prototype_substitutions", "placeholder_policy")} | {
             "ready": [n["node"] for n in p["nodes"] if n["ready"]]}
     return _emit(p)
 
@@ -141,6 +142,62 @@ def handoff() -> int:
     return _emit(D.handoff_update(a.agent, a.summary, a.next, a.blocker, a.commit))
 
 
+def run_op() -> int:
+    ap = argparse.ArgumentParser(prog="foundry run-op")
+    ap.add_argument("name")
+    ap.add_argument("--args", default="{}", help="JSON object of arguments (or @file.json)")
+    ap.add_argument("--full", action="store_true")
+    a = ap.parse_args()
+    raw = Path(a.args[1:]).read_text(encoding="utf-8") if a.args.startswith("@") else a.args
+    r = D.op_run(a.name, json.loads(raw), a.full)
+    _emit(r)
+    return 0 if r.get("ok") else 1
+
+
+def schemas() -> int:
+    from foundry.production import schemas as S
+    ap = argparse.ArgumentParser(prog="foundry schemas")
+    ap.add_argument("--write", action="store_true", help="regenerate foundry/schemas/departments/*.schema.json")
+    ap.add_argument("--check", action="store_true", help="fail if the generated files are stale")
+    a = ap.parse_args()
+    if a.write:
+        return _emit({"written": S.write_files()})
+    stale = S.files_in_sync()
+    if a.check:
+        _emit({"stale": stale})
+        return 1 if stale else 0
+    return _emit(S.schema_catalog())
+
+
+def runtime_fixture() -> int:
+    from foundry.production import runtime_fixture as F
+    ap = argparse.ArgumentParser(prog="foundry runtime-fixture")
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    if a.check:
+        ok = F.in_sync()
+        _emit({"in_sync": ok})
+        return 0 if ok else 1
+    return _emit(F.write())
+
+
+def conformance() -> int:
+    from foundry.production import conformance as C
+    ap = argparse.ArgumentParser(prog="foundry conformance")
+    ap.add_argument("--js", action="store_true")
+    ap.add_argument("--cpp", action="store_true")
+    a = ap.parse_args()
+    out = {}
+    if a.js or not a.cpp:
+        out["python_vs_js"] = C.python_vs_js()
+    if a.cpp or not a.js:
+        from foundry.resources import KNOWN_PEAKS_GB, guard
+        g = guard("C++ compile", KNOWN_PEAKS_GB["cpp_compile"])
+        out["python_vs_cpp"] = C.python_vs_cpp() if g["ok"] else {"status": "blocked", "reason": g["reason"]}
+    _emit(out)
+    return 0 if all(v.get("status") == "pass" for v in out.values()) else 1
+
+
 def mcp() -> int:
     from .mcp_server import serve
     return serve()
@@ -170,4 +227,4 @@ def test() -> int:
 
 COMMANDS = {"departments": departments, "department": department, "ops": ops, "op": op, "capabilities": capabilities, "skills": skills,
             "recipes": recipes, "recipe": recipe, "plan": plan, "workflow": workflow, "summary": summary, "doctor": doctor, "handoff": handoff,
-            "mcp": mcp, "test": test}
+            "mcp": mcp, "test": test, "run-op": run_op, "schemas": schemas, "runtime-fixture": runtime_fixture, "conformance": conformance}

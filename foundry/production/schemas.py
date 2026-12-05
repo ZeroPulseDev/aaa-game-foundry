@@ -1,0 +1,298 @@
+"""Versioned JSON schemas for department data (single source of truth) and a dependency-free validator.
+
+Conventions
+  * ``$id`` = ``aaa-foundry/<name>/<major>``; ``x-foundry-version`` = ``<major>.<minor>.<patch>``.
+  * Additive, optional fields bump minor; any change that rejects previously valid data bumps major and adds a
+    ``x-migrations`` entry ``{"<old major>": {to, add, rename, remove}}`` (the save-data migration format of
+    gameplay.save_roundtrip). Data may carry ``"schema": "aaa-foundry/<name>/<major>"``; a different major is
+    reported as E_SCHEMA_VERSION with the migration hint.
+  * The JSON files in foundry/schemas/departments/ are generated from SCHEMAS (``python -m foundry schemas --write``)
+    and consumed unchanged by the JavaScript runtime and referenced by the C++ contract headers; a Tier-1 test keeps
+    them in sync.
+Validator subset (identical in runtime/threejs/foundry-runtime.mjs): type, enum, const, properties, required,
+additionalProperties, items, minItems, maxItems, minimum, maximum, exclusiveMinimum, minLength, pattern, $ref
+(#/$defs/...), anyOf, oneOf.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from ..modeling.registry import OpError, op
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMA_DIR = ROOT / "foundry" / "schemas" / "departments"
+
+NUM = {"type": "number"}
+VEC3 = {"type": "array", "items": NUM, "minItems": 3, "maxItems": 3}
+VEC2 = {"type": "array", "items": NUM, "minItems": 2, "maxItems": 2}
+RANGE = {"type": "array", "items": NUM, "minItems": 2, "maxItems": 2}
+UNIT = {"type": "number", "minimum": 0, "maximum": 1}
+ID = {"type": "string", "minLength": 1}
+COLOR = {"anyOf": [{"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, {"type": "array", "items": UNIT, "minItems": 3, "maxItems": 3}]}
+CELL = {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 2, "maxItems": 2}
+
+
+def _s(name, desc, body, version="1.0.0", defs=None):
+    d = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": f"aaa-foundry/{name}/{version.split('.')[0]}", "title": name,
+         "description": desc, "x-foundry-version": version, "x-migrations": {}}
+    d.update(body)
+    if defs:
+        d["$defs"] = defs
+    return d
+
+
+def _obj(props, req=(), extra=False):
+    return {"type": "object", "properties": props, "required": list(req), "additionalProperties": extra}
+
+
+ROAD_EDGE = _obj({"id": ID, "a": ID, "b": ID, "points": {"type": "array", "items": VEC3}, "speed_kph": {"type": "number", "exclusiveMinimum": 0, "maximum": 400},
+                  "lanes": {"type": "integer", "minimum": 0, "maximum": 8}, "lanes_forward": {"type": "integer", "minimum": 0, "maximum": 8},
+                  "lanes_reverse": {"type": "integer", "minimum": 0, "maximum": 8}, "direction": {"enum": ["both", "forward", "reverse"]}}, ["id", "a", "b"])
+ROAD_NETWORK = _obj({"schema": {"type": "string"}, "nodes": {"type": "object", "additionalProperties": VEC3}, "edges": {"type": "array", "items": ROAD_EDGE}},
+                    ["nodes", "edges"])
+SEGMENT = _obj({"duration_s": {"type": "number", "exclusiveMinimum": 0}, "throttle": UNIT, "brake": UNIT, "steer": {"type": "number", "minimum": -1, "maximum": 1},
+                "mu": {"type": "number", "minimum": 0.05, "maximum": 2}}, ["duration_s"])
+VEHICLE_PARAMS = _obj({k: {"type": "number", "exclusiveMinimum": 0} for k in (
+    "mass_kg", "wheelbase_m", "cg_to_front_m", "yaw_inertia_kgm2", "max_steer_deg", "steer_rate_deg_s", "cornering_stiffness_front", "cornering_stiffness_rear",
+    "cda_m2", "air_density", "wheel_radius_m", "max_torque_nm", "max_power_kw", "final_drive", "shift_rpm", "max_brake_decel_g")} | {
+    "mu": {"type": "number", "minimum": 0.05, "maximum": 2}, "rolling_resistance": {"type": "number", "minimum": 0, "maximum": 0.1},
+    "steer_speed_reduction": {"type": "number", "minimum": 0}, "drivetrain_efficiency": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+    "gear_ratios": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 1}, "drive": {"enum": ["rwd", "fwd", "awd"]},
+    "awd_front_share": UNIT, "brake_bias_front": UNIT, "kinematic_blend_mps": RANGE,
+    "traction_control": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}, "abs_fraction": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+    "steer_grip_assist": {"type": "number", "minimum": 0, "maximum": 1.5}})
+VEHICLE_STATE = _obj({"x": NUM, "y": NUM, "yaw": NUM, "vx": {"type": "number", "minimum": 0}, "vy": NUM, "yaw_rate": NUM, "steer": NUM,
+                      "gear": {"type": "integer", "minimum": 1}, "t": {"type": "number", "minimum": 0}, "odometer": {"type": "number", "minimum": 0}},
+                     ["x", "y", "yaw", "vx", "vy", "yaw_rate", "steer", "gear", "t", "odometer"])
+VEHICLE_INPUT = _obj({"throttle": UNIT, "brake": UNIT, "steer": {"type": "number", "minimum": -1, "maximum": 1}, "handbrake": {"type": "boolean"}},
+                     ["throttle", "brake", "steer"])
+WIDGET = _obj({"id": ID, "anchor": {"enum": ["top_left", "top", "top_right", "left", "center", "right", "bottom_left", "bottom", "bottom_right"]},
+               "size": VEC2, "offset": VEC2, "relative": {"type": "boolean"}, "layer": {"type": "integer"}, "min_px": VEC2,
+               "bind": {"type": "string", "doc": "data-binding path, e.g. vehicle.speed_kph"}, "format": {"type": "string"}}, ["id", "anchor", "size"])
+
+SCHEMAS = {
+    "material": _s("material", "Foundry PBR metallic-roughness material (material.validate).", _obj({
+        "name": {"type": "string", "pattern": "^[A-Za-z0-9_]+$"}, "base_color": COLOR, "metallic": UNIT, "roughness": UNIT, "specular": UNIT, "emissive": COLOR,
+        "emissive_strength": {"type": "number", "minimum": 0}, "opacity": UNIT, "alpha_mode": {"enum": ["opaque", "mask", "blend"]}, "alpha_cutoff": UNIT,
+        "normal_strength": {"type": "number", "minimum": 0, "maximum": 4}, "clearcoat": UNIT, "clearcoat_roughness": UNIT,
+        "textures": _obj({k: ID for k in ("base_color", "orm", "normal", "emissive", "opacity", "height")}),
+        "texel_density_px_per_m": {"type": "number", "exclusiveMinimum": 0}, "category": {"type": "string"}}, ["name", "base_color", "metallic", "roughness"])),
+    "skeleton": _s("skeleton", "Joint hierarchy in metres, rest pose (rig.validate_skeleton).", _obj({
+        "name": {"type": "string"}, "up": {"enum": ["z", "y"]},
+        "joints": {"type": "array", "minItems": 1, "items": _obj({"name": ID, "parent": {"type": ["string", "null"]}, "head": VEC3, "tail": VEC3}, ["name", "head", "tail"])}},
+        ["joints"])),
+    "state_machine": _s("state_machine", "Animation / behaviour state machine (anim.state_machine_validate).", _obj({
+        "initial": ID, "parameters": {"type": "object"}, "states": {"type": "object", "additionalProperties": _obj({"clip": {"type": "string"}, "loop": {"type": "boolean"}})},
+        "transitions": {"type": "array", "items": _obj({"from": ID, "to": ID, "blend_s": {"type": "number", "minimum": 0}, "priority": {"type": "integer"},
+                                                       "min_time_s": {"type": "number", "minimum": 0},
+                                                       "when": {"type": "array", "items": {"type": "array", "minItems": 3, "maxItems": 3}}}, ["from", "to"])}},
+        ["initial", "states", "transitions"])),
+    "blend_space": _s("blend_space", "1-D blend space points (anim.blend_space).", _obj({
+        "parameter": {"type": "string"}, "points": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 2, "maxItems": 2}}}, ["points"])),
+    "heightfield": _s("heightfield", "Heightfield generation request (world.heightfield).", _obj({
+        "size_m": {"type": "number", "minimum": 1}, "resolution": {"type": "integer", "minimum": 2, "maximum": 2049}, "seed": {"type": "integer"},
+        "octaves": {"type": "integer", "minimum": 1, "maximum": 10}, "base_cells": {"type": "integer", "minimum": 1}, "height_m": {"type": "number", "minimum": 0},
+        "persistence": {"type": "number", "minimum": 0.05, "maximum": 0.95}}, ["size_m", "resolution"])),
+    "biomes": _s("biomes", "Biome rule set (world.biome_validate).", _obj({
+        "biomes": {"type": "array", "minItems": 1, "items": _obj({"name": ID, "altitude_m": RANGE, "slope_deg": RANGE, "moisture": RANGE, "priority": {"type": "integer"},
+                                                                 "materials": {"type": "array"}, "scatter": {"type": "array"}}, ["name", "altitude_m", "slope_deg", "moisture"])},
+        "domain": _obj({"altitude_m": RANGE, "slope_deg": RANGE, "moisture": RANGE}, ["altitude_m", "slope_deg", "moisture"])}, ["biomes"])),
+    "road_network": _s("road_network", "Road graph with optional one-way directions and per-direction lanes (world.road_network_validate, nav.road_route, nav.lane_graph).",
+                       ROAD_NETWORK),
+    "world_chunks": _s("world_chunks", "Chunk streaming request (world.chunk_stream_set).", _obj({
+        "position": VEC3, "chunk_size_m": {"type": "number", "minimum": 1}, "lod_radii_m": {"type": "array", "minItems": 1, "items": {"type": "number", "exclusiveMinimum": 0}},
+        "world_bounds_m": {"type": "array", "items": VEC2, "minItems": 2, "maxItems": 2}, "resident": {"type": "array", "items": {"type": "string", "pattern": "^-?[0-9]+_-?[0-9]+$"}}},
+        ["position", "chunk_size_m", "lod_radii_m"])),
+    "navigation": _s("navigation", "Grid navigation request (nav.grid_path) and result.", _obj({
+        "grid": {"type": "array", "minItems": 1, "items": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "array", "items": {"type": ["number", "null"]}}]}},
+        "start": CELL, "goal": CELL, "diagonal": {"type": "boolean"}, "legend": {"type": "object", "additionalProperties": {"type": ["number", "null"]}}},
+        ["grid", "start", "goal"]), defs={
+        "result": _obj({"path": {"type": "array", "minItems": 1, "items": CELL}, "cost": {"type": "number", "minimum": 0}, "length": {"type": "number", "minimum": 0},
+                        "expanded": {"type": "integer", "minimum": 1}}, ["path", "cost", "length", "expanded"]),
+        "route": _obj({"nodes": {"type": "array", "items": ID, "minItems": 1}, "edges": {"type": "array", "items": _obj({"id": ID, "dir": {"enum": ["f", "r"]}}, ["id", "dir"])},
+                       "length_m": {"type": "number", "minimum": 0}, "time_s": {"type": "number", "minimum": 0}, "cost": NUM, "polyline": {"type": "array", "items": VEC3}},
+                      ["nodes", "edges", "length_m", "time_s"]),
+        "error": _obj({"code": {"enum": ["E_UNREACHABLE", "E_BLOCKED_ENDPOINT", "E_BOUNDS", "E_NODE", "E_SCHEMA"]}, "message": {"type": "string"}, "hint": {"type": "string"}},
+                      ["code", "message", "hint"])}),
+    "traffic": _s("traffic", "Traffic scenario (traffic.simulate).", _obj({
+        "network": {"$ref": "#/$defs/road_network"}, "signals": {"type": "object", "additionalProperties": _obj({
+            "phases": {"type": "array", "minItems": 1, "items": _obj({"green": {"type": "array", "items": ID}, "duration_s": {"type": "number", "exclusiveMinimum": 0}}, ["green", "duration_s"])},
+            "yellow_s": {"type": "number", "minimum": 0}, "offset_s": {"type": "number"}}, ["phases"])},
+        "spawns": {"type": "array", "items": _obj({"node": ID, "rate_per_min": {"type": "number", "minimum": 0}}, ["node", "rate_per_min"])},
+        "initial_vehicles": {"type": "array", "items": _obj({"origin": ID, "destination": ID, "lane_index": {"type": "integer", "minimum": 0}, "s": {"type": "number", "minimum": 0},
+                                                            "v": {"type": "number", "minimum": 0}, "factor": {"type": "number", "exclusiveMinimum": 0}}, ["origin", "destination"])},
+        "steps": {"type": "integer", "minimum": 0}, "dt": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.5}, "seed": {"type": "integer"},
+        "driver": _obj({k: {"type": "number", "exclusiveMinimum": 0} for k in ("a", "b", "T", "s0", "length", "b_max")}),
+        "max_vehicles": {"type": "integer", "minimum": 1}}, ["network"]), defs={"road_network": ROAD_NETWORK}),
+    "vehicle": _s("vehicle", "Vehicle-dynamics scenario (vehicle.simulate): parameters, input schedule, optional initial state.", _obj({
+        "params": {"$ref": "#/$defs/params"}, "segments": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/segment"}},
+        "dt": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.05}, "state": {"$ref": "#/$defs/state"}}, ["segments"]),
+        defs={"params": VEHICLE_PARAMS, "state": VEHICLE_STATE, "input": VEHICLE_INPUT, "segment": SEGMENT,
+              "state_blob": _obj({"schema": {"const": "aaa-foundry/vehicle-state/1"}, "state": {"$ref": "#/$defs/state"}}, ["schema", "state"])}),
+    "entities": _s("entities", "Entity-component simulation input (gameplay.ecs_simulate).", _obj({
+        "entities": {"type": "array", "items": {"type": "object", "additionalProperties": {"type": "object"}}},
+        "systems": {"type": "array", "items": {"enum": ["integrate_velocity", "linear_drag", "lifetime"]}},
+        "steps": {"type": "integer", "minimum": 0}, "dt": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}}, ["entities", "systems", "steps"])),
+    "mission_graph": _s("mission_graph", "Mission / progression graph (gameplay.mission_graph_validate).", _obj({
+        "missions": {"type": "array", "minItems": 1, "items": _obj({"id": ID, "requires": {"type": "array", "items": ID}, "unlocks": {"type": "array", "items": ID},
+                                                                   "rewards": {"type": "object"}}, ["id"])},
+        "items": {"type": "array", "items": ID}, "start": {"type": "array", "items": ID}}, ["missions"])),
+    "input_map": _s("input_map", "Input actions and per-context bindings (gameplay.input_map_validate, gameplay.input_resolve).", _obj({
+        "actions": {"type": "object", "additionalProperties": _obj({"type": {"enum": ["button", "axis"]}}, ["type"])},
+        "contexts": {"type": "object", "additionalProperties": {"type": "array", "items": _obj({
+            "action": ID, "device": {"enum": ["keyboard", "mouse", "gamepad", "touch"]}, "key": ID, "scale": NUM, "deadzone": UNIT}, ["action", "device", "key"])}}},
+        ["actions", "contexts"])),
+    "save_state": _s("save_state", "Versioned save blob (gameplay.save_roundtrip).", _obj({
+        "version": {"type": "integer", "minimum": 1}, "state": {"type": "object"}}, ["version", "state"])),
+    "hud_layout": _s("hud_layout", "HUD widgets with anchors and data bindings (ui.hud_layout_validate, runtime HUD binding).", _obj({
+        "widgets": {"type": "array", "minItems": 1, "items": WIDGET}}, ["widgets"])),
+}
+
+
+# ------------------------------------------------------------------------------------------------ validator
+def _type_ok(v, t):
+    if t == "null":
+        return v is None
+    if t == "boolean":
+        return isinstance(v, bool)
+    if t == "integer":
+        return isinstance(v, int) and not isinstance(v, bool) or (isinstance(v, float) and v.is_integer())
+    if t == "number":
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+    if t == "string":
+        return isinstance(v, str)
+    if t == "array":
+        return isinstance(v, list)
+    if t == "object":
+        return isinstance(v, dict)
+    return False
+
+
+def _resolve(root, ref):
+    if not ref.startswith("#/"):
+        raise OpError("E_SCHEMA_REF", f"unsupported $ref {ref!r}", "use local refs (#/$defs/...)")
+    node = root
+    for part in ref[2:].split("/"):
+        node = node[part]
+    return node
+
+
+def validate_against(sch, v, root=None, path="", errs=None):
+    root = root if root is not None else sch
+    errs = [] if errs is None else errs
+
+    def e(code, msg):
+        errs.append({"path": path or "/", "code": code, "message": msg})
+    if "$ref" in sch:
+        return validate_against(_resolve(root, sch["$ref"]), v, root, path, errs)
+    if "anyOf" in sch or "oneOf" in sch:
+        alts = sch.get("anyOf") or sch.get("oneOf")
+        ok = [a for a in alts if not validate_against(a, v, root, path, [])]
+        if not ok or ("oneOf" in sch and len(ok) != 1):
+            e("E_SCHEMA_ALT", f"matches {len(ok)} of {len(alts)} alternatives")
+        return errs
+    if "type" in sch:
+        ts = sch["type"] if isinstance(sch["type"], list) else [sch["type"]]
+        if not any(_type_ok(v, t) for t in ts):
+            e("E_SCHEMA_TYPE", f"expected {'/'.join(ts)}, got {type(v).__name__}")
+            return errs
+    if "const" in sch and v != sch["const"]:
+        e("E_SCHEMA_CONST", f"must equal {sch['const']!r}")
+    if "enum" in sch and v not in sch["enum"]:
+        e("E_SCHEMA_ENUM", f"{v!r} not in {sch['enum']}")
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        if "minimum" in sch and v < sch["minimum"]:
+            e("E_SCHEMA_RANGE", f"{v} < minimum {sch['minimum']}")
+        if "maximum" in sch and v > sch["maximum"]:
+            e("E_SCHEMA_RANGE", f"{v} > maximum {sch['maximum']}")
+        if "exclusiveMinimum" in sch and v <= sch["exclusiveMinimum"]:
+            e("E_SCHEMA_RANGE", f"{v} <= exclusiveMinimum {sch['exclusiveMinimum']}")
+    if isinstance(v, str):
+        if "minLength" in sch and len(v) < sch["minLength"]:
+            e("E_SCHEMA_LENGTH", f"shorter than {sch['minLength']}")
+        if "pattern" in sch and not re.search(sch["pattern"], v):
+            e("E_SCHEMA_PATTERN", f"{v!r} does not match {sch['pattern']}")
+    if isinstance(v, list):
+        if "minItems" in sch and len(v) < sch["minItems"]:
+            e("E_SCHEMA_ITEMS", f"{len(v)} items < minItems {sch['minItems']}")
+        if "maxItems" in sch and len(v) > sch["maxItems"]:
+            e("E_SCHEMA_ITEMS", f"{len(v)} items > maxItems {sch['maxItems']}")
+        if "items" in sch:
+            for i, x in enumerate(v):
+                validate_against(sch["items"], x, root, f"{path}/{i}", errs)
+    if isinstance(v, dict):
+        for k in sch.get("required", []):
+            if k not in v:
+                errs.append({"path": f"{path}/{k}", "code": "E_SCHEMA_REQUIRED", "message": f"missing required field {k!r}"})
+        props = sch.get("properties", {})
+        ap = sch.get("additionalProperties", True)
+        for k, x in v.items():
+            if k in props:
+                validate_against(props[k], x, root, f"{path}/{k}", errs)
+            elif ap is False:
+                errs.append({"path": f"{path}/{k}", "code": "E_SCHEMA_UNKNOWN", "message": f"unknown field {k!r}"})
+            elif isinstance(ap, dict):
+                validate_against(ap, x, root, f"{path}/{k}", errs)
+    return errs
+
+
+def get_schema(name):
+    base, _, frag = name.partition("#")
+    if base not in SCHEMAS:
+        raise OpError("E_SCHEMA_NAME", f"unknown schema {base!r}", "use one of " + ", ".join(sorted(SCHEMAS)))
+    root = SCHEMAS[base]
+    return root, (_resolve(root, "#" + frag) if frag else root)
+
+
+def validate(name, data):
+    root, sch = get_schema(name)
+    errs = []
+    tag = data.get("schema") if isinstance(data, dict) else None
+    if isinstance(tag, str) and tag.startswith("aaa-foundry/" + name.partition("#")[0] + "/") and tag != root["$id"]:
+        errs.append({"path": "/schema", "code": "E_SCHEMA_VERSION", "message": f"data is {tag}, schema is {root['$id']}"})
+    errs = validate_against(sch, data, root, "", errs)
+    hints = {"E_SCHEMA_REQUIRED": "add the field", "E_SCHEMA_UNKNOWN": "remove or rename the field (see the schema's properties)",
+             "E_SCHEMA_TYPE": "change the value type", "E_SCHEMA_RANGE": "bring the value into range", "E_SCHEMA_ENUM": "use an allowed value",
+             "E_SCHEMA_VERSION": "migrate the data with the schema's x-migrations entry"}
+    for x in errs:
+        x["hint"] = hints.get(x["code"], "see the schema")
+    return {"schema": root["$id"], "version": root["x-foundry-version"], "valid": not errs, "errors": errs[:50], "error_count": len(errs)}
+
+
+def write_files(out_dir=SCHEMA_DIR):
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for name, s in sorted(SCHEMAS.items()):
+        p = out_dir / f"{name}.schema.json"
+        p.write_text(json.dumps(s, indent=1, sort_keys=False) + "\n", encoding="utf-8")
+        written.append(p.name)
+    (out_dir / "index.json").write_text(json.dumps({n: {"id": s["$id"], "version": s["x-foundry-version"], "file": f"{n}.schema.json"}
+                                                    for n, s in sorted(SCHEMAS.items())}, indent=1) + "\n", encoding="utf-8")
+    return written
+
+
+def files_in_sync(out_dir=SCHEMA_DIR):
+    stale = []
+    for name, s in SCHEMAS.items():
+        p = out_dir / f"{name}.schema.json"
+        if not p.is_file() or json.loads(p.read_text(encoding="utf-8")) != json.loads(json.dumps(s)):
+            stale.append(name)
+    return stale
+
+
+@op("schema.validate", "X", "Validate department data against a versioned Foundry JSON schema (material, skeleton, state_machine, blend_space, heightfield, biomes, road_network, world_chunks, navigation, traffic, vehicle, entities, mission_graph, input_map, save_state, hud_layout; '#/$defs/<name>' selects a sub-schema) with path-addressed errors, repair hints and major-version checks.",
+    params={"name": {"type": "string", "doc": "schema name, optionally with #/$defs/<def>"}, "data": {"type": "any"}},
+    returns={"type": "object", "doc": "{schema, version, valid, errors: [{path, code, message, hint}], error_count}"},
+    failure_modes=[{"code": "E_SCHEMA_NAME", "when": "unknown schema", "hint": "use schema.catalog"}])
+def schema_validate(name, data):
+    return validate(name, data)
+
+
+@op("schema.catalog", "X", "List the versioned department schemas with ids, versions, defs and the generated file paths (and whether the files are in sync with the source definitions).",
+    params={}, returns={"type": "object", "doc": "{schemas: {name: {id, version, defs, file}}, stale_files}"})
+def schema_catalog():
+    return {"schemas": {n: {"id": s["$id"], "version": s["x-foundry-version"], "defs": sorted(s.get("$defs", {})),
+                            "file": f"foundry/schemas/departments/{n}.schema.json"} for n, s in sorted(SCHEMAS.items())},
+            "stale_files": files_in_sync()}

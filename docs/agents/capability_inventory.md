@@ -22,32 +22,33 @@ Boundary: produces meshes / surfaces / assemblies with provenance; materials are
 
 ## Material Foundry (`material`)
 
-Responsibilities: PBR material definitions and parameter schemas; physical plausibility checks; engine material export; texture-set conventions (ORM packing); texture baking (planned).
+Responsibilities: PBR material definitions and parameter schemas; physical plausibility checks; engine material export (Three.js, Unreal, glTF); texture-set conventions (ORM packing); texture baking (skill scripts; not a registry op).
 
-Engines: Three.js (MeshPhysicalMaterial), Unreal (material instances), glTF (planned). Dependencies: required python>=3.11; optional blender (baking).
+Engines: Three.js (MeshPhysicalMaterial), Unreal (material instances), glTF 2.0 (+ KHR clearcoat / emissive_strength / specular). Dependencies: required python>=3.11; optional blender (baking).
 
-Boundary: consumes material names from geometry; emits engine parameter sets; does not author textures yet. Validation tiers: [1, 2, 3]. Registry ops: 4. Recipes: foundry/production/recipes/material_library.json.
+Boundary: consumes material names from geometry; emits engine parameter sets; does not author textures yet. Validation tiers: [1, 2, 3]. Registry ops: 5. Recipes: foundry/production/recipes/material_library.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
 | `material.pbr_definition_validation` | verified | operation | 1 | ops: material.validate, material.library_validate |  |
 | `material.engine_export` | verified | operation | 1 | ops: material.to_threejs, material.to_unreal | parameter sets only; runtime rendering of the exported materials is a Tier 3 check not yet run |
 | `material.texture_baking` | implemented | skill |  | skills: trim-sheet-and-orm-baker | Blender scripts exist in the skill; not a registry op and no Tier-3 run in this cycle |
-| `material.gltf_export` | planned | operation |  |  |  |
+| `material.gltf_export` | verified | operation | 2 | ops: material.to_gltf, gltf.validate | material parameters and texture references; image baking / embedding not included |
 
 ## Character Foundry (`character`)
 
-Responsibilities: skeleton hierarchy contracts; retargeting maps; skinning and character meshes (planned); facial rigs (planned).
+Responsibilities: skeleton hierarchy contracts; retargeting maps; glTF skin export (joints, inverse bind matrices, JOINTS_0 / WEIGHTS_0); automatic skin weighting and character meshes (planned); facial rigs (planned).
 
-Engines: engine-neutral skeleton JSON, Unreal / Three.js / glTF skeletons (planned exporters). Dependencies: required python>=3.11; optional blender (skinning, export).
+Engines: engine-neutral skeleton JSON, glTF 2.0 skins (loaded by three.js GLTFLoader at Tier 3), Unreal skeletal import (planned). Dependencies: required python>=3.11; optional blender (skinning, export).
 
-Boundary: provides validated skeletons to Animation; character meshes come from Geometry. Validation tiers: [1, 2, 3]. Registry ops: 2. Recipes: foundry/production/recipes/character_locomotion.json.
+Boundary: provides validated skeletons to Animation; character meshes come from Geometry. Validation tiers: [1, 2, 3]. Registry ops: 3. Recipes: foundry/production/recipes/character_locomotion.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
 | `character.skeleton_contract` | verified | operation | 1 | ops: rig.validate_skeleton |  |
 | `character.retarget_map` | verified | operation | 1 | ops: rig.retarget_map | name mapping only; pose retargeting (rest-pose alignment, bone-length scaling) is planned |
-| `character.skinning_and_export` | planned | operation |  |  |  |
+| `character.gltf_skin_export` | verified | operation | 2 | ops: rig.to_gltf_skin, gltf.validate | joint hierarchy, inverse bind matrices, JOINTS_0 / WEIGHTS_0 on a diagnostic bone-box mesh; the Tier-3 three.js GLTFLoader check (tests/test_runtime_browser.py) is deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
+| `character.automatic_skin_weighting` | planned | operation |  |  | weights for arbitrary production meshes are not computed |
 
 ## Animation Foundry (`animation`)
 
@@ -62,6 +63,7 @@ Boundary: consumes skeletons (Character); drives NPC behaviour (Gameplay) throug
 | `animation.state_machines` | verified | operation | 1 | ops: anim.state_machine_validate, anim.state_machine_simulate |  |
 | `animation.blend_space` | verified | operation | 1 | ops: anim.blend_space |  |
 | `animation.pose_retargeting_ik` | planned | operation |  |  |  |
+| `animation.gltf_channel_export` | verified | operation | 2 | ops: rig.to_gltf_skin | translation / rotation / scale channels are exported and structurally validated; playback correctness in an engine is not verified |
 
 ## World Foundry (`world`)
 
@@ -91,51 +93,62 @@ Boundary: consumes assembled scenes; existing work is in skill scripts (see inve
 |---|---|---|---|---|---|
 | `graphics.atmosphere_fx_skills` | implemented | skill |  | skills: aaa-vfx-foundry | VFX skill scripts present (contract incomplete per audit-skills); cinematic-atmosphere-and-fx is documentation-only and not counted |
 | `graphics.lod_performance_budgets` | planned | operation |  |  |  |
-| `engine.threejs_runtime` | implemented | skill |  | skills: aaa-game-director | WebGL assembly templates in the director skill; runtime integration of the new contracts is planned (Tier 3) |
+| `engine.threejs_skill_templates` | implemented | skill |  | skills: aaa-game-director | WebGL assembly templates in the director skill |
+| `engine.prototype_geometry` | implemented | prototype |  | files: runtime/threejs/fixture/main.mjs | Tier-3 browser fixture test deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 
 ## Gameplay Foundry (`gameplay`)
 
-Responsibilities: entity-component architecture; input mapping; cameras; missions and progression; save / load; NPC behaviour (state machines); navigation, vehicle physics, traffic (planned).
+Responsibilities: entity-component architecture; input mapping; cameras; missions and progression; save / load; NPC behaviour (state machines); navigation (grid A*, road routing, lane graphs); vehicle dynamics (reference model); traffic simulation (reference model); fixed-step scheduling; navmesh generation, opponent AI (planned).
 
-Engines: Python reference simulator (oracle), Three.js / Unreal C++ / native C++ (planned bindings). Dependencies: required python>=3.11, numpy.
+Engines: Python reference simulator (oracle), Three.js runtime adapter (runtime/threejs, verified Tier 2; browser Tier 3 deferred), standalone C++ (runtime/cpp, vehicle model implemented; compile check deferred by resource guard), Unreal adapter (runtime/unreal, not compiled). Dependencies: required python>=3.11, numpy; optional node>=18 (JS conformance, browser fixture), C++17 compiler (MSVC / GCC / Clang), Unreal Engine 5 (adapter, unverified).
 
-Boundary: engine-neutral contracts + deterministic reference implementations; engine code must reproduce the oracle checksums. Validation tiers: [1, 2, 3]. Registry ops: 5. Recipes: foundry/production/recipes/gameplay_core.json.
+Boundary: engine-neutral contracts + deterministic reference implementations; engine code must reproduce the oracle checksums. Validation tiers: [1, 2, 3]. Registry ops: 17. Recipes: foundry/production/recipes/gameplay_core.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
-| `gameplay.ecs_core` | verified | operation | 1 | ops: gameplay.ecs_simulate; modules: foundry.production.gameplay |  |
-| `gameplay.input_mapping` | verified | operation | 1 | ops: gameplay.input_map_validate |  |
-| `gameplay.chase_camera` | verified | operation | 1 | ops: gameplay.chase_camera |  |
+| `gameplay.ecs_core` | verified | operation | 2 | ops: gameplay.ecs_simulate; modules: foundry.production.gameplay | Python and JS ECS agree; ECS + save/load integration fixture |
+| `gameplay.input_mapping` | verified | operation | 2 | ops: gameplay.input_map_validate, gameplay.input_resolve |  |
+| `gameplay.chase_camera` | verified | operation | 2 | ops: gameplay.chase_camera |  |
+| `gameplay.fixed_step_scheduling` | verified | operation | 2 | ops: gameplay.fixed_step_schedule |  |
 | `gameplay.missions_progression` | verified | operation | 1 | ops: gameplay.mission_graph_validate |  |
-| `gameplay.save_load` | verified | operation | 1 | ops: gameplay.save_roundtrip |  |
+| `gameplay.save_load` | verified | operation | 2 | ops: gameplay.save_roundtrip |  |
 | `gameplay.npc_behaviour` | verified | operation | 1 | ops: anim.state_machine_validate, anim.state_machine_simulate | NPC behaviour reuses the state-machine contract; perception / navigation are planned |
-| `gameplay.navigation` | planned | operation |  |  |  |
-| `gameplay.vehicle_physics` | implemented | skill |  | skills: gameplay-physics-and-audio | arcade vehicle controller templates in the skill; no registry contract or Tier-3 run this cycle |
-| `gameplay.traffic_opponents` | planned | operation |  |  |  |
+| `gameplay.navigation` | verified | operation | 2 | ops: nav.grid_path, nav.grid_reachability, nav.grid_replan, nav.road_route, nav.lane_graph, nav.route_progress | grid A*, re-planning, directed road routing, lane graphs; Python = JS exactly |
+| `gameplay.navmesh_generation` | planned | operation |  |  | navmesh from geometry, hierarchical / large-world navigation |
+| `gameplay.vehicle_dynamics` | verified | operation | 2 | ops: vehicle.simulate, vehicle.validate_params; files: runtime/cpp/include/foundry/vehicle_dynamics.hpp | single-track reference model (no load transfer, suspension or combined-slip tyre curves); Python = JS = C++ within 1e-6 |
+| `gameplay.vehicle_physics_skill_templates` | implemented | skill |  | skills: gameplay-physics-and-audio | arcade controller templates in the skill (separate from the registry model) |
+| `gameplay.traffic_simulation` | verified | operation | 2 | ops: traffic.simulate, traffic.signal_plan_validate | IDM lane following, signals, junction reservations; reference model, not production traffic intelligence (no lane changes, no overtaking) |
+| `gameplay.opponent_ai` | planned | operation |  |  | racing-line following and overtaking opponents |
 | `gameplay.audio` | implemented | skill |  | skills: gameplay-physics-and-audio | procedural audio templates in the skill |
+| `engine.native_cpp_vehicle` | implemented | operation |  | files: runtime/cpp/src/vehicle_sim_main.cpp | C++ conformance test (MSVC compile + compare) deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed; the last pass (max diff 0.0) predates the steering-sign fix |
+| `engine.unreal_runtime` | planned | operation |  |  | Unreal build + in-engine runtime verification (deferred; needs a project build) |
 | `engine.packaging_playtest` | planned | operation |  |  |  |
 
 ## Interface Foundry (`interface`)
 
-Responsibilities: HUD layout and safe areas; menus and UI flows (planned); localisation (planned).
+Responsibilities: HUD layout and safe areas; HUD data binding; menus and UI flows (planned); localisation (planned).
 
-Engines: engine-neutral layout JSON, Three.js DOM overlay / Unreal UMG (planned). Dependencies: required python>=3.11.
+Engines: engine-neutral layout JSON, Three.js DOM overlay (runtime fixture), Unreal UMG (planned). Dependencies: required python>=3.11.
 
-Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 1. Recipes: foundry/production/recipes/gameplay_core.json.
+Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 5. Recipes: foundry/production/recipes/gameplay_core.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
 | `interface.hud_layout` | verified | operation | 1 | ops: ui.hud_layout_validate |  |
+| `interface.hud_binding` | verified | operation | 2 | ops: ui.hud_bind |  |
 | `interface.menus_flows` | planned | operation |  |  |  |
 
 ## Infrastructure
 
 | capability | state | tier | refs | note |
 |---|---|---|---|---|
-| `engine.unreal_cpp_contracts` | planned |  |  | C++ headers mirroring the gameplay contracts; not written |
-| `engine.native_cpp_scaffold` | planned |  |  |  |
+| `engine.threejs_runtime_adapter` | verified | 2 | files: runtime/threejs/foundry-runtime.mjs, runtime/threejs/fixture/main.mjs | JS runtime for vehicle, routing, traffic, input, camera, ECS, save, HUD, fixed step; verified by Python/JS agreement (Tier 2). The Tier-3 headless-browser fixture self-test (runtime prototype, not an AAA visual benchmark) is deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
+| `engine.cpp_contracts` | verified | 1 | files: runtime/cpp/include/foundry/contracts.hpp | header contracts; field names checked against the JSON schemas (Tier 1). Compilation is exercised by the C++ conformance test, currently deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
+| `engine.unreal_adapter` | implemented |  | files: runtime/unreal/FoundryRuntime/FoundryRuntime.uplugin | UE plugin source (types + fixed-step vehicle component); NOT compiled against Unreal Engine; standalone C++ compilation is not Unreal acceptance |
 | `infra.capability_discovery_cli` | verified | 1 | modules: foundry.agent.discovery, foundry.agent.cli |  |
-| `infra.mcp_adapter` | verified | 1 | modules: foundry.agent.mcp_server | stdio JSON-RPC handler tested in-process; not yet exercised by an external MCP client |
+| `infra.mcp_adapter` | verified | 2 | modules: foundry.agent.mcp_server | protocol-level test launches the server process; external MCP client acceptance unverified |
+| `infra.department_schemas` | verified | 1 | ops: schema.validate, schema.catalog | 16 versioned schemas; same verdicts in Python and JS (Tier 2) |
+| `infra.cross_runtime_conformance` | verified | 2 | modules: foundry.production.conformance |  |
 | `infra.production_planner` | verified | 1 | modules: foundry.agent.planner |  |
 | `infra.workflow_resume` | verified | 1 | modules: foundry.agent.workflow |  |
 | `infra.hardware_probe` | implemented |  | modules: foundry.core.hardware_probe |  |

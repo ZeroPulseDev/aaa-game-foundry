@@ -1,0 +1,94 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/road_network/1",
+ "title": "road_network",
+ "description": "Road graph with optional one-way directions and per-direction lanes (world.road_network_validate, nav.road_route, nav.lane_graph).",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "type": "string"
+  },
+  "nodes": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "number"
+    },
+    "minItems": 3,
+    "maxItems": 3
+   }
+  },
+  "edges": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "a": {
+      "type": "string",
+      "minLength": 1
+     },
+     "b": {
+      "type": "string",
+      "minLength": 1
+     },
+     "points": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 3,
+       "maxItems": 3
+      }
+     },
+     "speed_kph": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 400
+     },
+     "lanes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8
+     },
+     "lanes_forward": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8
+     },
+     "lanes_reverse": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8
+     },
+     "direction": {
+      "enum": [
+       "both",
+       "forward",
+       "reverse"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "a",
+     "b"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "nodes",
+  "edges"
+ ],
+ "additionalProperties": false
+}

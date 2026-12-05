@@ -118,6 +118,38 @@ def input_map_validate(input_map, required_devices=("keyboard", "gamepad")):
     return {"valid": not err, "errors": err, "warnings": warn, "coverage": cov}
 
 
+def resolve_input(input_map, context, pressed):
+    """Action values from device state. pressed: {'device:key': value} (keys / buttons 1.0, analog -1..1)."""
+    A, C = input_map.get("actions", {}), input_map.get("contexts", {})
+    if context not in C:
+        raise OpError("E_CONTEXT", f"unknown input context {context!r}", f"use one of {sorted(C)}")
+    out = {a: (0.0 if A[a].get("type") == "axis" else False) for a in sorted(A)}
+    for b in C[context]:
+        raw = pressed.get(f"{b['device']}:{b['key']}")
+        if raw is None or b.get("action") not in A:
+            continue
+        raw = float(raw)
+        dz = float(b.get("deadzone", 0.0))
+        if abs(raw) <= dz:
+            continue
+        if A[b["action"]].get("type") == "axis":
+            out[b["action"]] = out[b["action"]] + float(b.get("scale", 1.0)) * raw
+        else:
+            out[b["action"]] = out[b["action"]] or raw >= 0.5
+    for a in out:
+        if A[a].get("type") == "axis":
+            out[a] = max(-1.0, min(1.0, out[a]))
+    return out
+
+
+@op("gameplay.input_resolve", "G", "Resolve device state into action values for one input context: axis bindings sum scale * value (clamped to [-1, 1], per-binding deadzone), button bindings are pressed at >= 0.5; the runtime adapters implement the same function.",
+    params={"input_map": {"type": "object"}, "context": {"type": "string"}, "pressed": {"type": "object", "doc": "{'device:key': value}"}},
+    returns={"type": "object", "doc": "{action: value}"},
+    failure_modes=[{"code": "E_CONTEXT", "when": "unknown context", "hint": "use a context from input_map.contexts"}])
+def input_resolve(input_map, context, pressed):
+    return resolve_input(input_map, context, pressed)
+
+
 # -------------------------------------------------------------------------------------------- camera
 @op("gameplay.chase_camera", "G", "Critically damped chase-camera reference: follows a target path at a fixed offset behind its heading with spring smoothing; returns camera positions and lag statistics for tuning.",
     params={"target_path": {"type": "polyline3", "doc": "target positions per tick"}, "dt": {"type": "number", "min": 1e-4, "max": 1.0, "default": 1 / 60},
@@ -283,3 +315,70 @@ def hud_layout_validate(widgets, resolutions=((1920, 1080), (2560, 1080), (1280,
                 if ra[0] < rb[2] and rb[0] < ra[2] and ra[1] < rb[3] and rb[1] < ra[3]:
                     err.append({"code": "E_OVERLAP", "message": f"{a['id']} overlaps {b['id']}", "resolution": [W, H], "hint": "move one or put it on another layer"})
     return {"valid": not err, "errors": err, "rects": rects}
+
+
+def format_value(fmt, value):
+    """Runtime HUD formatter shared with the JS adapter: '{value}', '{value:.Nf}', '{value:d}' placeholders."""
+    def rep(m):
+        spec = m.group(1)
+        if not spec:
+            return str(value) if not isinstance(value, float) else repr(value)
+        if spec == "d":
+            return str(int(round(value)))
+        return format(float(value), spec)
+    import re
+    return re.sub(r"\{value(?::(\.[0-9]f|d))?\}", rep, fmt)
+
+
+def _path(data, path):
+    cur = data
+    for k in path.split("."):
+        if not isinstance(cur, dict) or k not in cur:
+            return None
+        cur = cur[k]
+    return cur
+
+
+@op("ui.hud_bind", "U", "HUD data binding contract: resolve each widget's anchored pixel rectangle at a resolution and format its bound value ('bind' path into the data, 'format' with {value}, {value:.Nf} or {value:d}); unresolved bindings are reported. The runtime adapters implement the same function.",
+    params={"widgets": {"type": "list", "min_items": 1}, "data": {"type": "object"}, "resolution": {"type": "list", "default": [1920, 1080]}},
+    returns={"type": "object", "doc": "{widgets: {id: {rect: [x0, y0, x1, y1], text}}, unresolved: [ids]}"})
+def hud_bind(widgets, data, resolution=(1920, 1080)):
+    out, unres = {}, []
+    for w in widgets:
+        if w.get("anchor") not in ANCHORS or not w.get("size"):
+            raise OpError("E_SCHEMA", f"widget {w.get('id')}: unknown anchor or missing size", "use an anchor from " + ", ".join(ANCHORS))
+        text = None
+        if w.get("bind"):
+            v = _path(data, w["bind"])
+            if v is None:
+                unres.append(w["id"])
+            else:
+                text = format_value(w.get("format", "{value}"), v)
+        out[w["id"]] = {"rect": list(_rect(w, resolution)), "text": text}
+    return {"widgets": out, "unresolved": unres}
+
+
+def fixed_steps(frame_dts, dt, max_substeps=8):
+    """Fixed-timestep scheduler shared with the runtimes: accumulate frame time, run whole steps (at most max_substeps
+    per frame; whole excess steps are dropped), return per-frame step counts and interpolation alphas."""
+    acc, steps, alphas, dropped = 0.0, [], [], 0
+    for f in frame_dts:
+        acc += f
+        n = 0
+        while acc >= dt and n < max_substeps:
+            acc -= dt
+            n += 1
+        if acc >= dt:
+            k = int(acc / dt)
+            dropped += k
+            acc = max(acc - k * dt, 0.0)
+        steps.append(n)
+        alphas.append(acc / dt)
+    return {"steps": steps, "alphas": alphas, "dropped_steps": dropped, "total_steps": sum(steps)}
+
+
+@op("gameplay.fixed_step_schedule", "G", "Fixed-timestep scheduling contract: given variable frame times, the number of simulation steps per frame (with a max-substep cap that drops whole excess steps) and the render interpolation alpha; identical in the runtime adapters.",
+    params={"frame_dts": {"type": "list", "min_items": 1}, "dt": {"type": "number", "min": 1e-4, "max": 1.0}, "max_substeps": {"type": "integer", "min": 1, "max": 1000, "default": 8}},
+    returns={"type": "object", "doc": "{steps, alphas, dropped_steps, total_steps}"})
+def fixed_step_schedule(frame_dts, dt, max_substeps=8):
+    return fixed_steps([float(x) for x in frame_dts], dt, max_substeps)

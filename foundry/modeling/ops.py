@@ -2,7 +2,7 @@
 
 from . import assembly, cage, candidates, curves, interface, lane_a, network, nurbs, package, radial, sculpt, shell, validate  # noqa: F401
 from . import subd  # noqa: F401,E402
-from ..production import character, gameplay, materials, world  # noqa: F401,E402  (department ops share the registry)
+from ..production import character, gameplay, gltf, materials, navigation, schemas, traffic, vehicle, world  # noqa: F401,E402  (department ops share the registry)
 from .examples import attach as _attach_examples  # noqa: E402
 from .registry import REGISTRY as _REGISTRY  # noqa: E402
 

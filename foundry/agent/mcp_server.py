@@ -39,6 +39,9 @@ TOOLS = {
     "foundry_plan": ("Translate a game brief into a production dependency graph and list missing capabilities.",
                      _obj({"brief": {"type": "string"}, "quality": {"type": "string", "enum": ["prototype", "production"]}}, ["brief"]),
                      lambda a: P.plan(a["brief"], a.get("quality", "prototype"))),
+    "foundry_op_run": ("Execute one registered operation with JSON arguments; returns {ok, result | error {code, message, hint}} (compact unless full).",
+                       _obj({"name": {"type": "string"}, "args": {"type": "object"}, "full": {"type": "boolean"}}, ["name"]),
+                       lambda a: D.op_run(a["name"], a.get("args") or {}, bool(a.get("full")))),
     "foundry_doctor": ("Dependency, memory and tool availability check.", _obj({}), lambda a: D.doctor()),
     "foundry_handoff": ("Read the cross-agent handoff checkpoint.", _obj({}), lambda a: D.handoff_read()),
 }
@@ -60,7 +63,7 @@ def handle(msg: dict) -> dict | None:
             if name not in TOOLS:
                 return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32602, "message": f"unknown tool {name}"}}
             out = TOOLS[name][2](msg["params"].get("arguments") or {})
-            err = isinstance(out, dict) and "error" in out and len(out) == 1
+            err = isinstance(out, dict) and "error" in out and (len(out) == 1 or out.get("ok") is False)
             res = {"content": [{"type": "text", "text": json.dumps(out, default=str)}], "isError": bool(err)}
         else:
             return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32601, "message": f"method not found: {method}"}}

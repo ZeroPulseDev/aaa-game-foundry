@@ -24,6 +24,8 @@ KNOWN_PEAKS_GB = {
     "full_test_suite": 3.0,
     "vehicle_v3_build": 3.0,
     "blender_render_batch": 2.0,
+    "cpp_compile": 1.0,
+    "headless_browser_runtime": 1.5,
 }
 
 

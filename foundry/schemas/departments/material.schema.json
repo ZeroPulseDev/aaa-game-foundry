@@ -1,0 +1,147 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/material/1",
+ "title": "material",
+ "description": "Foundry PBR metallic-roughness material (material.validate).",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "name": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9_]+$"
+  },
+  "base_color": {
+   "anyOf": [
+    {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "minItems": 3,
+     "maxItems": 3
+    }
+   ]
+  },
+  "metallic": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "roughness": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "specular": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "emissive": {
+   "anyOf": [
+    {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "minItems": 3,
+     "maxItems": 3
+    }
+   ]
+  },
+  "emissive_strength": {
+   "type": "number",
+   "minimum": 0
+  },
+  "opacity": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "alpha_mode": {
+   "enum": [
+    "opaque",
+    "mask",
+    "blend"
+   ]
+  },
+  "alpha_cutoff": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "normal_strength": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 4
+  },
+  "clearcoat": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "clearcoat_roughness": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "textures": {
+   "type": "object",
+   "properties": {
+    "base_color": {
+     "type": "string",
+     "minLength": 1
+    },
+    "orm": {
+     "type": "string",
+     "minLength": 1
+    },
+    "normal": {
+     "type": "string",
+     "minLength": 1
+    },
+    "emissive": {
+     "type": "string",
+     "minLength": 1
+    },
+    "opacity": {
+     "type": "string",
+     "minLength": 1
+    },
+    "height": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "texel_density_px_per_m": {
+   "type": "number",
+   "exclusiveMinimum": 0
+  },
+  "category": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "name",
+  "base_color",
+  "metallic",
+  "roughness"
+ ],
+ "additionalProperties": false
+}

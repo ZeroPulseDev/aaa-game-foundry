@@ -1,0 +1,80 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/state_machine/1",
+ "title": "state_machine",
+ "description": "Animation / behaviour state machine (anim.state_machine_validate).",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "initial": {
+   "type": "string",
+   "minLength": 1
+  },
+  "parameters": {
+   "type": "object"
+  },
+  "states": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "clip": {
+      "type": "string"
+     },
+     "loop": {
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   }
+  },
+  "transitions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "string",
+      "minLength": 1
+     },
+     "to": {
+      "type": "string",
+      "minLength": 1
+     },
+     "blend_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "priority": {
+      "type": "integer"
+     },
+     "min_time_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "when": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3
+      }
+     }
+    },
+    "required": [
+     "from",
+     "to"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "initial",
+  "states",
+  "transitions"
+ ],
+ "additionalProperties": false
+}

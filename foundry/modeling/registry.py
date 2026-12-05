@@ -39,6 +39,10 @@ LANES = {
     "W": "world (terrain, biomes, roads, chunk streaming)",
     "G": "gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)",
     "U": "interface (HUD layout and safe areas)",
+    "P": "navigation (grid A*, reachability, re-planning, road routing, lane graphs, route progress)",
+    "T": "traffic (lane-following simulation, signals, junction reservations, collision risk)",
+    "Y": "vehicle dynamics (single-track reference model, drivetrain, brakes, state serialisation)",
+    "X": "interchange (glTF export validation, versioned department data schemas)",
 }
 
 

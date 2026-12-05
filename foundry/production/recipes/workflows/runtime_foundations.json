@@ -1,0 +1,23 @@
+{
+ "workflow": "runtime_foundations",
+ "description": "Batch-2 runtime foundations: navigation + traffic, vehicle + interchange, then the existing gameplay contracts (reference implementations; prototype quality).",
+ "stages": [
+  {
+   "id": "navigation_traffic",
+   "recipe": "foundry/production/recipes/navigation_traffic.json",
+   "depends_on": []
+  },
+  {
+   "id": "vehicle_runtime",
+   "recipe": "foundry/production/recipes/vehicle_runtime.json",
+   "depends_on": []
+  },
+  {
+   "id": "gameplay",
+   "recipe": "foundry/production/recipes/gameplay_core.json",
+   "depends_on": [
+    "vehicle_runtime"
+   ]
+  }
+ ]
+}

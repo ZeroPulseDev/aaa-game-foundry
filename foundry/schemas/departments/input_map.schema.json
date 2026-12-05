@@ -1,0 +1,75 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/input_map/1",
+ "title": "input_map",
+ "description": "Input actions and per-context bindings (gameplay.input_map_validate, gameplay.input_resolve).",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "actions": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "enum": [
+       "button",
+       "axis"
+      ]
+     }
+    },
+    "required": [
+     "type"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "contexts": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "action": {
+       "type": "string",
+       "minLength": 1
+      },
+      "device": {
+       "enum": [
+        "keyboard",
+        "mouse",
+        "gamepad",
+        "touch"
+       ]
+      },
+      "key": {
+       "type": "string",
+       "minLength": 1
+      },
+      "scale": {
+       "type": "number"
+      },
+      "deadzone": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     },
+     "required": [
+      "action",
+      "device",
+      "key"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ "required": [
+  "actions",
+  "contexts"
+ ],
+ "additionalProperties": false
+}

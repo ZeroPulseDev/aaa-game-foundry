@@ -1,0 +1,82 @@
+{
+ "biomes": {
+  "id": "aaa-foundry/biomes/1",
+  "version": "1.0.0",
+  "file": "biomes.schema.json"
+ },
+ "blend_space": {
+  "id": "aaa-foundry/blend_space/1",
+  "version": "1.0.0",
+  "file": "blend_space.schema.json"
+ },
+ "entities": {
+  "id": "aaa-foundry/entities/1",
+  "version": "1.0.0",
+  "file": "entities.schema.json"
+ },
+ "heightfield": {
+  "id": "aaa-foundry/heightfield/1",
+  "version": "1.0.0",
+  "file": "heightfield.schema.json"
+ },
+ "hud_layout": {
+  "id": "aaa-foundry/hud_layout/1",
+  "version": "1.0.0",
+  "file": "hud_layout.schema.json"
+ },
+ "input_map": {
+  "id": "aaa-foundry/input_map/1",
+  "version": "1.0.0",
+  "file": "input_map.schema.json"
+ },
+ "material": {
+  "id": "aaa-foundry/material/1",
+  "version": "1.0.0",
+  "file": "material.schema.json"
+ },
+ "mission_graph": {
+  "id": "aaa-foundry/mission_graph/1",
+  "version": "1.0.0",
+  "file": "mission_graph.schema.json"
+ },
+ "navigation": {
+  "id": "aaa-foundry/navigation/1",
+  "version": "1.0.0",
+  "file": "navigation.schema.json"
+ },
+ "road_network": {
+  "id": "aaa-foundry/road_network/1",
+  "version": "1.0.0",
+  "file": "road_network.schema.json"
+ },
+ "save_state": {
+  "id": "aaa-foundry/save_state/1",
+  "version": "1.0.0",
+  "file": "save_state.schema.json"
+ },
+ "skeleton": {
+  "id": "aaa-foundry/skeleton/1",
+  "version": "1.0.0",
+  "file": "skeleton.schema.json"
+ },
+ "state_machine": {
+  "id": "aaa-foundry/state_machine/1",
+  "version": "1.0.0",
+  "file": "state_machine.schema.json"
+ },
+ "traffic": {
+  "id": "aaa-foundry/traffic/1",
+  "version": "1.0.0",
+  "file": "traffic.schema.json"
+ },
+ "vehicle": {
+  "id": "aaa-foundry/vehicle/1",
+  "version": "1.0.0",
+  "file": "vehicle.schema.json"
+ },
+ "world_chunks": {
+  "id": "aaa-foundry/world_chunks/1",
+  "version": "1.0.0",
+  "file": "world_chunks.schema.json"
+ }
+}

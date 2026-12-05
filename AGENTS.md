@@ -28,6 +28,9 @@ Run from the repository root with `PYTHONPATH=.` (Python 3.11+, numpy). Every co
 | results | `python -m foundry summary <report.json>` |
 | environment | `python -m foundry doctor` (fast) · `python -m foundry probe` (full) |
 | handoff | `python -m foundry handoff` · `python -m foundry handoff update --agent <name> --summary "..." --next "..."` |
+| run one op | `python -m foundry run-op nav.grid_path --args '{"grid": [...], "start": [0,0], "goal": [3,2]}'` (or `--args @file.json`) |
+| schemas | `python -m foundry schemas` · `--check` · `--write` (versioned department schemas, `foundry/schemas/departments/`) |
+| runtimes | `python -m foundry conformance --js [--cpp]` (Python vs JS / C++) · `python -m foundry runtime-fixture [--check]` (see `runtime/threejs/README.md`) |
 | MCP | `python -m foundry mcp` (stdio JSON-RPC; same functions as the CLI) |
 | tests | `python -m foundry test --tier 1` (ordinary development) |
 

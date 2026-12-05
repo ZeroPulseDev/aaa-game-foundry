@@ -83,24 +83,57 @@ Execution reports use schema `aaa-foundry/execution-report/1` (`ok`, `log`, comp
 `error {code, message, hint}`); workflow state `aaa-foundry/workflow-state/1`; plans `aaa-foundry/production-plan/1`;
 handoff `aaa-foundry/handoff/1`.
 
-## 6. Remaining gaps (not implemented; do not count)
+## 6. Batch 2 — runtime and simulation foundations
 
-- Engine bindings: Three.js runtime modules and Unreal C++ headers implementing the gameplay / animation / material
-  contracts (with the Python oracle checksums as conformance tests); native C++ build scaffold; packaging and playtest.
-- Navigation (navmesh / graph search), traffic and opponent AI, vehicle physics as registry ops (skill templates exist).
-- Terrain meshing and scatter, pose retargeting and IK, skinning / character export, glTF material export, menus / UI flows,
-  LOD and performance budgets.
-- External MCP client verification; JSON schemas for the new op payloads under `foundry/schemas/`.
+New registry ops (18, total 109): `nav.grid_path`, `nav.grid_reachability`, `nav.grid_replan`, `nav.road_route`,
+`nav.lane_graph`, `nav.route_progress`, `traffic.simulate`, `traffic.signal_plan_validate`, `vehicle.validate_params`,
+`vehicle.simulate`, `material.to_gltf`, `rig.to_gltf_skin`, `gltf.validate`, `schema.validate`, `schema.catalog`,
+`gameplay.input_resolve`, `gameplay.fixed_step_schedule`, `ui.hud_bind`. New lanes: P (navigation), T (traffic),
+Y (vehicle dynamics), X (interchange).
+
+| system | Python reference | Three.js runtime (`runtime/threejs`) | C++ (`runtime/cpp`) | Unreal (`runtime/unreal`) |
+|---|---|---|---|---|
+| grid A*, road routing, route progress | `foundry/production/navigation.py` | port, exact agreement | header types only | — |
+| lane graph | Python (JS consumes Python output) | consumes | — | — |
+| traffic (IDM, signals, junction reservations) | `traffic.py` | port, bit-identical checksum | — | — |
+| vehicle single-track dynamics | `vehicle.py` | port, ≤1e-6 | standalone port (compile + compare deferred by resource guard this batch) | adapter source, not compiled |
+| input, HUD binding, fixed step, chase camera, ECS, save | `gameplay.py` | port, ≤1e-9 | fixed-step + types in header | — |
+| department schemas (16) | `schemas.py` → `foundry/schemas/departments/` | validator port | field-checked structs | USTRUCT mirrors |
+
+Determinism rules shared by all ports: pure scalar loops in identical operation order, explicit multiplication instead
+of `**`, A* tie-break (f, h, y, x), Dijkstra tie-break (cost, node id), mulberry32 PRNG, round-half-even step counts.
+Conformance: `python -m foundry conformance --js [--cpp]` (C++ behind the resource guard). Tolerances: exact for paths,
+routes, inputs, step counts, schema verdicts and traffic counters; 1e-9 route / progress / traffic / camera / HUD / ECS;
+1e-6 vehicle state. Steering convention everywhere: input steer −1 = full left, +1 = full right (road-wheel angle is
+counter-clockwise positive, so +1 input gives a negative angle).
+
+Model status: navigation, traffic and vehicle dynamics are reference implementations (`reference_only` in the inventory),
+verified at Tier 2; they are not production-grade or simulation-grade (see `runtime/threejs/README.md` for assumptions
+and limitations). The browser fixture (`runtime/threejs/fixture`) is a labelled runtime prototype, not a visual benchmark.
+The Unreal adapter is source only: header contracts, compiled standalone code, implemented Unreal adapter and verified
+Unreal runtime are four distinct states; only the header contracts are verified in this batch (the standalone compile + compare is deferred by the resource guard).
+
+Planner: plan schema `aaa-foundry/production-plan/2` with `profile`, `engine` (Three.js unless Unreal is named) and
+explicit `prototype_substitutions` (prototype profile only, via `engine.prototype_geometry`, always labelled). The
+production profile accepts only owner-accepted capabilities or Tier >= 3 verified ones that are neither reference
+implementations nor prototype aids, so a racing brief currently reports every production gap explicitly.
+
+## 7. Remaining gaps (not implemented; do not count)
+
+- Navmesh generation, opponent AI, NPC behaviour beyond state machines; lane changes / overtaking in traffic.
+- Tyre model beyond linear-saturating single-track (no load transfer, combined-slip curves, suspension, gearbox inertia).
+- Unreal: adapter never compiled inside UE; no Unreal runtime verification. Native C++ ports exist only for the vehicle.
+- glTF: no image embedding / texture baking into the asset, no morph targets, no automatic skin weighting (box-binding
+  fixture only), no Khronos glTF-Validator run (structural validator only).
+- External MCP client acceptance (process-level protocol test only); packaging and playtest; menus / UI flows; LOD budgets.
 - Skill contracts: 7 skills remain contract-incomplete and 2 documentation-only (`python -m foundry skills`).
-- Kestrel GT V3 evaluation (blocked on memory; paused by owner).
+- Kestrel GT V3 evaluation (paused by owner at 5d7231d).
 
-## 7. Proposed next batch (lightweight, Tier 1–2 first)
+## 8. Proposed next batch (lightweight, Tier 1–2 first)
 
-1. `nav.grid_path` / `nav.graph_path` (A* on grids and road graphs) + traffic lane-following contract on `world.road_network`.
-2. `vehicle.arcade_step` (deterministic bicycle-model vehicle dynamics oracle) promoted from the skill templates.
-3. Three.js conformance harness: a Node script that runs the ECS / state-machine / chase-camera contracts in JS and
-   compares checksums with the Python oracle (Tier 3, runs only when `node` is present).
-4. Unreal C++ contract headers (structs mirroring input map, save data, state machine) with a compile check when a
-   toolchain is detected (Tier 3, guarded).
-5. `material.to_gltf` and `rig.to_gltf_skin` exporters with schema validation.
-6. JSON schemas for every department payload, referenced from op contracts.
+1. Opponent AI on the lane graph (racing line + overtaking) reusing `nav.lane_graph` and `vehicle.step`.
+2. Unreal adapter compile check in a UE project when the owner authorises it (Tier 3, guarded).
+3. glTF texture embedding and a vehicle-asset export path (`material.to_gltf` + mesh) validated by the external
+   Khronos validator when available.
+4. Traffic lane changes and a navmesh prototype (`nav.navmesh_build`) on terrain heightfields.
+5. Menus / UI flow contracts and a packaging smoke path for the Three.js fixture.

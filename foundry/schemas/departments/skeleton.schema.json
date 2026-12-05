@@ -1,0 +1,65 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/skeleton/1",
+ "title": "skeleton",
+ "description": "Joint hierarchy in metres, rest pose (rig.validate_skeleton).",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "name": {
+   "type": "string"
+  },
+  "up": {
+   "enum": [
+    "z",
+    "y"
+   ]
+  },
+  "joints": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "parent": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "head": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "tail": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     }
+    },
+    "required": [
+     "name",
+     "head",
+     "tail"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "joints"
+ ],
+ "additionalProperties": false
+}

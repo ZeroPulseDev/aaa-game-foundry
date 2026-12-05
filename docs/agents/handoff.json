@@ -1,39 +1,50 @@
 {
-  "schema": "aaa-foundry/handoff/1",
-  "entries": [
-    {
-      "time": "2026-12-04T18:14:23",
-      "agent": "claude-code",
-      "summary": "Model-agnostic capability expansion: AGENTS.md canonical contract + provider pointers; shared discovery CLI and optional stdio MCP adapter; 8-department capability inventory (45 entries, checked); production planner; resumable workflows; tiered test runner; 19 new Tier-1-verified ops (material, rig, anim, world, gameplay, ui) with fixtures, 4 recipes, 1 workflow. 91 ops total; Tier 1: 163 passed. No Tier 3/4 evidence for new capabilities. Kestrel GT V3 paused at 5d7231d (3/9, unaccepted).",
-      "next_steps": [
-        "Owner review of this checkpoint (docs/agents/architecture.md)",
-        "nav.grid_path / nav.graph_path + traffic lane following on road networks",
-        "vehicle.arcade_step deterministic dynamics oracle",
-        "Three.js conformance harness vs Python oracle checksums (Tier 3, node optional)",
-        "Unreal C++ contract headers with guarded compile check; material.to_gltf, rig.to_gltf_skin; JSON schemas for department payloads"
-      ],
-      "blockers": [
-        "Kestrel GT V3 evaluation blocked on available memory (resource guard); paused by owner - do not retry without authorisation",
-        "No Tier-3 engine-runtime evidence (Three.js/Unreal/native C++) for any new capability; production-quality plans are not executable"
-      ],
-      "commit": null
-    }
-  ],
-  "current": {
-    "time": "2026-12-04T18:14:23",
-    "agent": "claude-code",
-    "summary": "Model-agnostic capability expansion: AGENTS.md canonical contract + provider pointers; shared discovery CLI and optional stdio MCP adapter; 8-department capability inventory (45 entries, checked); production planner; resumable workflows; tiered test runner; 19 new Tier-1-verified ops (material, rig, anim, world, gameplay, ui) with fixtures, 4 recipes, 1 workflow. 91 ops total; Tier 1: 163 passed. No Tier 3/4 evidence for new capabilities. Kestrel GT V3 paused at 5d7231d (3/9, unaccepted).",
-    "next_steps": [
-      "Owner review of this checkpoint (docs/agents/architecture.md)",
-      "nav.grid_path / nav.graph_path + traffic lane following on road networks",
-      "vehicle.arcade_step deterministic dynamics oracle",
-      "Three.js conformance harness vs Python oracle checksums (Tier 3, node optional)",
-      "Unreal C++ contract headers with guarded compile check; material.to_gltf, rig.to_gltf_skin; JSON schemas for department payloads"
-    ],
-    "blockers": [
-      "Kestrel GT V3 evaluation blocked on available memory (resource guard); paused by owner - do not retry without authorisation",
-      "No Tier-3 engine-runtime evidence (Three.js/Unreal/native C++) for any new capability; production-quality plans are not executable"
-    ],
-    "commit": "3b59532"
+ "schema": "aaa-foundry/handoff/1",
+ "entries": [
+  {
+   "time": "2026-12-04T18:14:23",
+   "agent": "claude-code",
+   "summary": "Model-agnostic capability expansion: AGENTS.md canonical contract + provider pointers; shared discovery CLI and optional stdio MCP adapter; 8-department capability inventory (45 entries, checked); production planner; resumable workflows; tiered test runner; 19 new Tier-1-verified ops (material, rig, anim, world, gameplay, ui) with fixtures, 4 recipes, 1 workflow. 91 ops total; Tier 1: 163 passed. No Tier 3/4 evidence for new capabilities. Kestrel GT V3 paused at 5d7231d (3/9, unaccepted).",
+   "next_steps": [
+    "Owner review of this checkpoint (docs/agents/architecture.md)",
+    "nav.grid_path / nav.graph_path + traffic lane following on road networks",
+    "vehicle.arcade_step deterministic dynamics oracle",
+    "Three.js conformance harness vs Python oracle checksums (Tier 3, node optional)",
+    "Unreal C++ contract headers with guarded compile check; material.to_gltf, rig.to_gltf_skin; JSON schemas for department payloads"
+   ],
+   "blockers": [
+    "Kestrel GT V3 evaluation blocked on available memory (resource guard); paused by owner - do not retry without authorisation",
+    "No Tier-3 engine-runtime evidence (Three.js/Unreal/native C++) for any new capability; production-quality plans are not executable"
+   ],
+   "commit": null
+  },
+  {
+   "time": "2026-12-04T19:22:03",
+   "agent": "claude-code",
+   "summary": "Batch 2 runtime and simulation foundations: 18 new registry ops (109 total) in lanes P/T/Y/X: navigation (grid A*, replanning, directed road routing, lane graph, route progress), traffic (IDM, fixed-time signals, junction reservations, seeded spawning), single-track vehicle dynamics (TC/ABS, grip assist, state serialisation), glTF material/skin export plus structural validator, 16 versioned department schemas, input/HUD/fixed-step contracts. Three.js runtime adapter (runtime/threejs) agrees with Python (traffic bit-identical, vehicle 1.2e-17, ECS 4.9e-10); interactive browser fixture labelled RUNTIME PROTOTYPE. C++ header contracts and standalone vehicle port (runtime/cpp), Unreal plugin source (uncompiled). MCP op_run tool plus process-level protocol test. Planner v2 (profiles, engine, labelled prototype substitutions). Tier 1: 221 passed; Tier 2: 25 passed, 1 skipped (C++ deferred); Tier 3: skipped (deferred). Inventory 58 entries (39 verified, 9 implemented, 9 planned, 1 blocked).",
+   "next_steps": [
+    "When memory allows: python -m foundry conformance --cpp and python -m foundry test --tier 3, then promote native_cpp_vehicle / threejs_runtime_adapter / gltf_skin_export / prototype_geometry if they pass.",
+    "Next batch candidates: opponent AI on the lane graph, traffic lane changes, glTF texture embedding, menus/UI flows, guarded Unreal compile check (owner authorisation)."
+   ],
+   "blockers": [
+    "C++ compile+compare and the Tier-3 headless browser test were deferred by the resource guard (free memory 1.4-2.1 GB, below need + 1.5 GB reserve) after the steering-sign fix; engine.native_cpp_vehicle and engine.prototype_geometry are therefore implemented (not verified), and the Three.js adapter and glTF skin export are verified at Tier 2 only. Earlier runs before the fix passed (C++ max diff 0.0; browser self-test 13/13, and 13/13 again after the fix in the in-app browser pane, which is not counted).",
+    "Unreal adapter not compiled inside UE (no project build authorised); external MCP client acceptance unverified; Kestrel GT V3 paused at 5d7231d."
+   ],
+   "commit": null
   }
+ ],
+ "current": {
+  "time": "2026-12-04T19:22:03",
+  "agent": "claude-code",
+  "summary": "Batch 2 runtime and simulation foundations: 18 new registry ops (109 total) in lanes P/T/Y/X: navigation (grid A*, replanning, directed road routing, lane graph, route progress), traffic (IDM, fixed-time signals, junction reservations, seeded spawning), single-track vehicle dynamics (TC/ABS, grip assist, state serialisation), glTF material/skin export plus structural validator, 16 versioned department schemas, input/HUD/fixed-step contracts. Three.js runtime adapter (runtime/threejs) agrees with Python (traffic bit-identical, vehicle 1.2e-17, ECS 4.9e-10); interactive browser fixture labelled RUNTIME PROTOTYPE. C++ header contracts and standalone vehicle port (runtime/cpp), Unreal plugin source (uncompiled). MCP op_run tool plus process-level protocol test. Planner v2 (profiles, engine, labelled prototype substitutions). Tier 1: 221 passed; Tier 2: 25 passed, 1 skipped (C++ deferred); Tier 3: skipped (deferred). Inventory 58 entries (39 verified, 9 implemented, 9 planned, 1 blocked).",
+  "next_steps": [
+   "When memory allows: python -m foundry conformance --cpp and python -m foundry test --tier 3, then promote native_cpp_vehicle / threejs_runtime_adapter / gltf_skin_export / prototype_geometry if they pass.",
+   "Next batch candidates: opponent AI on the lane graph, traffic lane changes, glTF texture embedding, menus/UI flows, guarded Unreal compile check (owner authorisation)."
+  ],
+  "blockers": [
+   "C++ compile+compare and the Tier-3 headless browser test were deferred by the resource guard (free memory 1.4-2.1 GB, below need + 1.5 GB reserve) after the steering-sign fix; engine.native_cpp_vehicle and engine.prototype_geometry are therefore implemented (not verified), and the Three.js adapter and glTF skin export are verified at Tier 2 only. Earlier runs before the fix passed (C++ max diff 0.0; browser self-test 13/13, and 13/13 again after the fix in the in-app browser pane, which is not counted).",
+   "Unreal adapter not compiled inside UE (no project build authorised); external MCP client acceptance unverified; Kestrel GT V3 paused at 5d7231d."
+  ],
+  "commit": null
+ }
 }

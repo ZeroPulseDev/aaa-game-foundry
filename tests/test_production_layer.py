@@ -194,7 +194,7 @@ def test_progressive_discovery_is_compact():
     d = D.departments()
     assert [x["id"] for x in d["departments"]] == ["geometry", "material", "character", "animation", "world", "graphics", "gameplay", "interface"]
     o = D.ops(department="material")
-    assert o["count"] == 4 and all(len(x["summary"]) <= 140 for x in o["ops"])
+    assert o["count"] == 5 and all(len(x["summary"]) <= 140 for x in o["ops"])  # validate, library_validate, to_threejs, to_unreal, to_gltf
     assert D.op_contract("world.heightfield")["params"]["resolution"]["max"] == 2049
     assert D.op_contract("world.height")["error"]["code"] == "E_UNKNOWN_OP"
 
@@ -235,12 +235,16 @@ def test_planner_flags_missing_capabilities_without_placeholders():
     p = planner.plan("realistic open-world racing game with traffic and opponents", "prototype")
     assert not p["executable"] and p["order"][-2:] == ["packaging", "playtesting"]
     missing = {m["capability"] for m in p["missing"]}
-    assert {"gameplay.traffic_opponents", "gameplay.navigation", "geometry.vehicle_exterior_benchmark"} <= missing
+    assert {"gameplay.opponent_ai", "engine.packaging_playtest"} <= missing
+    # the blocked vehicle benchmark is never silently replaced: prototype stand-ins are listed, labelled and explicit
+    subs = {s["node"]: s for s in p["prototype_substitutions"]}
+    assert "geometry.vehicle_exterior_benchmark" in subs["vehicle_assets"]["replaces"] and "PROTOTYPE" in subs["vehicle_assets"]["label"]
     nodes = {n["node"] for n in p["nodes"]}
-    assert {"vehicle_assets", "roads", "terrain", "world_streaming", "vehicle_physics", "traffic_opponents", "cameras", "audio", "ui",
-            "progression", "rendering", "packaging", "playtesting"} <= nodes
+    assert {"vehicle_assets", "road_network", "navigation", "terrain", "world_streaming", "vehicle_dynamics", "traffic", "opponents", "cameras", "audio",
+            "hud", "progression", "state_persistence", "rendering", "engine_threejs", "packaging", "playtesting"} <= nodes
     prod = planner.plan("racing game", "production")
-    assert not any(n["ready"] for n in prod["nodes"])  # nothing is Tier-3 verified or accepted yet
+    assert not any(n["ready"] for n in prod["nodes"])  # nothing is accepted, and Tier-3 items are reference / prototype only
+    assert not prod["prototype_substitutions"] and "geometry.vehicle_exterior_benchmark" in {m["capability"] for m in prod["missing"]}
 
 
 def test_mcp_adapter_exposes_the_same_contracts():

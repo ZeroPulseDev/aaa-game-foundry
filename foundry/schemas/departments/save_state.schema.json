@@ -1,0 +1,23 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/save_state/1",
+ "title": "save_state",
+ "description": "Versioned save blob (gameplay.save_roundtrip).",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "state": {
+   "type": "object"
+  }
+ },
+ "required": [
+  "version",
+  "state"
+ ],
+ "additionalProperties": false
+}

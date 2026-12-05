@@ -1,9 +1,12 @@
 """Production planner: game brief -> dependency graph of production nodes, resolved against the capability inventory.
 
-The planner never substitutes placeholders. A node whose capabilities are not available at the requested quality
-level is reported as missing and blocks execution. Quality levels:
-  prototype  - every capability at least implemented (any tier); prototype assets must be labelled as such.
-  production - every capability verified at Tier >= 3 or accepted by the owner.
+The planner never substitutes placeholders silently. Execution profiles:
+  prototype  - every capability at least implemented (any tier). A node whose production asset capability is missing
+               may use an explicit, labelled prototype substitute (``prototype_substitutions`` in the plan); every
+               deliverable must carry the prototype label.
+  production - every capability accepted by the owner, or verified at Tier >= 3 and not ``reference_only``.
+               No substitutions.
+The engine adapter node is chosen from the brief (Unreal if named, otherwise the Three.js runtime).
 """
 from __future__ import annotations
 
@@ -12,34 +15,45 @@ import re
 NODES = {
     "materials": {"caps": ["material.pbr_definition_validation", "material.engine_export", "material.texture_baking"], "deps": []},
     "vehicle_assets": {"caps": ["geometry.procedural_parts", "geometry.precision_surfaces", "geometry.assembly_interfaces",
-                                "geometry.vehicle_exterior_benchmark"], "deps": ["materials"]},
-    "character_assets": {"caps": ["geometry.subdivision_cages", "character.skeleton_contract", "character.skinning_and_export"], "deps": ["materials"]},
-    "character_animation": {"caps": ["animation.state_machines", "animation.blend_space", "character.retarget_map", "animation.pose_retargeting_ik"],
-                            "deps": ["character_assets"]},
-    "terrain": {"caps": ["world.terrain_heightfield", "world.biome_rules", "world.terrain_meshing_scatter"], "deps": ["materials"]},
-    "roads": {"caps": ["world.road_network"], "deps": ["terrain"]},
+                                "geometry.vehicle_exterior_benchmark"], "deps": ["materials"],
+                       "prototype_substitute": "engine.prototype_geometry"},
+    "character_assets": {"caps": ["geometry.subdivision_cages", "character.skeleton_contract", "character.gltf_skin_export",
+                                  "character.automatic_skin_weighting"], "deps": ["materials"], "prototype_substitute": "engine.prototype_geometry"},
+    "character_animation": {"caps": ["animation.state_machines", "animation.blend_space", "character.retarget_map", "animation.gltf_channel_export",
+                                     "animation.pose_retargeting_ik"], "deps": ["character_assets"]},
+    "terrain": {"caps": ["world.terrain_heightfield", "world.biome_rules", "world.terrain_meshing_scatter"], "deps": ["materials"],
+                "prototype_substitute": "engine.prototype_geometry"},
+    "road_network": {"caps": ["world.road_network"], "deps": ["terrain"]},
+    "navigation": {"caps": ["gameplay.navigation"], "deps": ["road_network"]},
     "world_streaming": {"caps": ["world.chunk_streaming"], "deps": ["terrain"]},
-    "gameplay_core": {"caps": ["gameplay.ecs_core"], "deps": []},
+    "gameplay_core": {"caps": ["gameplay.ecs_core", "gameplay.fixed_step_scheduling"], "deps": []},
     "input": {"caps": ["gameplay.input_mapping"], "deps": ["gameplay_core"]},
     "cameras": {"caps": ["gameplay.chase_camera"], "deps": ["gameplay_core"]},
-    "vehicle_physics": {"caps": ["gameplay.vehicle_physics"], "deps": ["vehicle_assets", "gameplay_core"]},
-    "traffic_opponents": {"caps": ["gameplay.traffic_opponents", "gameplay.navigation", "gameplay.npc_behaviour"], "deps": ["roads", "vehicle_physics"]},
-    "npc_behaviour": {"caps": ["gameplay.npc_behaviour", "gameplay.navigation"], "deps": ["gameplay_core"]},
+    "vehicle_dynamics": {"caps": ["gameplay.vehicle_dynamics"], "deps": ["gameplay_core", "input"]},
+    "traffic": {"caps": ["gameplay.traffic_simulation", "gameplay.navigation"], "deps": ["road_network", "navigation"]},
+    "opponents": {"caps": ["gameplay.opponent_ai", "gameplay.navigation"], "deps": ["road_network", "vehicle_dynamics"]},
+    "npc_behaviour": {"caps": ["gameplay.npc_behaviour", "gameplay.navigation", "gameplay.navmesh_generation"], "deps": ["gameplay_core"]},
     "audio": {"caps": ["gameplay.audio"], "deps": ["gameplay_core"]},
-    "ui": {"caps": ["interface.hud_layout", "interface.menus_flows"], "deps": ["gameplay_core"]},
-    "progression": {"caps": ["gameplay.missions_progression", "gameplay.save_load"], "deps": ["gameplay_core"]},
-    "rendering": {"caps": ["graphics.atmosphere_fx_skills", "graphics.lod_performance_budgets", "engine.threejs_runtime"], "deps": ["materials"]},
+    "hud": {"caps": ["interface.hud_layout", "interface.hud_binding"], "deps": ["gameplay_core"]},
+    "menus": {"caps": ["interface.menus_flows"], "deps": ["hud"]},
+    "progression": {"caps": ["gameplay.missions_progression"], "deps": ["gameplay_core", "state_persistence"]},
+    "state_persistence": {"caps": ["gameplay.save_load", "infra.department_schemas"], "deps": ["gameplay_core"]},
+    "rendering": {"caps": ["graphics.atmosphere_fx_skills", "graphics.lod_performance_budgets"], "deps": ["materials"]},
+    "engine_threejs": {"caps": ["engine.threejs_runtime_adapter"], "deps": ["gameplay_core"]},
+    "engine_unreal": {"caps": ["engine.cpp_contracts", "engine.unreal_adapter", "engine.unreal_runtime"], "deps": ["gameplay_core"]},
     "packaging": {"caps": ["engine.packaging_playtest"], "deps": []},
     "playtesting": {"caps": ["engine.packaging_playtest"], "deps": ["packaging"]},
 }
-CORE = ["materials", "gameplay_core", "input", "cameras", "audio", "ui", "rendering", "packaging", "playtesting"]
+CORE = ["materials", "gameplay_core", "input", "cameras", "audio", "hud", "menus", "state_persistence", "rendering", "packaging", "playtesting"]
 FEATURES = [  # (pattern, nodes)
-    (r"\bracing\b|\bracer\b|\bdriving\b|\bcar(s)?\b|\bvehicle", ["vehicle_assets", "vehicle_physics", "roads", "terrain", "progression"]),
-    (r"open[- ]world|sandbox|free[- ]roam", ["terrain", "world_streaming", "roads"]),
-    (r"traffic|opponent|rival|\bai\b|enem(y|ies)|npc", ["traffic_opponents"]),
+    (r"\bracing\b|\bracer\b|\bdriving\b|\bcar(s)?\b|\bvehicle", ["vehicle_assets", "vehicle_dynamics", "road_network", "navigation", "terrain", "progression"]),
+    (r"open[- ]world|sandbox|free[- ]roam", ["terrain", "world_streaming", "road_network", "navigation"]),
+    (r"traffic|commut|city driving", ["traffic"]),
+    (r"opponent|rival|race against|\bai\b", ["opponents"]),
+    (r"enem(y|ies)|npc|pedestrian", ["npc_behaviour"]),
     (r"shooter|action|adventure|rpg|platformer|melee|third[- ]person|first[- ]person", ["character_assets", "character_animation", "npc_behaviour", "progression"]),
     (r"mission|campaign|career|progression|unlock", ["progression"]),
-    (r"city|urban|town", ["roads", "terrain"]),
+    (r"city|urban|town", ["road_network", "terrain", "traffic"]),
 ]
 
 
@@ -57,19 +71,18 @@ def _expand(nodes):
 def _topo(nodes):
     order, done = [], set()
 
-    def visit(n, path=()):
+    def visit(n):
         if n in done:
             return
         for d in NODES[n]["deps"]:
             if d in nodes:
-                visit(d, path + (n,))
+                visit(d)
         done.add(n)
         order.append(n)
     for n in sorted(nodes):
         visit(n)
-    if "packaging" in order:  # packaging and playtesting close the plan
-        order = [n for n in order if n not in ("packaging", "playtesting")] + [n for n in ("packaging", "playtesting") if n in order]
-    return order
+    tail = [n for n in ("packaging", "playtesting") if n in order]  # packaging and playtesting close the plan
+    return [n for n in order if n not in tail] + tail
 
 
 def _cap_ok(c, quality):
@@ -77,8 +90,16 @@ def _cap_ok(c, quality):
         return False, "not in inventory"
     if quality == "prototype":
         return c["state"] in ("implemented", "verified", "accepted"), c["state"]
-    ok = c["state"] == "accepted" or (c["state"] == "verified" and (c.get("tier") or 0) >= 3)
-    return ok, f"{c['state']} (tier {c.get('tier')})"
+    if c["state"] == "accepted":
+        return True, "accepted"
+    if c["state"] == "verified" and (c.get("tier") or 0) >= 3 and not c.get("reference_only") and c.get("kind") != "prototype":
+        return True, f"verified (tier {c['tier']})"
+    why = f"{c['state']} (tier {c.get('tier')})" + (", reference implementation" if c.get("reference_only") else "") + (", prototype aid" if c.get("kind") == "prototype" else "")
+    return False, why
+
+
+def engine_for(brief: str) -> str:
+    return "engine_unreal" if re.search(r"\bunreal\b|\bue5\b|\bue\b", brief.lower()) else "engine_threejs"
 
 
 def plan(brief: str, quality: str = "prototype") -> dict:
@@ -86,7 +107,7 @@ def plan(brief: str, quality: str = "prototype") -> dict:
     if quality not in ("prototype", "production"):
         return {"error": {"code": "E_PARAM", "message": f"quality {quality!r}", "hint": "use prototype or production"}}
     b = brief.lower()
-    want = list(CORE)
+    want = list(CORE) + [engine_for(brief)]
     matched = []
     for pat, ns in FEATURES:
         if re.search(pat, b):
@@ -94,17 +115,31 @@ def plan(brief: str, quality: str = "prototype") -> dict:
             want += ns
     nodes = _expand(want)
     order = _topo(nodes)
-    out, missing = [], []
+    out, missing, subs = [], [], []
     for n in order:
         caps = []
         for cid in NODES[n]["caps"]:
             c = capability(cid)
             ok, why = _cap_ok(c, quality)
             caps.append({"id": cid, "available": ok, "state": why, **({"blocker": c["blocker"]} if c and c.get("blocker") else {})})
-            if not ok:
-                missing.append({"node": n, "capability": cid, "state": why})
-        out.append({"node": n, "depends_on": [d for d in NODES[n]["deps"] if d in nodes], "ready": all(c["available"] for c in caps), "capabilities": caps})
-    return {"schema": "aaa-foundry/production-plan/1", "brief": brief, "quality": quality, "matched_features": matched, "nodes": out,
-            "order": order, "missing": missing, "executable": not missing,
-            "placeholder_policy": "none: missing capabilities block execution; no primitive stand-ins are substituted",
-            "note": "prototype quality accepts implemented-but-unverified capabilities and must be labelled prototype in every deliverable"}
+        ready = all(c["available"] for c in caps)
+        sub = None
+        if not ready and quality == "prototype" and NODES[n].get("prototype_substitute"):
+            sc = capability(NODES[n]["prototype_substitute"])
+            if _cap_ok(sc, "prototype")[0]:
+                sub = {"node": n, "substitute": sc["id"], "replaces": [c["id"] for c in caps if not c["available"]],
+                       "label": "PROTOTYPE - labelled engineering stand-in, not a production asset"}
+                subs.append(sub)
+        if not ready and sub is None:
+            missing += [{"node": n, "capability": c["id"], "state": c["state"]} for c in caps if not c["available"]]
+        out.append({"node": n, "depends_on": [d for d in NODES[n]["deps"] if d in nodes], "ready": ready or sub is not None,
+                    **({"prototype_substitute": sub["substitute"]} if sub else {}), "capabilities": caps})
+    profile = {"prototype": {"accepts": "implemented, verified or accepted capabilities (any tier)", "substitutions": "explicit and labelled only",
+                             "label_required": True},
+               "production": {"accepts": "accepted, or verified at tier >= 3 and not reference_only / prototype", "substitutions": "none",
+                              "label_required": False}}[quality]
+    return {"schema": "aaa-foundry/production-plan/2", "brief": brief, "quality": quality, "profile": profile, "engine": engine_for(brief),
+            "matched_features": matched, "nodes": out, "order": order, "missing": missing, "prototype_substitutions": subs,
+            "executable": not missing,
+            "placeholder_policy": "no silent placeholders: missing capabilities block execution; prototype substitutions are explicit, listed and labelled",
+            "note": "prototype plans must label every deliverable 'prototype'; production plans never substitute"}

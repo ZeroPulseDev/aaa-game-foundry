@@ -1,0 +1,46 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/heightfield/1",
+ "title": "heightfield",
+ "description": "Heightfield generation request (world.heightfield).",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "size_m": {
+   "type": "number",
+   "minimum": 1
+  },
+  "resolution": {
+   "type": "integer",
+   "minimum": 2,
+   "maximum": 2049
+  },
+  "seed": {
+   "type": "integer"
+  },
+  "octaves": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 10
+  },
+  "base_cells": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "height_m": {
+   "type": "number",
+   "minimum": 0
+  },
+  "persistence": {
+   "type": "number",
+   "minimum": 0.05,
+   "maximum": 0.95
+  }
+ },
+ "required": [
+  "size_m",
+  "resolution"
+ ],
+ "additionalProperties": false
+}

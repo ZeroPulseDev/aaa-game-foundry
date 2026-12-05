@@ -1,0 +1,45 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/entities/1",
+ "title": "entities",
+ "description": "Entity-component simulation input (gameplay.ecs_simulate).",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "entities": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "object"
+    }
+   }
+  },
+  "systems": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "integrate_velocity",
+     "linear_drag",
+     "lifetime"
+    ]
+   }
+  },
+  "steps": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "dt": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 1
+  }
+ },
+ "required": [
+  "entities",
+  "systems",
+  "steps"
+ ],
+ "additionalProperties": false
+}

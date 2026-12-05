@@ -12,7 +12,11 @@
     "N": "animation (state machines, blending)",
     "W": "world (terrain, biomes, roads, chunk streaming)",
     "G": "gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)",
-    "U": "interface (HUD layout and safe areas)"
+    "U": "interface (HUD layout and safe areas)",
+    "P": "navigation (grid A*, reachability, re-planning, road routing, lane graphs, route progress)",
+    "T": "traffic (lane-following simulation, signals, junction reservations, collision risk)",
+    "Y": "vehicle dynamics (single-track reference model, drivetrain, brakes, state serialisation)",
+    "X": "interchange (glTF export validation, versioned department data schemas)"
   },
   "operations": [
     {
@@ -6449,6 +6453,57 @@
       ]
     },
     {
+      "name": "gameplay.fixed_step_schedule",
+      "lane": "G",
+      "lane_description": "gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)",
+      "summary": "Fixed-timestep scheduling contract: given variable frame times, the number of simulation steps per frame (with a max-substep cap that drops whole excess steps) and the render interpolation alpha; identical in the runtime adapters.",
+      "params": {
+        "frame_dts": {
+          "type": "list",
+          "min_items": 1
+        },
+        "dt": {
+          "type": "number",
+          "min": 0.0001,
+          "max": 1.0
+        },
+        "max_substeps": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000,
+          "default": 8
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{steps, alphas, dropped_steps, total_steps}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "gameplay.fixed_step_schedule",
+          "args": {
+            "frame_dts": [
+              0.016,
+              0.017,
+              0.033,
+              0.25,
+              0.008
+            ],
+            "dt": 0.008333333333333333,
+            "max_substeps": 8
+          }
+        }
+      ]
+    },
+    {
       "name": "gameplay.input_map_validate",
       "lane": "G",
       "lane_description": "gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)",
@@ -6584,6 +6639,152 @@
                   }
                 ]
               }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "gameplay.input_resolve",
+      "lane": "G",
+      "lane_description": "gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)",
+      "summary": "Resolve device state into action values for one input context: axis bindings sum scale * value (clamped to [-1, 1], per-binding deadzone), button bindings are pressed at >= 0.5; the runtime adapters implement the same function.",
+      "params": {
+        "input_map": {
+          "type": "object"
+        },
+        "context": {
+          "type": "string"
+        },
+        "pressed": {
+          "type": "object",
+          "doc": "{'device:key': value}"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{action: value}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_CONTEXT",
+          "when": "unknown context",
+          "hint": "use a context from input_map.contexts"
+        }
+      ],
+      "examples": [
+        {
+          "op": "gameplay.input_resolve",
+          "args": {
+            "input_map": {
+              "actions": {
+                "throttle": {
+                  "type": "axis"
+                },
+                "steer": {
+                  "type": "axis"
+                },
+                "brake": {
+                  "type": "axis"
+                },
+                "handbrake": {
+                  "type": "button"
+                },
+                "pause": {
+                  "type": "button"
+                },
+                "camera_cycle": {
+                  "type": "button"
+                }
+              },
+              "contexts": {
+                "driving": [
+                  {
+                    "action": "throttle",
+                    "device": "keyboard",
+                    "key": "W",
+                    "scale": 1
+                  },
+                  {
+                    "action": "brake",
+                    "device": "keyboard",
+                    "key": "S",
+                    "scale": 1
+                  },
+                  {
+                    "action": "steer",
+                    "device": "keyboard",
+                    "key": "A",
+                    "scale": -1
+                  },
+                  {
+                    "action": "steer",
+                    "device": "keyboard",
+                    "key": "D",
+                    "scale": 1
+                  },
+                  {
+                    "action": "handbrake",
+                    "device": "keyboard",
+                    "key": "Space"
+                  },
+                  {
+                    "action": "pause",
+                    "device": "keyboard",
+                    "key": "Escape"
+                  },
+                  {
+                    "action": "camera_cycle",
+                    "device": "keyboard",
+                    "key": "C"
+                  },
+                  {
+                    "action": "throttle",
+                    "device": "gamepad",
+                    "key": "RightTrigger",
+                    "scale": 1
+                  },
+                  {
+                    "action": "brake",
+                    "device": "gamepad",
+                    "key": "LeftTrigger",
+                    "scale": 1
+                  },
+                  {
+                    "action": "steer",
+                    "device": "gamepad",
+                    "key": "LeftStickX",
+                    "scale": 1
+                  },
+                  {
+                    "action": "handbrake",
+                    "device": "gamepad",
+                    "key": "FaceButtonBottom"
+                  },
+                  {
+                    "action": "pause",
+                    "device": "gamepad",
+                    "key": "Start"
+                  },
+                  {
+                    "action": "camera_cycle",
+                    "device": "gamepad",
+                    "key": "FaceButtonTop"
+                  }
+                ]
+              }
+            },
+            "context": "driving",
+            "pressed": {
+              "keyboard:W": 1,
+              "keyboard:D": 1,
+              "gamepad:LeftStickX": -0.4
             }
           }
         }
@@ -6748,6 +6949,343 @@
                 "credits": 300
               }
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "gltf.validate",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Structural glTF 2.0 validation for the features Foundry exports: asset version, buffers / views / accessors in range and aligned, node hierarchy (single parent, no cycles, scene roots), mesh attributes and indices, normalised WEIGHTS_0 and in-range JOINTS_0, inverse bind matrices that invert the joint rest pose, animation sampler / channel consistency, PBR factor ranges, alpha modes and declared extensions.",
+      "params": {
+        "gltf": {
+          "type": "object",
+          "default": null,
+          "doc": "glTF JSON document"
+        },
+        "path": {
+          "type": "string",
+          "default": null,
+          "doc": "or a .gltf file"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, errors, warnings, stats: {nodes, meshes, skins, joints, animations, channels, materials, accessors, buffer_bytes}}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_PARAM",
+          "when": "neither gltf nor path given",
+          "hint": "pass the document or a file path"
+        }
+      ],
+      "examples": [
+        {
+          "op": "gltf.validate",
+          "setup": [
+            {
+              "id": "skin",
+              "op": "rig.to_gltf_skin",
+              "args": {
+                "skeleton": {
+                  "name": "humanoid",
+                  "up": "z",
+                  "joints": [
+                    {
+                      "name": "root",
+                      "parent": null,
+                      "head": [
+                        0,
+                        0,
+                        0
+                      ],
+                      "tail": [
+                        0,
+                        0,
+                        0.1
+                      ]
+                    },
+                    {
+                      "name": "hips",
+                      "parent": "root",
+                      "head": [
+                        0,
+                        0,
+                        0.95
+                      ],
+                      "tail": [
+                        0,
+                        0,
+                        1.05
+                      ]
+                    },
+                    {
+                      "name": "spine",
+                      "parent": "hips",
+                      "head": [
+                        0,
+                        0,
+                        1.05
+                      ],
+                      "tail": [
+                        0,
+                        0,
+                        1.25
+                      ]
+                    },
+                    {
+                      "name": "chest",
+                      "parent": "spine",
+                      "head": [
+                        0,
+                        0,
+                        1.25
+                      ],
+                      "tail": [
+                        0,
+                        0,
+                        1.45
+                      ]
+                    },
+                    {
+                      "name": "neck",
+                      "parent": "chest",
+                      "head": [
+                        0,
+                        0,
+                        1.45
+                      ],
+                      "tail": [
+                        0,
+                        0,
+                        1.55
+                      ]
+                    },
+                    {
+                      "name": "head",
+                      "parent": "neck",
+                      "head": [
+                        0,
+                        0,
+                        1.55
+                      ],
+                      "tail": [
+                        0,
+                        0,
+                        1.75
+                      ]
+                    },
+                    {
+                      "name": "upperarm_L",
+                      "parent": "chest",
+                      "head": [
+                        0.18,
+                        0,
+                        1.42
+                      ],
+                      "tail": [
+                        0.45,
+                        0,
+                        1.42
+                      ]
+                    },
+                    {
+                      "name": "forearm_L",
+                      "parent": "upperarm_L",
+                      "head": [
+                        0.45,
+                        0,
+                        1.42
+                      ],
+                      "tail": [
+                        0.7,
+                        0,
+                        1.42
+                      ]
+                    },
+                    {
+                      "name": "hand_L",
+                      "parent": "forearm_L",
+                      "head": [
+                        0.7,
+                        0,
+                        1.42
+                      ],
+                      "tail": [
+                        0.8,
+                        0,
+                        1.42
+                      ]
+                    },
+                    {
+                      "name": "thigh_L",
+                      "parent": "hips",
+                      "head": [
+                        0.1,
+                        0,
+                        0.95
+                      ],
+                      "tail": [
+                        0.1,
+                        0,
+                        0.52
+                      ]
+                    },
+                    {
+                      "name": "shin_L",
+                      "parent": "thigh_L",
+                      "head": [
+                        0.1,
+                        0,
+                        0.52
+                      ],
+                      "tail": [
+                        0.1,
+                        0,
+                        0.09
+                      ]
+                    },
+                    {
+                      "name": "foot_L",
+                      "parent": "shin_L",
+                      "head": [
+                        0.1,
+                        0,
+                        0.09
+                      ],
+                      "tail": [
+                        0.1,
+                        0.14,
+                        0.02
+                      ]
+                    },
+                    {
+                      "name": "toe_L",
+                      "parent": "foot_L",
+                      "head": [
+                        0.1,
+                        0.14,
+                        0.02
+                      ],
+                      "tail": [
+                        0.1,
+                        0.2,
+                        0.02
+                      ]
+                    },
+                    {
+                      "name": "upperarm_R",
+                      "parent": "chest",
+                      "head": [
+                        -0.18,
+                        0,
+                        1.42
+                      ],
+                      "tail": [
+                        -0.45,
+                        0,
+                        1.42
+                      ]
+                    },
+                    {
+                      "name": "forearm_R",
+                      "parent": "upperarm_R",
+                      "head": [
+                        -0.45,
+                        0,
+                        1.42
+                      ],
+                      "tail": [
+                        -0.7,
+                        0,
+                        1.42
+                      ]
+                    },
+                    {
+                      "name": "hand_R",
+                      "parent": "forearm_R",
+                      "head": [
+                        -0.7,
+                        0,
+                        1.42
+                      ],
+                      "tail": [
+                        -0.8,
+                        0,
+                        1.42
+                      ]
+                    },
+                    {
+                      "name": "thigh_R",
+                      "parent": "hips",
+                      "head": [
+                        -0.1,
+                        0,
+                        0.95
+                      ],
+                      "tail": [
+                        -0.1,
+                        0,
+                        0.52
+                      ]
+                    },
+                    {
+                      "name": "shin_R",
+                      "parent": "thigh_R",
+                      "head": [
+                        -0.1,
+                        0,
+                        0.52
+                      ],
+                      "tail": [
+                        -0.1,
+                        0,
+                        0.09
+                      ]
+                    },
+                    {
+                      "name": "foot_R",
+                      "parent": "shin_R",
+                      "head": [
+                        -0.1,
+                        0,
+                        0.09
+                      ],
+                      "tail": [
+                        -0.1,
+                        0.14,
+                        0.02
+                      ]
+                    },
+                    {
+                      "name": "toe_R",
+                      "parent": "foot_R",
+                      "head": [
+                        -0.1,
+                        0.14,
+                        0.02
+                      ],
+                      "tail": [
+                        -0.1,
+                        0.2,
+                        0.02
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "args": {
+            "gltf": "$skin.gltf"
           }
         }
       ]
@@ -7947,6 +8485,99 @@
       ]
     },
     {
+      "name": "material.to_gltf",
+      "lane": "M",
+      "lane_description": "materials (PBR definitions, parameter schemas, engine material export)",
+      "summary": "Export validated Foundry PBR materials as glTF 2.0 materials: metallic-roughness factors, base colour / ORM / normal / emissive texture references (ORM packing maps directly to glTF occlusion + metallicRoughness), alpha modes and cutoff, and KHR_materials_clearcoat / emissive_strength / specular extensions where needed.",
+      "params": {
+        "materials": {
+          "type": "list",
+          "min_items": 1
+        },
+        "path": {
+          "type": "string",
+          "default": null,
+          "doc": "optional .gltf file to write"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{gltf, extensions_used, warnings, path?}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_MATERIAL",
+          "when": "a material fails material.validate",
+          "hint": "fix the reported field"
+        }
+      ],
+      "examples": [
+        {
+          "op": "material.to_gltf",
+          "args": {
+            "materials": [
+              {
+                "name": "car_paint_red",
+                "base_color": "#8c0a08",
+                "metallic": 0.0,
+                "roughness": 0.35,
+                "clearcoat": 1.0,
+                "clearcoat_roughness": 0.03,
+                "category": "paint"
+              },
+              {
+                "name": "brushed_aluminium",
+                "base_color": [
+                  0.91,
+                  0.92,
+                  0.92
+                ],
+                "metallic": 1.0,
+                "roughness": 0.3,
+                "category": "metal",
+                "textures": {
+                  "normal": "textures/brushed_n.png",
+                  "orm": "textures/brushed_orm.png"
+                }
+              },
+              {
+                "name": "asphalt_wet",
+                "base_color": "#3a3a3a",
+                "metallic": 0.0,
+                "roughness": 0.15,
+                "category": "ground",
+                "textures": {
+                  "base_color": "textures/asphalt_bc.png",
+                  "orm": "textures/asphalt_orm.png",
+                  "normal": "textures/asphalt_n.png"
+                },
+                "texel_density_px_per_m": 512
+              },
+              {
+                "name": "headlamp_lens",
+                "base_color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "metallic": 0.0,
+                "roughness": 0.02,
+                "opacity": 0.15,
+                "alpha_mode": "blend",
+                "category": "glass"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "material.to_threejs",
       "lane": "M",
       "lane_description": "materials (PBR definitions, parameter schemas, engine material export)",
@@ -8520,6 +9151,743 @@
             "frac": 0.8,
             "min_thickness": 0.0,
             "slope": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "nav.grid_path",
+      "lane": "P",
+      "lane_description": "navigation (grid A*, reachability, re-planning, road routing, lane graphs, route progress)",
+      "summary": "Deterministic weighted A* on a 2D grid: per-cell traversal costs, obstacles, optional 8-connectivity without corner cutting, octile heuristic, fixed tie-breaking (f, h, y, x); structured unreachable errors name the nearest reachable cell.",
+      "params": {
+        "grid": {
+          "type": "list",
+          "min_items": 1,
+          "doc": "rows: strings using legend characters, or lists of costs (null / <= 0 = obstacle)"
+        },
+        "start": {
+          "type": "list",
+          "doc": "[column, row]"
+        },
+        "goal": {
+          "type": "list",
+          "doc": "[column, row]"
+        },
+        "diagonal": {
+          "type": "boolean",
+          "default": true
+        },
+        "legend": {
+          "type": "object",
+          "default": null,
+          "doc": "char -> cost (null = obstacle); default # . ~ , ="
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{path: [[x, y]...], cost, length, expanded}"
+      },
+      "validation": [
+        "path cost equals the sum of step_length * entered-cell cost",
+        "same inputs give the same path"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_UNREACHABLE",
+          "when": "no traversable connection",
+          "hint": "remove obstacles or pick a reachable goal"
+        },
+        {
+          "code": "E_BLOCKED_ENDPOINT",
+          "when": "start or goal is an obstacle",
+          "hint": "move it to a traversable cell"
+        },
+        {
+          "code": "E_BOUNDS",
+          "when": "start or goal outside the grid",
+          "hint": "use [column, row] inside the grid"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nav.grid_path",
+          "args": {
+            "grid": [
+              "............",
+              "..####......",
+              "..#..#..~~..",
+              "..#..#..~~..",
+              "..#.....~~..",
+              "..######....",
+              "......,,,,..",
+              "............"
+            ],
+            "start": [
+              0,
+              0
+            ],
+            "goal": [
+              4,
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "nav.grid_reachability",
+      "lane": "P",
+      "lane_description": "navigation (grid A*, reachability, re-planning, road routing, lane graphs, route progress)",
+      "summary": "Reachability flood (Dijkstra) from a start cell: number of reachable cells and, per goal, whether it is reachable and at what cost (no exception for unreachable goals).",
+      "params": {
+        "grid": {
+          "type": "list",
+          "min_items": 1
+        },
+        "start": {
+          "type": "list"
+        },
+        "goals": {
+          "type": "list",
+          "default": []
+        },
+        "diagonal": {
+          "type": "boolean",
+          "default": true
+        },
+        "legend": {
+          "type": "object",
+          "default": null
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{reachable_cells, traversable_cells, goals: [{goal, reachable, cost}]}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nav.grid_reachability",
+          "args": {
+            "grid": [
+              "............",
+              "..####......",
+              "..#..#..~~..",
+              "..#..#..~~..",
+              "..#.....~~..",
+              "..######....",
+              "......,,,,..",
+              "............"
+            ],
+            "start": [
+              0,
+              0
+            ],
+            "goals": [
+              [
+                4,
+                3
+              ],
+              [
+                11,
+                7
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "nav.grid_replan",
+      "lane": "P",
+      "lane_description": "navigation (grid A*, reachability, re-planning, road routing, lane graphs, route progress)",
+      "summary": "Dynamic obstacle update: apply cell changes (new obstacles or costs) to a grid, check whether the remaining part of a path is still valid and optimal-cost-consistent, and re-plan from the agent's current cell if it is not.",
+      "params": {
+        "grid": {
+          "type": "list",
+          "min_items": 1
+        },
+        "path": {
+          "type": "list",
+          "min_items": 1,
+          "doc": "current path [[x, y]...]"
+        },
+        "index": {
+          "type": "integer",
+          "min": 0,
+          "default": 0,
+          "doc": "agent's current index along path"
+        },
+        "changes": {
+          "type": "list",
+          "doc": "[{cell: [x, y], cost: number | null}] (null = obstacle)"
+        },
+        "diagonal": {
+          "type": "boolean",
+          "default": true
+        },
+        "legend": {
+          "type": "object",
+          "default": null
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{invalidated, reason, blocked_at, path, cost, grid_changes}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_UNREACHABLE",
+          "when": "the change cuts the agent off from its goal",
+          "hint": "wait for the obstacle to clear or choose another goal"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nav.grid_replan",
+          "args": {
+            "grid": [
+              "............",
+              "..####......",
+              "..#..#..~~..",
+              "..#..#..~~..",
+              "..#.....~~..",
+              "..######....",
+              "......,,,,..",
+              "............"
+            ],
+            "path": [
+              [
+                0,
+                6
+              ],
+              [
+                1,
+                6
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                3,
+                6
+              ],
+              [
+                4,
+                6
+              ]
+            ],
+            "index": 0,
+            "changes": [
+              {
+                "cell": [
+                  2,
+                  6
+                ],
+                "cost": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "nav.lane_graph",
+      "lane": "P",
+      "lane_description": "navigation (grid A*, reachability, re-planning, road routing, lane graphs, route progress)",
+      "summary": "Build a lane-level graph from a road network: right-hand lane centerlines offset from each directed edge, trimmed at junctions, straight junction connectors (lane-index preserving; the outermost lane fans out to extra exit lanes; no U-turns) classified as straight / left / right, connector conflict sets (crossing or merging), gates (degree-1 nodes) as sources / sinks, and connectivity warnings.",
+      "params": {
+        "network": {
+          "type": "object"
+        },
+        "lane_width": {
+          "type": "number",
+          "min": 2.0,
+          "max": 6.0,
+          "default": 3.5
+        },
+        "junction_radius": {
+          "type": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "default": 8.0
+        },
+        "compact": {
+          "type": "boolean",
+          "default": false,
+          "doc": "return only summary, sources, sinks and warnings"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{lanes: {id: {edge, dir, index, from_node, to_node, speed_mps, points, length}}, connectors: {id: {node, from, to, turn, conflicts}}, nodes, sources, sinks, warnings, summary}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA",
+          "when": "network malformed",
+          "hint": "pass {'nodes': {...}, 'edges': [...]}"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nav.lane_graph",
+          "args": {
+            "network": {
+              "nodes": {
+                "j00": [
+                  0,
+                  0,
+                  0
+                ],
+                "j10": [
+                  150,
+                  0,
+                  0
+                ],
+                "j20": [
+                  300,
+                  0,
+                  0
+                ],
+                "j01": [
+                  0,
+                  150,
+                  0
+                ],
+                "j11": [
+                  150,
+                  150,
+                  0
+                ],
+                "j21": [
+                  300,
+                  150,
+                  0
+                ],
+                "gW": [
+                  -120,
+                  0,
+                  0
+                ],
+                "gS": [
+                  150,
+                  -120,
+                  0
+                ],
+                "gS2": [
+                  300,
+                  -120,
+                  0
+                ],
+                "gN": [
+                  150,
+                  270,
+                  0
+                ],
+                "gE": [
+                  420,
+                  150,
+                  0
+                ]
+              },
+              "edges": [
+                {
+                  "id": "w0",
+                  "a": "gW",
+                  "b": "j00",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "h00",
+                  "a": "j00",
+                  "b": "j10",
+                  "speed_kph": 50,
+                  "lanes": 2
+                },
+                {
+                  "id": "h01",
+                  "a": "j10",
+                  "b": "j20",
+                  "speed_kph": 50,
+                  "lanes": 2
+                },
+                {
+                  "id": "h10",
+                  "a": "j01",
+                  "b": "j11",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "h11",
+                  "a": "j11",
+                  "b": "j21",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "v0",
+                  "a": "j00",
+                  "b": "j01",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "v1",
+                  "a": "j10",
+                  "b": "j11",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "v2",
+                  "a": "j20",
+                  "b": "j21",
+                  "speed_kph": 40,
+                  "lanes": 1,
+                  "direction": "forward"
+                },
+                {
+                  "id": "s1",
+                  "a": "gS",
+                  "b": "j10",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "s2",
+                  "a": "gS2",
+                  "b": "j20",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "n1",
+                  "a": "j11",
+                  "b": "gN",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "e1",
+                  "a": "j21",
+                  "b": "gE",
+                  "speed_kph": 50,
+                  "lanes": 1
+                }
+              ]
+            },
+            "compact": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "nav.road_route",
+      "lane": "P",
+      "lane_description": "navigation (grid A*, reachability, re-planning, road routing, lane graphs, route progress)",
+      "summary": "Shortest route over a directed road network (edges are two-way unless direction is forward / reverse; per-direction lane counts; closed edges via avoid_edges) by distance or travel time; deterministic Dijkstra with (cost, node id) tie-breaking.",
+      "params": {
+        "network": {
+          "type": "object",
+          "doc": "world.road_network format + optional direction, lanes_forward, lanes_reverse per edge"
+        },
+        "start": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string"
+        },
+        "metric": {
+          "type": "string",
+          "enum": [
+            "distance",
+            "time"
+          ],
+          "default": "distance"
+        },
+        "avoid_edges": {
+          "type": "list",
+          "default": [],
+          "doc": "edge ids treated as closed (dynamic closures)"
+        },
+        "return_polyline": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{nodes, edges: [{id, dir}], length_m, time_s, cost, polyline?}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_UNREACHABLE",
+          "when": "no directed connection",
+          "hint": "check one-way directions and closures"
+        },
+        {
+          "code": "E_NODE",
+          "when": "unknown node id",
+          "hint": "use node ids from network.nodes"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nav.road_route",
+          "args": {
+            "network": {
+              "nodes": {
+                "j00": [
+                  0,
+                  0,
+                  0
+                ],
+                "j10": [
+                  150,
+                  0,
+                  0
+                ],
+                "j20": [
+                  300,
+                  0,
+                  0
+                ],
+                "j01": [
+                  0,
+                  150,
+                  0
+                ],
+                "j11": [
+                  150,
+                  150,
+                  0
+                ],
+                "j21": [
+                  300,
+                  150,
+                  0
+                ],
+                "gW": [
+                  -120,
+                  0,
+                  0
+                ],
+                "gS": [
+                  150,
+                  -120,
+                  0
+                ],
+                "gS2": [
+                  300,
+                  -120,
+                  0
+                ],
+                "gN": [
+                  150,
+                  270,
+                  0
+                ],
+                "gE": [
+                  420,
+                  150,
+                  0
+                ]
+              },
+              "edges": [
+                {
+                  "id": "w0",
+                  "a": "gW",
+                  "b": "j00",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "h00",
+                  "a": "j00",
+                  "b": "j10",
+                  "speed_kph": 50,
+                  "lanes": 2
+                },
+                {
+                  "id": "h01",
+                  "a": "j10",
+                  "b": "j20",
+                  "speed_kph": 50,
+                  "lanes": 2
+                },
+                {
+                  "id": "h10",
+                  "a": "j01",
+                  "b": "j11",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "h11",
+                  "a": "j11",
+                  "b": "j21",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "v0",
+                  "a": "j00",
+                  "b": "j01",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "v1",
+                  "a": "j10",
+                  "b": "j11",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "v2",
+                  "a": "j20",
+                  "b": "j21",
+                  "speed_kph": 40,
+                  "lanes": 1,
+                  "direction": "forward"
+                },
+                {
+                  "id": "s1",
+                  "a": "gS",
+                  "b": "j10",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "s2",
+                  "a": "gS2",
+                  "b": "j20",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "n1",
+                  "a": "j11",
+                  "b": "gN",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "e1",
+                  "a": "j21",
+                  "b": "gE",
+                  "speed_kph": 50,
+                  "lanes": 1
+                }
+              ]
+            },
+            "start": "gW",
+            "goal": "gE",
+            "metric": "time"
+          }
+        }
+      ]
+    },
+    {
+      "name": "nav.route_progress",
+      "lane": "P",
+      "lane_description": "navigation (grid A*, reachability, re-planning, road routing, lane graphs, route progress)",
+      "summary": "Route-progress tracking: project a position onto a route polyline (optionally within a window around the previous arc length, so loops do not jump), returning arc length, remaining distance, fraction, segment, signed lateral offset (+ left) and an off-route flag.",
+      "params": {
+        "points": {
+          "type": "polyline3",
+          "doc": "route polyline (e.g. nav.road_route polyline)"
+        },
+        "position": {
+          "type": "list",
+          "doc": "[x, y] or [x, y, z]"
+        },
+        "hint_s": {
+          "type": "number",
+          "default": null
+        },
+        "window_m": {
+          "type": "number",
+          "default": null
+        },
+        "off_route_m": {
+          "type": "number",
+          "min": 0.0,
+          "default": 5.0
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{s, total, remaining, fraction, segment, lateral_m, distance_m, off_route}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "nav.route_progress",
+          "args": {
+            "points": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                100,
+                0,
+                0
+              ],
+              [
+                100,
+                50,
+                0
+              ]
+            ],
+            "position": [
+              100.5,
+              20.0
+            ]
           }
         }
       ]
@@ -15169,6 +16537,387 @@
       ]
     },
     {
+      "name": "rig.to_gltf_skin",
+      "lane": "R",
+      "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
+      "summary": "Export a validated skeleton as a glTF 2.0 skin: joint node hierarchy (local rest translations, z-up converted to glTF y-up), inverse bind matrices, a skinned mesh with JOINTS_0 / WEIGHTS_0 (a diagnostic bone-box mesh unless a mesh is supplied), optional material, and basic animation channels (translation / rotation / scale, LINEAR or STEP).",
+      "params": {
+        "skeleton": {
+          "type": "object"
+        },
+        "animations": {
+          "type": "list",
+          "default": [],
+          "doc": "[{name, channels: [{joint, path: rotation|translation|scale, times: [...], values: [[...]...], interpolation}]}] (rotation values are quaternions [x, y, z, w] in skeleton space)"
+        },
+        "mesh": {
+          "type": "object",
+          "default": null,
+          "doc": "{positions, joints, weights, indices} in skeleton space (default: diagnostic bone boxes)"
+        },
+        "material": {
+          "type": "object",
+          "default": null,
+          "doc": "Foundry material for the mesh"
+        },
+        "path": {
+          "type": "string",
+          "default": null
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{gltf, joints, vertices, animations, path?}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SKELETON",
+          "when": "skeleton fails rig.validate_skeleton",
+          "hint": "fix the reported joint"
+        },
+        {
+          "code": "E_ANIM",
+          "when": "a channel targets an unknown joint, has non-increasing times or mismatched value counts",
+          "hint": "fix the channel"
+        }
+      ],
+      "examples": [
+        {
+          "op": "rig.to_gltf_skin",
+          "args": {
+            "skeleton": {
+              "name": "humanoid",
+              "up": "z",
+              "joints": [
+                {
+                  "name": "root",
+                  "parent": null,
+                  "head": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    0.1
+                  ]
+                },
+                {
+                  "name": "hips",
+                  "parent": "root",
+                  "head": [
+                    0,
+                    0,
+                    0.95
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.05
+                  ]
+                },
+                {
+                  "name": "spine",
+                  "parent": "hips",
+                  "head": [
+                    0,
+                    0,
+                    1.05
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.25
+                  ]
+                },
+                {
+                  "name": "chest",
+                  "parent": "spine",
+                  "head": [
+                    0,
+                    0,
+                    1.25
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.45
+                  ]
+                },
+                {
+                  "name": "neck",
+                  "parent": "chest",
+                  "head": [
+                    0,
+                    0,
+                    1.45
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.55
+                  ]
+                },
+                {
+                  "name": "head",
+                  "parent": "neck",
+                  "head": [
+                    0,
+                    0,
+                    1.55
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.75
+                  ]
+                },
+                {
+                  "name": "upperarm_L",
+                  "parent": "chest",
+                  "head": [
+                    0.18,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    0.45,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "forearm_L",
+                  "parent": "upperarm_L",
+                  "head": [
+                    0.45,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    0.7,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "hand_L",
+                  "parent": "forearm_L",
+                  "head": [
+                    0.7,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    0.8,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "thigh_L",
+                  "parent": "hips",
+                  "head": [
+                    0.1,
+                    0,
+                    0.95
+                  ],
+                  "tail": [
+                    0.1,
+                    0,
+                    0.52
+                  ]
+                },
+                {
+                  "name": "shin_L",
+                  "parent": "thigh_L",
+                  "head": [
+                    0.1,
+                    0,
+                    0.52
+                  ],
+                  "tail": [
+                    0.1,
+                    0,
+                    0.09
+                  ]
+                },
+                {
+                  "name": "foot_L",
+                  "parent": "shin_L",
+                  "head": [
+                    0.1,
+                    0,
+                    0.09
+                  ],
+                  "tail": [
+                    0.1,
+                    0.14,
+                    0.02
+                  ]
+                },
+                {
+                  "name": "toe_L",
+                  "parent": "foot_L",
+                  "head": [
+                    0.1,
+                    0.14,
+                    0.02
+                  ],
+                  "tail": [
+                    0.1,
+                    0.2,
+                    0.02
+                  ]
+                },
+                {
+                  "name": "upperarm_R",
+                  "parent": "chest",
+                  "head": [
+                    -0.18,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    -0.45,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "forearm_R",
+                  "parent": "upperarm_R",
+                  "head": [
+                    -0.45,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    -0.7,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "hand_R",
+                  "parent": "forearm_R",
+                  "head": [
+                    -0.7,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    -0.8,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "thigh_R",
+                  "parent": "hips",
+                  "head": [
+                    -0.1,
+                    0,
+                    0.95
+                  ],
+                  "tail": [
+                    -0.1,
+                    0,
+                    0.52
+                  ]
+                },
+                {
+                  "name": "shin_R",
+                  "parent": "thigh_R",
+                  "head": [
+                    -0.1,
+                    0,
+                    0.52
+                  ],
+                  "tail": [
+                    -0.1,
+                    0,
+                    0.09
+                  ]
+                },
+                {
+                  "name": "foot_R",
+                  "parent": "shin_R",
+                  "head": [
+                    -0.1,
+                    0,
+                    0.09
+                  ],
+                  "tail": [
+                    -0.1,
+                    0.14,
+                    0.02
+                  ]
+                },
+                {
+                  "name": "toe_R",
+                  "parent": "foot_R",
+                  "head": [
+                    -0.1,
+                    0.14,
+                    0.02
+                  ],
+                  "tail": [
+                    -0.1,
+                    0.2,
+                    0.02
+                  ]
+                }
+              ]
+            },
+            "animations": [
+              {
+                "name": "wave",
+                "channels": [
+                  {
+                    "joint": "forearm_L",
+                    "path": "rotation",
+                    "times": [
+                      0.0,
+                      0.5,
+                      1.0
+                    ],
+                    "values": [
+                      [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      [
+                        0,
+                        0.3826834,
+                        0,
+                        0.9238795
+                      ],
+                      [
+                        0,
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "rig.validate_skeleton",
       "lane": "R",
       "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
@@ -15497,6 +17246,217 @@
       ]
     },
     {
+      "name": "schema.catalog",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "List the versioned department schemas with ids, versions, defs and the generated file paths (and whether the files are in sync with the source definitions).",
+      "params": {},
+      "returns": {
+        "type": "object",
+        "doc": "{schemas: {name: {id, version, defs, file}}, stale_files}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "schema.catalog",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "name": "schema.validate",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Validate department data against a versioned Foundry JSON schema (material, skeleton, state_machine, blend_space, heightfield, biomes, road_network, world_chunks, navigation, traffic, vehicle, entities, mission_graph, input_map, save_state, hud_layout; '#/$defs/<name>' selects a sub-schema) with path-addressed errors, repair hints and major-version checks.",
+      "params": {
+        "name": {
+          "type": "string",
+          "doc": "schema name, optionally with #/$defs/<def>"
+        },
+        "data": {
+          "type": "any"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema, version, valid, errors: [{path, code, message, hint}], error_count}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA_NAME",
+          "when": "unknown schema",
+          "hint": "use schema.catalog"
+        }
+      ],
+      "examples": [
+        {
+          "op": "schema.validate",
+          "args": {
+            "name": "road_network",
+            "data": {
+              "nodes": {
+                "j00": [
+                  0,
+                  0,
+                  0
+                ],
+                "j10": [
+                  150,
+                  0,
+                  0
+                ],
+                "j20": [
+                  300,
+                  0,
+                  0
+                ],
+                "j01": [
+                  0,
+                  150,
+                  0
+                ],
+                "j11": [
+                  150,
+                  150,
+                  0
+                ],
+                "j21": [
+                  300,
+                  150,
+                  0
+                ],
+                "gW": [
+                  -120,
+                  0,
+                  0
+                ],
+                "gS": [
+                  150,
+                  -120,
+                  0
+                ],
+                "gS2": [
+                  300,
+                  -120,
+                  0
+                ],
+                "gN": [
+                  150,
+                  270,
+                  0
+                ],
+                "gE": [
+                  420,
+                  150,
+                  0
+                ]
+              },
+              "edges": [
+                {
+                  "id": "w0",
+                  "a": "gW",
+                  "b": "j00",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "h00",
+                  "a": "j00",
+                  "b": "j10",
+                  "speed_kph": 50,
+                  "lanes": 2
+                },
+                {
+                  "id": "h01",
+                  "a": "j10",
+                  "b": "j20",
+                  "speed_kph": 50,
+                  "lanes": 2
+                },
+                {
+                  "id": "h10",
+                  "a": "j01",
+                  "b": "j11",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "h11",
+                  "a": "j11",
+                  "b": "j21",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "v0",
+                  "a": "j00",
+                  "b": "j01",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "v1",
+                  "a": "j10",
+                  "b": "j11",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "v2",
+                  "a": "j20",
+                  "b": "j21",
+                  "speed_kph": 40,
+                  "lanes": 1,
+                  "direction": "forward"
+                },
+                {
+                  "id": "s1",
+                  "a": "gS",
+                  "b": "j10",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "s2",
+                  "a": "gS2",
+                  "b": "j20",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "n1",
+                  "a": "j11",
+                  "b": "gN",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "e1",
+                  "a": "j21",
+                  "b": "gE",
+                  "speed_kph": 50,
+                  "lanes": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "sculpt.brush",
       "lane": "D",
       "lane_description": "sculpt / optional AI candidate interface (local only, validation-gated)",
@@ -15762,6 +17722,680 @@
           "args": {
             "mesh": "$g",
             "levels": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "traffic.signal_plan_validate",
+      "lane": "T",
+      "lane_description": "traffic (lane-following simulation, signals, junction reservations, collision risk)",
+      "summary": "Validate a fixed-time signal plan against the lane graph: signalised nodes exist and are junctions, every incoming approach edge receives green in some phase, conflicting movements never share a green phase, and timings are positive.",
+      "params": {
+        "network": {
+          "type": "object"
+        },
+        "signals": {
+          "type": "object"
+        },
+        "lane_width": {
+          "type": "number",
+          "default": 3.5
+        },
+        "junction_radius": {
+          "type": "number",
+          "default": 8.0
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, cycles_s: {node: s}, errors, warnings}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "traffic.signal_plan_validate",
+          "args": {
+            "network": {
+              "nodes": {
+                "j00": [
+                  0,
+                  0,
+                  0
+                ],
+                "j10": [
+                  150,
+                  0,
+                  0
+                ],
+                "j20": [
+                  300,
+                  0,
+                  0
+                ],
+                "j01": [
+                  0,
+                  150,
+                  0
+                ],
+                "j11": [
+                  150,
+                  150,
+                  0
+                ],
+                "j21": [
+                  300,
+                  150,
+                  0
+                ],
+                "gW": [
+                  -120,
+                  0,
+                  0
+                ],
+                "gS": [
+                  150,
+                  -120,
+                  0
+                ],
+                "gS2": [
+                  300,
+                  -120,
+                  0
+                ],
+                "gN": [
+                  150,
+                  270,
+                  0
+                ],
+                "gE": [
+                  420,
+                  150,
+                  0
+                ]
+              },
+              "edges": [
+                {
+                  "id": "w0",
+                  "a": "gW",
+                  "b": "j00",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "h00",
+                  "a": "j00",
+                  "b": "j10",
+                  "speed_kph": 50,
+                  "lanes": 2
+                },
+                {
+                  "id": "h01",
+                  "a": "j10",
+                  "b": "j20",
+                  "speed_kph": 50,
+                  "lanes": 2
+                },
+                {
+                  "id": "h10",
+                  "a": "j01",
+                  "b": "j11",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "h11",
+                  "a": "j11",
+                  "b": "j21",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "v0",
+                  "a": "j00",
+                  "b": "j01",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "v1",
+                  "a": "j10",
+                  "b": "j11",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "v2",
+                  "a": "j20",
+                  "b": "j21",
+                  "speed_kph": 40,
+                  "lanes": 1,
+                  "direction": "forward"
+                },
+                {
+                  "id": "s1",
+                  "a": "gS",
+                  "b": "j10",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "s2",
+                  "a": "gS2",
+                  "b": "j20",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "n1",
+                  "a": "j11",
+                  "b": "gN",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "e1",
+                  "a": "j21",
+                  "b": "gE",
+                  "speed_kph": 50,
+                  "lanes": 1
+                }
+              ]
+            },
+            "signals": {
+              "j10": {
+                "phases": [
+                  {
+                    "green": [
+                      "h00",
+                      "h01"
+                    ],
+                    "duration_s": 20
+                  },
+                  {
+                    "green": [
+                      "v1",
+                      "s1"
+                    ],
+                    "duration_s": 15
+                  }
+                ],
+                "yellow_s": 4
+              },
+              "j11": {
+                "phases": [
+                  {
+                    "green": [
+                      "h10",
+                      "h11"
+                    ],
+                    "duration_s": 18
+                  },
+                  {
+                    "green": [
+                      "v1",
+                      "n1"
+                    ],
+                    "duration_s": 14
+                  }
+                ],
+                "yellow_s": 4,
+                "offset_s": 10
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "traffic.simulate",
+      "lane": "T",
+      "lane_description": "traffic (lane-following simulation, signals, junction reservations, collision risk)",
+      "summary": "Deterministic fixed-timestep traffic simulation on a road network: lane-centerline following with IDM car-following, speed limits, acceleration / braking limits, seeded spawning at gates, routed trips (nav.road_route), fixed-time traffic signals, junction connector reservations with conflict sets, exit-lane blocking, despawning, and per-tick collision-risk measurement (gaps, TTC, junction conflicts, red entries).",
+      "params": {
+        "network": {
+          "type": "object"
+        },
+        "signals": {
+          "type": "object",
+          "default": {},
+          "doc": "{node: {phases: [{green: [edge ids], duration_s}], yellow_s, offset_s}}"
+        },
+        "spawns": {
+          "type": "list",
+          "default": [],
+          "doc": "[{node (gate), rate_per_min}]"
+        },
+        "initial_vehicles": {
+          "type": "list",
+          "default": [],
+          "doc": "[{origin, destination, lane_index, s, v, factor}]"
+        },
+        "steps": {
+          "type": "integer",
+          "min": 0,
+          "max": 200000
+        },
+        "dt": {
+          "type": "number",
+          "min": 0.005,
+          "max": 0.5,
+          "default": 0.05
+        },
+        "seed": {
+          "type": "integer",
+          "default": 1
+        },
+        "driver": {
+          "type": "object",
+          "default": null,
+          "doc": "IDM overrides: a, b, T, s0, length, b_max"
+        },
+        "max_vehicles": {
+          "type": "integer",
+          "min": 1,
+          "max": 2000,
+          "default": 40
+        },
+        "lane_width": {
+          "type": "number",
+          "default": 3.5
+        },
+        "junction_radius": {
+          "type": "number",
+          "default": 8.0
+        },
+        "trace_every": {
+          "type": "integer",
+          "min": 0,
+          "default": 0
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{metrics: {spawned, despawned, active, collisions, junction_conflicts, red_entries, stop_line_overruns, min_gap_m, min_ttc_s, risk_vehicle_steps, max_speed_ratio, mean_speed_mps}, vehicles, trace?, checksum}"
+      },
+      "validation": [
+        "same seed and inputs give the same checksum",
+        "collisions, junction_conflicts and red_entries are 0 on the reference fixture"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SPAWN",
+          "when": "spawn node is not a gate",
+          "hint": "spawn at a degree-1 node"
+        },
+        {
+          "code": "E_SIGNAL",
+          "when": "signal at an unknown node",
+          "hint": "use network node ids"
+        }
+      ],
+      "examples": [
+        {
+          "op": "traffic.simulate",
+          "args": {
+            "network": {
+              "nodes": {
+                "j00": [
+                  0,
+                  0,
+                  0
+                ],
+                "j10": [
+                  150,
+                  0,
+                  0
+                ],
+                "j20": [
+                  300,
+                  0,
+                  0
+                ],
+                "j01": [
+                  0,
+                  150,
+                  0
+                ],
+                "j11": [
+                  150,
+                  150,
+                  0
+                ],
+                "j21": [
+                  300,
+                  150,
+                  0
+                ],
+                "gW": [
+                  -120,
+                  0,
+                  0
+                ],
+                "gS": [
+                  150,
+                  -120,
+                  0
+                ],
+                "gS2": [
+                  300,
+                  -120,
+                  0
+                ],
+                "gN": [
+                  150,
+                  270,
+                  0
+                ],
+                "gE": [
+                  420,
+                  150,
+                  0
+                ]
+              },
+              "edges": [
+                {
+                  "id": "w0",
+                  "a": "gW",
+                  "b": "j00",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "h00",
+                  "a": "j00",
+                  "b": "j10",
+                  "speed_kph": 50,
+                  "lanes": 2
+                },
+                {
+                  "id": "h01",
+                  "a": "j10",
+                  "b": "j20",
+                  "speed_kph": 50,
+                  "lanes": 2
+                },
+                {
+                  "id": "h10",
+                  "a": "j01",
+                  "b": "j11",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "h11",
+                  "a": "j11",
+                  "b": "j21",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "v0",
+                  "a": "j00",
+                  "b": "j01",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "v1",
+                  "a": "j10",
+                  "b": "j11",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "v2",
+                  "a": "j20",
+                  "b": "j21",
+                  "speed_kph": 40,
+                  "lanes": 1,
+                  "direction": "forward"
+                },
+                {
+                  "id": "s1",
+                  "a": "gS",
+                  "b": "j10",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "s2",
+                  "a": "gS2",
+                  "b": "j20",
+                  "speed_kph": 40,
+                  "lanes": 1
+                },
+                {
+                  "id": "n1",
+                  "a": "j11",
+                  "b": "gN",
+                  "speed_kph": 50,
+                  "lanes": 1
+                },
+                {
+                  "id": "e1",
+                  "a": "j21",
+                  "b": "gE",
+                  "speed_kph": 50,
+                  "lanes": 1
+                }
+              ]
+            },
+            "signals": {
+              "j10": {
+                "phases": [
+                  {
+                    "green": [
+                      "h00",
+                      "h01"
+                    ],
+                    "duration_s": 20
+                  },
+                  {
+                    "green": [
+                      "v1",
+                      "s1"
+                    ],
+                    "duration_s": 15
+                  }
+                ],
+                "yellow_s": 4
+              },
+              "j11": {
+                "phases": [
+                  {
+                    "green": [
+                      "h10",
+                      "h11"
+                    ],
+                    "duration_s": 18
+                  },
+                  {
+                    "green": [
+                      "v1",
+                      "n1"
+                    ],
+                    "duration_s": 14
+                  }
+                ],
+                "yellow_s": 4,
+                "offset_s": 10
+              }
+            },
+            "spawns": [
+              {
+                "node": "gW",
+                "rate_per_min": 6
+              },
+              {
+                "node": "gS",
+                "rate_per_min": 5
+              },
+              {
+                "node": "gS2",
+                "rate_per_min": 4
+              },
+              {
+                "node": "gN",
+                "rate_per_min": 5
+              },
+              {
+                "node": "gE",
+                "rate_per_min": 6
+              }
+            ],
+            "initial_vehicles": [
+              {
+                "origin": "gW",
+                "destination": "gE",
+                "lane_index": 0,
+                "s": 30.0,
+                "v": 10.0
+              },
+              {
+                "origin": "gE",
+                "destination": "gS",
+                "lane_index": 0,
+                "s": 20.0,
+                "v": 8.0
+              },
+              {
+                "origin": "gN",
+                "destination": "gW",
+                "lane_index": 0,
+                "s": 10.0,
+                "v": 5.0
+              },
+              {
+                "origin": "gS2",
+                "destination": "gN",
+                "lane_index": 0,
+                "s": 15.0,
+                "v": 6.0
+              }
+            ],
+            "steps": 400,
+            "seed": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "ui.hud_bind",
+      "lane": "U",
+      "lane_description": "interface (HUD layout and safe areas)",
+      "summary": "HUD data binding contract: resolve each widget's anchored pixel rectangle at a resolution and format its bound value ('bind' path into the data, 'format' with {value}, {value:.Nf} or {value:d}); unresolved bindings are reported. The runtime adapters implement the same function.",
+      "params": {
+        "widgets": {
+          "type": "list",
+          "min_items": 1
+        },
+        "data": {
+          "type": "object"
+        },
+        "resolution": {
+          "type": "list",
+          "default": [
+            1920,
+            1080
+          ]
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{widgets: {id: {rect: [x0, y0, x1, y1], text}}, unresolved: [ids]}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "ui.hud_bind",
+          "args": {
+            "widgets": [
+              {
+                "id": "speed",
+                "anchor": "bottom_right",
+                "size": [
+                  0.16,
+                  0.1
+                ],
+                "offset": [
+                  -0.06,
+                  -0.06
+                ],
+                "bind": "vehicle.speed_kph",
+                "format": "{value:.0f} km/h"
+              },
+              {
+                "id": "gear",
+                "anchor": "bottom_right",
+                "size": [
+                  0.06,
+                  0.06
+                ],
+                "offset": [
+                  -0.06,
+                  -0.17
+                ],
+                "bind": "vehicle.gear",
+                "format": "G{value:d}"
+              },
+              {
+                "id": "position",
+                "anchor": "top_left",
+                "size": [
+                  0.12,
+                  0.08
+                ],
+                "offset": [
+                  0.06,
+                  0.06
+                ],
+                "bind": "race.position",
+                "format": "P{value}"
+              },
+              {
+                "id": "traffic",
+                "anchor": "top_right",
+                "size": [
+                  0.2,
+                  0.08
+                ],
+                "offset": [
+                  -0.06,
+                  0.06
+                ],
+                "bind": "traffic.active",
+                "format": "{value} vehicles"
+              }
+            ],
+            "data": {
+              "vehicle": {
+                "speed_kph": 87.4,
+                "gear": 3
+              },
+              "race": {
+                "position": 2
+              }
+            }
           }
         }
       ]
@@ -16138,6 +18772,139 @@
               0.5
             ],
             "step": 0.02
+          }
+        }
+      ]
+    },
+    {
+      "name": "vehicle.simulate",
+      "lane": "Y",
+      "lane_description": "vehicle dynamics (single-track reference model, drivetrain, brakes, state serialisation)",
+      "summary": "Deterministic fixed-timestep vehicle-dynamics simulation (single-track model, friction-circle tyre saturation, drivetrain with automatic gears, brakes with bias, drag, rolling resistance, per-segment surface friction, low-speed kinematic blend) from an input schedule; returns the final serialisable state, optional samples, handling metrics and a replay checksum.",
+      "params": {
+        "params": {
+          "type": "object",
+          "default": {}
+        },
+        "segments": {
+          "type": "list",
+          "min_items": 1,
+          "doc": "[{duration_s, throttle 0..1, brake 0..1, steer -1 (left)..+1 (right), mu?}]"
+        },
+        "dt": {
+          "type": "number",
+          "min": 0.0001,
+          "max": 0.05,
+          "default": 0.008333333333333333
+        },
+        "state": {
+          "type": "object",
+          "default": null,
+          "doc": "resume from a state (vehicle-state/1 'state' object)"
+        },
+        "sample_every": {
+          "type": "integer",
+          "min": 0,
+          "default": 0,
+          "doc": "record [t, x, y, yaw, vx, vy, yaw_rate, steer, gear] every N steps"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{state, state_blob, samples?, metrics: {max_speed_mps, max_abs_lat_g, t_0_100_s, finite}, checksum, steps}"
+      },
+      "validation": [
+        "replaying the same inputs gives the same checksum",
+        "resuming from a serialised state reproduces an uninterrupted run"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_UNSTABLE",
+          "when": "state became non-finite",
+          "hint": "reduce dt or check parameters"
+        },
+        {
+          "code": "E_CG",
+          "when": "CG outside the wheelbase",
+          "hint": "0 < cg_to_front_m < wheelbase_m"
+        }
+      ],
+      "examples": [
+        {
+          "op": "vehicle.simulate",
+          "args": {
+            "params": {
+              "mass_kg": 1400.0,
+              "wheelbase_m": 2.6,
+              "cg_to_front_m": 1.15,
+              "max_power_kw": 220.0,
+              "mu": 1.0
+            },
+            "segments": [
+              {
+                "duration_s": 4.0,
+                "throttle": 1.0
+              },
+              {
+                "duration_s": 2.0,
+                "throttle": 0.5,
+                "steer": 0.15
+              },
+              {
+                "duration_s": 1.5,
+                "brake": 0.6,
+                "steer": -0.1,
+                "mu": 0.7
+              },
+              {
+                "duration_s": 1.0,
+                "throttle": 0.3
+              }
+            ],
+            "sample_every": 60
+          }
+        }
+      ]
+    },
+    {
+      "name": "vehicle.validate_params",
+      "lane": "Y",
+      "lane_description": "vehicle dynamics (single-track reference model, drivetrain, brakes, state serialisation)",
+      "summary": "Validate vehicle-dynamics parameters (mass, wheelbase, CG, inertia, tyre stiffness, friction, drag, rolling resistance, drivetrain, brakes) and report derived handling quantities: static axle loads, understeer gradient, characteristic / critical speed, power-limited top speed.",
+      "params": {
+        "params": {
+          "type": "object",
+          "doc": "overrides of the defaults (see foundry/production/vehicle.py DEFAULTS)"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, errors, params, derived: {front_load_fraction, understeer_gradient_rad_per_mps2, characteristic_speed_mps | critical_speed_mps, top_speed_mps}}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "vehicle.validate_params",
+          "args": {
+            "params": {
+              "mass_kg": 1400.0,
+              "wheelbase_m": 2.6,
+              "cg_to_front_m": 1.15,
+              "max_power_kw": 220.0,
+              "mu": 1.0
+            }
           }
         }
       ]

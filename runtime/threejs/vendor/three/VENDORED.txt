@@ -1,0 +1,2 @@
+three.js r183 (0.183.2), MIT licence (see LICENSE). Vendored unmodified from the npm package for the offline runtime fixture:
+build/three.module.min.js, build/three.core.min.js, examples/jsm/loaders/GLTFLoader.js, examples/jsm/utils/BufferGeometryUtils.js, examples/jsm/utils/SkeletonUtils.js.

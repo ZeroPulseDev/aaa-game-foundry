@@ -1,0 +1,659 @@
+{
+ "schema": "aaa-foundry/modeling-recipe/1",
+ "recipe": "vehicle_runtime",
+ "tier": 2,
+ "description": "Vehicle dynamics reference model, input resolution, HUD binding, fixed-step schedule and glTF interchange export.",
+ "steps": [
+  {
+   "id": "params",
+   "op": "vehicle.validate_params",
+   "args": {
+    "params": {
+     "mass_kg": 1400.0,
+     "wheelbase_m": 2.6,
+     "cg_to_front_m": 1.15,
+     "max_power_kw": 220.0,
+     "mu": 1.0
+    }
+   }
+  },
+  {
+   "id": "drive",
+   "op": "vehicle.simulate",
+   "args": {
+    "params": {
+     "mass_kg": 1400.0,
+     "wheelbase_m": 2.6,
+     "cg_to_front_m": 1.15,
+     "max_power_kw": 220.0,
+     "mu": 1.0
+    },
+    "segments": [
+     {
+      "duration_s": 4.0,
+      "throttle": 1.0
+     },
+     {
+      "duration_s": 2.0,
+      "throttle": 0.5,
+      "steer": 0.15
+     },
+     {
+      "duration_s": 1.5,
+      "brake": 0.6,
+      "steer": -0.1,
+      "mu": 0.7
+     },
+     {
+      "duration_s": 1.0,
+      "throttle": 0.3
+     }
+    ],
+    "sample_every": 60
+   }
+  },
+  {
+   "id": "input",
+   "op": "gameplay.input_resolve",
+   "args": {
+    "input_map": {
+     "actions": {
+      "throttle": {
+       "type": "axis"
+      },
+      "steer": {
+       "type": "axis"
+      },
+      "brake": {
+       "type": "axis"
+      },
+      "handbrake": {
+       "type": "button"
+      },
+      "pause": {
+       "type": "button"
+      },
+      "camera_cycle": {
+       "type": "button"
+      }
+     },
+     "contexts": {
+      "driving": [
+       {
+        "action": "throttle",
+        "device": "keyboard",
+        "key": "W",
+        "scale": 1
+       },
+       {
+        "action": "brake",
+        "device": "keyboard",
+        "key": "S",
+        "scale": 1
+       },
+       {
+        "action": "steer",
+        "device": "keyboard",
+        "key": "A",
+        "scale": -1
+       },
+       {
+        "action": "steer",
+        "device": "keyboard",
+        "key": "D",
+        "scale": 1
+       },
+       {
+        "action": "handbrake",
+        "device": "keyboard",
+        "key": "Space"
+       },
+       {
+        "action": "pause",
+        "device": "keyboard",
+        "key": "Escape"
+       },
+       {
+        "action": "camera_cycle",
+        "device": "keyboard",
+        "key": "C"
+       },
+       {
+        "action": "throttle",
+        "device": "gamepad",
+        "key": "RightTrigger",
+        "scale": 1
+       },
+       {
+        "action": "brake",
+        "device": "gamepad",
+        "key": "LeftTrigger",
+        "scale": 1
+       },
+       {
+        "action": "steer",
+        "device": "gamepad",
+        "key": "LeftStickX",
+        "scale": 1
+       },
+       {
+        "action": "handbrake",
+        "device": "gamepad",
+        "key": "FaceButtonBottom"
+       },
+       {
+        "action": "pause",
+        "device": "gamepad",
+        "key": "Start"
+       },
+       {
+        "action": "camera_cycle",
+        "device": "gamepad",
+        "key": "FaceButtonTop"
+       }
+      ]
+     }
+    },
+    "context": "driving",
+    "pressed": {
+     "keyboard:W": 1,
+     "keyboard:D": 1
+    }
+   }
+  },
+  {
+   "id": "hud",
+   "op": "ui.hud_bind",
+   "args": {
+    "widgets": [
+     {
+      "id": "speed",
+      "anchor": "bottom_right",
+      "size": [
+       0.16,
+       0.1
+      ],
+      "offset": [
+       -0.06,
+       -0.06
+      ],
+      "bind": "vehicle.speed_kph",
+      "format": "{value:.0f} km/h"
+     },
+     {
+      "id": "gear",
+      "anchor": "bottom_right",
+      "size": [
+       0.06,
+       0.06
+      ],
+      "offset": [
+       -0.06,
+       -0.17
+      ],
+      "bind": "vehicle.gear",
+      "format": "G{value:d}"
+     },
+     {
+      "id": "position",
+      "anchor": "top_left",
+      "size": [
+       0.12,
+       0.08
+      ],
+      "offset": [
+       0.06,
+       0.06
+      ],
+      "bind": "race.position",
+      "format": "P{value}"
+     },
+     {
+      "id": "traffic",
+      "anchor": "top_right",
+      "size": [
+       0.2,
+       0.08
+      ],
+      "offset": [
+       -0.06,
+       0.06
+      ],
+      "bind": "traffic.active",
+      "format": "{value} vehicles"
+     }
+    ],
+    "data": {
+     "vehicle": {
+      "speed_kph": 112.3,
+      "gear": 4
+     },
+     "race": {
+      "position": 1
+     },
+     "traffic": {
+      "active": 9
+     }
+    }
+   }
+  },
+  {
+   "id": "steps",
+   "op": "gameplay.fixed_step_schedule",
+   "args": {
+    "frame_dts": [
+     0.016,
+     0.017,
+     0.033,
+     0.1
+    ],
+    "dt": 0.008333333333333333
+   }
+  },
+  {
+   "id": "materials",
+   "op": "material.to_gltf",
+   "args": {
+    "materials": [
+     {
+      "name": "car_paint_red",
+      "base_color": "#8c0a08",
+      "metallic": 0.0,
+      "roughness": 0.35,
+      "clearcoat": 1.0,
+      "clearcoat_roughness": 0.03,
+      "category": "paint"
+     },
+     {
+      "name": "brushed_aluminium",
+      "base_color": [
+       0.91,
+       0.92,
+       0.92
+      ],
+      "metallic": 1.0,
+      "roughness": 0.3,
+      "category": "metal",
+      "textures": {
+       "normal": "textures/brushed_n.png",
+       "orm": "textures/brushed_orm.png"
+      }
+     },
+     {
+      "name": "asphalt_wet",
+      "base_color": "#3a3a3a",
+      "metallic": 0.0,
+      "roughness": 0.15,
+      "category": "ground",
+      "textures": {
+       "base_color": "textures/asphalt_bc.png",
+       "orm": "textures/asphalt_orm.png",
+       "normal": "textures/asphalt_n.png"
+      },
+      "texel_density_px_per_m": 512
+     },
+     {
+      "name": "headlamp_lens",
+      "base_color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.02,
+      "opacity": 0.15,
+      "alpha_mode": "blend",
+      "category": "glass"
+     }
+    ]
+   }
+  },
+  {
+   "id": "skin",
+   "op": "rig.to_gltf_skin",
+   "args": {
+    "skeleton": {
+     "name": "humanoid",
+     "up": "z",
+     "joints": [
+      {
+       "name": "root",
+       "parent": null,
+       "head": [
+        0,
+        0,
+        0
+       ],
+       "tail": [
+        0,
+        0,
+        0.1
+       ]
+      },
+      {
+       "name": "hips",
+       "parent": "root",
+       "head": [
+        0,
+        0,
+        0.95
+       ],
+       "tail": [
+        0,
+        0,
+        1.05
+       ]
+      },
+      {
+       "name": "spine",
+       "parent": "hips",
+       "head": [
+        0,
+        0,
+        1.05
+       ],
+       "tail": [
+        0,
+        0,
+        1.25
+       ]
+      },
+      {
+       "name": "chest",
+       "parent": "spine",
+       "head": [
+        0,
+        0,
+        1.25
+       ],
+       "tail": [
+        0,
+        0,
+        1.45
+       ]
+      },
+      {
+       "name": "neck",
+       "parent": "chest",
+       "head": [
+        0,
+        0,
+        1.45
+       ],
+       "tail": [
+        0,
+        0,
+        1.55
+       ]
+      },
+      {
+       "name": "head",
+       "parent": "neck",
+       "head": [
+        0,
+        0,
+        1.55
+       ],
+       "tail": [
+        0,
+        0,
+        1.75
+       ]
+      },
+      {
+       "name": "upperarm_L",
+       "parent": "chest",
+       "head": [
+        0.18,
+        0,
+        1.42
+       ],
+       "tail": [
+        0.45,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "forearm_L",
+       "parent": "upperarm_L",
+       "head": [
+        0.45,
+        0,
+        1.42
+       ],
+       "tail": [
+        0.7,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "hand_L",
+       "parent": "forearm_L",
+       "head": [
+        0.7,
+        0,
+        1.42
+       ],
+       "tail": [
+        0.8,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "thigh_L",
+       "parent": "hips",
+       "head": [
+        0.1,
+        0,
+        0.95
+       ],
+       "tail": [
+        0.1,
+        0,
+        0.52
+       ]
+      },
+      {
+       "name": "shin_L",
+       "parent": "thigh_L",
+       "head": [
+        0.1,
+        0,
+        0.52
+       ],
+       "tail": [
+        0.1,
+        0,
+        0.09
+       ]
+      },
+      {
+       "name": "foot_L",
+       "parent": "shin_L",
+       "head": [
+        0.1,
+        0,
+        0.09
+       ],
+       "tail": [
+        0.1,
+        0.14,
+        0.02
+       ]
+      },
+      {
+       "name": "toe_L",
+       "parent": "foot_L",
+       "head": [
+        0.1,
+        0.14,
+        0.02
+       ],
+       "tail": [
+        0.1,
+        0.2,
+        0.02
+       ]
+      },
+      {
+       "name": "upperarm_R",
+       "parent": "chest",
+       "head": [
+        -0.18,
+        0,
+        1.42
+       ],
+       "tail": [
+        -0.45,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "forearm_R",
+       "parent": "upperarm_R",
+       "head": [
+        -0.45,
+        0,
+        1.42
+       ],
+       "tail": [
+        -0.7,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "hand_R",
+       "parent": "forearm_R",
+       "head": [
+        -0.7,
+        0,
+        1.42
+       ],
+       "tail": [
+        -0.8,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "thigh_R",
+       "parent": "hips",
+       "head": [
+        -0.1,
+        0,
+        0.95
+       ],
+       "tail": [
+        -0.1,
+        0,
+        0.52
+       ]
+      },
+      {
+       "name": "shin_R",
+       "parent": "thigh_R",
+       "head": [
+        -0.1,
+        0,
+        0.52
+       ],
+       "tail": [
+        -0.1,
+        0,
+        0.09
+       ]
+      },
+      {
+       "name": "foot_R",
+       "parent": "shin_R",
+       "head": [
+        -0.1,
+        0,
+        0.09
+       ],
+       "tail": [
+        -0.1,
+        0.14,
+        0.02
+       ]
+      },
+      {
+       "name": "toe_R",
+       "parent": "foot_R",
+       "head": [
+        -0.1,
+        0.14,
+        0.02
+       ],
+       "tail": [
+        -0.1,
+        0.2,
+        0.02
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "check",
+   "op": "gltf.validate",
+   "args": {
+    "gltf": "$skin.gltf"
+   }
+  },
+  {
+   "id": "schema",
+   "op": "schema.validate",
+   "args": {
+    "name": "vehicle",
+    "data": {
+     "params": {
+      "mass_kg": 1400.0,
+      "wheelbase_m": 2.6,
+      "cg_to_front_m": 1.15,
+      "max_power_kw": 220.0,
+      "mu": 1.0
+     },
+     "segments": [
+      {
+       "duration_s": 4.0,
+       "throttle": 1.0
+      },
+      {
+       "duration_s": 2.0,
+       "throttle": 0.5,
+       "steer": 0.15
+      },
+      {
+       "duration_s": 1.5,
+       "brake": 0.6,
+       "steer": -0.1,
+       "mu": 0.7
+      },
+      {
+       "duration_s": 1.0,
+       "throttle": 0.3
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "outputs": {
+  "derived": "$params.derived",
+  "state": "$drive.state",
+  "metrics": "$drive.metrics",
+  "input": "$input",
+  "hud": "$hud.unresolved",
+  "steps": "$steps.total_steps",
+  "extensions": "$materials.extensions_used",
+  "skin_valid": "$check.valid",
+  "schema_valid": "$schema.valid"
+ }
+}

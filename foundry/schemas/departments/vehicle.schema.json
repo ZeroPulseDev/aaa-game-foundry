@@ -1,0 +1,303 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/vehicle/1",
+ "title": "vehicle",
+ "description": "Vehicle-dynamics scenario (vehicle.simulate): parameters, input schedule, optional initial state.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "params": {
+   "$ref": "#/$defs/params"
+  },
+  "segments": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "#/$defs/segment"
+   }
+  },
+  "dt": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 0.05
+  },
+  "state": {
+   "$ref": "#/$defs/state"
+  }
+ },
+ "required": [
+  "segments"
+ ],
+ "additionalProperties": false,
+ "$defs": {
+  "params": {
+   "type": "object",
+   "properties": {
+    "mass_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "wheelbase_m": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "cg_to_front_m": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "yaw_inertia_kgm2": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "max_steer_deg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "steer_rate_deg_s": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "cornering_stiffness_front": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "cornering_stiffness_rear": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "cda_m2": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "air_density": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "wheel_radius_m": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "max_torque_nm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "max_power_kw": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "final_drive": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "shift_rpm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "max_brake_decel_g": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "mu": {
+     "type": "number",
+     "minimum": 0.05,
+     "maximum": 2
+    },
+    "rolling_resistance": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 0.1
+    },
+    "steer_speed_reduction": {
+     "type": "number",
+     "minimum": 0
+    },
+    "drivetrain_efficiency": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 1
+    },
+    "gear_ratios": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "minItems": 1
+    },
+    "drive": {
+     "enum": [
+      "rwd",
+      "fwd",
+      "awd"
+     ]
+    },
+    "awd_front_share": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "brake_bias_front": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "kinematic_blend_mps": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "traction_control": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 1
+    },
+    "abs_fraction": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 1
+    },
+    "steer_grip_assist": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1.5
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "state": {
+   "type": "object",
+   "properties": {
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "yaw": {
+     "type": "number"
+    },
+    "vx": {
+     "type": "number",
+     "minimum": 0
+    },
+    "vy": {
+     "type": "number"
+    },
+    "yaw_rate": {
+     "type": "number"
+    },
+    "steer": {
+     "type": "number"
+    },
+    "gear": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "t": {
+     "type": "number",
+     "minimum": 0
+    },
+    "odometer": {
+     "type": "number",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "x",
+    "y",
+    "yaw",
+    "vx",
+    "vy",
+    "yaw_rate",
+    "steer",
+    "gear",
+    "t",
+    "odometer"
+   ],
+   "additionalProperties": false
+  },
+  "input": {
+   "type": "object",
+   "properties": {
+    "throttle": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "brake": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "steer": {
+     "type": "number",
+     "minimum": -1,
+     "maximum": 1
+    },
+    "handbrake": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "throttle",
+    "brake",
+    "steer"
+   ],
+   "additionalProperties": false
+  },
+  "segment": {
+   "type": "object",
+   "properties": {
+    "duration_s": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "throttle": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "brake": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "steer": {
+     "type": "number",
+     "minimum": -1,
+     "maximum": 1
+    },
+    "mu": {
+     "type": "number",
+     "minimum": 0.05,
+     "maximum": 2
+    }
+   },
+   "required": [
+    "duration_s"
+   ],
+   "additionalProperties": false
+  },
+  "state_blob": {
+   "type": "object",
+   "properties": {
+    "schema": {
+     "const": "aaa-foundry/vehicle-state/1"
+    },
+    "state": {
+     "$ref": "#/$defs/state"
+    }
+   },
+   "required": [
+    "schema",
+    "state"
+   ],
+   "additionalProperties": false
+  }
+ }
+}
