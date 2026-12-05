@@ -10,6 +10,12 @@ Generated from `foundry/modeling/registry.py` contracts by `python -m foundry mo
 - **D**: sculpt / optional AI candidate interface (local only, validation-gated)
 - **E**: component assembly (identities, transforms, pivots, materials, provenance, interfaces)
 - **V**: validation and inspection (curvature, topology, continuity, intersections)
+- **M**: materials (PBR definitions, parameter schemas, engine material export)
+- **R**: characters and rigging (skeleton hierarchies, retargeting maps)
+- **N**: animation (state machines, blending)
+- **W**: world (terrain, biomes, roads, chunk streaming)
+- **G**: gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)
+- **U**: interface (HUD layout and safe areas)
 
 ## Lane A
 
@@ -1511,4 +1517,366 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract)
 
 ```json
 {"op": "validate.sections", "setup": [{"id": "g", "op": "cage.from_rows", "args": {"rows": [[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0]], [[0.0, 0.5, 0.0], [0.5, 0.5, 0.05], [1.0, 0.5, 0.0]], [[0.0, 1.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 0.0]]], "row_names": ["r0", "r1", "r2"], "tag": "demo"}}, {"id": "s", "op": "subd.evaluate", "args": {"mesh": "$g", "levels": 2}}], "args": {"mesh": "$s", "normal": [1, 0, 0], "offsets": [0.25, 0.5], "step": 0.02}}
+```
+
+## Lane M
+
+### `material.library_validate`
+
+Validate a list of materials: every entry, unique names, and a per-library summary (counts of errors / warnings).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `materials` | list | required |  |  |
+
+Returns: object: {valid, count, invalid: [names], duplicate_names, results: [...]}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEMA` (an entry lacks required fields)
+
+```json
+{"op": "material.library_validate", "args": {"materials": [{"name": "car_paint_red", "base_color": "#8c0a08", "metallic": 0.0, "roughness": 0.35, "clearcoat": 1.0, "clearcoat_roughness": 0.03, "category": "paint"}, {"name": "brushed_aluminium", "base_color": [0.91, 0.92, 0.92], "metallic": 1.0, "roughness": 0.3, "category": "metal", "textures": {"normal": "textures/brushed_n.png", "orm": "textures/brushed_orm.png"}}, {"name": "asphalt_wet", "base_color": "#3a3a3a", "metallic": 0.0, "roughness": 0.15, "category": "ground", "textures": {"base_color": "textures/asphalt_bc.png", "orm": "textures/asphalt_orm.png", "normal": "textures/asphalt_n.png"}, "texel_density_px_per_m": 512}, {"name": "headlamp_lens", "base_color": [1.0, 1.0, 1.0], "metallic": 0.0, "roughness": 0.02, "opacity": 0.15, "alpha_mode": "blend", "category": "glass"}]}}
+```
+
+### `material.to_threejs`
+
+Export a validated material as Three.js MeshPhysicalMaterial constructor parameters (JSON); texture paths become map / normalMap / aoMap+roughnessMap+metalnessMap (ORM).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `material` | object | required |  |  |
+
+Returns: object: {type: 'MeshPhysicalMaterial', params: {...}, textures: {threejs_slot: {path, colorSpace, channel?}}}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INVALID` (the material fails material.validate)
+
+```json
+{"op": "material.to_threejs", "args": {"material": {"name": "asphalt_wet", "base_color": "#3a3a3a", "metallic": 0.0, "roughness": 0.15, "category": "ground", "textures": {"base_color": "textures/asphalt_bc.png", "orm": "textures/asphalt_orm.png", "normal": "textures/asphalt_n.png"}, "texel_density_px_per_m": 512}}}
+```
+
+### `material.to_unreal`
+
+Export a validated material as an Unreal Engine material-instance parameter set (scalar / vector / texture parameters for a metallic-roughness master material with packed ORM).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `material` | object | required |  |  |
+| `parent` | string | "/Game/Foundry/Materials/M_FoundryMaster" |  |  |
+
+Returns: object: {asset_name, parent, scalar, vector, texture, blend_mode}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INVALID` (the material fails material.validate)
+
+```json
+{"op": "material.to_unreal", "args": {"material": {"name": "brushed_aluminium", "base_color": [0.91, 0.92, 0.92], "metallic": 1.0, "roughness": 0.3, "category": "metal", "textures": {"normal": "textures/brushed_n.png", "orm": "textures/brushed_orm.png"}}}}
+```
+
+### `material.validate`
+
+Validate a PBR metallic-roughness material definition: schema, value ranges, physically plausible albedo / metal reflectance, alpha mode consistency, texture slots; returns the normalized (linear, defaults filled) definition.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `material` | object | required |  | material definition (see foundry/production/materials.py SCHEMA) |
+
+Returns: object: {name, valid, errors: [{code, message, hint}], warnings: [...], normalized}
+
+Validation: errors make valid false; warnings never do
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEMA` (required field missing or unknown field)
+
+```json
+{"op": "material.validate", "args": {"material": {"name": "car_paint_red", "base_color": "#8c0a08", "metallic": 0.0, "roughness": 0.35, "clearcoat": 1.0, "clearcoat_roughness": 0.03, "category": "paint"}}}
+```
+
+## Lane R
+
+### `rig.retarget_map`
+
+Build a joint-name retargeting map from a source skeleton to a target skeleton (canonical names, side suffixes and common aliases); reports unmapped required joints instead of guessing.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `source` | object | required |  |  |
+| `target` | object | required |  |  |
+| `required` | list | ["hips", "spine", "head", "upperarm", "forearm", "hand", "thigh", "shin", "foot"] |  | canonical joints that must map (sided ones are required on both sides) |
+
+Returns: object: {map: {source: target}, unmapped_source, unmapped_target, missing_required, complete}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEMA` (a skeleton has no joints)
+
+```json
+{"op": "rig.retarget_map", "args": {"source": {"name": "humanoid", "up": "z", "joints": [{"name": "mixamorig:root", "parent": null, "head": [0, 0, 0], "tail": [0, 0, 0.1]}, {"name": "mixamorig:hips", "parent": "mixamorig:root", "head": [0, 0, 0.95], "tail": [0, 0, 1.05]}, {"name": "mixamorig:spine", "parent": "mixamorig:hips", "head": [0, 0, 1.05], "tail": [0, 0, 1.25]}, {"name": "mixamorig:chest", "parent": "mixamorig:spine", "head": [0, 0, 1.25], "tail": [0, 0, 1.45]}, {"name": "mixamorig:neck", "parent": "mixamorig:chest", "head": [0, 0, 1.45], "tail": [0, 0, 1.55]}, {"name": "mixamorig:head", "parent": "mixamorig:neck", "head": [0, 0, 1.55], "tail": [0, 0, 1.75]}, {"name": "mixamorig:upperarmLeft", "parent": "mixamorig:chest", "head": [0.18, 0, 1.42], "tail": [0.45, 0, 1.42]}, {"name": "mixamorig:forearmLeft", "parent": "mixamorig:upperarmLeft", "head": [0.45, 0, 1.42], "tail": [0.7, 0, 1.42]}, {"name": "mixamorig:handLeft", "parent": "mixamorig:forearmLeft", "head": [0.7, 0, 1.42], "tail": [0.8, 0, 1.42]}, {"name": "mixamorig:thighLeft", "parent": "mixamorig:hips", "head": [0.1, 0, 0.95], "tail": [0.1, 0, 0.52]}, {"name": "mixamorig:shinLeft", "parent": "mixamorig:thighLeft", "head": [0.1, 0, 0.52], "tail": [0.1, 0, 0.09]}, {"name": "mixamorig:footLeft", "parent": "mixamorig:shinLeft", "head": [0.1, 0, 0.09], "tail": [0.1, 0.14, 0.02]}, {"name": "mixamorig:toeLeft", "parent": "mixamorig:footLeft", "head": [0.1, 0.14, 0.02], "tail": [0.1, 0.2, 0.02]}, {"name": "mixamorig:upperarmRight", "parent": "mixamorig:chest", "head": [-0.18, 0, 1.42], "tail": [-0.45, 0, 1.42]}, {"name": "mixamorig:forearmRight", "parent": "mixamorig:upperarmRight", "head": [-0.45, 0, 1.42], "tail": [-0.7, 0, 1.42]}, {"name": "mixamorig:handRight", "parent": "mixamorig:forearmRight", "head": [-0.7, 0, 1.42], "tail": [-0.8, 0, 1.42]}, {"name": "mixamorig:thighRight", "parent": "mixamorig:hips", "head": [-0.1, 0, 0.95], "tail": [-0.1, 0, 0.52]}, {"name": "mixamorig:shinRight", "parent": "mixamorig:thighRight", "head": [-0.1, 0, 0.52], "tail": [-0.1, 0, 0.09]}, {"name": "mixamorig:footRight", "parent": "mixamorig:shinRight", "head": [-0.1, 0, 0.09], "tail": [-0.1, 0.14, 0.02]}, {"name": "mixamorig:toeRight", "parent": "mixamorig:footRight", "head": [-0.1, 0.14, 0.02], "tail": [-0.1, 0.2, 0.02]}]}, "target": {"name": "humanoid", "up": "z", "joints": [{"name": "root", "parent": null, "head": [0, 0, 0], "tail": [0, 0, 0.1]}, {"name": "hips", "parent": "root", "head": [0, 0, 0.95], "tail": [0, 0, 1.05]}, {"name": "spine", "parent": "hips", "head": [0, 0, 1.05], "tail": [0, 0, 1.25]}, {"name": "chest", "parent": "spine", "head": [0, 0, 1.25], "tail": [0, 0, 1.45]}, {"name": "neck", "parent": "chest", "head": [0, 0, 1.45], "tail": [0, 0, 1.55]}, {"name": "head", "parent": "neck", "head": [0, 0, 1.55], "tail": [0, 0, 1.75]}, {"name": "upperarm_L", "parent": "chest", "head": [0.18, 0, 1.42], "tail": [0.45, 0, 1.42]}, {"name": "forearm_L", "parent": "upperarm_L", "head": [0.45, 0, 1.42], "tail": [0.7, 0, 1.42]}, {"name": "hand_L", "parent": "forearm_L", "head": [0.7, 0, 1.42], "tail": [0.8, 0, 1.42]}, {"name": "thigh_L", "parent": "hips", "head": [0.1, 0, 0.95], "tail": [0.1, 0, 0.52]}, {"name": "shin_L", "parent": "thigh_L", "head": [0.1, 0, 0.52], "tail": [0.1, 0, 0.09]}, {"name": "foot_L", "parent": "shin_L", "head": [0.1, 0, 0.09], "tail": [0.1, 0.14, 0.02]}, {"name": "toe_L", "parent": "foot_L", "head": [0.1, 0.14, 0.02], "tail": [0.1, 0.2, 0.02]}, {"name": "upperarm_R", "parent": "chest", "head": [-0.18, 0, 1.42], "tail": [-0.45, 0, 1.42]}, {"name": "forearm_R", "parent": "upperarm_R", "head": [-0.45, 0, 1.42], "tail": [-0.7, 0, 1.42]}, {"name": "hand_R", "parent": "forearm_R", "head": [-0.7, 0, 1.42], "tail": [-0.8, 0, 1.42]}, {"name": "thigh_R", "parent": "hips", "head": [-0.1, 0, 0.95], "tail": [-0.1, 0, 0.52]}, {"name": "shin_R", "parent": "thigh_R", "head": [-0.1, 0, 0.52], "tail": [-0.1, 0, 0.09]}, {"name": "foot_R", "parent": "shin_R", "head": [-0.1, 0, 0.09], "tail": [-0.1, 0.14, 0.02]}, {"name": "toe_R", "parent": "foot_R", "head": [-0.1, 0.14, 0.02], "tail": [-0.1, 0.2, 0.02]}]}}}
+```
+
+### `rig.validate_skeleton`
+
+Validate a skeleton hierarchy: single root, no cycles, unique names, resolvable parents, non-zero bones, mirrored _L/_R pairs symmetric across x = 0.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `skeleton` | object | required |  | {name, joints: [{name, parent, head, tail}]} (metres, rest pose) |
+| `mirror_tolerance` | number | 0.005 | [0.0, 0.1] |  |
+
+Returns: object: {valid, joints, root, max_depth, mirrored_pairs, errors, warnings}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEMA` (no joints list)
+
+```json
+{"op": "rig.validate_skeleton", "args": {"skeleton": {"name": "humanoid", "up": "z", "joints": [{"name": "root", "parent": null, "head": [0, 0, 0], "tail": [0, 0, 0.1]}, {"name": "hips", "parent": "root", "head": [0, 0, 0.95], "tail": [0, 0, 1.05]}, {"name": "spine", "parent": "hips", "head": [0, 0, 1.05], "tail": [0, 0, 1.25]}, {"name": "chest", "parent": "spine", "head": [0, 0, 1.25], "tail": [0, 0, 1.45]}, {"name": "neck", "parent": "chest", "head": [0, 0, 1.45], "tail": [0, 0, 1.55]}, {"name": "head", "parent": "neck", "head": [0, 0, 1.55], "tail": [0, 0, 1.75]}, {"name": "upperarm_L", "parent": "chest", "head": [0.18, 0, 1.42], "tail": [0.45, 0, 1.42]}, {"name": "forearm_L", "parent": "upperarm_L", "head": [0.45, 0, 1.42], "tail": [0.7, 0, 1.42]}, {"name": "hand_L", "parent": "forearm_L", "head": [0.7, 0, 1.42], "tail": [0.8, 0, 1.42]}, {"name": "thigh_L", "parent": "hips", "head": [0.1, 0, 0.95], "tail": [0.1, 0, 0.52]}, {"name": "shin_L", "parent": "thigh_L", "head": [0.1, 0, 0.52], "tail": [0.1, 0, 0.09]}, {"name": "foot_L", "parent": "shin_L", "head": [0.1, 0, 0.09], "tail": [0.1, 0.14, 0.02]}, {"name": "toe_L", "parent": "foot_L", "head": [0.1, 0.14, 0.02], "tail": [0.1, 0.2, 0.02]}, {"name": "upperarm_R", "parent": "chest", "head": [-0.18, 0, 1.42], "tail": [-0.45, 0, 1.42]}, {"name": "forearm_R", "parent": "upperarm_R", "head": [-0.45, 0, 1.42], "tail": [-0.7, 0, 1.42]}, {"name": "hand_R", "parent": "forearm_R", "head": [-0.7, 0, 1.42], "tail": [-0.8, 0, 1.42]}, {"name": "thigh_R", "parent": "hips", "head": [-0.1, 0, 0.95], "tail": [-0.1, 0, 0.52]}, {"name": "shin_R", "parent": "thigh_R", "head": [-0.1, 0, 0.52], "tail": [-0.1, 0, 0.09]}, {"name": "foot_R", "parent": "shin_R", "head": [-0.1, 0, 0.09], "tail": [-0.1, 0.14, 0.02]}, {"name": "toe_R", "parent": "foot_R", "head": [-0.1, 0.14, 0.02], "tail": [-0.1, 0.2, 0.02]}]}}}
+```
+
+## Lane N
+
+### `anim.blend_space`
+
+1-D blend space: weights of the two clips bracketing a parameter value (e.g. speed between idle / walk / run thresholds); clamps outside the range.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `points` | list | required |  | [[threshold, clip], ...] (any order) |
+| `value` | number | required |  |  |
+
+Returns: object: {clip: weight} summing to 1
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PARAM` (duplicate thresholds)
+
+```json
+{"op": "anim.blend_space", "args": {"points": [[0.0, "idle"], [1.5, "walk"], [5.0, "run"]], "value": 2.0}}
+```
+
+### `anim.state_machine_simulate`
+
+Run a state machine deterministically over a parameter timeline (one dict of parameter updates per tick) and return the active state and cross-fade weights per tick.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `machine` | object | required |  |  |
+| `timeline` | list | required |  | list of {parameter: value} updates, one per tick |
+| `dt` | number | 0.03333333333333333 | [0.0001, 1.0] |  |
+
+Returns: object: {final_state, trace: [{tick, state, weights}]}
+
+Validation: weights of each tick sum to 1
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INVALID` (the machine fails validation)
+
+```json
+{"op": "anim.state_machine_simulate", "args": {"machine": {"initial": "idle", "parameters": {"speed": 0.0, "grounded": true, "jump": false}, "states": {"idle": {"clip": "idle", "loop": true}, "walk": {"clip": "walk", "loop": true}, "run": {"clip": "run", "loop": true}, "jump": {"clip": "jump"}, "fall": {"clip": "fall", "loop": true}}, "transitions": [{"from": "idle", "to": "walk", "when": [["speed", ">", 0.2]], "blend_s": 0.2}, {"from": "walk", "to": "idle", "when": [["speed", "<=", 0.2]], "blend_s": 0.25}, {"from": "walk", "to": "run", "when": [["speed", ">", 3.0]], "blend_s": 0.2}, {"from": "run", "to": "walk", "when": [["speed", "<=", 3.0]], "blend_s": 0.2}, {"from": "*", "to": "jump", "when": [["jump", "eq", true], ["grounded", "eq", true]], "blend_s": 0.05, "priority": 10}, {"from": "jump", "to": "fall", "when": [["grounded", "eq", false]], "blend_s": 0.1, "min_time_s": 0.1}, {"from": "fall", "to": "idle", "when": [["grounded", "eq", true]], "blend_s": 0.15}]}, "timeline": [{"speed": 0.0}, {"speed": 1.0}, {"speed": 4.0}, {"speed": 4.0}], "dt": 0.1}}
+```
+
+### `anim.state_machine_validate`
+
+Validate an animation / behaviour state machine: initial state, transition endpoints, condition syntax, declared parameters; reports unreachable and dead-end states.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `machine` | object | required |  | {initial, parameters, states, transitions: [{from|'*', to, when: [[param, op, value]], blend_s, priority, min_time_s}]} |
+
+Returns: object: {valid, states, transitions, unreachable, errors, warnings}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEMA` (no states)
+
+```json
+{"op": "anim.state_machine_validate", "args": {"machine": {"initial": "idle", "parameters": {"speed": 0.0, "grounded": true, "jump": false}, "states": {"idle": {"clip": "idle", "loop": true}, "walk": {"clip": "walk", "loop": true}, "run": {"clip": "run", "loop": true}, "jump": {"clip": "jump"}, "fall": {"clip": "fall", "loop": true}}, "transitions": [{"from": "idle", "to": "walk", "when": [["speed", ">", 0.2]], "blend_s": 0.2}, {"from": "walk", "to": "idle", "when": [["speed", "<=", 0.2]], "blend_s": 0.25}, {"from": "walk", "to": "run", "when": [["speed", ">", 3.0]], "blend_s": 0.2}, {"from": "run", "to": "walk", "when": [["speed", "<=", 3.0]], "blend_s": 0.2}, {"from": "*", "to": "jump", "when": [["jump", "eq", true], ["grounded", "eq", true]], "blend_s": 0.05, "priority": 10}, {"from": "jump", "to": "fall", "when": [["grounded", "eq", false]], "blend_s": 0.1, "min_time_s": 0.1}, {"from": "fall", "to": "idle", "when": [["grounded", "eq", true]], "blend_s": 0.15}]}}}
+```
+
+## Lane W
+
+### `world.biome_validate`
+
+Validate a biome specification: each biome's altitude / slope / moisture ranges are well formed, the set covers the declared domain without gaps (sampled), and overlapping rules have explicit priorities.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `biomes` | list | required |  | [{name, altitude_m: [lo, hi], slope_deg: [lo, hi], moisture: [lo, hi], priority, materials: [...], scatter: [...]}] |
+| `domain` | object | required |  | {altitude_m: [lo, hi], slope_deg: [lo, hi], moisture: [lo, hi]} |
+| `samples` | integer | 12 | [2, 64] |  |
+
+Returns: object: {valid, uncovered_fraction, uncovered_examples, ambiguous_examples, errors}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEMA` (a biome misses a range)
+
+```json
+{"op": "world.biome_validate", "args": {"biomes": [{"name": "beach", "altitude_m": [0, 5], "slope_deg": [0, 90], "moisture": [0, 1], "priority": 3}, {"name": "cliff", "altitude_m": [0, 400], "slope_deg": [35, 90], "moisture": [0, 1], "priority": 2}, {"name": "forest", "altitude_m": [5, 300], "slope_deg": [0, 35], "moisture": [0.4, 1], "priority": 1}, {"name": "grassland", "altitude_m": [5, 300], "slope_deg": [0, 35], "moisture": [0, 0.4], "priority": 1}, {"name": "alpine", "altitude_m": [300, 400], "slope_deg": [0, 35], "moisture": [0, 1], "priority": 1}], "domain": {"altitude_m": [0, 400], "slope_deg": [0, 90], "moisture": [0, 1]}, "samples": 8}}
+```
+
+### `world.chunk_stream_set`
+
+World streaming contract: which square chunks (and at which LOD ring) should be resident for a viewer position, with load / unload sets relative to a previous resident set.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `position` | vec3 | required |  |  |
+| `chunk_size_m` | number | required | [1.0, 100000.0] |  |
+| `lod_radii_m` | list | required |  | increasing radii; ring i = LOD i |
+| `world_bounds_m` | list | null |  | [[xmin, ymin], [xmax, ymax]] (optional clamp) |
+| `resident` | list | [] |  | previously resident chunk keys 'i_j' |
+
+Returns: object: {chunks: {key: lod}, load: [...], unload: [...], count}
+
+Validation: every chunk within lod_radii_m[-1] of the viewer (nearest point of the chunk) is listed
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PARAM` (radii not increasing)
+
+```json
+{"op": "world.chunk_stream_set", "args": {"position": [130.0, 40.0, 0.0], "chunk_size_m": 128.0, "lod_radii_m": [128.0, 384.0]}}
+```
+
+### `world.heightfield`
+
+Deterministic fractal value-noise terrain heightfield (seeded) with summary statistics and slope distribution; a planning / blockout generator, not a final terrain.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `size_m` | number | required | [1.0, 100000.0] |  |
+| `resolution` | integer | required | [2, 2049] |  |
+| `seed` | integer | 0 |  |  |
+| `octaves` | integer | 5 | [1, 10] |  |
+| `base_cells` | integer | 4 | [1, 256] |  |
+| `height_m` | number | 100.0 | [0.0, 10000.0] |  |
+| `persistence` | number | 0.5 | [0.05, 0.95] |  |
+| `return_heights` | boolean | false |  | include the full height grid (large) |
+
+Returns: object: {resolution, spacing_m, min_m, max_m, mean_m, slope_deg: {p50, p95, max}, checksum, heights?}
+
+Validation: same seed and parameters give the same checksum
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "world.heightfield", "args": {"size_m": 1024.0, "resolution": 65, "seed": 7, "height_m": 120.0}}
+```
+
+### `world.road_network_validate`
+
+Validate a road graph: nodes / edges resolve, the network is connected, junction degrees are within limits, polyline segments meet a minimum curve radius for their design speed, and grades stay below a maximum.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `network` | object | required |  | {nodes: {id: [x, y, z]}, edges: [{id, a, b, points: [[x,y,z]...] (interior), speed_kph, lanes}]} |
+| `max_grade` | number | 0.12 | [0.0, 1.0] |  |
+| `max_degree` | integer | 4 | [2, 8] |  |
+| `friction` | number | 0.15 | [0.05, 1.5] | side friction factor for R_min = v^2 / (127 (e + f)) |
+| `superelevation` | number | 0.06 | [0.0, 0.15] |  |
+
+Returns: object: {valid, nodes, edges, components, length_m, errors, warnings}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEMA` (nodes / edges missing)
+
+```json
+{"op": "world.road_network_validate", "args": {"network": {"nodes": {"a": [0, 0, 0], "b": [200, 0, 2], "c": [400, 150, 6], "d": [200, -250, 0]}, "edges": [{"id": "ab", "a": "a", "b": "b", "speed_kph": 80, "lanes": 2}, {"id": "bc", "a": "b", "b": "c", "points": [[300, 20, 4], [360, 80, 5]], "speed_kph": 60, "lanes": 2}, {"id": "bd", "a": "b", "b": "d", "points": [[220, -120, 1]], "speed_kph": 50, "lanes": 1}]}}}
+```
+
+## Lane G
+
+### `gameplay.chase_camera`
+
+Critically damped chase-camera reference: follows a target path at a fixed offset behind its heading with spring smoothing; returns camera positions and lag statistics for tuning.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `target_path` | polyline3 | required |  | target positions per tick |
+| `dt` | number | 0.016666666666666666 | [0.0001, 1.0] |  |
+| `distance_m` | number | 6.0 | [0.1, 100.0] |  |
+| `height_m` | number | 2.0 | [-10.0, 50.0] |  |
+| `stiffness` | number | 8.0 | [0.1, 200.0] | angular frequency (1/s) of the critically damped spring |
+
+Returns: object: {positions, max_lag_m, mean_lag_m}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract)
+
+```json
+{"op": "gameplay.chase_camera", "args": {"target_path": [[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [1.0, 0.0, 0.0], [1.5, 0.0, 0.0], [2.0, 0.0, 0.0], [2.5, 0.0, 0.0], [3.0, 0.0, 0.0], [3.5, 0.0, 0.0], [4.0, 0.0, 0.0], [4.5, 0.0, 0.0], [5.0, 0.0, 0.0], [5.5, 0.0, 0.0], [6.0, 0.0, 0.0], [6.5, 0.0, 0.0], [7.0, 0.0, 0.0], [7.5, 0.0, 0.0], [8.0, 0.0, 0.0], [8.5, 0.0, 0.0], [9.0, 0.0, 0.0], [9.5, 0.0, 0.0], [10.0, 0.0, 0.0], [10.5, 0.0, 0.0], [11.0, 0.0, 0.0], [11.5, 0.0, 0.0], [12.0, 0.0, 0.0], [12.5, 0.0, 0.0], [13.0, 0.0, 0.0], [13.5, 0.0, 0.0], [14.0, 0.0, 0.0], [14.5, 0.0, 0.0], [15.0, 0.0, 0.0], [15.5, 0.0, 0.0], [16.0, 0.0, 0.0], [16.5, 0.0, 0.0], [17.0, 0.0, 0.0], [17.5, 0.0, 0.0], [18.0, 0.0, 0.0], [18.5, 0.0, 0.0], [19.0, 0.0, 0.0], [19.5, 0.0, 0.0], [20.0, 0.0, 0.0], [20.5, 0.0, 0.0], [21.0, 0.0, 0.0], [21.5, 0.0, 0.0], [22.0, 0.0, 0.0], [22.5, 0.0, 0.0], [23.0, 0.0, 0.0], [23.5, 0.0, 0.0], [24.0, 0.0, 0.0], [24.5, 0.0, 0.0], [25.0, 0.0, 0.0], [25.5, 0.0, 0.0], [26.0, 0.0, 0.0], [26.5, 0.0, 0.0], [27.0, 0.0, 0.0], [27.5, 0.0, 0.0], [28.0, 0.0, 0.0], [28.5, 0.0, 0.0], [29.0, 0.0, 0.0], [29.5, 0.0, 0.0]], "dt": 0.016666666666666666}}
+```
+
+### `gameplay.ecs_simulate`
+
+Run a deterministic entity-component simulation: spawn entities from component dicts, run built-in systems in order for N fixed steps, return the final component snapshot and a checksum (cross-engine determinism oracle).
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `entities` | list | required |  | [{component_type: {field: value}}] |
+| `systems` | list | required |  | ordered built-in system names: integrate_velocity, linear_drag, lifetime |
+| `steps` | integer | required | [0, 100000] |  |
+| `dt` | number | 0.016666666666666666 | [1e-05, 1.0] |  |
+
+Returns: object: {snapshot, checksum, entities, steps}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SYSTEM` (unknown system name)
+
+```json
+{"op": "gameplay.ecs_simulate", "args": {"entities": [{"transform": {"x": 0}, "velocity": {"vx": 10}, "drag": {"k": 0.5}}], "systems": ["linear_drag", "integrate_velocity"], "steps": 60}}
+```
+
+### `gameplay.input_map_validate`
+
+Validate an input map: actions (button / axis) bound per device and context, no binding used twice in one context, every action reachable on each required device, axis bindings carry a scale.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `input_map` | object | required |  | {actions: {name: {type: button|axis}}, contexts: {name: [{action, device, key, scale?}]}} |
+| `required_devices` | list | ["keyboard", "gamepad"] |  |  |
+
+Returns: object: {valid, errors, warnings, coverage: {context: {device: [unbound actions]}}}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEMA` (actions or contexts missing)
+
+```json
+{"op": "gameplay.input_map_validate", "args": {"input_map": {"actions": {"throttle": {"type": "axis"}, "steer": {"type": "axis"}, "brake": {"type": "axis"}, "handbrake": {"type": "button"}, "pause": {"type": "button"}, "camera_cycle": {"type": "button"}}, "contexts": {"driving": [{"action": "throttle", "device": "keyboard", "key": "W", "scale": 1}, {"action": "brake", "device": "keyboard", "key": "S", "scale": 1}, {"action": "steer", "device": "keyboard", "key": "A", "scale": -1}, {"action": "steer", "device": "keyboard", "key": "D", "scale": 1}, {"action": "handbrake", "device": "keyboard", "key": "Space"}, {"action": "pause", "device": "keyboard", "key": "Escape"}, {"action": "camera_cycle", "device": "keyboard", "key": "C"}, {"action": "throttle", "device": "gamepad", "key": "RightTrigger", "scale": 1}, {"action": "brake", "device": "gamepad", "key": "LeftTrigger", "scale": 1}, {"action": "steer", "device": "gamepad", "key": "LeftStickX", "scale": 1}, {"action": "handbrake", "device": "gamepad", "key": "FaceButtonBottom"}, {"action": "pause", "device": "gamepad", "key": "Start"}, {"action": "camera_cycle", "device": "gamepad", "key": "FaceButtonTop"}]}}}}
+```
+
+### `gameplay.mission_graph_validate`
+
+Validate a mission / progression graph: unique ids, prerequisites resolve, no cycles, every mission reachable from the start set, rewards / unlocks reference declared items.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `graph` | object | required |  | {missions: [{id, requires: [...], unlocks: [...], rewards: {...}}], items: [...], start: [...]} |
+
+Returns: object: {valid, order (topological), unreachable, errors}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEMA` (missions missing)
+
+```json
+{"op": "gameplay.mission_graph_validate", "args": {"graph": {"items": ["car_coupe", "track_coast", "track_city"], "start": ["intro"], "missions": [{"id": "intro", "unlocks": ["car_coupe"]}, {"id": "coast_sprint", "requires": ["intro"], "unlocks": ["track_coast"]}, {"id": "city_circuit", "requires": ["intro"], "unlocks": ["track_city"]}, {"id": "championship", "requires": ["coast_sprint", "city_circuit"]}]}}}
+```
+
+### `gameplay.save_roundtrip`
+
+Save-data contract: serialise a game state to versioned canonical JSON with a checksum, migrate older versions through declared steps (add / rename / remove), verify required fields and that load(save(x)) == x.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `state` | object | required |  |  |
+| `version` | integer | required | [1, ] |  |
+| `required` | list | [] |  |  |
+| `migrations` | object | {} |  | {'<from version>': {to, add: {}, rename: {}, remove: []}} |
+| `legacy` | object | null |  | an older save {version, state} to migrate and check |
+
+Returns: object: {ok, bytes, checksum, roundtrip_equal, migrated_version?, missing_required}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SAVE` (state is not JSON-serialisable)
+
+```json
+{"op": "gameplay.save_roundtrip", "args": {"state": {"money": 1200, "cars": ["car_coupe"], "progress": {"intro": true}}, "version": 2, "required": ["money", "cars"], "migrations": {"1": {"to": 2, "rename": {"credits": "money"}, "add": {"cars": []}}}, "legacy": {"version": 1, "state": {"credits": 300}}}}
+```
+
+## Lane U
+
+### `ui.hud_layout_validate`
+
+Validate a HUD layout at several resolutions / aspect ratios: anchored widgets stay inside the title-safe area, do not overlap within a layer, and keep a minimum readable size.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `widgets` | list | required |  | [{id, anchor, size: [w, h], offset: [x, y], relative: true, layer: 0, min_px: [w, h]}] |
+| `resolutions` | list | [[1920, 1080], [2560, 1080], [1280, 800], [3840, 2160]] |  |  |
+| `safe_area` | number | 0.9 | [0.5, 1.0] | title-safe fraction of each dimension |
+
+Returns: object: {valid, errors: [{code, message, resolution}], rects}
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEMA` (unknown anchor or missing size)
+
+```json
+{"op": "ui.hud_layout_validate", "args": {"widgets": [{"id": "speedometer", "anchor": "bottom_right", "size": [0.16, 0.2], "offset": [-0.06, -0.06], "min_px": [160, 160]}, {"id": "minimap", "anchor": "bottom_left", "size": [0.16, 0.25], "offset": [0.06, -0.06], "min_px": [160, 160]}, {"id": "position", "anchor": "top_left", "size": [0.12, 0.08], "offset": [0.06, 0.06]}, {"id": "lap_timer", "anchor": "top_right", "size": [0.14, 0.08], "offset": [-0.06, 0.06]}]}}
 ```

@@ -29,6 +29,10 @@ COMMANDS = {
     "phase2b22": phase2b22.main,
     "modeling-contracts": modeling_registry.main,
 }
+# model-agnostic agent interface (progressive discovery, recipes, planning, workflows, MCP); see AGENTS.md
+from foundry.agent import cli as agent_cli  # noqa: E402
+
+COMMANDS.update(agent_cli.COMMANDS)
 
 
 def main() -> int:

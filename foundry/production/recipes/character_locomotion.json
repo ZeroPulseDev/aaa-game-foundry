@@ -1,0 +1,1188 @@
+{
+ "schema": "aaa-foundry/modeling-recipe/1",
+ "recipe": "character_locomotion",
+ "description": "Validate a humanoid skeleton, map a differently named rig onto it, validate and simulate a locomotion state machine and blend space.",
+ "tier": 2,
+ "steps": [
+  {
+   "id": "skel",
+   "op": "rig.validate_skeleton",
+   "args": {
+    "skeleton": {
+     "name": "humanoid",
+     "up": "z",
+     "joints": [
+      {
+       "name": "root",
+       "parent": null,
+       "head": [
+        0,
+        0,
+        0
+       ],
+       "tail": [
+        0,
+        0,
+        0.1
+       ]
+      },
+      {
+       "name": "hips",
+       "parent": "root",
+       "head": [
+        0,
+        0,
+        0.95
+       ],
+       "tail": [
+        0,
+        0,
+        1.05
+       ]
+      },
+      {
+       "name": "spine",
+       "parent": "hips",
+       "head": [
+        0,
+        0,
+        1.05
+       ],
+       "tail": [
+        0,
+        0,
+        1.25
+       ]
+      },
+      {
+       "name": "chest",
+       "parent": "spine",
+       "head": [
+        0,
+        0,
+        1.25
+       ],
+       "tail": [
+        0,
+        0,
+        1.45
+       ]
+      },
+      {
+       "name": "neck",
+       "parent": "chest",
+       "head": [
+        0,
+        0,
+        1.45
+       ],
+       "tail": [
+        0,
+        0,
+        1.55
+       ]
+      },
+      {
+       "name": "head",
+       "parent": "neck",
+       "head": [
+        0,
+        0,
+        1.55
+       ],
+       "tail": [
+        0,
+        0,
+        1.75
+       ]
+      },
+      {
+       "name": "upperarm_L",
+       "parent": "chest",
+       "head": [
+        0.18,
+        0,
+        1.42
+       ],
+       "tail": [
+        0.45,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "forearm_L",
+       "parent": "upperarm_L",
+       "head": [
+        0.45,
+        0,
+        1.42
+       ],
+       "tail": [
+        0.7,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "hand_L",
+       "parent": "forearm_L",
+       "head": [
+        0.7,
+        0,
+        1.42
+       ],
+       "tail": [
+        0.8,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "thigh_L",
+       "parent": "hips",
+       "head": [
+        0.1,
+        0,
+        0.95
+       ],
+       "tail": [
+        0.1,
+        0,
+        0.52
+       ]
+      },
+      {
+       "name": "shin_L",
+       "parent": "thigh_L",
+       "head": [
+        0.1,
+        0,
+        0.52
+       ],
+       "tail": [
+        0.1,
+        0,
+        0.09
+       ]
+      },
+      {
+       "name": "foot_L",
+       "parent": "shin_L",
+       "head": [
+        0.1,
+        0,
+        0.09
+       ],
+       "tail": [
+        0.1,
+        0.14,
+        0.02
+       ]
+      },
+      {
+       "name": "toe_L",
+       "parent": "foot_L",
+       "head": [
+        0.1,
+        0.14,
+        0.02
+       ],
+       "tail": [
+        0.1,
+        0.2,
+        0.02
+       ]
+      },
+      {
+       "name": "upperarm_R",
+       "parent": "chest",
+       "head": [
+        -0.18,
+        0,
+        1.42
+       ],
+       "tail": [
+        -0.45,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "forearm_R",
+       "parent": "upperarm_R",
+       "head": [
+        -0.45,
+        0,
+        1.42
+       ],
+       "tail": [
+        -0.7,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "hand_R",
+       "parent": "forearm_R",
+       "head": [
+        -0.7,
+        0,
+        1.42
+       ],
+       "tail": [
+        -0.8,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "thigh_R",
+       "parent": "hips",
+       "head": [
+        -0.1,
+        0,
+        0.95
+       ],
+       "tail": [
+        -0.1,
+        0,
+        0.52
+       ]
+      },
+      {
+       "name": "shin_R",
+       "parent": "thigh_R",
+       "head": [
+        -0.1,
+        0,
+        0.52
+       ],
+       "tail": [
+        -0.1,
+        0,
+        0.09
+       ]
+      },
+      {
+       "name": "foot_R",
+       "parent": "shin_R",
+       "head": [
+        -0.1,
+        0,
+        0.09
+       ],
+       "tail": [
+        -0.1,
+        0.14,
+        0.02
+       ]
+      },
+      {
+       "name": "toe_R",
+       "parent": "foot_R",
+       "head": [
+        -0.1,
+        0.14,
+        0.02
+       ],
+       "tail": [
+        -0.1,
+        0.2,
+        0.02
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "map",
+   "op": "rig.retarget_map",
+   "args": {
+    "source": {
+     "name": "humanoid",
+     "up": "z",
+     "joints": [
+      {
+       "name": "mixamorig:root",
+       "parent": null,
+       "head": [
+        0,
+        0,
+        0
+       ],
+       "tail": [
+        0,
+        0,
+        0.1
+       ]
+      },
+      {
+       "name": "mixamorig:hips",
+       "parent": "mixamorig:root",
+       "head": [
+        0,
+        0,
+        0.95
+       ],
+       "tail": [
+        0,
+        0,
+        1.05
+       ]
+      },
+      {
+       "name": "mixamorig:spine",
+       "parent": "mixamorig:hips",
+       "head": [
+        0,
+        0,
+        1.05
+       ],
+       "tail": [
+        0,
+        0,
+        1.25
+       ]
+      },
+      {
+       "name": "mixamorig:chest",
+       "parent": "mixamorig:spine",
+       "head": [
+        0,
+        0,
+        1.25
+       ],
+       "tail": [
+        0,
+        0,
+        1.45
+       ]
+      },
+      {
+       "name": "mixamorig:neck",
+       "parent": "mixamorig:chest",
+       "head": [
+        0,
+        0,
+        1.45
+       ],
+       "tail": [
+        0,
+        0,
+        1.55
+       ]
+      },
+      {
+       "name": "mixamorig:head",
+       "parent": "mixamorig:neck",
+       "head": [
+        0,
+        0,
+        1.55
+       ],
+       "tail": [
+        0,
+        0,
+        1.75
+       ]
+      },
+      {
+       "name": "mixamorig:upperarmLeft",
+       "parent": "mixamorig:chest",
+       "head": [
+        0.18,
+        0,
+        1.42
+       ],
+       "tail": [
+        0.45,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "mixamorig:forearmLeft",
+       "parent": "mixamorig:upperarmLeft",
+       "head": [
+        0.45,
+        0,
+        1.42
+       ],
+       "tail": [
+        0.7,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "mixamorig:handLeft",
+       "parent": "mixamorig:forearmLeft",
+       "head": [
+        0.7,
+        0,
+        1.42
+       ],
+       "tail": [
+        0.8,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "mixamorig:thighLeft",
+       "parent": "mixamorig:hips",
+       "head": [
+        0.1,
+        0,
+        0.95
+       ],
+       "tail": [
+        0.1,
+        0,
+        0.52
+       ]
+      },
+      {
+       "name": "mixamorig:shinLeft",
+       "parent": "mixamorig:thighLeft",
+       "head": [
+        0.1,
+        0,
+        0.52
+       ],
+       "tail": [
+        0.1,
+        0,
+        0.09
+       ]
+      },
+      {
+       "name": "mixamorig:footLeft",
+       "parent": "mixamorig:shinLeft",
+       "head": [
+        0.1,
+        0,
+        0.09
+       ],
+       "tail": [
+        0.1,
+        0.14,
+        0.02
+       ]
+      },
+      {
+       "name": "mixamorig:toeLeft",
+       "parent": "mixamorig:footLeft",
+       "head": [
+        0.1,
+        0.14,
+        0.02
+       ],
+       "tail": [
+        0.1,
+        0.2,
+        0.02
+       ]
+      },
+      {
+       "name": "mixamorig:upperarmRight",
+       "parent": "mixamorig:chest",
+       "head": [
+        -0.18,
+        0,
+        1.42
+       ],
+       "tail": [
+        -0.45,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "mixamorig:forearmRight",
+       "parent": "mixamorig:upperarmRight",
+       "head": [
+        -0.45,
+        0,
+        1.42
+       ],
+       "tail": [
+        -0.7,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "mixamorig:handRight",
+       "parent": "mixamorig:forearmRight",
+       "head": [
+        -0.7,
+        0,
+        1.42
+       ],
+       "tail": [
+        -0.8,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "mixamorig:thighRight",
+       "parent": "mixamorig:hips",
+       "head": [
+        -0.1,
+        0,
+        0.95
+       ],
+       "tail": [
+        -0.1,
+        0,
+        0.52
+       ]
+      },
+      {
+       "name": "mixamorig:shinRight",
+       "parent": "mixamorig:thighRight",
+       "head": [
+        -0.1,
+        0,
+        0.52
+       ],
+       "tail": [
+        -0.1,
+        0,
+        0.09
+       ]
+      },
+      {
+       "name": "mixamorig:footRight",
+       "parent": "mixamorig:shinRight",
+       "head": [
+        -0.1,
+        0,
+        0.09
+       ],
+       "tail": [
+        -0.1,
+        0.14,
+        0.02
+       ]
+      },
+      {
+       "name": "mixamorig:toeRight",
+       "parent": "mixamorig:footRight",
+       "head": [
+        -0.1,
+        0.14,
+        0.02
+       ],
+       "tail": [
+        -0.1,
+        0.2,
+        0.02
+       ]
+      }
+     ]
+    },
+    "target": {
+     "name": "humanoid",
+     "up": "z",
+     "joints": [
+      {
+       "name": "root",
+       "parent": null,
+       "head": [
+        0,
+        0,
+        0
+       ],
+       "tail": [
+        0,
+        0,
+        0.1
+       ]
+      },
+      {
+       "name": "hips",
+       "parent": "root",
+       "head": [
+        0,
+        0,
+        0.95
+       ],
+       "tail": [
+        0,
+        0,
+        1.05
+       ]
+      },
+      {
+       "name": "spine",
+       "parent": "hips",
+       "head": [
+        0,
+        0,
+        1.05
+       ],
+       "tail": [
+        0,
+        0,
+        1.25
+       ]
+      },
+      {
+       "name": "chest",
+       "parent": "spine",
+       "head": [
+        0,
+        0,
+        1.25
+       ],
+       "tail": [
+        0,
+        0,
+        1.45
+       ]
+      },
+      {
+       "name": "neck",
+       "parent": "chest",
+       "head": [
+        0,
+        0,
+        1.45
+       ],
+       "tail": [
+        0,
+        0,
+        1.55
+       ]
+      },
+      {
+       "name": "head",
+       "parent": "neck",
+       "head": [
+        0,
+        0,
+        1.55
+       ],
+       "tail": [
+        0,
+        0,
+        1.75
+       ]
+      },
+      {
+       "name": "upperarm_L",
+       "parent": "chest",
+       "head": [
+        0.18,
+        0,
+        1.42
+       ],
+       "tail": [
+        0.45,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "forearm_L",
+       "parent": "upperarm_L",
+       "head": [
+        0.45,
+        0,
+        1.42
+       ],
+       "tail": [
+        0.7,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "hand_L",
+       "parent": "forearm_L",
+       "head": [
+        0.7,
+        0,
+        1.42
+       ],
+       "tail": [
+        0.8,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "thigh_L",
+       "parent": "hips",
+       "head": [
+        0.1,
+        0,
+        0.95
+       ],
+       "tail": [
+        0.1,
+        0,
+        0.52
+       ]
+      },
+      {
+       "name": "shin_L",
+       "parent": "thigh_L",
+       "head": [
+        0.1,
+        0,
+        0.52
+       ],
+       "tail": [
+        0.1,
+        0,
+        0.09
+       ]
+      },
+      {
+       "name": "foot_L",
+       "parent": "shin_L",
+       "head": [
+        0.1,
+        0,
+        0.09
+       ],
+       "tail": [
+        0.1,
+        0.14,
+        0.02
+       ]
+      },
+      {
+       "name": "toe_L",
+       "parent": "foot_L",
+       "head": [
+        0.1,
+        0.14,
+        0.02
+       ],
+       "tail": [
+        0.1,
+        0.2,
+        0.02
+       ]
+      },
+      {
+       "name": "upperarm_R",
+       "parent": "chest",
+       "head": [
+        -0.18,
+        0,
+        1.42
+       ],
+       "tail": [
+        -0.45,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "forearm_R",
+       "parent": "upperarm_R",
+       "head": [
+        -0.45,
+        0,
+        1.42
+       ],
+       "tail": [
+        -0.7,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "hand_R",
+       "parent": "forearm_R",
+       "head": [
+        -0.7,
+        0,
+        1.42
+       ],
+       "tail": [
+        -0.8,
+        0,
+        1.42
+       ]
+      },
+      {
+       "name": "thigh_R",
+       "parent": "hips",
+       "head": [
+        -0.1,
+        0,
+        0.95
+       ],
+       "tail": [
+        -0.1,
+        0,
+        0.52
+       ]
+      },
+      {
+       "name": "shin_R",
+       "parent": "thigh_R",
+       "head": [
+        -0.1,
+        0,
+        0.52
+       ],
+       "tail": [
+        -0.1,
+        0,
+        0.09
+       ]
+      },
+      {
+       "name": "foot_R",
+       "parent": "shin_R",
+       "head": [
+        -0.1,
+        0,
+        0.09
+       ],
+       "tail": [
+        -0.1,
+        0.14,
+        0.02
+       ]
+      },
+      {
+       "name": "toe_R",
+       "parent": "foot_R",
+       "head": [
+        -0.1,
+        0.14,
+        0.02
+       ],
+       "tail": [
+        -0.1,
+        0.2,
+        0.02
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "fsm",
+   "op": "anim.state_machine_validate",
+   "args": {
+    "machine": {
+     "initial": "idle",
+     "parameters": {
+      "speed": 0.0,
+      "grounded": true,
+      "jump": false
+     },
+     "states": {
+      "idle": {
+       "clip": "idle",
+       "loop": true
+      },
+      "walk": {
+       "clip": "walk",
+       "loop": true
+      },
+      "run": {
+       "clip": "run",
+       "loop": true
+      },
+      "jump": {
+       "clip": "jump"
+      },
+      "fall": {
+       "clip": "fall",
+       "loop": true
+      }
+     },
+     "transitions": [
+      {
+       "from": "idle",
+       "to": "walk",
+       "when": [
+        [
+         "speed",
+         ">",
+         0.2
+        ]
+       ],
+       "blend_s": 0.2
+      },
+      {
+       "from": "walk",
+       "to": "idle",
+       "when": [
+        [
+         "speed",
+         "<=",
+         0.2
+        ]
+       ],
+       "blend_s": 0.25
+      },
+      {
+       "from": "walk",
+       "to": "run",
+       "when": [
+        [
+         "speed",
+         ">",
+         3.0
+        ]
+       ],
+       "blend_s": 0.2
+      },
+      {
+       "from": "run",
+       "to": "walk",
+       "when": [
+        [
+         "speed",
+         "<=",
+         3.0
+        ]
+       ],
+       "blend_s": 0.2
+      },
+      {
+       "from": "*",
+       "to": "jump",
+       "when": [
+        [
+         "jump",
+         "eq",
+         true
+        ],
+        [
+         "grounded",
+         "eq",
+         true
+        ]
+       ],
+       "blend_s": 0.05,
+       "priority": 10
+      },
+      {
+       "from": "jump",
+       "to": "fall",
+       "when": [
+        [
+         "grounded",
+         "eq",
+         false
+        ]
+       ],
+       "blend_s": 0.1,
+       "min_time_s": 0.1
+      },
+      {
+       "from": "fall",
+       "to": "idle",
+       "when": [
+        [
+         "grounded",
+         "eq",
+         true
+        ]
+       ],
+       "blend_s": 0.15
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "sim",
+   "op": "anim.state_machine_simulate",
+   "args": {
+    "machine": {
+     "initial": "idle",
+     "parameters": {
+      "speed": 0.0,
+      "grounded": true,
+      "jump": false
+     },
+     "states": {
+      "idle": {
+       "clip": "idle",
+       "loop": true
+      },
+      "walk": {
+       "clip": "walk",
+       "loop": true
+      },
+      "run": {
+       "clip": "run",
+       "loop": true
+      },
+      "jump": {
+       "clip": "jump"
+      },
+      "fall": {
+       "clip": "fall",
+       "loop": true
+      }
+     },
+     "transitions": [
+      {
+       "from": "idle",
+       "to": "walk",
+       "when": [
+        [
+         "speed",
+         ">",
+         0.2
+        ]
+       ],
+       "blend_s": 0.2
+      },
+      {
+       "from": "walk",
+       "to": "idle",
+       "when": [
+        [
+         "speed",
+         "<=",
+         0.2
+        ]
+       ],
+       "blend_s": 0.25
+      },
+      {
+       "from": "walk",
+       "to": "run",
+       "when": [
+        [
+         "speed",
+         ">",
+         3.0
+        ]
+       ],
+       "blend_s": 0.2
+      },
+      {
+       "from": "run",
+       "to": "walk",
+       "when": [
+        [
+         "speed",
+         "<=",
+         3.0
+        ]
+       ],
+       "blend_s": 0.2
+      },
+      {
+       "from": "*",
+       "to": "jump",
+       "when": [
+        [
+         "jump",
+         "eq",
+         true
+        ],
+        [
+         "grounded",
+         "eq",
+         true
+        ]
+       ],
+       "blend_s": 0.05,
+       "priority": 10
+      },
+      {
+       "from": "jump",
+       "to": "fall",
+       "when": [
+        [
+         "grounded",
+         "eq",
+         false
+        ]
+       ],
+       "blend_s": 0.1,
+       "min_time_s": 0.1
+      },
+      {
+       "from": "fall",
+       "to": "idle",
+       "when": [
+        [
+         "grounded",
+         "eq",
+         true
+        ]
+       ],
+       "blend_s": 0.15
+      }
+     ]
+    },
+    "timeline": [
+     {
+      "speed": 0.0
+     },
+     {
+      "speed": 1.0
+     },
+     {
+      "speed": 4.0
+     },
+     {
+      "jump": true
+     },
+     {
+      "grounded": false,
+      "jump": false
+     },
+     {
+      "grounded": false
+     },
+     {
+      "grounded": true,
+      "speed": 0.0
+     }
+    ],
+    "dt": 0.1
+   }
+  },
+  {
+   "id": "blend",
+   "op": "anim.blend_space",
+   "args": {
+    "points": [
+     [
+      0.0,
+      "idle"
+     ],
+     [
+      1.5,
+      "walk"
+     ],
+     [
+      5.0,
+      "run"
+     ]
+    ],
+    "value": 2.0
+   }
+  }
+ ],
+ "outputs": {
+  "skeleton_valid": "$skel.valid",
+  "retarget_complete": "$map.complete",
+  "fsm_valid": "$fsm.valid",
+  "final_state": "$sim.final_state",
+  "blend": "$blend"
+ }
+}

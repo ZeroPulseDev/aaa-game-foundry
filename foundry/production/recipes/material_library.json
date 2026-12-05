@@ -1,0 +1,105 @@
+{
+ "schema": "aaa-foundry/modeling-recipe/1",
+ "recipe": "material_library",
+ "description": "Validate a small vehicle / road material library and export it for Three.js and Unreal.",
+ "tier": 2,
+ "steps": [
+  {
+   "id": "lib",
+   "op": "material.library_validate",
+   "args": {
+    "materials": [
+     {
+      "name": "car_paint_red",
+      "base_color": "#8c0a08",
+      "metallic": 0.0,
+      "roughness": 0.35,
+      "clearcoat": 1.0,
+      "clearcoat_roughness": 0.03,
+      "category": "paint"
+     },
+     {
+      "name": "brushed_aluminium",
+      "base_color": [
+       0.91,
+       0.92,
+       0.92
+      ],
+      "metallic": 1.0,
+      "roughness": 0.3,
+      "category": "metal",
+      "textures": {
+       "normal": "textures/brushed_n.png",
+       "orm": "textures/brushed_orm.png"
+      }
+     },
+     {
+      "name": "asphalt_wet",
+      "base_color": "#3a3a3a",
+      "metallic": 0.0,
+      "roughness": 0.15,
+      "category": "ground",
+      "textures": {
+       "base_color": "textures/asphalt_bc.png",
+       "orm": "textures/asphalt_orm.png",
+       "normal": "textures/asphalt_n.png"
+      },
+      "texel_density_px_per_m": 512
+     },
+     {
+      "name": "headlamp_lens",
+      "base_color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.02,
+      "opacity": 0.15,
+      "alpha_mode": "blend",
+      "category": "glass"
+     }
+    ]
+   }
+  },
+  {
+   "id": "paint_three",
+   "op": "material.to_threejs",
+   "args": {
+    "material": {
+     "name": "car_paint_red",
+     "base_color": "#8c0a08",
+     "metallic": 0.0,
+     "roughness": 0.35,
+     "clearcoat": 1.0,
+     "clearcoat_roughness": 0.03,
+     "category": "paint"
+    }
+   }
+  },
+  {
+   "id": "asphalt_ue",
+   "op": "material.to_unreal",
+   "args": {
+    "material": {
+     "name": "asphalt_wet",
+     "base_color": "#3a3a3a",
+     "metallic": 0.0,
+     "roughness": 0.15,
+     "category": "ground",
+     "textures": {
+      "base_color": "textures/asphalt_bc.png",
+      "orm": "textures/asphalt_orm.png",
+      "normal": "textures/asphalt_n.png"
+     },
+     "texel_density_px_per_m": 512
+    }
+   }
+  }
+ ],
+ "outputs": {
+  "valid": "$lib.valid",
+  "three": "$paint_three",
+  "unreal": "$asphalt_ue"
+ }
+}

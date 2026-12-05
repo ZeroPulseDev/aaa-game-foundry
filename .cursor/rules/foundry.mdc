@@ -1,0 +1,6 @@
+---
+description: AAA Game Foundry operating contract
+alwaysApply: true
+---
+Follow `AGENTS.md` in the repository root (canonical rules for all agents). Discover capabilities progressively with
+`python -m foundry departments`, `python -m foundry ops --department <id>`, `python -m foundry op <name>`.

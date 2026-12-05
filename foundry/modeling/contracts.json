@@ -6,9 +6,412 @@
     "C": "precision patches (B-spline / NURBS, boundary interpolation, blends, trims)",
     "D": "sculpt / optional AI candidate interface (local only, validation-gated)",
     "E": "component assembly (identities, transforms, pivots, materials, provenance, interfaces)",
-    "V": "validation and inspection (curvature, topology, continuity, intersections)"
+    "V": "validation and inspection (curvature, topology, continuity, intersections)",
+    "M": "materials (PBR definitions, parameter schemas, engine material export)",
+    "R": "characters and rigging (skeleton hierarchies, retargeting maps)",
+    "N": "animation (state machines, blending)",
+    "W": "world (terrain, biomes, roads, chunk streaming)",
+    "G": "gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)",
+    "U": "interface (HUD layout and safe areas)"
   },
   "operations": [
+    {
+      "name": "anim.blend_space",
+      "lane": "N",
+      "lane_description": "animation (state machines, blending)",
+      "summary": "1-D blend space: weights of the two clips bracketing a parameter value (e.g. speed between idle / walk / run thresholds); clamps outside the range.",
+      "params": {
+        "points": {
+          "type": "list",
+          "min_items": 1,
+          "doc": "[[threshold, clip], ...] (any order)"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{clip: weight} summing to 1"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_PARAM",
+          "when": "duplicate thresholds",
+          "hint": "give each clip a distinct threshold"
+        }
+      ],
+      "examples": [
+        {
+          "op": "anim.blend_space",
+          "args": {
+            "points": [
+              [
+                0.0,
+                "idle"
+              ],
+              [
+                1.5,
+                "walk"
+              ],
+              [
+                5.0,
+                "run"
+              ]
+            ],
+            "value": 2.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "anim.state_machine_simulate",
+      "lane": "N",
+      "lane_description": "animation (state machines, blending)",
+      "summary": "Run a state machine deterministically over a parameter timeline (one dict of parameter updates per tick) and return the active state and cross-fade weights per tick.",
+      "params": {
+        "machine": {
+          "type": "object"
+        },
+        "timeline": {
+          "type": "list",
+          "doc": "list of {parameter: value} updates, one per tick"
+        },
+        "dt": {
+          "type": "number",
+          "min": 0.0001,
+          "max": 1.0,
+          "default": 0.03333333333333333
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{final_state, trace: [{tick, state, weights}]}"
+      },
+      "validation": [
+        "weights of each tick sum to 1"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INVALID",
+          "when": "the machine fails validation",
+          "hint": "run anim.state_machine_validate"
+        }
+      ],
+      "examples": [
+        {
+          "op": "anim.state_machine_simulate",
+          "args": {
+            "machine": {
+              "initial": "idle",
+              "parameters": {
+                "speed": 0.0,
+                "grounded": true,
+                "jump": false
+              },
+              "states": {
+                "idle": {
+                  "clip": "idle",
+                  "loop": true
+                },
+                "walk": {
+                  "clip": "walk",
+                  "loop": true
+                },
+                "run": {
+                  "clip": "run",
+                  "loop": true
+                },
+                "jump": {
+                  "clip": "jump"
+                },
+                "fall": {
+                  "clip": "fall",
+                  "loop": true
+                }
+              },
+              "transitions": [
+                {
+                  "from": "idle",
+                  "to": "walk",
+                  "when": [
+                    [
+                      "speed",
+                      ">",
+                      0.2
+                    ]
+                  ],
+                  "blend_s": 0.2
+                },
+                {
+                  "from": "walk",
+                  "to": "idle",
+                  "when": [
+                    [
+                      "speed",
+                      "<=",
+                      0.2
+                    ]
+                  ],
+                  "blend_s": 0.25
+                },
+                {
+                  "from": "walk",
+                  "to": "run",
+                  "when": [
+                    [
+                      "speed",
+                      ">",
+                      3.0
+                    ]
+                  ],
+                  "blend_s": 0.2
+                },
+                {
+                  "from": "run",
+                  "to": "walk",
+                  "when": [
+                    [
+                      "speed",
+                      "<=",
+                      3.0
+                    ]
+                  ],
+                  "blend_s": 0.2
+                },
+                {
+                  "from": "*",
+                  "to": "jump",
+                  "when": [
+                    [
+                      "jump",
+                      "eq",
+                      true
+                    ],
+                    [
+                      "grounded",
+                      "eq",
+                      true
+                    ]
+                  ],
+                  "blend_s": 0.05,
+                  "priority": 10
+                },
+                {
+                  "from": "jump",
+                  "to": "fall",
+                  "when": [
+                    [
+                      "grounded",
+                      "eq",
+                      false
+                    ]
+                  ],
+                  "blend_s": 0.1,
+                  "min_time_s": 0.1
+                },
+                {
+                  "from": "fall",
+                  "to": "idle",
+                  "when": [
+                    [
+                      "grounded",
+                      "eq",
+                      true
+                    ]
+                  ],
+                  "blend_s": 0.15
+                }
+              ]
+            },
+            "timeline": [
+              {
+                "speed": 0.0
+              },
+              {
+                "speed": 1.0
+              },
+              {
+                "speed": 4.0
+              },
+              {
+                "speed": 4.0
+              }
+            ],
+            "dt": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "name": "anim.state_machine_validate",
+      "lane": "N",
+      "lane_description": "animation (state machines, blending)",
+      "summary": "Validate an animation / behaviour state machine: initial state, transition endpoints, condition syntax, declared parameters; reports unreachable and dead-end states.",
+      "params": {
+        "machine": {
+          "type": "object",
+          "doc": "{initial, parameters, states, transitions: [{from|'*', to, when: [[param, op, value]], blend_s, priority, min_time_s}]}"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, states, transitions, unreachable, errors, warnings}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA",
+          "when": "no states",
+          "hint": "pass {'states': {...}}"
+        }
+      ],
+      "examples": [
+        {
+          "op": "anim.state_machine_validate",
+          "args": {
+            "machine": {
+              "initial": "idle",
+              "parameters": {
+                "speed": 0.0,
+                "grounded": true,
+                "jump": false
+              },
+              "states": {
+                "idle": {
+                  "clip": "idle",
+                  "loop": true
+                },
+                "walk": {
+                  "clip": "walk",
+                  "loop": true
+                },
+                "run": {
+                  "clip": "run",
+                  "loop": true
+                },
+                "jump": {
+                  "clip": "jump"
+                },
+                "fall": {
+                  "clip": "fall",
+                  "loop": true
+                }
+              },
+              "transitions": [
+                {
+                  "from": "idle",
+                  "to": "walk",
+                  "when": [
+                    [
+                      "speed",
+                      ">",
+                      0.2
+                    ]
+                  ],
+                  "blend_s": 0.2
+                },
+                {
+                  "from": "walk",
+                  "to": "idle",
+                  "when": [
+                    [
+                      "speed",
+                      "<=",
+                      0.2
+                    ]
+                  ],
+                  "blend_s": 0.25
+                },
+                {
+                  "from": "walk",
+                  "to": "run",
+                  "when": [
+                    [
+                      "speed",
+                      ">",
+                      3.0
+                    ]
+                  ],
+                  "blend_s": 0.2
+                },
+                {
+                  "from": "run",
+                  "to": "walk",
+                  "when": [
+                    [
+                      "speed",
+                      "<=",
+                      3.0
+                    ]
+                  ],
+                  "blend_s": 0.2
+                },
+                {
+                  "from": "*",
+                  "to": "jump",
+                  "when": [
+                    [
+                      "jump",
+                      "eq",
+                      true
+                    ],
+                    [
+                      "grounded",
+                      "eq",
+                      true
+                    ]
+                  ],
+                  "blend_s": 0.05,
+                  "priority": 10
+                },
+                {
+                  "from": "jump",
+                  "to": "fall",
+                  "when": [
+                    [
+                      "grounded",
+                      "eq",
+                      false
+                    ]
+                  ],
+                  "blend_s": 0.1,
+                  "min_time_s": 0.1
+                },
+                {
+                  "from": "fall",
+                  "to": "idle",
+                  "when": [
+                    [
+                      "grounded",
+                      "eq",
+                      true
+                    ]
+                  ],
+                  "blend_s": 0.15
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
     {
       "name": "assembly.build",
       "lane": "E",
@@ -5618,6 +6021,738 @@
       ]
     },
     {
+      "name": "gameplay.chase_camera",
+      "lane": "G",
+      "lane_description": "gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)",
+      "summary": "Critically damped chase-camera reference: follows a target path at a fixed offset behind its heading with spring smoothing; returns camera positions and lag statistics for tuning.",
+      "params": {
+        "target_path": {
+          "type": "polyline3",
+          "doc": "target positions per tick"
+        },
+        "dt": {
+          "type": "number",
+          "min": 0.0001,
+          "max": 1.0,
+          "default": 0.016666666666666666
+        },
+        "distance_m": {
+          "type": "number",
+          "min": 0.1,
+          "max": 100.0,
+          "default": 6.0
+        },
+        "height_m": {
+          "type": "number",
+          "min": -10.0,
+          "max": 50.0,
+          "default": 2.0
+        },
+        "stiffness": {
+          "type": "number",
+          "min": 0.1,
+          "max": 200.0,
+          "default": 8.0,
+          "doc": "angular frequency (1/s) of the critically damped spring"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{positions, max_lag_m, mean_lag_m}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "gameplay.chase_camera",
+          "args": {
+            "target_path": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.5,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.5,
+                0.0,
+                0.0
+              ],
+              [
+                2.0,
+                0.0,
+                0.0
+              ],
+              [
+                2.5,
+                0.0,
+                0.0
+              ],
+              [
+                3.0,
+                0.0,
+                0.0
+              ],
+              [
+                3.5,
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                0.0,
+                0.0
+              ],
+              [
+                4.5,
+                0.0,
+                0.0
+              ],
+              [
+                5.0,
+                0.0,
+                0.0
+              ],
+              [
+                5.5,
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                0.0,
+                0.0
+              ],
+              [
+                6.5,
+                0.0,
+                0.0
+              ],
+              [
+                7.0,
+                0.0,
+                0.0
+              ],
+              [
+                7.5,
+                0.0,
+                0.0
+              ],
+              [
+                8.0,
+                0.0,
+                0.0
+              ],
+              [
+                8.5,
+                0.0,
+                0.0
+              ],
+              [
+                9.0,
+                0.0,
+                0.0
+              ],
+              [
+                9.5,
+                0.0,
+                0.0
+              ],
+              [
+                10.0,
+                0.0,
+                0.0
+              ],
+              [
+                10.5,
+                0.0,
+                0.0
+              ],
+              [
+                11.0,
+                0.0,
+                0.0
+              ],
+              [
+                11.5,
+                0.0,
+                0.0
+              ],
+              [
+                12.0,
+                0.0,
+                0.0
+              ],
+              [
+                12.5,
+                0.0,
+                0.0
+              ],
+              [
+                13.0,
+                0.0,
+                0.0
+              ],
+              [
+                13.5,
+                0.0,
+                0.0
+              ],
+              [
+                14.0,
+                0.0,
+                0.0
+              ],
+              [
+                14.5,
+                0.0,
+                0.0
+              ],
+              [
+                15.0,
+                0.0,
+                0.0
+              ],
+              [
+                15.5,
+                0.0,
+                0.0
+              ],
+              [
+                16.0,
+                0.0,
+                0.0
+              ],
+              [
+                16.5,
+                0.0,
+                0.0
+              ],
+              [
+                17.0,
+                0.0,
+                0.0
+              ],
+              [
+                17.5,
+                0.0,
+                0.0
+              ],
+              [
+                18.0,
+                0.0,
+                0.0
+              ],
+              [
+                18.5,
+                0.0,
+                0.0
+              ],
+              [
+                19.0,
+                0.0,
+                0.0
+              ],
+              [
+                19.5,
+                0.0,
+                0.0
+              ],
+              [
+                20.0,
+                0.0,
+                0.0
+              ],
+              [
+                20.5,
+                0.0,
+                0.0
+              ],
+              [
+                21.0,
+                0.0,
+                0.0
+              ],
+              [
+                21.5,
+                0.0,
+                0.0
+              ],
+              [
+                22.0,
+                0.0,
+                0.0
+              ],
+              [
+                22.5,
+                0.0,
+                0.0
+              ],
+              [
+                23.0,
+                0.0,
+                0.0
+              ],
+              [
+                23.5,
+                0.0,
+                0.0
+              ],
+              [
+                24.0,
+                0.0,
+                0.0
+              ],
+              [
+                24.5,
+                0.0,
+                0.0
+              ],
+              [
+                25.0,
+                0.0,
+                0.0
+              ],
+              [
+                25.5,
+                0.0,
+                0.0
+              ],
+              [
+                26.0,
+                0.0,
+                0.0
+              ],
+              [
+                26.5,
+                0.0,
+                0.0
+              ],
+              [
+                27.0,
+                0.0,
+                0.0
+              ],
+              [
+                27.5,
+                0.0,
+                0.0
+              ],
+              [
+                28.0,
+                0.0,
+                0.0
+              ],
+              [
+                28.5,
+                0.0,
+                0.0
+              ],
+              [
+                29.0,
+                0.0,
+                0.0
+              ],
+              [
+                29.5,
+                0.0,
+                0.0
+              ]
+            ],
+            "dt": 0.016666666666666666
+          }
+        }
+      ]
+    },
+    {
+      "name": "gameplay.ecs_simulate",
+      "lane": "G",
+      "lane_description": "gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)",
+      "summary": "Run a deterministic entity-component simulation: spawn entities from component dicts, run built-in systems in order for N fixed steps, return the final component snapshot and a checksum (cross-engine determinism oracle).",
+      "params": {
+        "entities": {
+          "type": "list",
+          "doc": "[{component_type: {field: value}}]"
+        },
+        "systems": {
+          "type": "list",
+          "doc": "ordered built-in system names: integrate_velocity, linear_drag, lifetime"
+        },
+        "steps": {
+          "type": "integer",
+          "min": 0,
+          "max": 100000
+        },
+        "dt": {
+          "type": "number",
+          "min": 1e-05,
+          "max": 1.0,
+          "default": 0.016666666666666666
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{snapshot, checksum, entities, steps}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SYSTEM",
+          "when": "unknown system name",
+          "hint": "use a built-in system name"
+        }
+      ],
+      "examples": [
+        {
+          "op": "gameplay.ecs_simulate",
+          "args": {
+            "entities": [
+              {
+                "transform": {
+                  "x": 0
+                },
+                "velocity": {
+                  "vx": 10
+                },
+                "drag": {
+                  "k": 0.5
+                }
+              }
+            ],
+            "systems": [
+              "linear_drag",
+              "integrate_velocity"
+            ],
+            "steps": 60
+          }
+        }
+      ]
+    },
+    {
+      "name": "gameplay.input_map_validate",
+      "lane": "G",
+      "lane_description": "gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)",
+      "summary": "Validate an input map: actions (button / axis) bound per device and context, no binding used twice in one context, every action reachable on each required device, axis bindings carry a scale.",
+      "params": {
+        "input_map": {
+          "type": "object",
+          "doc": "{actions: {name: {type: button|axis}}, contexts: {name: [{action, device, key, scale?}]}}"
+        },
+        "required_devices": {
+          "type": "list",
+          "default": [
+            "keyboard",
+            "gamepad"
+          ]
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, errors, warnings, coverage: {context: {device: [unbound actions]}}}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA",
+          "when": "actions or contexts missing",
+          "hint": "pass {'actions': {...}, 'contexts': {...}}"
+        }
+      ],
+      "examples": [
+        {
+          "op": "gameplay.input_map_validate",
+          "args": {
+            "input_map": {
+              "actions": {
+                "throttle": {
+                  "type": "axis"
+                },
+                "steer": {
+                  "type": "axis"
+                },
+                "brake": {
+                  "type": "axis"
+                },
+                "handbrake": {
+                  "type": "button"
+                },
+                "pause": {
+                  "type": "button"
+                },
+                "camera_cycle": {
+                  "type": "button"
+                }
+              },
+              "contexts": {
+                "driving": [
+                  {
+                    "action": "throttle",
+                    "device": "keyboard",
+                    "key": "W",
+                    "scale": 1
+                  },
+                  {
+                    "action": "brake",
+                    "device": "keyboard",
+                    "key": "S",
+                    "scale": 1
+                  },
+                  {
+                    "action": "steer",
+                    "device": "keyboard",
+                    "key": "A",
+                    "scale": -1
+                  },
+                  {
+                    "action": "steer",
+                    "device": "keyboard",
+                    "key": "D",
+                    "scale": 1
+                  },
+                  {
+                    "action": "handbrake",
+                    "device": "keyboard",
+                    "key": "Space"
+                  },
+                  {
+                    "action": "pause",
+                    "device": "keyboard",
+                    "key": "Escape"
+                  },
+                  {
+                    "action": "camera_cycle",
+                    "device": "keyboard",
+                    "key": "C"
+                  },
+                  {
+                    "action": "throttle",
+                    "device": "gamepad",
+                    "key": "RightTrigger",
+                    "scale": 1
+                  },
+                  {
+                    "action": "brake",
+                    "device": "gamepad",
+                    "key": "LeftTrigger",
+                    "scale": 1
+                  },
+                  {
+                    "action": "steer",
+                    "device": "gamepad",
+                    "key": "LeftStickX",
+                    "scale": 1
+                  },
+                  {
+                    "action": "handbrake",
+                    "device": "gamepad",
+                    "key": "FaceButtonBottom"
+                  },
+                  {
+                    "action": "pause",
+                    "device": "gamepad",
+                    "key": "Start"
+                  },
+                  {
+                    "action": "camera_cycle",
+                    "device": "gamepad",
+                    "key": "FaceButtonTop"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "gameplay.mission_graph_validate",
+      "lane": "G",
+      "lane_description": "gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)",
+      "summary": "Validate a mission / progression graph: unique ids, prerequisites resolve, no cycles, every mission reachable from the start set, rewards / unlocks reference declared items.",
+      "params": {
+        "graph": {
+          "type": "object",
+          "doc": "{missions: [{id, requires: [...], unlocks: [...], rewards: {...}}], items: [...], start: [...]}"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, order (topological), unreachable, errors}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA",
+          "when": "missions missing",
+          "hint": "pass {'missions': [...]}"
+        }
+      ],
+      "examples": [
+        {
+          "op": "gameplay.mission_graph_validate",
+          "args": {
+            "graph": {
+              "items": [
+                "car_coupe",
+                "track_coast",
+                "track_city"
+              ],
+              "start": [
+                "intro"
+              ],
+              "missions": [
+                {
+                  "id": "intro",
+                  "unlocks": [
+                    "car_coupe"
+                  ]
+                },
+                {
+                  "id": "coast_sprint",
+                  "requires": [
+                    "intro"
+                  ],
+                  "unlocks": [
+                    "track_coast"
+                  ]
+                },
+                {
+                  "id": "city_circuit",
+                  "requires": [
+                    "intro"
+                  ],
+                  "unlocks": [
+                    "track_city"
+                  ]
+                },
+                {
+                  "id": "championship",
+                  "requires": [
+                    "coast_sprint",
+                    "city_circuit"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "gameplay.save_roundtrip",
+      "lane": "G",
+      "lane_description": "gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)",
+      "summary": "Save-data contract: serialise a game state to versioned canonical JSON with a checksum, migrate older versions through declared steps (add / rename / remove), verify required fields and that load(save(x)) == x.",
+      "params": {
+        "state": {
+          "type": "object"
+        },
+        "version": {
+          "type": "integer",
+          "min": 1
+        },
+        "required": {
+          "type": "list",
+          "default": []
+        },
+        "migrations": {
+          "type": "object",
+          "default": {},
+          "doc": "{'<from version>': {to, add: {}, rename: {}, remove: []}}"
+        },
+        "legacy": {
+          "type": "object",
+          "default": null,
+          "doc": "an older save {version, state} to migrate and check"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{ok, bytes, checksum, roundtrip_equal, migrated_version?, missing_required}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SAVE",
+          "when": "state is not JSON-serialisable",
+          "hint": "store only JSON types (numbers, strings, lists, dicts, booleans, null)"
+        }
+      ],
+      "examples": [
+        {
+          "op": "gameplay.save_roundtrip",
+          "args": {
+            "state": {
+              "money": 1200,
+              "cars": [
+                "car_coupe"
+              ],
+              "progress": {
+                "intro": true
+              }
+            },
+            "version": 2,
+            "required": [
+              "money",
+              "cars"
+            ],
+            "migrations": {
+              "1": {
+                "to": 2,
+                "rename": {
+                  "credits": "money"
+                },
+                "add": {
+                  "cars": []
+                }
+              }
+            },
+            "legacy": {
+              "version": 1,
+              "state": {
+                "credits": 300
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "interface.clearance",
       "lane": "V",
       "lane_description": "validation and inspection (curvature, topology, continuity, intersections)",
@@ -6719,6 +7854,243 @@
               1.0,
               0.0
             ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "material.library_validate",
+      "lane": "M",
+      "lane_description": "materials (PBR definitions, parameter schemas, engine material export)",
+      "summary": "Validate a list of materials: every entry, unique names, and a per-library summary (counts of errors / warnings).",
+      "params": {
+        "materials": {
+          "type": "list",
+          "min_items": 1
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, count, invalid: [names], duplicate_names, results: [...]}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA",
+          "when": "an entry lacks required fields",
+          "hint": "fix the entry named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "material.library_validate",
+          "args": {
+            "materials": [
+              {
+                "name": "car_paint_red",
+                "base_color": "#8c0a08",
+                "metallic": 0.0,
+                "roughness": 0.35,
+                "clearcoat": 1.0,
+                "clearcoat_roughness": 0.03,
+                "category": "paint"
+              },
+              {
+                "name": "brushed_aluminium",
+                "base_color": [
+                  0.91,
+                  0.92,
+                  0.92
+                ],
+                "metallic": 1.0,
+                "roughness": 0.3,
+                "category": "metal",
+                "textures": {
+                  "normal": "textures/brushed_n.png",
+                  "orm": "textures/brushed_orm.png"
+                }
+              },
+              {
+                "name": "asphalt_wet",
+                "base_color": "#3a3a3a",
+                "metallic": 0.0,
+                "roughness": 0.15,
+                "category": "ground",
+                "textures": {
+                  "base_color": "textures/asphalt_bc.png",
+                  "orm": "textures/asphalt_orm.png",
+                  "normal": "textures/asphalt_n.png"
+                },
+                "texel_density_px_per_m": 512
+              },
+              {
+                "name": "headlamp_lens",
+                "base_color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "metallic": 0.0,
+                "roughness": 0.02,
+                "opacity": 0.15,
+                "alpha_mode": "blend",
+                "category": "glass"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "material.to_threejs",
+      "lane": "M",
+      "lane_description": "materials (PBR definitions, parameter schemas, engine material export)",
+      "summary": "Export a validated material as Three.js MeshPhysicalMaterial constructor parameters (JSON); texture paths become map / normalMap / aoMap+roughnessMap+metalnessMap (ORM).",
+      "params": {
+        "material": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{type: 'MeshPhysicalMaterial', params: {...}, textures: {threejs_slot: {path, colorSpace, channel?}}}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INVALID",
+          "when": "the material fails material.validate",
+          "hint": "fix the reported errors first"
+        }
+      ],
+      "examples": [
+        {
+          "op": "material.to_threejs",
+          "args": {
+            "material": {
+              "name": "asphalt_wet",
+              "base_color": "#3a3a3a",
+              "metallic": 0.0,
+              "roughness": 0.15,
+              "category": "ground",
+              "textures": {
+                "base_color": "textures/asphalt_bc.png",
+                "orm": "textures/asphalt_orm.png",
+                "normal": "textures/asphalt_n.png"
+              },
+              "texel_density_px_per_m": 512
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "material.to_unreal",
+      "lane": "M",
+      "lane_description": "materials (PBR definitions, parameter schemas, engine material export)",
+      "summary": "Export a validated material as an Unreal Engine material-instance parameter set (scalar / vector / texture parameters for a metallic-roughness master material with packed ORM).",
+      "params": {
+        "material": {
+          "type": "object"
+        },
+        "parent": {
+          "type": "string",
+          "default": "/Game/Foundry/Materials/M_FoundryMaster"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{asset_name, parent, scalar, vector, texture, blend_mode}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INVALID",
+          "when": "the material fails material.validate",
+          "hint": "fix the reported errors first"
+        }
+      ],
+      "examples": [
+        {
+          "op": "material.to_unreal",
+          "args": {
+            "material": {
+              "name": "brushed_aluminium",
+              "base_color": [
+                0.91,
+                0.92,
+                0.92
+              ],
+              "metallic": 1.0,
+              "roughness": 0.3,
+              "category": "metal",
+              "textures": {
+                "normal": "textures/brushed_n.png",
+                "orm": "textures/brushed_orm.png"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "material.validate",
+      "lane": "M",
+      "lane_description": "materials (PBR definitions, parameter schemas, engine material export)",
+      "summary": "Validate a PBR metallic-roughness material definition: schema, value ranges, physically plausible albedo / metal reflectance, alpha mode consistency, texture slots; returns the normalized (linear, defaults filled) definition.",
+      "params": {
+        "material": {
+          "type": "object",
+          "doc": "material definition (see foundry/production/materials.py SCHEMA)"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{name, valid, errors: [{code, message, hint}], warnings: [...], normalized}"
+      },
+      "validation": [
+        "errors make valid false; warnings never do"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA",
+          "when": "required field missing or unknown field",
+          "hint": "see SCHEMA in foundry/production/materials.py"
+        }
+      ],
+      "examples": [
+        {
+          "op": "material.validate",
+          "args": {
+            "material": {
+              "name": "car_paint_red",
+              "base_color": "#8c0a08",
+              "metallic": 0.0,
+              "roughness": 0.35,
+              "clearcoat": 1.0,
+              "clearcoat_roughness": 0.03,
+              "category": "paint"
+            }
           }
         }
       ]
@@ -13172,6 +14544,959 @@
       ]
     },
     {
+      "name": "rig.retarget_map",
+      "lane": "R",
+      "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
+      "summary": "Build a joint-name retargeting map from a source skeleton to a target skeleton (canonical names, side suffixes and common aliases); reports unmapped required joints instead of guessing.",
+      "params": {
+        "source": {
+          "type": "object"
+        },
+        "target": {
+          "type": "object"
+        },
+        "required": {
+          "type": "list",
+          "default": [
+            "hips",
+            "spine",
+            "head",
+            "upperarm",
+            "forearm",
+            "hand",
+            "thigh",
+            "shin",
+            "foot"
+          ],
+          "doc": "canonical joints that must map (sided ones are required on both sides)"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{map: {source: target}, unmapped_source, unmapped_target, missing_required, complete}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA",
+          "when": "a skeleton has no joints",
+          "hint": "validate both skeletons first"
+        }
+      ],
+      "examples": [
+        {
+          "op": "rig.retarget_map",
+          "args": {
+            "source": {
+              "name": "humanoid",
+              "up": "z",
+              "joints": [
+                {
+                  "name": "mixamorig:root",
+                  "parent": null,
+                  "head": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    0.1
+                  ]
+                },
+                {
+                  "name": "mixamorig:hips",
+                  "parent": "mixamorig:root",
+                  "head": [
+                    0,
+                    0,
+                    0.95
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.05
+                  ]
+                },
+                {
+                  "name": "mixamorig:spine",
+                  "parent": "mixamorig:hips",
+                  "head": [
+                    0,
+                    0,
+                    1.05
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.25
+                  ]
+                },
+                {
+                  "name": "mixamorig:chest",
+                  "parent": "mixamorig:spine",
+                  "head": [
+                    0,
+                    0,
+                    1.25
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.45
+                  ]
+                },
+                {
+                  "name": "mixamorig:neck",
+                  "parent": "mixamorig:chest",
+                  "head": [
+                    0,
+                    0,
+                    1.45
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.55
+                  ]
+                },
+                {
+                  "name": "mixamorig:head",
+                  "parent": "mixamorig:neck",
+                  "head": [
+                    0,
+                    0,
+                    1.55
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.75
+                  ]
+                },
+                {
+                  "name": "mixamorig:upperarmLeft",
+                  "parent": "mixamorig:chest",
+                  "head": [
+                    0.18,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    0.45,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "mixamorig:forearmLeft",
+                  "parent": "mixamorig:upperarmLeft",
+                  "head": [
+                    0.45,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    0.7,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "mixamorig:handLeft",
+                  "parent": "mixamorig:forearmLeft",
+                  "head": [
+                    0.7,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    0.8,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "mixamorig:thighLeft",
+                  "parent": "mixamorig:hips",
+                  "head": [
+                    0.1,
+                    0,
+                    0.95
+                  ],
+                  "tail": [
+                    0.1,
+                    0,
+                    0.52
+                  ]
+                },
+                {
+                  "name": "mixamorig:shinLeft",
+                  "parent": "mixamorig:thighLeft",
+                  "head": [
+                    0.1,
+                    0,
+                    0.52
+                  ],
+                  "tail": [
+                    0.1,
+                    0,
+                    0.09
+                  ]
+                },
+                {
+                  "name": "mixamorig:footLeft",
+                  "parent": "mixamorig:shinLeft",
+                  "head": [
+                    0.1,
+                    0,
+                    0.09
+                  ],
+                  "tail": [
+                    0.1,
+                    0.14,
+                    0.02
+                  ]
+                },
+                {
+                  "name": "mixamorig:toeLeft",
+                  "parent": "mixamorig:footLeft",
+                  "head": [
+                    0.1,
+                    0.14,
+                    0.02
+                  ],
+                  "tail": [
+                    0.1,
+                    0.2,
+                    0.02
+                  ]
+                },
+                {
+                  "name": "mixamorig:upperarmRight",
+                  "parent": "mixamorig:chest",
+                  "head": [
+                    -0.18,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    -0.45,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "mixamorig:forearmRight",
+                  "parent": "mixamorig:upperarmRight",
+                  "head": [
+                    -0.45,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    -0.7,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "mixamorig:handRight",
+                  "parent": "mixamorig:forearmRight",
+                  "head": [
+                    -0.7,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    -0.8,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "mixamorig:thighRight",
+                  "parent": "mixamorig:hips",
+                  "head": [
+                    -0.1,
+                    0,
+                    0.95
+                  ],
+                  "tail": [
+                    -0.1,
+                    0,
+                    0.52
+                  ]
+                },
+                {
+                  "name": "mixamorig:shinRight",
+                  "parent": "mixamorig:thighRight",
+                  "head": [
+                    -0.1,
+                    0,
+                    0.52
+                  ],
+                  "tail": [
+                    -0.1,
+                    0,
+                    0.09
+                  ]
+                },
+                {
+                  "name": "mixamorig:footRight",
+                  "parent": "mixamorig:shinRight",
+                  "head": [
+                    -0.1,
+                    0,
+                    0.09
+                  ],
+                  "tail": [
+                    -0.1,
+                    0.14,
+                    0.02
+                  ]
+                },
+                {
+                  "name": "mixamorig:toeRight",
+                  "parent": "mixamorig:footRight",
+                  "head": [
+                    -0.1,
+                    0.14,
+                    0.02
+                  ],
+                  "tail": [
+                    -0.1,
+                    0.2,
+                    0.02
+                  ]
+                }
+              ]
+            },
+            "target": {
+              "name": "humanoid",
+              "up": "z",
+              "joints": [
+                {
+                  "name": "root",
+                  "parent": null,
+                  "head": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    0.1
+                  ]
+                },
+                {
+                  "name": "hips",
+                  "parent": "root",
+                  "head": [
+                    0,
+                    0,
+                    0.95
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.05
+                  ]
+                },
+                {
+                  "name": "spine",
+                  "parent": "hips",
+                  "head": [
+                    0,
+                    0,
+                    1.05
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.25
+                  ]
+                },
+                {
+                  "name": "chest",
+                  "parent": "spine",
+                  "head": [
+                    0,
+                    0,
+                    1.25
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.45
+                  ]
+                },
+                {
+                  "name": "neck",
+                  "parent": "chest",
+                  "head": [
+                    0,
+                    0,
+                    1.45
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.55
+                  ]
+                },
+                {
+                  "name": "head",
+                  "parent": "neck",
+                  "head": [
+                    0,
+                    0,
+                    1.55
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.75
+                  ]
+                },
+                {
+                  "name": "upperarm_L",
+                  "parent": "chest",
+                  "head": [
+                    0.18,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    0.45,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "forearm_L",
+                  "parent": "upperarm_L",
+                  "head": [
+                    0.45,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    0.7,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "hand_L",
+                  "parent": "forearm_L",
+                  "head": [
+                    0.7,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    0.8,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "thigh_L",
+                  "parent": "hips",
+                  "head": [
+                    0.1,
+                    0,
+                    0.95
+                  ],
+                  "tail": [
+                    0.1,
+                    0,
+                    0.52
+                  ]
+                },
+                {
+                  "name": "shin_L",
+                  "parent": "thigh_L",
+                  "head": [
+                    0.1,
+                    0,
+                    0.52
+                  ],
+                  "tail": [
+                    0.1,
+                    0,
+                    0.09
+                  ]
+                },
+                {
+                  "name": "foot_L",
+                  "parent": "shin_L",
+                  "head": [
+                    0.1,
+                    0,
+                    0.09
+                  ],
+                  "tail": [
+                    0.1,
+                    0.14,
+                    0.02
+                  ]
+                },
+                {
+                  "name": "toe_L",
+                  "parent": "foot_L",
+                  "head": [
+                    0.1,
+                    0.14,
+                    0.02
+                  ],
+                  "tail": [
+                    0.1,
+                    0.2,
+                    0.02
+                  ]
+                },
+                {
+                  "name": "upperarm_R",
+                  "parent": "chest",
+                  "head": [
+                    -0.18,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    -0.45,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "forearm_R",
+                  "parent": "upperarm_R",
+                  "head": [
+                    -0.45,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    -0.7,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "hand_R",
+                  "parent": "forearm_R",
+                  "head": [
+                    -0.7,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    -0.8,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "thigh_R",
+                  "parent": "hips",
+                  "head": [
+                    -0.1,
+                    0,
+                    0.95
+                  ],
+                  "tail": [
+                    -0.1,
+                    0,
+                    0.52
+                  ]
+                },
+                {
+                  "name": "shin_R",
+                  "parent": "thigh_R",
+                  "head": [
+                    -0.1,
+                    0,
+                    0.52
+                  ],
+                  "tail": [
+                    -0.1,
+                    0,
+                    0.09
+                  ]
+                },
+                {
+                  "name": "foot_R",
+                  "parent": "shin_R",
+                  "head": [
+                    -0.1,
+                    0,
+                    0.09
+                  ],
+                  "tail": [
+                    -0.1,
+                    0.14,
+                    0.02
+                  ]
+                },
+                {
+                  "name": "toe_R",
+                  "parent": "foot_R",
+                  "head": [
+                    -0.1,
+                    0.14,
+                    0.02
+                  ],
+                  "tail": [
+                    -0.1,
+                    0.2,
+                    0.02
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "rig.validate_skeleton",
+      "lane": "R",
+      "lane_description": "characters and rigging (skeleton hierarchies, retargeting maps)",
+      "summary": "Validate a skeleton hierarchy: single root, no cycles, unique names, resolvable parents, non-zero bones, mirrored _L/_R pairs symmetric across x = 0.",
+      "params": {
+        "skeleton": {
+          "type": "object",
+          "doc": "{name, joints: [{name, parent, head, tail}]} (metres, rest pose)"
+        },
+        "mirror_tolerance": {
+          "type": "number",
+          "min": 0.0,
+          "max": 0.1,
+          "default": 0.005
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, joints, root, max_depth, mirrored_pairs, errors, warnings}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA",
+          "when": "no joints list",
+          "hint": "pass {'joints': [...]}"
+        }
+      ],
+      "examples": [
+        {
+          "op": "rig.validate_skeleton",
+          "args": {
+            "skeleton": {
+              "name": "humanoid",
+              "up": "z",
+              "joints": [
+                {
+                  "name": "root",
+                  "parent": null,
+                  "head": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    0.1
+                  ]
+                },
+                {
+                  "name": "hips",
+                  "parent": "root",
+                  "head": [
+                    0,
+                    0,
+                    0.95
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.05
+                  ]
+                },
+                {
+                  "name": "spine",
+                  "parent": "hips",
+                  "head": [
+                    0,
+                    0,
+                    1.05
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.25
+                  ]
+                },
+                {
+                  "name": "chest",
+                  "parent": "spine",
+                  "head": [
+                    0,
+                    0,
+                    1.25
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.45
+                  ]
+                },
+                {
+                  "name": "neck",
+                  "parent": "chest",
+                  "head": [
+                    0,
+                    0,
+                    1.45
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.55
+                  ]
+                },
+                {
+                  "name": "head",
+                  "parent": "neck",
+                  "head": [
+                    0,
+                    0,
+                    1.55
+                  ],
+                  "tail": [
+                    0,
+                    0,
+                    1.75
+                  ]
+                },
+                {
+                  "name": "upperarm_L",
+                  "parent": "chest",
+                  "head": [
+                    0.18,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    0.45,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "forearm_L",
+                  "parent": "upperarm_L",
+                  "head": [
+                    0.45,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    0.7,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "hand_L",
+                  "parent": "forearm_L",
+                  "head": [
+                    0.7,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    0.8,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "thigh_L",
+                  "parent": "hips",
+                  "head": [
+                    0.1,
+                    0,
+                    0.95
+                  ],
+                  "tail": [
+                    0.1,
+                    0,
+                    0.52
+                  ]
+                },
+                {
+                  "name": "shin_L",
+                  "parent": "thigh_L",
+                  "head": [
+                    0.1,
+                    0,
+                    0.52
+                  ],
+                  "tail": [
+                    0.1,
+                    0,
+                    0.09
+                  ]
+                },
+                {
+                  "name": "foot_L",
+                  "parent": "shin_L",
+                  "head": [
+                    0.1,
+                    0,
+                    0.09
+                  ],
+                  "tail": [
+                    0.1,
+                    0.14,
+                    0.02
+                  ]
+                },
+                {
+                  "name": "toe_L",
+                  "parent": "foot_L",
+                  "head": [
+                    0.1,
+                    0.14,
+                    0.02
+                  ],
+                  "tail": [
+                    0.1,
+                    0.2,
+                    0.02
+                  ]
+                },
+                {
+                  "name": "upperarm_R",
+                  "parent": "chest",
+                  "head": [
+                    -0.18,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    -0.45,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "forearm_R",
+                  "parent": "upperarm_R",
+                  "head": [
+                    -0.45,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    -0.7,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "hand_R",
+                  "parent": "forearm_R",
+                  "head": [
+                    -0.7,
+                    0,
+                    1.42
+                  ],
+                  "tail": [
+                    -0.8,
+                    0,
+                    1.42
+                  ]
+                },
+                {
+                  "name": "thigh_R",
+                  "parent": "hips",
+                  "head": [
+                    -0.1,
+                    0,
+                    0.95
+                  ],
+                  "tail": [
+                    -0.1,
+                    0,
+                    0.52
+                  ]
+                },
+                {
+                  "name": "shin_R",
+                  "parent": "thigh_R",
+                  "head": [
+                    -0.1,
+                    0,
+                    0.52
+                  ],
+                  "tail": [
+                    -0.1,
+                    0,
+                    0.09
+                  ]
+                },
+                {
+                  "name": "foot_R",
+                  "parent": "shin_R",
+                  "head": [
+                    -0.1,
+                    0,
+                    0.09
+                  ],
+                  "tail": [
+                    -0.1,
+                    0.14,
+                    0.02
+                  ]
+                },
+                {
+                  "name": "toe_R",
+                  "parent": "foot_R",
+                  "head": [
+                    -0.1,
+                    0.14,
+                    0.02
+                  ],
+                  "tail": [
+                    -0.1,
+                    0.2,
+                    0.02
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "sculpt.brush",
       "lane": "D",
       "lane_description": "sculpt / optional AI candidate interface (local only, validation-gated)",
@@ -13442,6 +15767,129 @@
       ]
     },
     {
+      "name": "ui.hud_layout_validate",
+      "lane": "U",
+      "lane_description": "interface (HUD layout and safe areas)",
+      "summary": "Validate a HUD layout at several resolutions / aspect ratios: anchored widgets stay inside the title-safe area, do not overlap within a layer, and keep a minimum readable size.",
+      "params": {
+        "widgets": {
+          "type": "list",
+          "min_items": 1,
+          "doc": "[{id, anchor, size: [w, h], offset: [x, y], relative: true, layer: 0, min_px: [w, h]}]"
+        },
+        "resolutions": {
+          "type": "list",
+          "default": [
+            [
+              1920,
+              1080
+            ],
+            [
+              2560,
+              1080
+            ],
+            [
+              1280,
+              800
+            ],
+            [
+              3840,
+              2160
+            ]
+          ]
+        },
+        "safe_area": {
+          "type": "number",
+          "min": 0.5,
+          "max": 1.0,
+          "default": 0.9,
+          "doc": "title-safe fraction of each dimension"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, errors: [{code, message, resolution}], rects}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA",
+          "when": "unknown anchor or missing size",
+          "hint": "use an anchor from top_left, top, top_right, left, center, right, bottom_left, bottom, bottom_right"
+        }
+      ],
+      "examples": [
+        {
+          "op": "ui.hud_layout_validate",
+          "args": {
+            "widgets": [
+              {
+                "id": "speedometer",
+                "anchor": "bottom_right",
+                "size": [
+                  0.16,
+                  0.2
+                ],
+                "offset": [
+                  -0.06,
+                  -0.06
+                ],
+                "min_px": [
+                  160,
+                  160
+                ]
+              },
+              {
+                "id": "minimap",
+                "anchor": "bottom_left",
+                "size": [
+                  0.16,
+                  0.25
+                ],
+                "offset": [
+                  0.06,
+                  -0.06
+                ],
+                "min_px": [
+                  160,
+                  160
+                ]
+              },
+              {
+                "id": "position",
+                "anchor": "top_left",
+                "size": [
+                  0.12,
+                  0.08
+                ],
+                "offset": [
+                  0.06,
+                  0.06
+                ]
+              },
+              {
+                "id": "lap_timer",
+                "anchor": "top_right",
+                "size": [
+                  0.14,
+                  0.08
+                ],
+                "offset": [
+                  -0.06,
+                  0.06
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "validate.mesh",
       "lane": "V",
       "lane_description": "validation and inspection (curvature, topology, continuity, intersections)",
@@ -13690,6 +16138,420 @@
               0.5
             ],
             "step": 0.02
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.biome_validate",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Validate a biome specification: each biome's altitude / slope / moisture ranges are well formed, the set covers the declared domain without gaps (sampled), and overlapping rules have explicit priorities.",
+      "params": {
+        "biomes": {
+          "type": "list",
+          "min_items": 1,
+          "doc": "[{name, altitude_m: [lo, hi], slope_deg: [lo, hi], moisture: [lo, hi], priority, materials: [...], scatter: [...]}]"
+        },
+        "domain": {
+          "type": "object",
+          "doc": "{altitude_m: [lo, hi], slope_deg: [lo, hi], moisture: [lo, hi]}"
+        },
+        "samples": {
+          "type": "integer",
+          "min": 2,
+          "max": 64,
+          "default": 12
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, uncovered_fraction, uncovered_examples, ambiguous_examples, errors}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA",
+          "when": "a biome misses a range",
+          "hint": "give altitude_m, slope_deg and moisture ranges"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.biome_validate",
+          "args": {
+            "biomes": [
+              {
+                "name": "beach",
+                "altitude_m": [
+                  0,
+                  5
+                ],
+                "slope_deg": [
+                  0,
+                  90
+                ],
+                "moisture": [
+                  0,
+                  1
+                ],
+                "priority": 3
+              },
+              {
+                "name": "cliff",
+                "altitude_m": [
+                  0,
+                  400
+                ],
+                "slope_deg": [
+                  35,
+                  90
+                ],
+                "moisture": [
+                  0,
+                  1
+                ],
+                "priority": 2
+              },
+              {
+                "name": "forest",
+                "altitude_m": [
+                  5,
+                  300
+                ],
+                "slope_deg": [
+                  0,
+                  35
+                ],
+                "moisture": [
+                  0.4,
+                  1
+                ],
+                "priority": 1
+              },
+              {
+                "name": "grassland",
+                "altitude_m": [
+                  5,
+                  300
+                ],
+                "slope_deg": [
+                  0,
+                  35
+                ],
+                "moisture": [
+                  0,
+                  0.4
+                ],
+                "priority": 1
+              },
+              {
+                "name": "alpine",
+                "altitude_m": [
+                  300,
+                  400
+                ],
+                "slope_deg": [
+                  0,
+                  35
+                ],
+                "moisture": [
+                  0,
+                  1
+                ],
+                "priority": 1
+              }
+            ],
+            "domain": {
+              "altitude_m": [
+                0,
+                400
+              ],
+              "slope_deg": [
+                0,
+                90
+              ],
+              "moisture": [
+                0,
+                1
+              ]
+            },
+            "samples": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.chunk_stream_set",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "World streaming contract: which square chunks (and at which LOD ring) should be resident for a viewer position, with load / unload sets relative to a previous resident set.",
+      "params": {
+        "position": {
+          "type": "vec3"
+        },
+        "chunk_size_m": {
+          "type": "number",
+          "min": 1.0,
+          "max": 100000.0
+        },
+        "lod_radii_m": {
+          "type": "list",
+          "min_items": 1,
+          "doc": "increasing radii; ring i = LOD i"
+        },
+        "world_bounds_m": {
+          "type": "list",
+          "default": null,
+          "doc": "[[xmin, ymin], [xmax, ymax]] (optional clamp)"
+        },
+        "resident": {
+          "type": "list",
+          "default": [],
+          "doc": "previously resident chunk keys 'i_j'"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{chunks: {key: lod}, load: [...], unload: [...], count}"
+      },
+      "validation": [
+        "every chunk within lod_radii_m[-1] of the viewer (nearest point of the chunk) is listed"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_PARAM",
+          "when": "radii not increasing",
+          "hint": "sort lod_radii_m ascending"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.chunk_stream_set",
+          "args": {
+            "position": [
+              130.0,
+              40.0,
+              0.0
+            ],
+            "chunk_size_m": 128.0,
+            "lod_radii_m": [
+              128.0,
+              384.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.heightfield",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Deterministic fractal value-noise terrain heightfield (seeded) with summary statistics and slope distribution; a planning / blockout generator, not a final terrain.",
+      "params": {
+        "size_m": {
+          "type": "number",
+          "min": 1.0,
+          "max": 100000.0
+        },
+        "resolution": {
+          "type": "integer",
+          "min": 2,
+          "max": 2049
+        },
+        "seed": {
+          "type": "integer",
+          "default": 0
+        },
+        "octaves": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "default": 5
+        },
+        "base_cells": {
+          "type": "integer",
+          "min": 1,
+          "max": 256,
+          "default": 4
+        },
+        "height_m": {
+          "type": "number",
+          "min": 0.0,
+          "max": 10000.0,
+          "default": 100.0
+        },
+        "persistence": {
+          "type": "number",
+          "min": 0.05,
+          "max": 0.95,
+          "default": 0.5
+        },
+        "return_heights": {
+          "type": "boolean",
+          "default": false,
+          "doc": "include the full height grid (large)"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{resolution, spacing_m, min_m, max_m, mean_m, slope_deg: {p50, p95, max}, checksum, heights?}"
+      },
+      "validation": [
+        "same seed and parameters give the same checksum"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.heightfield",
+          "args": {
+            "size_m": 1024.0,
+            "resolution": 65,
+            "seed": 7,
+            "height_m": 120.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.road_network_validate",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Validate a road graph: nodes / edges resolve, the network is connected, junction degrees are within limits, polyline segments meet a minimum curve radius for their design speed, and grades stay below a maximum.",
+      "params": {
+        "network": {
+          "type": "object",
+          "doc": "{nodes: {id: [x, y, z]}, edges: [{id, a, b, points: [[x,y,z]...] (interior), speed_kph, lanes}]}"
+        },
+        "max_grade": {
+          "type": "number",
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.12
+        },
+        "max_degree": {
+          "type": "integer",
+          "min": 2,
+          "max": 8,
+          "default": 4
+        },
+        "friction": {
+          "type": "number",
+          "min": 0.05,
+          "max": 1.5,
+          "default": 0.15,
+          "doc": "side friction factor for R_min = v^2 / (127 (e + f))"
+        },
+        "superelevation": {
+          "type": "number",
+          "min": 0.0,
+          "max": 0.15,
+          "default": 0.06
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, nodes, edges, components, length_m, errors, warnings}"
+      },
+      "validation": [],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_SCHEMA",
+          "when": "nodes / edges missing",
+          "hint": "pass {'nodes': {...}, 'edges': [...]}"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.road_network_validate",
+          "args": {
+            "network": {
+              "nodes": {
+                "a": [
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  200,
+                  0,
+                  2
+                ],
+                "c": [
+                  400,
+                  150,
+                  6
+                ],
+                "d": [
+                  200,
+                  -250,
+                  0
+                ]
+              },
+              "edges": [
+                {
+                  "id": "ab",
+                  "a": "a",
+                  "b": "b",
+                  "speed_kph": 80,
+                  "lanes": 2
+                },
+                {
+                  "id": "bc",
+                  "a": "b",
+                  "b": "c",
+                  "points": [
+                    [
+                      300,
+                      20,
+                      4
+                    ],
+                    [
+                      360,
+                      80,
+                      5
+                    ]
+                  ],
+                  "speed_kph": 60,
+                  "lanes": 2
+                },
+                {
+                  "id": "bd",
+                  "a": "b",
+                  "b": "d",
+                  "points": [
+                    [
+                      220,
+                      -120,
+                      1
+                    ]
+                  ],
+                  "speed_kph": 50,
+                  "lanes": 1
+                }
+              ]
+            }
           }
         }
       ]

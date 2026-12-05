@@ -1,0 +1,757 @@
+{
+ "schema": "aaa-foundry/modeling-recipe/1",
+ "recipe": "gameplay_core",
+ "description": "Racing-game systems contracts: ECS determinism oracle, input map, chase camera, mission graph, save migration, HUD layout.",
+ "tier": 2,
+ "steps": [
+  {
+   "id": "ecs",
+   "op": "gameplay.ecs_simulate",
+   "args": {
+    "entities": [
+     {
+      "transform": {
+       "x": 0
+      },
+      "velocity": {
+       "vx": 30
+      },
+      "drag": {
+       "k": 0.2
+      }
+     },
+     {
+      "transform": {
+       "x": 5
+      },
+      "velocity": {
+       "vx": 25
+      }
+     }
+    ],
+    "systems": [
+     "linear_drag",
+     "integrate_velocity"
+    ],
+    "steps": 120
+   }
+  },
+  {
+   "id": "input",
+   "op": "gameplay.input_map_validate",
+   "args": {
+    "input_map": {
+     "actions": {
+      "throttle": {
+       "type": "axis"
+      },
+      "steer": {
+       "type": "axis"
+      },
+      "brake": {
+       "type": "axis"
+      },
+      "handbrake": {
+       "type": "button"
+      },
+      "pause": {
+       "type": "button"
+      },
+      "camera_cycle": {
+       "type": "button"
+      }
+     },
+     "contexts": {
+      "driving": [
+       {
+        "action": "throttle",
+        "device": "keyboard",
+        "key": "W",
+        "scale": 1
+       },
+       {
+        "action": "brake",
+        "device": "keyboard",
+        "key": "S",
+        "scale": 1
+       },
+       {
+        "action": "steer",
+        "device": "keyboard",
+        "key": "A",
+        "scale": -1
+       },
+       {
+        "action": "steer",
+        "device": "keyboard",
+        "key": "D",
+        "scale": 1
+       },
+       {
+        "action": "handbrake",
+        "device": "keyboard",
+        "key": "Space"
+       },
+       {
+        "action": "pause",
+        "device": "keyboard",
+        "key": "Escape"
+       },
+       {
+        "action": "camera_cycle",
+        "device": "keyboard",
+        "key": "C"
+       },
+       {
+        "action": "throttle",
+        "device": "gamepad",
+        "key": "RightTrigger",
+        "scale": 1
+       },
+       {
+        "action": "brake",
+        "device": "gamepad",
+        "key": "LeftTrigger",
+        "scale": 1
+       },
+       {
+        "action": "steer",
+        "device": "gamepad",
+        "key": "LeftStickX",
+        "scale": 1
+       },
+       {
+        "action": "handbrake",
+        "device": "gamepad",
+        "key": "FaceButtonBottom"
+       },
+       {
+        "action": "pause",
+        "device": "gamepad",
+        "key": "Start"
+       },
+       {
+        "action": "camera_cycle",
+        "device": "gamepad",
+        "key": "FaceButtonTop"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "camera",
+   "op": "gameplay.chase_camera",
+   "args": {
+    "target_path": [
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.5,
+      0.002,
+      0.0
+     ],
+     [
+      1.0,
+      0.008,
+      0.0
+     ],
+     [
+      1.5,
+      0.018000000000000002,
+      0.0
+     ],
+     [
+      2.0,
+      0.032,
+      0.0
+     ],
+     [
+      2.5,
+      0.05,
+      0.0
+     ],
+     [
+      3.0,
+      0.07200000000000001,
+      0.0
+     ],
+     [
+      3.5,
+      0.098,
+      0.0
+     ],
+     [
+      4.0,
+      0.128,
+      0.0
+     ],
+     [
+      4.5,
+      0.16200000000000003,
+      0.0
+     ],
+     [
+      5.0,
+      0.2,
+      0.0
+     ],
+     [
+      5.5,
+      0.242,
+      0.0
+     ],
+     [
+      6.0,
+      0.28800000000000003,
+      0.0
+     ],
+     [
+      6.5,
+      0.338,
+      0.0
+     ],
+     [
+      7.0,
+      0.392,
+      0.0
+     ],
+     [
+      7.5,
+      0.44999999999999996,
+      0.0
+     ],
+     [
+      8.0,
+      0.512,
+      0.0
+     ],
+     [
+      8.5,
+      0.5780000000000001,
+      0.0
+     ],
+     [
+      9.0,
+      0.6480000000000001,
+      0.0
+     ],
+     [
+      9.5,
+      0.722,
+      0.0
+     ],
+     [
+      10.0,
+      0.8,
+      0.0
+     ],
+     [
+      10.5,
+      0.882,
+      0.0
+     ],
+     [
+      11.0,
+      0.968,
+      0.0
+     ],
+     [
+      11.5,
+      1.058,
+      0.0
+     ],
+     [
+      12.0,
+      1.1520000000000001,
+      0.0
+     ],
+     [
+      12.5,
+      1.25,
+      0.0
+     ],
+     [
+      13.0,
+      1.352,
+      0.0
+     ],
+     [
+      13.5,
+      1.458,
+      0.0
+     ],
+     [
+      14.0,
+      1.568,
+      0.0
+     ],
+     [
+      14.5,
+      1.6820000000000002,
+      0.0
+     ],
+     [
+      15.0,
+      1.7999999999999998,
+      0.0
+     ],
+     [
+      15.5,
+      1.922,
+      0.0
+     ],
+     [
+      16.0,
+      2.048,
+      0.0
+     ],
+     [
+      16.5,
+      2.178,
+      0.0
+     ],
+     [
+      17.0,
+      2.3120000000000003,
+      0.0
+     ],
+     [
+      17.5,
+      2.45,
+      0.0
+     ],
+     [
+      18.0,
+      2.5920000000000005,
+      0.0
+     ],
+     [
+      18.5,
+      2.738,
+      0.0
+     ],
+     [
+      19.0,
+      2.888,
+      0.0
+     ],
+     [
+      19.5,
+      3.042,
+      0.0
+     ],
+     [
+      20.0,
+      3.2,
+      0.0
+     ],
+     [
+      20.5,
+      3.362,
+      0.0
+     ],
+     [
+      21.0,
+      3.528,
+      0.0
+     ],
+     [
+      21.5,
+      3.6980000000000004,
+      0.0
+     ],
+     [
+      22.0,
+      3.872,
+      0.0
+     ],
+     [
+      22.5,
+      4.05,
+      0.0
+     ],
+     [
+      23.0,
+      4.232,
+      0.0
+     ],
+     [
+      23.5,
+      4.418,
+      0.0
+     ],
+     [
+      24.0,
+      4.6080000000000005,
+      0.0
+     ],
+     [
+      24.5,
+      4.8020000000000005,
+      0.0
+     ],
+     [
+      25.0,
+      5.0,
+      0.0
+     ],
+     [
+      25.5,
+      5.202,
+      0.0
+     ],
+     [
+      26.0,
+      5.408,
+      0.0
+     ],
+     [
+      26.5,
+      5.617999999999999,
+      0.0
+     ],
+     [
+      27.0,
+      5.832,
+      0.0
+     ],
+     [
+      27.5,
+      6.05,
+      0.0
+     ],
+     [
+      28.0,
+      6.272,
+      0.0
+     ],
+     [
+      28.5,
+      6.498,
+      0.0
+     ],
+     [
+      29.0,
+      6.728000000000001,
+      0.0
+     ],
+     [
+      29.5,
+      6.962000000000001,
+      0.0
+     ],
+     [
+      30.0,
+      7.199999999999999,
+      0.0
+     ],
+     [
+      30.5,
+      7.442,
+      0.0
+     ],
+     [
+      31.0,
+      7.688,
+      0.0
+     ],
+     [
+      31.5,
+      7.938,
+      0.0
+     ],
+     [
+      32.0,
+      8.192,
+      0.0
+     ],
+     [
+      32.5,
+      8.450000000000001,
+      0.0
+     ],
+     [
+      33.0,
+      8.712,
+      0.0
+     ],
+     [
+      33.5,
+      8.978,
+      0.0
+     ],
+     [
+      34.0,
+      9.248000000000001,
+      0.0
+     ],
+     [
+      34.5,
+      9.522,
+      0.0
+     ],
+     [
+      35.0,
+      9.8,
+      0.0
+     ],
+     [
+      35.5,
+      10.082,
+      0.0
+     ],
+     [
+      36.0,
+      10.368000000000002,
+      0.0
+     ],
+     [
+      36.5,
+      10.658,
+      0.0
+     ],
+     [
+      37.0,
+      10.952,
+      0.0
+     ],
+     [
+      37.5,
+      11.25,
+      0.0
+     ],
+     [
+      38.0,
+      11.552,
+      0.0
+     ],
+     [
+      38.5,
+      11.858,
+      0.0
+     ],
+     [
+      39.0,
+      12.168,
+      0.0
+     ],
+     [
+      39.5,
+      12.482,
+      0.0
+     ],
+     [
+      40.0,
+      12.8,
+      0.0
+     ],
+     [
+      40.5,
+      13.122,
+      0.0
+     ],
+     [
+      41.0,
+      13.448,
+      0.0
+     ],
+     [
+      41.5,
+      13.778,
+      0.0
+     ],
+     [
+      42.0,
+      14.112,
+      0.0
+     ],
+     [
+      42.5,
+      14.450000000000001,
+      0.0
+     ],
+     [
+      43.0,
+      14.792000000000002,
+      0.0
+     ],
+     [
+      43.5,
+      15.138000000000002,
+      0.0
+     ],
+     [
+      44.0,
+      15.488,
+      0.0
+     ],
+     [
+      44.5,
+      15.841999999999999,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "missions",
+   "op": "gameplay.mission_graph_validate",
+   "args": {
+    "graph": {
+     "items": [
+      "car_coupe",
+      "track_coast",
+      "track_city"
+     ],
+     "start": [
+      "intro"
+     ],
+     "missions": [
+      {
+       "id": "intro",
+       "unlocks": [
+        "car_coupe"
+       ]
+      },
+      {
+       "id": "coast_sprint",
+       "requires": [
+        "intro"
+       ],
+       "unlocks": [
+        "track_coast"
+       ]
+      },
+      {
+       "id": "city_circuit",
+       "requires": [
+        "intro"
+       ],
+       "unlocks": [
+        "track_city"
+       ]
+      },
+      {
+       "id": "championship",
+       "requires": [
+        "coast_sprint",
+        "city_circuit"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "save",
+   "op": "gameplay.save_roundtrip",
+   "args": {
+    "state": {
+     "money": 1200,
+     "cars": [
+      "car_coupe"
+     ]
+    },
+    "version": 2,
+    "required": [
+     "money",
+     "cars"
+    ],
+    "migrations": {
+     "1": {
+      "to": 2,
+      "rename": {
+       "credits": "money"
+      },
+      "add": {
+       "cars": []
+      }
+     }
+    },
+    "legacy": {
+     "version": 1,
+     "state": {
+      "credits": 300
+     }
+    }
+   }
+  },
+  {
+   "id": "hud",
+   "op": "ui.hud_layout_validate",
+   "args": {
+    "widgets": [
+     {
+      "id": "speedometer",
+      "anchor": "bottom_right",
+      "size": [
+       0.16,
+       0.2
+      ],
+      "offset": [
+       -0.06,
+       -0.06
+      ],
+      "min_px": [
+       160,
+       160
+      ]
+     },
+     {
+      "id": "minimap",
+      "anchor": "bottom_left",
+      "size": [
+       0.16,
+       0.25
+      ],
+      "offset": [
+       0.06,
+       -0.06
+      ],
+      "min_px": [
+       160,
+       160
+      ]
+     },
+     {
+      "id": "position",
+      "anchor": "top_left",
+      "size": [
+       0.12,
+       0.08
+      ],
+      "offset": [
+       0.06,
+       0.06
+      ]
+     },
+     {
+      "id": "lap_timer",
+      "anchor": "top_right",
+      "size": [
+       0.14,
+       0.08
+      ],
+      "offset": [
+       -0.06,
+       0.06
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "outputs": {
+  "ecs_checksum": "$ecs.checksum",
+  "input_valid": "$input.valid",
+  "camera_max_lag_m": "$camera.max_lag_m",
+  "missions_valid": "$missions.valid",
+  "save_ok": "$save.ok",
+  "hud_valid": "$hud.valid"
+ }
+}

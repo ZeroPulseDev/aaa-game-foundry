@@ -1,0 +1,39 @@
+{
+ "schema": "aaa-foundry/handoff/1",
+ "entries": [
+  {
+   "time": "2026-12-04T18:14:23",
+   "agent": "claude-code",
+   "summary": "Model-agnostic capability expansion: AGENTS.md canonical contract + provider pointers; shared discovery CLI and optional stdio MCP adapter; 8-department capability inventory (45 entries, checked); production planner; resumable workflows; tiered test runner; 19 new Tier-1-verified ops (material, rig, anim, world, gameplay, ui) with fixtures, 4 recipes, 1 workflow. 91 ops total; Tier 1: 163 passed. No Tier 3/4 evidence for new capabilities. Kestrel GT V3 paused at 5d7231d (3/9, unaccepted).",
+   "next_steps": [
+    "Owner review of this checkpoint (docs/agents/architecture.md)",
+    "nav.grid_path / nav.graph_path + traffic lane following on road networks",
+    "vehicle.arcade_step deterministic dynamics oracle",
+    "Three.js conformance harness vs Python oracle checksums (Tier 3, node optional)",
+    "Unreal C++ contract headers with guarded compile check; material.to_gltf, rig.to_gltf_skin; JSON schemas for department payloads"
+   ],
+   "blockers": [
+    "Kestrel GT V3 evaluation blocked on available memory (resource guard); paused by owner - do not retry without authorisation",
+    "No Tier-3 engine-runtime evidence (Three.js/Unreal/native C++) for any new capability; production-quality plans are not executable"
+   ],
+   "commit": null
+  }
+ ],
+ "current": {
+  "time": "2026-12-04T18:14:23",
+  "agent": "claude-code",
+  "summary": "Model-agnostic capability expansion: AGENTS.md canonical contract + provider pointers; shared discovery CLI and optional stdio MCP adapter; 8-department capability inventory (45 entries, checked); production planner; resumable workflows; tiered test runner; 19 new Tier-1-verified ops (material, rig, anim, world, gameplay, ui) with fixtures, 4 recipes, 1 workflow. 91 ops total; Tier 1: 163 passed. No Tier 3/4 evidence for new capabilities. Kestrel GT V3 paused at 5d7231d (3/9, unaccepted).",
+  "next_steps": [
+   "Owner review of this checkpoint (docs/agents/architecture.md)",
+   "nav.grid_path / nav.graph_path + traffic lane following on road networks",
+   "vehicle.arcade_step deterministic dynamics oracle",
+   "Three.js conformance harness vs Python oracle checksums (Tier 3, node optional)",
+   "Unreal C++ contract headers with guarded compile check; material.to_gltf, rig.to_gltf_skin; JSON schemas for department payloads"
+  ],
+  "blockers": [
+   "Kestrel GT V3 evaluation blocked on available memory (resource guard); paused by owner - do not retry without authorisation",
+   "No Tier-3 engine-runtime evidence (Three.js/Unreal/native C++) for any new capability; production-quality plans are not executable"
+  ],
+  "commit": null
+ }
+}

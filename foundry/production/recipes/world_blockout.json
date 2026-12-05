@@ -1,0 +1,215 @@
+{
+ "schema": "aaa-foundry/modeling-recipe/1",
+ "recipe": "world_blockout",
+ "description": "Seeded terrain blockout, biome rule coverage, road network validation and a streaming set for a viewer.",
+ "tier": 2,
+ "steps": [
+  {
+   "id": "terrain",
+   "op": "world.heightfield",
+   "args": {
+    "size_m": 2048.0,
+    "resolution": 129,
+    "seed": 11,
+    "height_m": 200.0
+   }
+  },
+  {
+   "id": "biomes",
+   "op": "world.biome_validate",
+   "args": {
+    "biomes": [
+     {
+      "name": "beach",
+      "altitude_m": [
+       0,
+       5
+      ],
+      "slope_deg": [
+       0,
+       90
+      ],
+      "moisture": [
+       0,
+       1
+      ],
+      "priority": 3
+     },
+     {
+      "name": "cliff",
+      "altitude_m": [
+       0,
+       400
+      ],
+      "slope_deg": [
+       35,
+       90
+      ],
+      "moisture": [
+       0,
+       1
+      ],
+      "priority": 2
+     },
+     {
+      "name": "forest",
+      "altitude_m": [
+       5,
+       300
+      ],
+      "slope_deg": [
+       0,
+       35
+      ],
+      "moisture": [
+       0.4,
+       1
+      ],
+      "priority": 1
+     },
+     {
+      "name": "grassland",
+      "altitude_m": [
+       5,
+       300
+      ],
+      "slope_deg": [
+       0,
+       35
+      ],
+      "moisture": [
+       0,
+       0.4
+      ],
+      "priority": 1
+     },
+     {
+      "name": "alpine",
+      "altitude_m": [
+       300,
+       400
+      ],
+      "slope_deg": [
+       0,
+       35
+      ],
+      "moisture": [
+       0,
+       1
+      ],
+      "priority": 1
+     }
+    ],
+    "domain": {
+     "altitude_m": [
+      0,
+      400
+     ],
+     "slope_deg": [
+      0,
+      90
+     ],
+     "moisture": [
+      0,
+      1
+     ]
+    },
+    "samples": 10
+   }
+  },
+  {
+   "id": "roads",
+   "op": "world.road_network_validate",
+   "args": {
+    "network": {
+     "nodes": {
+      "a": [
+       0,
+       0,
+       0
+      ],
+      "b": [
+       200,
+       0,
+       2
+      ],
+      "c": [
+       400,
+       150,
+       6
+      ],
+      "d": [
+       200,
+       -250,
+       0
+      ]
+     },
+     "edges": [
+      {
+       "id": "ab",
+       "a": "a",
+       "b": "b",
+       "speed_kph": 80,
+       "lanes": 2
+      },
+      {
+       "id": "bc",
+       "a": "b",
+       "b": "c",
+       "points": [
+        [
+         300,
+         20,
+         4
+        ],
+        [
+         360,
+         80,
+         5
+        ]
+       ],
+       "speed_kph": 60,
+       "lanes": 2
+      },
+      {
+       "id": "bd",
+       "a": "b",
+       "b": "d",
+       "points": [
+        [
+         220,
+         -120,
+         1
+        ]
+       ],
+       "speed_kph": 50,
+       "lanes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "stream",
+   "op": "world.chunk_stream_set",
+   "args": {
+    "position": [
+     200.0,
+     0.0,
+     0.0
+    ],
+    "chunk_size_m": 256.0,
+    "lod_radii_m": [
+     256.0,
+     768.0
+    ]
+   }
+  }
+ ],
+ "outputs": {
+  "terrain_checksum": "$terrain.checksum",
+  "biomes_valid": "$biomes.valid",
+  "roads_valid": "$roads.valid",
+  "chunks": "$stream.count"
+ }
+}

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..production import fixtures as FX
 from .recipe import run as run_recipe
 
 
@@ -183,6 +184,29 @@ EXAMPLES = {
     "package.envelope_clearance": {"setup": [ARCH_SHELL], "args": dict({k: v for k, v in WHEEL.items() if not k.startswith("n_")}, obstacles=["$arch"], min_clearance=0.01)},
     "package.arch_requirement": {"setup": [{"id": "env", "op": "package.wheel_envelope", "args": WHEEL}],
                                  "args": {"points": "$env.points", "cx": 0.0, "cz": 0.33, "y_band": [0.6, 0.95], "clearance": 0.01}},
+    # production departments (fixtures: foundry/production/fixtures.py)
+    "material.validate": {"args": {"material": FX.MATERIALS[0]}},
+    "material.library_validate": {"args": {"materials": FX.MATERIALS}},
+    "material.to_threejs": {"args": {"material": FX.MATERIALS[2]}},
+    "material.to_unreal": {"args": {"material": FX.MATERIALS[1]}},
+    "rig.validate_skeleton": {"args": {"skeleton": FX.humanoid()}},
+    "rig.retarget_map": {"args": {"source": FX.humanoid("mixamorig:", "Left"), "target": FX.humanoid()}},
+    "anim.state_machine_validate": {"args": {"machine": FX.LOCOMOTION}},
+    "anim.state_machine_simulate": {"args": {"machine": FX.LOCOMOTION, "timeline": [{"speed": 0.0}, {"speed": 1.0}, {"speed": 4.0}, {"speed": 4.0}], "dt": 0.1}},
+    "anim.blend_space": {"args": {"points": [[0.0, "idle"], [1.5, "walk"], [5.0, "run"]], "value": 2.0}},
+    "world.heightfield": {"args": {"size_m": 1024.0, "resolution": 65, "seed": 7, "height_m": 120.0}},
+    "world.biome_validate": {"args": {"biomes": FX.BIOMES, "domain": FX.BIOME_DOMAIN, "samples": 8}},
+    "world.road_network_validate": {"args": {"network": FX.ROADS}},
+    "world.chunk_stream_set": {"args": {"position": [130.0, 40.0, 0.0], "chunk_size_m": 128.0, "lod_radii_m": [128.0, 384.0]}},
+    "gameplay.ecs_simulate": {"args": {"entities": [{"transform": {"x": 0}, "velocity": {"vx": 10}, "drag": {"k": 0.5}}], "systems": ["linear_drag", "integrate_velocity"],
+                                       "steps": 60}},
+    "gameplay.input_map_validate": {"args": {"input_map": FX.INPUT_MAP}},
+    "gameplay.chase_camera": {"args": {"target_path": [[0.5 * i, 0.0, 0.0] for i in range(60)], "dt": 1 / 60}},
+    "gameplay.mission_graph_validate": {"args": {"graph": FX.MISSIONS}},
+    "gameplay.save_roundtrip": {"args": {"state": {"money": 1200, "cars": ["car_coupe"], "progress": {"intro": True}}, "version": 2, "required": ["money", "cars"],
+                                         "migrations": {"1": {"to": 2, "rename": {"credits": "money"}, "add": {"cars": []}}},
+                                         "legacy": {"version": 1, "state": {"credits": 300}}}},
+    "ui.hud_layout_validate": {"args": {"widgets": FX.HUD}},
     "validate.mesh": {"setup": [G3, S], "args": {"mesh": "$s", "threshold_deg": 8.0, "check_self_intersections": True}},
     "validate.sections": {"setup": [G3, S], "args": {"mesh": "$s", "normal": [1, 0, 0], "offsets": [0.25, 0.5], "step": 0.02}},
 }

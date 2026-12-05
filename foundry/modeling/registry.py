@@ -32,6 +32,13 @@ LANES = {
     "D": "sculpt / optional AI candidate interface (local only, validation-gated)",
     "E": "component assembly (identities, transforms, pivots, materials, provenance, interfaces)",
     "V": "validation and inspection (curvature, topology, continuity, intersections)",
+    # production departments beyond geometry (foundry/production; see foundry/production/departments.py)
+    "M": "materials (PBR definitions, parameter schemas, engine material export)",
+    "R": "characters and rigging (skeleton hierarchies, retargeting maps)",
+    "N": "animation (state machines, blending)",
+    "W": "world (terrain, biomes, roads, chunk streaming)",
+    "G": "gameplay (entity-component systems, input, cameras, missions, save data, NPC behaviour)",
+    "U": "interface (HUD layout and safe areas)",
 }
 
 

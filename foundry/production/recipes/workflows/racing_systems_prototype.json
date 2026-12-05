@@ -1,0 +1,28 @@
+{
+ "workflow": "racing_systems_prototype",
+ "description": "Prototype-quality systems contracts for an open-world racing game (no assets, no rendering).",
+ "stages": [
+  {
+   "id": "materials",
+   "recipe": "foundry/production/recipes/material_library.json",
+   "depends_on": []
+  },
+  {
+   "id": "world",
+   "recipe": "foundry/production/recipes/world_blockout.json",
+   "depends_on": [
+    "materials"
+   ]
+  },
+  {
+   "id": "gameplay",
+   "recipe": "foundry/production/recipes/gameplay_core.json",
+   "depends_on": []
+  },
+  {
+   "id": "characters",
+   "recipe": "foundry/production/recipes/character_locomotion.json",
+   "depends_on": []
+  }
+ ]
+}
