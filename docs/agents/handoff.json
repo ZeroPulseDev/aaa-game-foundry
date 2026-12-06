@@ -100,21 +100,34 @@
     "Carry forward advanced character generation, automatic skin weighting, animation import, first-person camera, advanced collision, combat, opponent AI, traffic lane changes, menus, packaging, advanced LOD and mesh retopology, advanced material work, bridges, tunnels and multi-floor traversal."
    ],
    "commit": "6fdd01bd0e3bbe8a84ff4f365f6b895264d0d96e"
+  },
+  {
+   "time": "2026-12-06T07:03:34",
+   "agent": "codex",
+   "summary": "Native Engine Intelligence Stage A is a separate checkpoint after Batch 5. Added official Unity and Unreal audit, seven-provider compatibility manifest, two executable read-only preflight skills, nine shared operations and seven schemas. Native route qualification preserves explicit engine choices and exposes dependency, licensing, budget, capability and runtime-evidence blockers. Existing 173 operation contracts, 32 schemas, native runtimes and fixtures were preserved. Verification: 388 Tier 1 tests passed, six applicable native Tier 2 tests passed, final targeted native set 20 passed. Inventory and schema checks passed. Passive discovery reported Unreal 5.8.1 and Blender 5.3, with Unity and Unity CLI unobserved. See docs/production-roadmap.md and docs/agents/native-engine-audit.md.",
+   "next_steps": [
+    "Stage B: qualify one small licensed import and playtest fixture in an isolated Unreal project and one in an isolated Unity project when the tools and resources are authorized.",
+    "Keep Batch 5 hardware graphics acceptance available as a separate guarded milestone, then qualify one native specialist track at a time."
+   ],
+   "blockers": [
+    "Editor import/build/runtime/graphics evidence is pending for both Unity and Unreal. No editor was launched, attached, installed or modified. Unreal MCP is experimental and Geometry Scripting is beta.",
+    "Kestrel GT V3, C++ conformance, Unreal compilation, external MCP acceptance, browser and hardware owner gates, and all previously deferred character, gameplay, packaging, materials and world work remain open."
+   ],
+   "commit": "1cd495ef98f9ee3a1bceacc2549e9168b27aa888"
   }
  ],
  "current": {
-  "time": "2026-12-06T06:47:26",
+  "time": "2026-12-06T07:03:34",
   "agent": "codex",
-  "summary": "Owner accepted Batch 4 checkpoints 0a9a986 and 5e90b95. Batch 5 added 19 registry operations, 14 capability entries and seven department schemas (173, 97 and 32 total), plus the executable graphics-engineering skill. Crossroads WebGL has PBR bindings, original procedural texture recipes, lighting/weather, post-processing, cancellable asset streaming and explicit resource ownership. Both Batch 3 PNG sync regressions pass after validating exact decoded pixels, intact compressed streams, per-chunk CRC and all PNG metadata. Original hashes and browser measurements are in benchmarks/graphics/batch5-evidence.json. The combined Tier 1 and 2 run had 415 passes, one stale discovery expectation corrected and passed in the final 107-case affected run, and one owner-deferred C++ case excluded. Three registered browser tests passed. Python/JS conformance, fixture export, schema sync, compilation and inventory audit passed.",
+  "summary": "Native Engine Intelligence Stage A is a separate checkpoint after Batch 5. Added official Unity and Unreal audit, seven-provider compatibility manifest, two executable read-only preflight skills, nine shared operations and seven schemas. Native route qualification preserves explicit engine choices and exposes dependency, licensing, budget, capability and runtime-evidence blockers. Existing 173 operation contracts, 32 schemas, native runtimes and fixtures were preserved. Verification: 388 Tier 1 tests passed, six applicable native Tier 2 tests passed, final targeted native set 20 passed. Inventory and schema checks passed. Passive discovery reported Unreal 5.8.1 and Blender 5.3, with Unity and Unity CLI unobserved. See docs/production-roadmap.md and docs/agents/native-engine-audit.md.",
   "next_steps": [
-   "Stop for owner review of Batch 5.",
-   "Recommended Batch 6: one hardware graphics acceptance scene with authored asset provenance, repeatable captures and measured frame times. Add a bounded, verified production texture bake and compression path."
+   "Stage B: qualify one small licensed import and playtest fixture in an isolated Unreal project and one in an isolated Unity project when the tools and resources are authorized.",
+   "Keep Batch 5 hardware graphics acceptance available as a separate guarded milestone, then qualify one native specialist track at a time."
   ],
   "blockers": [
-   "Keep Kestrel GT V3 paused. C++ conformance, Unreal compilation, external MCP client acceptance and owner Tier 3 acceptance remain open. WebGL renderer verification used software SwiftShader; hardware performance, VRAM measurement, WebGPU/TSL and native rendering remain unverified.",
-   "High-poly to low-poly and geometry-ray AO baking, shader subsurface, advanced shadows and screen-space techniques remain open. Optional toktx was absent on the verification host.",
-   "Carry forward advanced character generation, automatic skin weighting, animation import, first-person camera, advanced collision, combat, opponent AI, traffic lane changes, menus, packaging, advanced LOD and mesh retopology, advanced material work, bridges, tunnels and multi-floor traversal."
+   "Editor import/build/runtime/graphics evidence is pending for both Unity and Unreal. No editor was launched, attached, installed or modified. Unreal MCP is experimental and Geometry Scripting is beta.",
+   "Kestrel GT V3, C++ conformance, Unreal compilation, external MCP acceptance, browser and hardware owner gates, and all previously deferred character, gameplay, packaging, materials and world work remain open."
   ],
-  "commit": "6fdd01bd0e3bbe8a84ff4f365f6b895264d0d96e"
+  "commit": "1cd495ef98f9ee3a1bceacc2549e9168b27aa888"
  }
 }
