@@ -69,21 +69,38 @@
     "Unreal adapter not compiled inside UE (no project build authorised); external MCP client acceptance unverified; Kestrel GT V3 paused at 5d7231d."
    ],
    "commit": "7e852c5"
+  },
+  {
+   "time": "2026-12-06T01:31:48",
+   "agent": "codex",
+   "summary": "Owner accepted Batch 3 engineering checkpoints 7e852c5 and 3b9a5a7. Batch 4 adds 19 executable world engineering operations (154 total), five schemas (25 total), and seven inventory entries (83 total). Crossroads and Ridge use the same parameterized recipe pipeline, share seam-safe chunks and metric ownership, and exercise the existing character, vehicle, road traffic, NPC, camera, ECS, save, input and HUD systems. Thirty-three targeted cases passed. The Tier 1 and Tier 2 selection returned 356 passed, two pre-existing exact-byte fixture-sync failures, and one owner-deferred C++ case deselected. Python and Node agree on the full simulated lifecycle and spatial comparisons. Foundry legacy Python/JS conformance, contract export, schema sync, inventory, compilation and fixture export passed. See docs/agents/batch-4-world-handoff.md for launch and measurements.",
+   "next_steps": [
+    "Stop for owner review of the Batch 4 engineering checkpoint.",
+    "Recommended Batch 5: under the resource guard, run world browser acceptance, measure resource release, and add cancellable asynchronous Three.js asset loading with acceptance gates."
+   ],
+   "blockers": [
+    "The two existing runtime fixture-sync failures also reproduce at Batch 3 commit 3b9a5a7. The mannequin PNG has identical decoded pixels and scanlines but locally produces different compressed bytes.",
+    "Kestrel GT V3 contract verification remains paused at 5d7231d. C++ conformance after the steering fix, Tier 3 browser validation, Unreal compilation and external MCP client acceptance remain deferred.",
+    "Keep automatic skin weighting, animation clip import, first-person camera, advanced character collision, full combat, opponent AI, traffic lane changes, menus and packaging, advanced materials and textures, and advanced mesh retopology open.",
+    "Bridge and tunnel generation, vertical building circulation, asynchronous assets, measured browser resource release, and engine production performance need separate engineering and acceptance."
+   ],
+   "commit": "0a9a986da26f84ac6f1470ab603d67372794982b"
   }
  ],
  "current": {
-  "time": "2026-12-04T20:25:18",
-  "agent": "claude-code",
-  "summary": "Batch 3 character and animation engineering: 26 new registry ops (135 total) in lanes N/K/L: character specification / skeleton / prototype capsule mesh, FK, rest matrices, linear-blend skinning with weight validation, hinge/ball joint constraints, two-bone limb IK with poles, FABRIK, foot placement, clip validation / sampling / blending / additive layers / root motion, runtime animator (blend space, transitions, interrupts, events), procedural engineering clips (labelled), retargeting between proportions, deterministic capsule controller, orbit camera with obstruction, targeting, interaction, NPC path following, hit/hurt-box queries (no combat system). glTF character export with deformation check separate from structural validation (error ~1.5e-7 m). JS port runtime/threejs/foundry-character.mjs agrees with Python in 14 character sections (<=1e-9, animator exact). PROTOTYPE character page runtime/threejs/character (Node self-test 13/13; browser self-test 18 checks deferred). Schemas: character, animation_clip, animation_graph, character_controller, skeleton 1.1.0 (20 total). Skills character-engineering, animation-retargeting-ik, third-person-locomotion (production_complete). Recipes character_animation, third_person_gameplay; workflow character_production. Planner covers third-person action, fighting, RPG, first-person, survival; prototype aids never satisfy production. Tier 1: 272 passed (271 + the schema-set test, which needed the four new schemas added to its expected set). Tier 2: character integration 9 passed + 1 deferred skip, runtime integration 11 passed + 1 skipped. Inventory 76 entries (54 verified, 10 implemented, 11 planned, 1 blocked).",
+  "time": "2026-12-06T01:31:48",
+  "agent": "codex",
+  "summary": "Owner accepted Batch 3 engineering checkpoints 7e852c5 and 3b9a5a7. Batch 4 adds 19 executable world engineering operations (154 total), five schemas (25 total), and seven inventory entries (83 total). Crossroads and Ridge use the same parameterized recipe pipeline, share seam-safe chunks and metric ownership, and exercise the existing character, vehicle, road traffic, NPC, camera, ECS, save, input and HUD systems. Thirty-three targeted cases passed. The Tier 1 and Tier 2 selection returned 356 passed, two pre-existing exact-byte fixture-sync failures, and one owner-deferred C++ case deselected. Python and Node agree on the full simulated lifecycle and spatial comparisons. Foundry legacy Python/JS conformance, contract export, schema sync, inventory, compilation and fixture export passed. See docs/agents/batch-4-world-handoff.md for launch and measurements.",
   "next_steps": [
-   "When memory allows: python -m foundry test --tier 3 (runtime and character browser self-tests) and python -m foundry conformance --cpp; promote capabilities only if they pass.",
-   "Next batch candidates: automatic skin weighting (heat diffusion / geodesic) and glTF / BVH clip import with retarget validation; first-person camera; combat system on the hit-query contract (attack graph, damage, reactions); opponent AI and traffic lane changes; menus / UI flows; packaging; LOD budgets."
+   "Stop for owner review of the Batch 4 engineering checkpoint.",
+   "Recommended Batch 5: under the resource guard, run world browser acceptance, measure resource release, and add cancellable asynchronous Three.js asset loading with acceptance gates."
   ],
   "blockers": [
-   "Tier-3 headless browser tests (tests/test_runtime_browser.py and tests/test_character_browser.py) are deferred by the resource guard (free memory about 1.4-2.1 GB, below the 1.5 GB need + 1.5 GB reserve); not passed. engine.prototype_character stays implemented, and engine.threejs_character_runtime is verified at Tier 2 only.",
-   "C++ conformance (python -m foundry conformance --cpp) is deferred by the resource guard; engine.native_cpp_vehicle is implemented, not verified.",
-   "Unreal adapter not compiled inside UE (no project build authorised); external MCP client acceptance unverified; Kestrel GT V3 paused at 5d7231d."
+   "The two existing runtime fixture-sync failures also reproduce at Batch 3 commit 3b9a5a7. The mannequin PNG has identical decoded pixels and scanlines but locally produces different compressed bytes.",
+   "Kestrel GT V3 contract verification remains paused at 5d7231d. C++ conformance after the steering fix, Tier 3 browser validation, Unreal compilation and external MCP client acceptance remain deferred.",
+   "Keep automatic skin weighting, animation clip import, first-person camera, advanced character collision, full combat, opponent AI, traffic lane changes, menus and packaging, advanced materials and textures, and advanced mesh retopology open.",
+   "Bridge and tunnel generation, vertical building circulation, asynchronous assets, measured browser resource release, and engine production performance need separate engineering and acceptance."
   ],
-  "commit": "7e852c5"
+  "commit": "0a9a986da26f84ac6f1470ab603d67372794982b"
  }
 }
