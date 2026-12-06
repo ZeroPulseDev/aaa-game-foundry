@@ -1,0 +1,89 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/quality-inspection/1",
+ "title": "quality-inspection",
+ "description": "Observed deficiencies and independent evidence-channel verdicts.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/quality-inspection/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "contract_sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "artifact_sha256": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^[a-f0-9]{64}$"
+   }
+  },
+  "findings": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "deficiencies": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "technical": {
+   "enum": [
+    "pass",
+    "fail",
+    "pending",
+    "not-applicable"
+   ]
+  },
+  "functional": {
+   "enum": [
+    "pass",
+    "fail",
+    "pending",
+    "not-applicable"
+   ]
+  },
+  "artistic": {
+   "enum": [
+    "pass",
+    "fail",
+    "pending",
+    "not-applicable"
+   ]
+  },
+  "acceptance": {
+   "type": "string",
+   "minLength": 1
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "id",
+  "contract_sha256",
+  "artifact_sha256",
+  "findings",
+  "deficiencies",
+  "technical",
+  "functional",
+  "artistic",
+  "acceptance"
+ ],
+ "additionalProperties": false
+}

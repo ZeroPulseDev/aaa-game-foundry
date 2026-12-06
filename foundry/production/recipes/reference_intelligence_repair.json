@@ -1,0 +1,32 @@
+{
+  "schema": "aaa-foundry/modeling-recipe/1",
+  "recipe": "reference_intelligence_repair",
+  "description": "Execute and repair a bounded prototype route while preserving an independent HUD and its cache entry.",
+  "tier": 2,
+  "params": {
+    "broken": [".#."], "repaired": ["..."],
+    "widgets": [{"id":"objective","anchor":"center","size":[150,45],"relative":false,"bind":"objective.count","format":"{value:d}"}],
+    "state": {"objective":{"count":1}}
+  },
+  "steps": [
+    {"id":"contract","op":"intel.quality_contract","args":{"spec":{"id":"checkpoint_hall","profile":"prototype","applicable":["gameplay","interface"],"requirements":[
+      {"id":"cross","pillar":"gameplay","component":"corridor","statement":"Reach the beacon from entry.","checks":[{"kind":"nav_path","params":{"start":[0,0],"goal":[2,0]}}]},
+      {"id":"live_input","pillar":"gameplay","component":"beacon","statement":"Activate the beacon in the browser.","checks":[{"kind":"runtime","params":{"scope":"browser-runtime"}}]},
+      {"id":"counter","pillar":"interface","component":"hud","statement":"The objective counter reads from game state.","checks":[{"kind":"hud_binding","params":{"widgets":["objective"]}}]}
+    ]}}},
+    {"id":"before","op":"intel.inspect","args":{"spec":{"contract":"$contract","artifacts":{"corridor":{"grid":"${broken}"},"hud":{"widgets":"${widgets}","state":"${state}"}}}}},
+    {"id":"route","op":"nav.grid_path","args":{"grid":"${repaired}","start":[0,0],"goal":[2,0],"diagonal":false}},
+    {"id":"hud","op":"ui.hud_bind","args":{"widgets":"${widgets}","data":"${state}"}},
+    {"id":"repair","op":"intel.repair","args":{"spec":{"contract":"$contract","components":[
+      {"id":"corridor","cache":"route-cache"},{"id":"beacon","depends_on":["corridor"],"cache":"beacon-cache"},{"id":"hud","cache":"hud-cache"}],
+      "artifacts":{"corridor":{"grid":"${broken}"},"hud":{"widgets":"${widgets}","state":"${state}"}},
+      "cache":{"hud-cache":"$before.artifact_sha256.hud","route-cache":"$before.artifact_sha256.corridor"},
+      "accepted_components":["hud"],"max_attempts":1,"replacement":{"corridor":{"grid":"${repaired}"}}}}}
+  ],
+  "outputs": {
+    "path":"$route.path","cost":"$route.cost","hud_value":"$hud.widgets.objective.text",
+    "status":"$repair.status","invalidated":"$repair.invalidated_cache","kept":"$repair.kept",
+    "attempts_left":"$repair.attempts_left","runtime_gate":"$repair.inspection.functional",
+    "before":"$before.sha256","after":"$repair.inspection.sha256","ledger":"$repair.ledger"
+  }
+}

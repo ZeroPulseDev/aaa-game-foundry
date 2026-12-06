@@ -66,6 +66,7 @@ NODES = {
     "graphics_effects": {"caps": ["graphics.lighting_weather", "graphics.three_material_objects"], "deps": ["rendering", "texture_authoring"]},
     "graphics_assets": {"caps": ["graphics.async_chunk_resources"], "deps": ["world_streaming", "graphics_effects"]},
     "visual_acceptance": {"caps": ["graphics.production_visual_acceptance"], "deps": ["graphics_effects"], "prototype_substitute": "graphics.webgl_lab"},
+    "production_optimization": {"caps": ["graphics.lod_performance_budgets", "graphics.render_budgets"], "deps": ["rendering"]},
     "webgpu_graphics": {"caps": ["graphics.webgpu_rendering"], "deps": ["graphics_effects"]},
     "engine_threejs": {"caps": ["engine.threejs_runtime_adapter"], "deps": ["gameplay_core"]},
     "engine_unreal": {"caps": ["engine.cpp_contracts", "engine.unreal_adapter", "engine.unreal_runtime"], "deps": ["gameplay_core"]},
@@ -153,19 +154,21 @@ def engine_for(brief: str) -> str:
     return "engine_threejs"
 
 
-def plan(brief: str, quality: str = "prototype", native_context: dict | None = None) -> dict:
+def plan(brief: str, quality: str = "prototype", native_context: dict | None = None, *,
+         engine_override: str | None = None, roots: list[str] | None = None, extra_nodes: tuple[str, ...] = (),
+         infer_features: bool = True) -> dict:
     from foundry.production.departments import capability
-    if quality not in ("prototype", "production"):
-        return {"error": {"code": "E_PARAM", "message": f"quality {quality!r}", "hint": "use prototype or production"}}
+    if quality not in ("prototype", "production", "frontier"):
+        return {"error": {"code": "E_PARAM", "message": f"quality {quality!r}", "hint": "use prototype, production or frontier"}}
     b = brief.lower()
-    selected=engine_for(brief)
+    selected=engine_override or engine_for(brief)
     native_route=None
     if native_context is not None:
         from foundry.modeling.registry import OpError
         from foundry.production.native_engines import object_value, route
         try:
             context=object_value(native_context,'native context')
-            request={**object_value(context.get('request',{}),'native request'),'quality':quality}
+            request={**object_value(context.get('request',{}),'native request'),'quality':'production' if quality=='frontier' else quality}
             if 'engine' not in request and selected!='engine_threejs':
                 request['engine']=selected.removeprefix('engine_').replace('_','-')
             if 'genre' not in request:
@@ -178,14 +181,16 @@ def plan(brief: str, quality: str = "prototype", native_context: dict | None = N
             selected='engine_'+native_route['selected_engine'].replace('-','_')
         except OpError as exc:
             return {'error':exc.as_dict()}
-    want = list(CORE) + [selected]
+    want = (list(CORE) if roots is None else list(roots)) + [selected, *extra_nodes]
+    if quality=='frontier':
+        want += ['visual_acceptance'] if roots is None else ['reference_asset_preflight']
     if selected in ('engine_unreal','engine_unity'):
         want.append(selected+'_editor_preflight')
     elif re.search(r'\b(reference|image[- ]led)\b',b):
         want.append('reference_asset_preflight')
     matched = []
     for pat, ns in FEATURES:
-        if re.search(pat, b):
+        if roots is None and infer_features and re.search(pat, b):
             matched.append(pat)
             want += ns
     nodes = _expand(want)
@@ -216,7 +221,9 @@ def plan(brief: str, quality: str = "prototype", native_context: dict | None = N
     profile = {"prototype": {"accepts": "implemented, verified or accepted capabilities (any tier)", "substitutions": "explicit and labelled only",
                              "label_required": True},
                "production": {"accepts": "accepted, or verified at tier >= 3 and not reference_only / prototype", "substitutions": "none",
-                              "label_required": False}}[quality]
+                              "label_required": False},
+               "frontier": {"accepts": "production evidence gates, with reference and native rendering qualification where applicable",
+                            "substitutions": "none", "label_required": False, "target_only": True}}[quality]
     return {"schema": "aaa-foundry/production-plan/2", "brief": brief, "quality": quality, "profile": profile, "engine": selected,
             "matched_features": matched, "nodes": out, "order": order, "missing": missing, "prototype_substitutions": subs,
             "executable": not missing and (native_route is None or native_route['ready']),

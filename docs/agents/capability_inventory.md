@@ -174,7 +174,7 @@ Responsibilities: HUD layout and safe areas; HUD data binding; menus and UI flow
 
 Engines: engine-neutral layout JSON, Three.js DOM overlay (runtime fixture), Unreal UMG (planned). Dependencies: required python>=3.11.
 
-Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 24. Recipes: foundry/production/recipes/gameplay_core.json, foundry/production/recipes/character_animation.json.
+Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 31. Recipes: foundry/production/recipes/gameplay_core.json, foundry/production/recipes/character_animation.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
@@ -200,6 +200,10 @@ Boundary: layout contracts only; widget rendering is engine-side. Validation tie
 | `infra.native_package_conversion` | verified | 2 | ops: native.package_validate, native.package_convert, native.fixture_package | Evidence L2. tested basis, winding, hierarchy, collision intent and portable exchange |
 | `material.native_material_binding` | verified | 1 | ops: native.material_bindings | Evidence L2. common linear PBR mapping; engine shader and appearance gates pending |
 | `infra.native_fixture_preparation` | verified | 2 | ops: native.prepare_project, native.unreal_execute; skills: unreal-native-production, unity-native-preparation | Evidence L2. isolated project preparation, opt-in and guard behavior tested offline |
+| `infra.reference_intelligence` | verified | 2 | ops: intel.reconcile, intel.direct, intel.compile; skills: reference-to-game-decomposer; files: foundry/production/recipes/reference_intelligence.json | Evidence L2. attributed multi-view reconciliation, creative revisions and four distinct planning fixtures |
+| `infra.intelligence_quality_gates` | verified | 2 | ops: intel.quality_contract, intel.inspect; skills: reference-fidelity-qa-gate | Evidence L2. six-pillar reference contract and independent artifact/evidence checks |
+| `infra.intelligence_component_repair` | verified | 2 | ops: intel.repair; files: foundry/production/recipes/reference_intelligence_repair.json | Evidence L2. bounded dependency-cone repair verified in the offline route fixture |
+| `infra.intelligence_production_memory` | verified | 1 | ops: intel.memory | Evidence L2. project-scoped revision checks, approved direction, continuity pointers and repair digests |
 | `infra.capability_discovery_cli` | verified | 1 | modules: foundry.agent.discovery, foundry.agent.cli |  |
 | `infra.mcp_adapter` | verified | 2 | modules: foundry.agent.mcp_server | protocol-level test launches the server process; external MCP client acceptance unverified |
 | `infra.department_schemas` | verified | 1 | ops: schema.validate, schema.catalog | 20 versioned schemas; same verdicts in Python and JS (Tier 2) |

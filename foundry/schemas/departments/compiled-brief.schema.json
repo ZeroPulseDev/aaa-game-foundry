@@ -1,0 +1,334 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/compiled-brief/1",
+ "title": "compiled-brief",
+ "description": "Production graph, authoring candidates, assumptions and unresolved gates.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/compiled-brief/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "kind": {
+   "enum": [
+    "cold",
+    "warm"
+   ]
+  },
+  "scope": {
+   "type": "string",
+   "minLength": 1
+  },
+  "genre": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "profile": {
+   "enum": [
+    "prototype",
+    "production",
+    "frontier"
+   ]
+  },
+  "engine": {
+   "enum": [
+    "unreal",
+    "unity",
+    "threejs",
+    "native-cpp"
+   ]
+  },
+  "platform": {
+   "enum": [
+    "desktop",
+    "web",
+    "mobile",
+    "xr",
+    "console"
+   ]
+  },
+  "graph": {
+   "type": "object"
+  },
+  "components": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "creative": {
+   "type": "object"
+  },
+  "reference_sha256": {
+   "anyOf": [
+    {
+     "type": "string",
+     "pattern": "^[a-f0-9]{64}$"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "assumptions": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "gameplay_loop": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0
+  },
+  "playable_slice": {
+   "anyOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "properties": {
+      "spec": {
+       "type": "object",
+       "properties": {
+        "level_grid": {
+         "type": "array",
+         "items": {
+          "anyOf": [
+           {
+            "type": "string",
+            "minLength": 1
+           },
+           {
+            "type": "array"
+           }
+          ]
+         },
+         "minItems": 1,
+         "maxItems": 128
+        },
+        "spawn": {
+         "type": "array",
+         "items": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "objective_cell": {
+         "type": "array",
+         "items": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "objective": {
+         "type": "string",
+         "minLength": 1
+        },
+        "on_success": {
+         "type": "string",
+         "minLength": 1
+        },
+        "on_reset": {
+         "type": "string",
+         "minLength": 1
+        },
+        "audio_feedback": {
+         "type": "string",
+         "minLength": 1
+        },
+        "input_map": {
+         "type": "object"
+        },
+        "required_devices": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 1,
+         "maxItems": 4
+        },
+        "missions": {
+         "type": "object"
+        },
+        "hud_widgets": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         },
+         "minItems": 1,
+         "maxItems": 48
+        },
+        "initial_state": {
+         "type": "object"
+        }
+       },
+       "required": [
+        "level_grid",
+        "spawn",
+        "objective_cell",
+        "objective",
+        "on_success",
+        "on_reset",
+        "audio_feedback",
+        "input_map",
+        "required_devices",
+        "missions",
+        "hud_widgets",
+        "initial_state"
+       ],
+       "additionalProperties": false
+      },
+      "offline_checks": {
+       "type": "object"
+      },
+      "runtime": {
+       "const": "pending"
+      }
+     },
+     "required": [
+      "spec",
+      "offline_checks",
+      "runtime"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "blockers": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "missing_capabilities": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "gates": {
+   "type": "object",
+   "properties": {
+    "geometry": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "materials": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "motion": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "environment": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "gameplay": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "interface": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 3,
+     "maxItems": 3
+    }
+   },
+   "required": [
+    "geometry",
+    "materials",
+    "motion",
+    "environment",
+    "gameplay",
+    "interface"
+   ],
+   "additionalProperties": false
+  },
+  "can_start_full_production": {
+   "type": "boolean"
+  },
+  "evidence_scope": {
+   "type": "string",
+   "minLength": 1
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "id",
+  "kind",
+  "scope",
+  "genre",
+  "profile",
+  "engine",
+  "platform",
+  "graph",
+  "components",
+  "creative",
+  "reference_sha256",
+  "assumptions",
+  "gameplay_loop",
+  "playable_slice",
+  "blockers",
+  "missing_capabilities",
+  "gates",
+  "can_start_full_production",
+  "evidence_scope"
+ ],
+ "additionalProperties": false
+}

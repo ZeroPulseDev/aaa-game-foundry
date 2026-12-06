@@ -1,0 +1,230 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/game-brief-input/1",
+ "title": "game-brief-input",
+ "description": "A cold or warm reference-led production request.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "prompt": {
+   "type": "string",
+   "minLength": 1
+  },
+  "kind": {
+   "enum": [
+    "cold",
+    "warm"
+   ]
+  },
+  "scope": {
+   "enum": [
+    "game",
+    "vehicle",
+    "architecture",
+    "character"
+   ]
+  },
+  "profile": {
+   "enum": [
+    "prototype",
+    "production",
+    "frontier"
+   ]
+  },
+  "creative": {
+   "type": "object"
+  },
+  "reference": {
+   "type": "object"
+  },
+  "components": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0,
+   "maxItems": 64
+  },
+  "environment": {
+   "type": "object"
+  },
+  "assumptions": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0,
+   "maxItems": 32
+  },
+  "requirements": {
+   "type": "object",
+   "properties": {
+    "engine": {
+     "enum": [
+      "unreal",
+      "unity",
+      "threejs",
+      "native-cpp"
+     ]
+    },
+    "platform": {
+     "enum": [
+      "desktop",
+      "web",
+      "mobile",
+      "xr",
+      "console"
+     ]
+    },
+    "genre": {
+     "enum": [
+      "open-world-racing",
+      "third-person-action",
+      "first-person-exploration",
+      "fighting",
+      "role-playing",
+      "survival"
+     ]
+    },
+    "gameplay_loop": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 0,
+     "maxItems": 16
+    },
+    "mandatory_capabilities": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 0,
+     "maxItems": 32
+    },
+    "features": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 0,
+     "maxItems": 32
+    },
+    "budget": {
+     "type": "object"
+    },
+    "playable_slice": {
+     "type": "object",
+     "properties": {
+      "level_grid": {
+       "type": "array",
+       "items": {
+        "anyOf": [
+         {
+          "type": "string",
+          "minLength": 1
+         },
+         {
+          "type": "array"
+         }
+        ]
+       },
+       "minItems": 1,
+       "maxItems": 128
+      },
+      "spawn": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "objective_cell": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "objective": {
+       "type": "string",
+       "minLength": 1
+      },
+      "on_success": {
+       "type": "string",
+       "minLength": 1
+      },
+      "on_reset": {
+       "type": "string",
+       "minLength": 1
+      },
+      "audio_feedback": {
+       "type": "string",
+       "minLength": 1
+      },
+      "input_map": {
+       "type": "object"
+      },
+      "required_devices": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1,
+       "maxItems": 4
+      },
+      "missions": {
+       "type": "object"
+      },
+      "hud_widgets": {
+       "type": "array",
+       "items": {
+        "type": "object"
+       },
+       "minItems": 1,
+       "maxItems": 48
+      },
+      "initial_state": {
+       "type": "object"
+      }
+     },
+     "required": [
+      "level_grid",
+      "spawn",
+      "objective_cell",
+      "objective",
+      "on_success",
+      "on_reset",
+      "audio_feedback",
+      "input_map",
+      "required_devices",
+      "missions",
+      "hud_widgets",
+      "initial_state"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "id",
+  "prompt"
+ ],
+ "additionalProperties": false
+}

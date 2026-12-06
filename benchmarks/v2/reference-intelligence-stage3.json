@@ -1,0 +1,280 @@
+{
+  "schema": "aaa-foundry/reference-intelligence-stage3-checkpoint/1",
+  "fixture_scope": "synthetic references and offline engineering execution",
+  "accepted_base": "f69f9d19e22e0f0993105f8608cea9580bc5b7d1",
+  "inventory": {
+    "operations": 198,
+    "capabilities": 117,
+    "department_schemas": 58
+  },
+  "validation": {
+    "tier1": "451 passed in 48.64s",
+    "tier1_wall_s": 49.917,
+    "focused_passed": 36,
+    "targeted_tier2_passed": 13,
+    "stage3_native_launches": 0,
+    "native_engine_maturity": "L1",
+    "intelligence_maturity": "L2"
+  },
+  "fixtures": {
+    "architecture": {
+      "engine": "unity",
+      "profile": "production",
+      "nodes": [
+        "gameplay_core",
+        "engine_unity",
+        "reference_asset_preflight",
+        "engine_unity_editor_preflight",
+        "materials",
+        "terrain",
+        "world_spatial",
+        "modular_architecture"
+      ],
+      "methods": {
+        "portal": "procedural",
+        "ducts": "blender_mesh"
+      },
+      "blockers": [
+        "E_ENGINE_TERMS",
+        "E_EDITOR_VERSION",
+        "E_PROJECT_VERSION_UNKNOWN",
+        "E_CLI",
+        "E_DEPENDENCY",
+        "E_BUDGET",
+        "E_NATIVE_GATE"
+      ],
+      "missing_capabilities": 12,
+      "brief_sha256": "fa8852763d5a9b65b7990cd9ae676a05c42b2e260623ea1f4a871b41b5d3c268",
+      "creative_sha256": "747c9cbe7903137816473e043ce1336c9f2df949c96eff9fa5cb4696a37e97d9",
+      "reference_sha256": "0a2f61a7cdaea8a5e7e8e6a2dfd75a3c3d39ec004d3cd22f1801736124f9cc1d",
+      "quality_sha256": "aee4ff605f9d75bafef79d9b8b26eb71cccc94b517ce8b0e546360c1d3333f72",
+      "calibrated_dimensions_m": []
+    },
+    "character": {
+      "engine": "threejs",
+      "profile": "production",
+      "nodes": [
+        "materials",
+        "character_construction",
+        "character_assets",
+        "character_animation",
+        "gameplay_core",
+        "input",
+        "character_controller",
+        "engine_threejs",
+        "engine_threejs_character",
+        "reference_asset_preflight"
+      ],
+      "methods": {
+        "surveyor": "subdivision",
+        "pack": "procedural"
+      },
+      "blockers": [],
+      "missing_capabilities": 26,
+      "brief_sha256": "20223fe248e60b04d923b9fa33dfa6f282d884a3edbde63d15be58374bcb8168",
+      "creative_sha256": "edfb4253908679cd1b4036ab86d8254a8b31a0b4e9d4d355bd44900cc15b52a3",
+      "reference_sha256": "ca9d9622819209be474855ee8e8fa00122df29311fb29d12f4dc62fb5d1c285e",
+      "quality_sha256": "3f47c7f5c95e6d98cee5ab230573f67dc3a89fa1e8bfbe1f059c90162b728110",
+      "calibrated_dimensions_m": []
+    },
+    "game": {
+      "engine": "threejs",
+      "profile": "prototype",
+      "nodes": [
+        "gameplay_core",
+        "audio",
+        "cameras",
+        "materials",
+        "character_construction",
+        "character_assets",
+        "character_animation",
+        "input",
+        "character_controller",
+        "engine_threejs",
+        "engine_threejs_character",
+        "first_person_camera",
+        "hud",
+        "menus",
+        "terrain",
+        "world_spatial",
+        "modular_architecture",
+        "road_network",
+        "navigation",
+        "rendering",
+        "production_optimization",
+        "state_persistence",
+        "targeting",
+        "packaging",
+        "playtesting"
+      ],
+      "methods": {
+        "corridor": "world_layout",
+        "beacon": "procedural",
+        "hud": "interface_layout"
+      },
+      "blockers": [
+        "unavailable_required_capability"
+      ],
+      "missing_capabilities": 4,
+      "brief_sha256": "e60b88bb6223104fdc0297700ed35ceab414e39d5ae4b81faf37ba1cb04e52ef",
+      "creative_sha256": "f4c8186bb589ff5ea1c2f5b1c0bdb581031e31bd0b2fd86e72dcfdfed0e2cf10",
+      "reference_sha256": "c6ad5ab93b92dcfb8f489448fb1f6d61be887386ef0790b058ca9d8a60ac97e3",
+      "quality_sha256": "8c512a841f2466ed9ee3d9dbce89f64769fd8c136c8f86ccc8d3748dbce6288b",
+      "calibrated_dimensions_m": [],
+      "offline_slice_checks": {
+        "route": {
+          "pass": true,
+          "cost": 2.0,
+          "cells": 3
+        },
+        "input": {
+          "pass": true,
+          "unbound": {},
+          "errors": []
+        },
+        "progression": {
+          "pass": true,
+          "unreachable": [],
+          "order": [
+            "reach",
+            "activate"
+          ]
+        },
+        "hud": {
+          "pass": true,
+          "unbound": [],
+          "issues": []
+        },
+        "reset_state": {
+          "pass": true,
+          "checksum": "5f23bfe07aace05b"
+        }
+      }
+    },
+    "vehicle": {
+      "engine": "unreal",
+      "profile": "frontier",
+      "nodes": [
+        "gameplay_core",
+        "engine_unreal",
+        "reference_asset_preflight",
+        "engine_unreal_editor_preflight",
+        "materials",
+        "vehicle_assets"
+      ],
+      "methods": {
+        "body": "precision_surface",
+        "rolling_assembly": "procedural",
+        "mirrors": "subdivision"
+      },
+      "blockers": [
+        "E_ENGINE_TERMS",
+        "E_EDITOR_VERSION",
+        "E_PROJECT_VERSION_UNKNOWN",
+        "E_BUDGET",
+        "E_NATIVE_GATE"
+      ],
+      "missing_capabilities": 13,
+      "brief_sha256": "a9d667e4aac5a1da981090481a6c6f22ad83d0b4dcb4c6086d8a8befded75544",
+      "creative_sha256": "40c4f25de14c3faf2e2be3b4b8e3050120c4ec4cff356642fb7f018dad49cc20",
+      "reference_sha256": "ab9624b432947a036a7dac28b281e41c74e52b45f489c075b1d7eac4716c287a",
+      "quality_sha256": "0f041ccd697323d8f4cbaa26632d36bcfd39f7ece678752e9777759fdd9cd404",
+      "calibrated_dimensions_m": [
+        4.0
+      ]
+    }
+  },
+  "repair": {
+    "path": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "cost": 2.0,
+    "hud_value": "1",
+    "status": "repaired",
+    "invalidated": [
+      "route-cache",
+      "beacon-cache"
+    ],
+    "kept": [
+      "hud"
+    ],
+    "attempts_left": 0,
+    "runtime_gate": "pending",
+    "before": "7862a58311985aa14860c86c9b723354587de496824cf22e18caa938dc02bd1a",
+    "after": "710ef5ec3d22065ff481b10ab6a0b51a2c5b5ff79dcf8c2f3b4f746bf33c9134",
+    "ledger": {
+      "schema": "aaa-foundry/repair-ledger/1",
+      "contract_sha256": "83299b5f332446051fd0d3b579b35d19f2690f28d2fabb6dca94746f85af2511",
+      "limit": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "component": "corridor",
+          "requirement": "cross",
+          "operation": "nav.grid_path",
+          "before_sha256": "7862a58311985aa14860c86c9b723354587de496824cf22e18caa938dc02bd1a",
+          "after_sha256": "710ef5ec3d22065ff481b10ab6a0b51a2c5b5ff79dcf8c2f3b4f746bf33c9134",
+          "verdict": "repaired"
+        }
+      ],
+      "current_inspection_sha256": "710ef5ec3d22065ff481b10ab6a0b51a2c5b5ff79dcf8c2f3b4f746bf33c9134",
+      "sha256": "c40bcc07bfdb0b67b545dfa81289d3124f4170aa1e90ce186698a08d47a2dafa"
+    },
+    "before_deficiencies": [
+      {
+        "requirement": "cross",
+        "component": "corridor",
+        "pillar": "gameplay",
+        "channel": "functional",
+        "check": "nav_path",
+        "status": "fail",
+        "code": "E_UNREACHABLE",
+        "observed": {
+          "message": "goal [2, 0] is not reachable from [0, 0] (1 cells reachable; nearest reachable cell [0, 0])",
+          "hint": "remove obstacles between start and goal, enable diagonal moves, or choose a goal in the reachable region"
+        }
+      },
+      {
+        "requirement": "live_input",
+        "component": "beacon",
+        "pillar": "gameplay",
+        "channel": "functional",
+        "check": "runtime",
+        "status": "pending",
+        "code": "missing_runtime_evidence"
+      }
+    ],
+    "after_deficiencies": [
+      {
+        "requirement": "live_input",
+        "component": "beacon",
+        "pillar": "gameplay",
+        "channel": "functional",
+        "check": "runtime",
+        "status": "pending",
+        "code": "missing_runtime_evidence"
+      }
+    ]
+  },
+  "resources": {
+    "compile_and_repair_elapsed_s": 0.009,
+    "python_working_set_after_fixture_mib": 38.82,
+    "tier1_admission_snapshot": {
+      "free_gb": 4.56,
+      "total_gb": 15.93,
+      "cpu_percent": 1.1,
+      "cpu_count": 12
+    }
+  }
+}

@@ -216,7 +216,22 @@ def op_run(name: str, args: dict | None = None, full: bool = False) -> dict:
             **({"note": "result compacted (> 200 kB)"} if big and full else {})}
 
 
-def recipe_run(recipe: dict, report: str | Path | None = None) -> dict:
+def recipe_with_params(recipe: dict, overrides: dict | None = None) -> dict:
+    if overrides is None:
+        return recipe
+    from foundry.modeling.registry import OpError
+    defaults=recipe.get("params",{})
+    if not isinstance(overrides,dict) or not overrides.keys()<=defaults.keys():
+        raise OpError("E_PARAM","overrides must name declared recipe parameters","inspect the recipe params field")
+    return {**recipe,"params":{**defaults,**overrides}}
+
+
+def recipe_run(recipe: dict, report: str | Path | None = None, overrides: dict | None = None) -> dict:
+    from foundry.modeling.registry import OpError
+    try:
+        recipe=recipe_with_params(recipe,overrides)
+    except OpError as exc:
+        return {"ok":False,"stage":"parameters","error":exc.as_dict()}
     v = recipe_validate(recipe)
     t0 = time.time()
     if not v["valid"]:

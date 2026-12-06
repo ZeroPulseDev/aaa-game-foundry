@@ -1,0 +1,270 @@
+{
+  "id": "harbour_sprint",
+  "prompt": "Build an original compact electric club racer from the side and top engineering card.",
+  "kind": "warm",
+  "scope": "vehicle",
+  "profile": "frontier",
+  "requirements": {
+    "engine": "unreal",
+    "platform": "desktop"
+  },
+  "decisions": {
+    "material_language": {
+      "value": "Muted satin enamel with exposed brushed aluminium interfaces.",
+      "status": "approved",
+      "authority": "owner",
+      "decision": "vehicle_finish_01"
+    }
+  },
+  "references": [
+    {
+      "id": "side_card",
+      "category": "automotive",
+      "purpose": "technical",
+      "medium": "synthetic",
+      "priority": 70,
+      "provenance": {
+        "source": "Foundry original synthetic fixture specification",
+        "rights": "approved",
+        "license": "repository license"
+      },
+      "observations": [
+        {
+          "component": "body",
+          "feature": "arch_clearance",
+          "kind": "fact",
+          "value": "open wheel arch",
+          "statement": "The visible wheel arches have continuous openings.",
+          "confidence": 0.9
+        },
+        {
+          "component": "body",
+          "feature": "undertray",
+          "kind": "unknown",
+          "statement": "The underside is not visible.",
+          "confidence": 0.9
+        }
+      ],
+      "views": [
+        {
+          "id": "left",
+          "projection": "orthographic",
+          "orientation": "left",
+          "size_px": [
+            20,
+            10
+          ],
+          "alignment_group": "left_crop",
+          "mask": [
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000011111100000000",
+            "00000111111111000000",
+            "00011111111111110000",
+            "00111111111111111100",
+            "01111111111111111110",
+            "00111111111111111100",
+            "00011100000000111000",
+            "00000000000000000000"
+          ],
+          "landmarks": [
+            {
+              "id": "front_hub",
+              "component": "body",
+              "px": [
+                4,
+                6
+              ],
+              "confidence": 0.99
+            },
+            {
+              "id": "rear_hub",
+              "component": "body",
+              "px": [
+                14,
+                6
+              ],
+              "confidence": 0.99
+            },
+            {
+              "id": "nose",
+              "component": "body",
+              "px": [
+                1,
+                6
+              ],
+              "confidence": 0.98
+            },
+            {
+              "id": "tail",
+              "component": "body",
+              "px": [
+                17,
+                6
+              ],
+              "confidence": 0.98
+            }
+          ],
+          "anchors": [
+            {
+              "id": "wheelbase",
+              "world_axis": "y",
+              "image_axis": "u",
+              "metres": 2.5,
+              "landmarks": [
+                "front_hub",
+                "rear_hub"
+              ],
+              "source": "Synthetic engineering card wheelbase dimension"
+            }
+          ],
+          "measurements": [
+            {
+              "component": "body",
+              "feature": "overall_length",
+              "anchor": "wheelbase",
+              "landmarks": [
+                "nose",
+                "tail"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "top",
+          "projection": "orthographic",
+          "orientation": "top",
+          "size_px": [
+            20,
+            10
+          ],
+          "landmarks": [
+            {
+              "id": "front_hub",
+              "component": "body",
+              "px": [
+                4,
+                5
+              ],
+              "confidence": 0.95
+            }
+          ],
+          "boundaries": [
+            {
+              "component": "body",
+              "bounds_px": [
+                1,
+                2,
+                18,
+                9
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "material_card",
+      "category": "material",
+      "purpose": "appearance",
+      "medium": "synthetic",
+      "priority": 70,
+      "provenance": {
+        "source": "Foundry original synthetic fixture specification",
+        "rights": "approved",
+        "license": "repository license"
+      },
+      "observations": [
+        {
+          "component": "body",
+          "feature": "finish",
+          "kind": "preference",
+          "value": "satin charcoal",
+          "statement": "Use satin charcoal and reserve exposed metal for the hinge region.",
+          "confidence": 0.9
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "body",
+      "shape": "designed_skin",
+      "references": [
+        "side_card",
+        "material_card"
+      ]
+    },
+    {
+      "id": "rolling_assembly",
+      "shape": "repeatable",
+      "references": [
+        "side_card"
+      ],
+      "parent": "body"
+    },
+    {
+      "id": "mirrors",
+      "shape": "organic",
+      "references": [
+        "side_card"
+      ],
+      "parent": "body"
+    }
+  ],
+  "applicable": [
+    "geometry",
+    "materials"
+  ],
+  "acceptance": [
+    {
+      "id": "body_volume",
+      "pillar": "geometry",
+      "component": "body",
+      "statement": "Continuous sculpted body with length derived from the wheelbase witness.",
+      "references": [
+        "side_card"
+      ],
+      "checks": [
+        {
+          "kind": "component_present"
+        },
+        {
+          "kind": "substitution"
+        },
+        {
+          "kind": "axis_span",
+          "params": {"axis": "y", "tolerance": 0.02}
+        },
+        {
+          "kind": "direction"
+        }
+      ],
+      "reference_feature": "overall_length",
+      "artistic": [
+        "Compare the side silhouette and front-to-rear massing against the side card."
+      ]
+    },
+    {
+      "id": "body_material",
+      "pillar": "materials",
+      "component": "body",
+      "statement": "Separate the body finish from exposed metal.",
+      "references": [
+        "material_card"
+      ],
+      "checks": [
+        {
+          "kind": "material_regions",
+          "params": {
+            "slots": [
+              "enamel",
+              "alloy"
+            ]
+          }
+        }
+      ],
+      "reference_feature": "finish"
+    }
+  ]
+}

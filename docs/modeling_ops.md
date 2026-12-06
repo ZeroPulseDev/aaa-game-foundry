@@ -3262,6 +3262,132 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PARAM
 {"op": "gltf.validate", "setup": [{"id": "skin", "op": "rig.to_gltf_skin", "args": {"skeleton": {"name": "humanoid", "up": "z", "joints": [{"name": "root", "parent": null, "head": [0, 0, 0], "tail": [0, 0, 0.1]}, {"name": "hips", "parent": "root", "head": [0, 0, 0.95], "tail": [0, 0, 1.05]}, {"name": "spine", "parent": "hips", "head": [0, 0, 1.05], "tail": [0, 0, 1.25]}, {"name": "chest", "parent": "spine", "head": [0, 0, 1.25], "tail": [0, 0, 1.45]}, {"name": "neck", "parent": "chest", "head": [0, 0, 1.45], "tail": [0, 0, 1.55]}, {"name": "head", "parent": "neck", "head": [0, 0, 1.55], "tail": [0, 0, 1.75]}, {"name": "upperarm_L", "parent": "chest", "head": [0.18, 0, 1.42], "tail": [0.45, 0, 1.42]}, {"name": "forearm_L", "parent": "upperarm_L", "head": [0.45, 0, 1.42], "tail": [0.7, 0, 1.42]}, {"name": "hand_L", "parent": "forearm_L", "head": [0.7, 0, 1.42], "tail": [0.8, 0, 1.42]}, {"name": "thigh_L", "parent": "hips", "head": [0.1, 0, 0.95], "tail": [0.1, 0, 0.52]}, {"name": "shin_L", "parent": "thigh_L", "head": [0.1, 0, 0.52], "tail": [0.1, 0, 0.09]}, {"name": "foot_L", "parent": "shin_L", "head": [0.1, 0, 0.09], "tail": [0.1, 0.14, 0.02]}, {"name": "toe_L", "parent": "foot_L", "head": [0.1, 0.14, 0.02], "tail": [0.1, 0.2, 0.02]}, {"name": "upperarm_R", "parent": "chest", "head": [-0.18, 0, 1.42], "tail": [-0.45, 0, 1.42]}, {"name": "forearm_R", "parent": "upperarm_R", "head": [-0.45, 0, 1.42], "tail": [-0.7, 0, 1.42]}, {"name": "hand_R", "parent": "forearm_R", "head": [-0.7, 0, 1.42], "tail": [-0.8, 0, 1.42]}, {"name": "thigh_R", "parent": "hips", "head": [-0.1, 0, 0.95], "tail": [-0.1, 0, 0.52]}, {"name": "shin_R", "parent": "thigh_R", "head": [-0.1, 0, 0.52], "tail": [-0.1, 0, 0.09]}, {"name": "foot_R", "parent": "shin_R", "head": [-0.1, 0, 0.09], "tail": [-0.1, 0.14, 0.02]}, {"name": "toe_R", "parent": "foot_R", "head": [-0.1, 0.14, 0.02], "tail": [-0.1, 0.2, 0.02]}]}}}], "args": {"gltf": "$skin.gltf"}}
 ```
 
+### `intel.compile`
+
+Compile a cold or warm asset/game brief into reusable production requirements and acceptance gates.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {id,genre,engine,profile,graph,components,creative,assumptions,blockers,gates,sha256}
+
+Validation: explicit user engine and requirements override defaults; frontier is a target with production gates
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "intel.compile", "args": {"spec": {"id": "hall", "prompt": "Explore a pump hall in a browser.", "profile": "prototype"}}}
+```
+
+### `intel.direct`
+
+Compile persistent creative decisions and require explicit supersession for approved changes.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {id,revision,decisions,sha256}
+
+Validation: decisions keep status and authority; approved values cannot drift implicitly
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "intel.direct", "args": {"spec": {"id": "hall", "decisions": {"palette": {"value": ["#202f30", "#935731"], "status": "proposal"}}}}}
+```
+
+### `intel.inspect`
+
+Run applicable package, animation, navigation and interface validations and attach scoped evidence.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {id,contract_sha256,findings,deficiencies,technical,functional,artistic,sha256}
+
+Validation: independent gate status; missing playtest evidence cannot pass an offline check
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "intel.inspect", "setup": [{"id": "quality", "op": "intel.quality_contract", "args": {"spec": {"id": "hall", "profile": "prototype", "applicable": ["gameplay"], "requirements": [{"id": "route", "component": "corridor", "pillar": "gameplay", "statement": "Reach the beacon.", "checks": [{"kind": "nav_path", "params": {"start": [0, 0], "goal": [2, 0]}}]}]}}}], "args": {"spec": {"contract": "$quality", "artifacts": {"corridor": {"grid": ["..."]}}}}}
+```
+
+### `intel.memory`
+
+Read or atomically checkpoint project-local production continuity with revision checks.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {status,record}
+
+Validation: private media stays out of the memory document; stale writers cannot overwrite a revision
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "intel.memory", "args": {"spec": {"id": "hall", "action": "preview", "expected_revision": 0, "data": {}}}}
+```
+
+### `intel.quality_contract`
+
+Compile six-pillar requirements with authored tolerances, reference attribution and separate evidence channels.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {id,profile,reference_sha256,creative_sha256,pillars,sha256}
+
+Validation: applicable checks remain independent; no universal realism or aggregate score
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "intel.quality_contract", "args": {"spec": {"id": "hall", "profile": "prototype", "applicable": ["gameplay"], "requirements": [{"id": "route", "component": "corridor", "pillar": "gameplay", "statement": "Reach the beacon.", "checks": [{"kind": "nav_path", "params": {"start": [0, 0], "goal": [2, 0]}}]}]}}}
+```
+
+### `intel.reconcile`
+
+Reconcile attributed multi-view references and measure bounded silhouettes or calibrated spans.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {id,references,claims,resolutions,conflicts,correspondences,silhouette_comparisons,sha256}
+
+Validation: perspective landmarks cannot yield physical dimensions; priority proposes a candidate without erasing disagreement
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "intel.reconcile", "args": {"spec": {"id": "hall", "references": [{"id": "route-notes", "purpose": "gameplay", "category": "gameplay", "provenance": {"source": "Foundry original fixture notes", "rights": "approved", "license": "repository license"}, "observations": [{"component": "corridor", "feature": "path", "kind": "fact", "value": "entry to beacon", "confidence": 0.9, "statement": "The player starts at the entry and travels to a beacon."}]}]}}}
+```
+
+### `intel.repair`
+
+Plan or apply one local repair, recheck its dependency cone, and preserve bounded before/after history.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {status,target,invalidated_cache,kept,ledger,inspection,sha256}
+
+Validation: unaffected artifacts stay byte-equivalent; regressions stay visible and consume the attempt budget
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "intel.repair", "setup": [{"id": "quality", "op": "intel.quality_contract", "args": {"spec": {"id": "hall", "profile": "prototype", "applicable": ["gameplay"], "requirements": [{"id": "route", "component": "corridor", "pillar": "gameplay", "statement": "Reach the beacon.", "checks": [{"kind": "nav_path", "params": {"start": [0, 0], "goal": [2, 0]}}]}]}}}], "args": {"spec": {"contract": "$quality", "components": [{"id": "corridor", "cache": "corridor-nav"}], "artifacts": {"corridor": {"grid": [".#."]}}, "replacement": {"corridor": {"grid": ["..."]}}}}}
+```
+
 ### `native.acceptance`
 
 Evaluate technical and artistic evidence records and limit repair to affected components.

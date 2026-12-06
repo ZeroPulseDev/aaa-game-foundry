@@ -1,0 +1,139 @@
+{
+  "id": "dune_surveyor",
+  "prompt": "Create an original surveyor with a light field pack and natural walk cycles.",
+  "kind": "warm",
+  "scope": "character",
+  "profile": "production",
+  "requirements": {
+    "engine": "threejs"
+  },
+  "decisions": {
+    "animation": {
+      "value": "Grounded steps and distinct weight transfer under load.",
+      "status": "approved",
+      "authority": "owner",
+      "decision": "surveyor_walk_01"
+    }
+  },
+  "references": [
+    {
+      "id": "silhouette_card",
+      "category": "character",
+      "purpose": "appearance",
+      "medium": "synthetic",
+      "priority": 70,
+      "provenance": {
+        "source": "Foundry original synthetic fixture specification",
+        "rights": "approved",
+        "license": "repository license"
+      },
+      "observations": [
+        {
+          "component": "surveyor",
+          "feature": "shape",
+          "kind": "fact",
+          "value": "compact pack and asymmetric outerwear",
+          "statement": "A compact pack sits close to the back. The coat is asymmetric.",
+          "confidence": 0.9
+        },
+        {
+          "component": "pack",
+          "feature": "hidden_harness",
+          "kind": "unknown",
+          "statement": "The pack harness under the coat is occluded.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "walk_card",
+      "category": "motion",
+      "purpose": "technical",
+      "medium": "synthetic",
+      "priority": 70,
+      "provenance": {
+        "source": "Foundry original synthetic fixture specification",
+        "rights": "approved",
+        "license": "repository license"
+      },
+      "observations": [
+        {
+          "component": "surveyor",
+          "feature": "gait",
+          "kind": "inference",
+          "value": "use two distinct foot contacts",
+          "statement": "Use author-marked foot plant events in the walk cycle.",
+          "confidence": 0.9
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "surveyor",
+      "shape": "organic",
+      "references": [
+        "silhouette_card",
+        "walk_card"
+      ]
+    },
+    {
+      "id": "pack",
+      "shape": "repeatable",
+      "references": [
+        "silhouette_card"
+      ],
+      "parent": "surveyor"
+    }
+  ],
+  "applicable": [
+    "geometry",
+    "motion"
+  ],
+  "acceptance": [
+    {
+      "id": "silhouette",
+      "pillar": "geometry",
+      "component": "surveyor",
+      "statement": "Supply body and wearable separation.",
+      "references": [
+        "silhouette_card"
+      ],
+      "checks": [
+        {
+          "kind": "component_present"
+        },
+        {
+          "kind": "substitution"
+        }
+      ],
+      "artistic": [
+        "Review proportions against the supplied silhouette."
+      ]
+    },
+    {
+      "id": "gait",
+      "pillar": "motion",
+      "component": "surveyor",
+      "statement": "Validate a walk clip with its matching skeleton.",
+      "references": [
+        "walk_card"
+      ],
+      "checks": [
+        {
+          "kind": "clip",
+          "params": {
+            "name": "walk"
+          }
+        },
+        {
+          "kind": "runtime"
+        }
+      ],
+      "reference_feature": "gait",
+      "artistic": [
+        "Inspect contacts, deformation, and grounded motion in capture."
+      ]
+    }
+  ]
+}

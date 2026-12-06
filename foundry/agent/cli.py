@@ -12,8 +12,8 @@ from . import discovery as D
 # test files per validation tier (unlisted files are 'unclassified': run them with --all or by path)
 TIER_FILES = {
     1: ["tests/test_production_layer.py", "tests/test_seam_metrics.py", "tests/test_v3_ops.py", "tests/test_phase2b3.py", "tests/test_modeling_core.py",
-        "tests/test_runtime_foundations.py", "tests/test_character_animation.py", "tests/test_world_engineering.py", "tests/test_graphics_engineering.py", "tests/test_native_engines.py", "tests/test_native_stage2.py"],
-    2: ["tests/test_trim_conform.py", "tests/test_runtime_integration.py", "tests/test_character_integration.py", "tests/test_world_integration.py", "tests/test_graphics_integration.py", "tests/test_native_integration.py", "tests/test_native_stage2_integration.py"],
+        "tests/test_runtime_foundations.py", "tests/test_character_animation.py", "tests/test_world_engineering.py", "tests/test_graphics_engineering.py", "tests/test_native_engines.py", "tests/test_native_stage2.py", "tests/test_reference_intelligence.py"],
+    2: ["tests/test_trim_conform.py", "tests/test_runtime_integration.py", "tests/test_character_integration.py", "tests/test_world_integration.py", "tests/test_graphics_integration.py", "tests/test_native_integration.py", "tests/test_native_stage2_integration.py", "tests/test_reference_intelligence_integration.py"],
     3: ["tests/test_runtime_browser.py", "tests/test_character_browser.py", "tests/test_graphics_browser.py"],
     4: [],
 }
@@ -75,12 +75,23 @@ def recipe() -> int:
     ap = argparse.ArgumentParser(prog="foundry recipe")
     ap.add_argument("action", choices=["validate", "run"])
     ap.add_argument("path")
+    ap.add_argument("--params", type=Path, help="JSON object overriding declared recipe parameters")
     ap.add_argument("--report", help="write the execution report here (default workspace/runs/<recipe>.report.json)")
     a = ap.parse_args()
     r = json.loads(Path(a.path).read_text(encoding="utf-8"))
-    if a.action == "validate":
+    if a.action == "validate" and not a.params:
         return _emit(D.recipe_validate(r))
-    rep = D.recipe_run(r, a.report or D.RUNS / f"{r.get('recipe', 'recipe')}.report.json")
+    try:
+        overrides=json.loads(a.params.read_text(encoding="utf-8-sig")) if a.params else None
+    except (OSError, ValueError):
+        return _emit({"error":{"code":"E_PARAM","message":"could not read recipe parameter JSON","hint":"supply an accessible JSON object"}})
+    if a.action == "validate":
+        from foundry.modeling.registry import OpError
+        try:
+            return _emit(D.recipe_validate(D.recipe_with_params(r,overrides)))
+        except OpError as exc:
+            return _emit({"error":exc.as_dict()})
+    rep = D.recipe_run(r, a.report or D.RUNS / f"{r.get('recipe', 'recipe')}.report.json", overrides)
     _emit(rep)
     return 0 if rep["ok"] else 1
 
@@ -89,7 +100,7 @@ def plan() -> int:
     from . import planner
     ap = argparse.ArgumentParser(prog="foundry plan")
     ap.add_argument("brief")
-    ap.add_argument("--quality", choices=["prototype", "production"], default="prototype")
+    ap.add_argument("--quality", choices=["prototype", "production", "frontier"], default="prototype")
     ap.add_argument("--compact", action="store_true", help="only order, readiness and missing capabilities")
     ap.add_argument("--native-context", type=Path, help="JSON project, hardware and tool evidence for native routing")
     a = ap.parse_args()

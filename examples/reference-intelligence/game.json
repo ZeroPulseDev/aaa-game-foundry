@@ -1,0 +1,232 @@
+{
+  "id": "checkpoint_hall",
+  "prompt": "A short first-person browser exploration through a dim pump hall to activate a beacon.",
+  "kind": "warm",
+  "scope": "game",
+  "profile": "prototype",
+  "requirements": {
+    "genre": "first-person-exploration",
+    "engine": "threejs",
+    "platform": "web",
+    "gameplay_loop": [
+      "Move from the entry pad along the corridor with arrow keys or WASD",
+      "Reach the beacon and activate with E",
+      "Read the objective counter change",
+      "Return to entry or restart to replay"
+    ],
+    "features": [
+      "hud",
+      "audio",
+      "rendering",
+      "packaging",
+      "playtesting"
+    ],
+    "mandatory_capabilities": [
+      "gameplay.first_person_camera"
+    ],
+    "playable_slice": {
+      "level_grid": ["...", "##."],
+      "spawn": [0, 0],
+      "objective_cell": [2, 0],
+      "objective": "Reach the marked beacon and activate it from the final corridor cell.",
+      "on_success": "Increment objective.count once, play the confirm cue and allow replay.",
+      "on_reset": "Return to spawn and restore the initial beacon and HUD state.",
+      "audio_feedback": "Use a short dry chime on activation and soft pump ambience while exploring.",
+      "input_map": {
+        "actions": {"forward": {"type": "axis"}, "strafe": {"type": "axis"}, "activate": {"type": "button"}, "reset": {"type": "button"}},
+        "contexts": {"explore": [
+          {"action":"forward","device":"keyboard","key":"KeyW","scale":1},
+          {"action":"forward","device":"keyboard","key":"KeyS","scale":-1},
+          {"action":"strafe","device":"keyboard","key":"KeyD","scale":1},
+          {"action":"strafe","device":"keyboard","key":"KeyA","scale":-1},
+          {"action":"forward","device":"keyboard","key":"ArrowUp","scale":1},
+          {"action":"forward","device":"keyboard","key":"ArrowDown","scale":-1},
+          {"action":"strafe","device":"keyboard","key":"ArrowRight","scale":1},
+          {"action":"strafe","device":"keyboard","key":"ArrowLeft","scale":-1},
+          {"action":"activate","device":"keyboard","key":"KeyE"},
+          {"action":"reset","device":"keyboard","key":"KeyR"}
+        ]}
+      },
+      "required_devices": ["keyboard"],
+      "missions": {"start":["reach"],"missions":[{"id":"reach"},{"id":"activate","requires":["reach"]}]},
+      "hud_widgets": [{"id":"objective","anchor":"center","size":[150,45],"relative":false,"bind":"objective.count","format":"{value:d}"}],
+      "initial_state": {"objective":{"count":0},"beacon":{"active":false}}
+    }
+  },
+  "decisions": {
+    "palette": {
+      "value": [
+        "#182225",
+        "#949e86",
+        "#e38d52"
+      ],
+      "status": "approved",
+      "authority": "owner",
+      "decision": "hall_palette_01"
+    }
+  },
+  "references": [
+    {
+      "id": "hall_notes",
+      "category": "urban_environment",
+      "purpose": "appearance",
+      "medium": "synthetic",
+      "priority": 70,
+      "provenance": {
+        "source": "Foundry original synthetic fixture specification",
+        "rights": "approved",
+        "license": "repository license"
+      },
+      "observations": [
+        {
+          "component": "corridor",
+          "feature": "path",
+          "kind": "preference",
+          "value": "clear corridor axis",
+          "statement": "A clear corridor leads to a beacon with a visible warm edge.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "loop_notes",
+      "category": "gameplay",
+      "purpose": "gameplay",
+      "medium": "synthetic",
+      "priority": 70,
+      "provenance": {
+        "source": "Foundry original synthetic fixture specification",
+        "rights": "approved",
+        "license": "repository license"
+      },
+      "observations": [
+        {
+          "component": "corridor",
+          "feature": "route",
+          "kind": "fact",
+          "value": "entrance to beacon",
+          "statement": "The player must move from entry to beacon before activation.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "hud_notes",
+      "category": "interface",
+      "purpose": "interface",
+      "medium": "synthetic",
+      "priority": 70,
+      "provenance": {
+        "source": "Foundry original synthetic fixture specification",
+        "rights": "approved",
+        "license": "repository license"
+      },
+      "observations": [
+        {
+          "component": "hud",
+          "feature": "priority",
+          "kind": "preference",
+          "value": "objective counter",
+          "statement": "The UI foregrounds the current objective and shows progress.",
+          "confidence": 0.9
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "corridor",
+      "shape": "level",
+      "references": [
+        "hall_notes",
+        "loop_notes"
+      ]
+    },
+    {
+      "id": "beacon",
+      "shape": "repeatable",
+      "references": [
+        "loop_notes"
+      ],
+      "parent": "corridor"
+    },
+    {
+      "id": "hud",
+      "shape": "interface",
+      "references": [
+        "hud_notes"
+      ]
+    }
+  ],
+  "applicable": [
+    "gameplay",
+    "interface"
+  ],
+  "acceptance": [
+    {
+      "id": "cross",
+      "pillar": "gameplay",
+      "component": "corridor",
+      "statement": "Reach the beacon from entry with a traversable route.",
+      "references": [
+        "loop_notes"
+      ],
+      "checks": [
+        {
+          "kind": "nav_path",
+          "params": {
+            "start": [
+              0,
+              0
+            ],
+            "goal": [
+              2,
+              0
+            ]
+          }
+        }
+      ],
+      "reference_feature": "route"
+    },
+    {
+      "id": "beacon_interaction",
+      "pillar": "gameplay",
+      "component": "beacon",
+      "statement": "Activation updates state and can be replayed.",
+      "references": [
+        "loop_notes"
+      ],
+      "checks": [
+        {
+          "kind": "runtime",
+          "params": {
+            "scope": "browser-runtime"
+          }
+        }
+      ]
+    },
+    {
+      "id": "progress",
+      "pillar": "interface",
+      "component": "hud",
+      "statement": "The objective counter is legible and bound to progress state.",
+      "references": [
+        "hud_notes"
+      ],
+      "checks": [
+        {
+          "kind": "hud_binding",
+          "params": {
+            "widgets": [
+              "objective"
+            ]
+          }
+        }
+      ],
+      "reference_feature": "priority",
+      "artistic": [
+        "Verify the objective can be read without obscuring the route."
+      ]
+    }
+  ]
+}

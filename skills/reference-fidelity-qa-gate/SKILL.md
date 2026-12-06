@@ -18,3 +18,9 @@ Captures and evaluates actual engine frames against `reference_spec.json` thresh
 
 1. Any `<video>` DOM spoof or static frozen frame sequence during dispatched player inputs.
 2. Reference fidelity score `< 80.0` or failure on any critical check (`interactive_authenticity`, `chromatic_sky_balance`, `hero_subject_and_animation`).
+
+## Stage 3 evidence and repair
+
+Use `intel.quality_contract` for a new project. Give each applicable fidelity pillar authored requirements, measurable tolerances where useful, functional evidence and artistic review criteria. The score above belongs to the original benchmark. Stage 3 keeps every requirement and its three evidence channels visible.
+
+Use `intel.inspect` to run existing validators and attach content-addressed evidence. A reviewer records the artistic verdict. Use `intel.repair` to revise only the failed component, invalidate dependent caches and carry the bounded ledger forward. The [Stage 3 checkpoint](../../docs/agents/reference-intelligence-stage3.md) includes a runnable repair that leaves live browser evidence pending.

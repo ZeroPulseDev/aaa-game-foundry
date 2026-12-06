@@ -1,0 +1,281 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/reference-reconciliation/1",
+ "title": "reference-reconciliation",
+ "description": "Reference claims, conflicts and deterministic pixel-space measurements.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/reference-reconciliation/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "references": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "category": {
+      "enum": [
+       "automotive",
+       "mechanical",
+       "character",
+       "creature",
+       "architecture",
+       "natural_environment",
+       "urban_environment",
+       "interior",
+       "material",
+       "texture",
+       "interface",
+       "motion",
+       "gameplay"
+      ]
+     },
+     "purpose": {
+      "enum": [
+       "technical",
+       "appearance",
+       "gameplay",
+       "interface",
+       "quality_standard"
+      ]
+     },
+     "medium": {
+      "enum": [
+       "synthetic",
+       "document",
+       "image",
+       "sequence",
+       "footage"
+      ]
+     },
+     "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "provenance": {
+      "type": "object",
+      "properties": {
+       "source": {
+        "type": "string",
+        "minLength": 1
+       },
+       "rights": {
+        "enum": [
+         "approved",
+         "reference_only",
+         "restricted",
+         "unknown"
+        ]
+       },
+       "license": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "required": [
+       "source",
+       "rights"
+      ],
+      "additionalProperties": false
+     },
+     "source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "views": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      },
+      "minItems": 0,
+      "maxItems": 12
+     }
+    },
+    "required": [
+     "id",
+     "category",
+     "purpose",
+     "medium",
+     "priority",
+     "provenance",
+     "views"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0
+  },
+  "claims": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "component": {
+      "type": "string",
+      "minLength": 1
+     },
+     "feature": {
+      "type": "string",
+      "minLength": 1
+     },
+     "kind": {
+      "enum": [
+       "fact",
+       "inference",
+       "preference",
+       "unknown",
+       "assumption"
+      ]
+     },
+     "unit": {
+      "enum": [
+       "text",
+       "ratio",
+       "metres",
+       "seconds",
+       "count"
+      ]
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "string",
+        "minLength": 1
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1
+     },
+     "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "statement": {
+      "type": "string",
+      "minLength": 1
+     },
+     "reference": {
+      "type": "string",
+      "minLength": 1
+     },
+     "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "view": {
+      "type": "string",
+      "minLength": 1
+     },
+     "evidence": {
+      "type": "string",
+      "minLength": 1
+     },
+     "authority": {
+      "const": "owner"
+     },
+     "decision": {
+      "type": "string",
+      "minLength": 1
+     },
+     "axis": {
+      "enum": [
+       "x",
+       "y",
+       "z"
+      ]
+     }
+    },
+    "required": [
+     "component",
+     "feature",
+     "kind",
+     "confidence",
+     "statement"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0
+  },
+  "resolutions": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "conflicts": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "correspondences": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "silhouette_comparisons": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "temporal_landmarks": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "limits": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "id",
+  "references",
+  "claims",
+  "resolutions",
+  "conflicts",
+  "correspondences",
+  "silhouette_comparisons",
+  "temporal_landmarks",
+  "limits"
+ ],
+ "additionalProperties": false
+}

@@ -24,6 +24,9 @@ from .pbr import COLORS as PBR_COLORS, SCALARS as PBR_SCALARS, SLOTS as PBR_SLOT
 from .graphics import BUDGET_KEYS
 from .native_assets import PILLARS, REFERENCE_KINDS
 from .reference_compiler import CLASSES, METHODS, OBSERVATIONS, SHAPES
+from .creative_intelligence import DIRECTION, ENGINES, GENRES, PLATFORMS, SLICE_FIELDS
+from .intelligence_common import PROFILES
+from .reference_intelligence import CATEGORIES, CLAIMS, PROJECTIONS
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_DIR = ROOT / "foundry" / "schemas" / "departments"
@@ -481,6 +484,91 @@ def validate_against(sch, v, root=None, path="", errs=None):
             elif isinstance(ap, dict):
                 validate_against(ap, x, root, f"{path}/{k}", errs)
     return errs
+
+
+INTEL_OBJECT = {"type":"object"}
+INTEL_CHANNELS=("technical","functional","artistic")
+INTEL_SIGNATURE = {"sha256":NATIVE_SHA,"id":ID}
+INTEL_NULL_SHA = {"anyOf":[NATIVE_SHA,{"type":"null"}]}
+INTEL_STATUS={"enum":["pass","fail","pending","not-applicable"]}
+INTEL_REQUIREMENT = _required({"id":ID,"component":ID,"statement":ID,"references":_list(ID),"checks":_list(_required({
+    "kind":ID,"params":INTEL_OBJECT,"channel":{"enum":["technical","functional"]}})),"artistic":_list(ID),"evidence":_list({"enum":list(INTEL_CHANNELS)},1),
+    "unsupported":_list(ID),"uncertainties":_list(ID)},True)
+INTEL_DECISION = _obj({"value":{"anyOf":[ID,_list(ID)]},"status":{"enum":["proposal","approved"]},"basis":ID,
+                       "authority":{"const":"owner"},"decision":ID,"supersedes":ID},["value","status","basis"])
+INTEL_SOURCE=_obj({"id":ID,"category":{"enum":list(CATEGORIES)},"purpose":{"enum":list(REFERENCE_KINDS)},
+                   "medium":{"enum":["synthetic","document","image","sequence","footage"]},"priority":_int(0,100),
+                   "provenance":NATIVE_PROVENANCE,"source_sha256":NATIVE_SHA,"views":_list(INTEL_OBJECT,0,12)},
+                  ["id","category","purpose","medium","priority","provenance","views"])
+INTEL_OBS=_obj({"component":ID,"feature":ID,"kind":{"enum":list(CLAIMS)},"unit":{"enum":["text","ratio","metres","seconds","count"]},
+                "value":{"anyOf":[ID,NUM,{"type":"null"}]},"basis":ID,"confidence":UNIT,"statement":ID,"reference":ID,"priority":_int(0,100),
+                "view":ID,"evidence":ID,"authority":{"const":"owner"},"decision":ID,"axis":{"enum":["x","y","z"]}},
+               ["component","feature","kind","confidence","statement"])
+INTEL_VIEW=_obj({"id":ID,"projection":{"enum":list(PROJECTIONS)},"orientation":ID,"size_px":_list(_int(1,32768),2,2),
+                 "mask":_list(ID,1,128),"alignment_group":ID,"landmarks":_list(INTEL_OBJECT,0,64),
+                 "anchors":_list(INTEL_OBJECT,0,8),"boundaries":_list(INTEL_OBJECT,0,64),"measurements":_list(INTEL_OBJECT,0,32),
+                 "time_s":{"type":"number","minimum":0,"maximum":86400}},
+                ["id","projection","orientation","size_px"])
+INTEL_SLICE=_obj({"level_grid":_list({"anyOf":[ID,{"type":"array"}]},1,128),"spawn":CELL,"objective_cell":CELL,
+                  "objective":ID,"on_success":ID,"on_reset":ID,"audio_feedback":ID,"input_map":INTEL_OBJECT,
+                  "required_devices":_list(ID,1,4),"missions":INTEL_OBJECT,"hud_widgets":_list(INTEL_OBJECT,1,48),
+                  "initial_state":INTEL_OBJECT},SLICE_FIELDS)
+
+
+def _intel_schema(name,description,body):
+    return _s(name,description,_required({"schema":{"const":f"aaa-foundry/{name}/1"},**body}))
+
+
+SCHEMAS.update({
+    "reference-intelligence-input":_s("reference-intelligence-input","Attributed semantic observations and bounded registered views.",_obj({
+        "id":ID,"references":_list(_obj({**INTEL_SOURCE["properties"],"sha256":NATIVE_SHA,"views":_list(INTEL_VIEW,0,12),
+                                        "observations":_list(INTEL_OBS,0,128)},["id","category","purpose","provenance"]),0,24),
+        "resolutions":_map(INTEL_OBJECT),"absolute_tolerances":_map({"type":"number","minimum":0})},["id"])),
+    "reference-reconciliation":_intel_schema("reference-reconciliation","Reference claims, conflicts and deterministic pixel-space measurements.",{
+        **INTEL_SIGNATURE,"references":_list(INTEL_SOURCE),"claims":_list(INTEL_OBS),"resolutions":_list(INTEL_OBJECT),
+        "conflicts":_list(INTEL_OBJECT),"correspondences":_list(INTEL_OBJECT),"silhouette_comparisons":_list(INTEL_OBJECT),
+        "temporal_landmarks":_list(INTEL_OBJECT),"limits":_list(ID)}),
+    "creative-direction":_intel_schema("creative-direction","Persistent versioned decisions with explicit owner approval.",{
+        **INTEL_SIGNATURE,"revision":_int(1,1_000_000),"decisions":_required({p:INTEL_DECISION for p in DIRECTION})}),
+    "game-brief-input":_s("game-brief-input","A cold or warm reference-led production request.",_obj({
+        "id":ID,"prompt":ID,"kind":{"enum":["cold","warm"]},"scope":{"enum":["game","vehicle","architecture","character"]},
+        "profile":{"enum":list(PROFILES)},"creative":INTEL_OBJECT,"reference":INTEL_OBJECT,"components":_list(INTEL_OBJECT,0,64),
+        "environment":INTEL_OBJECT,"assumptions":_list(INTEL_OBJECT,0,32),"requirements":_obj({
+            "engine":{"enum":list(ENGINES)},"platform":{"enum":list(PLATFORMS)},"genre":{"enum":list(GENRES)},
+            "gameplay_loop":_list(ID,0,16),"mandatory_capabilities":_list(ID,0,32),"features":_list(ID,0,32),"budget":INTEL_OBJECT,
+            "playable_slice":INTEL_SLICE})},
+        ["id","prompt"])),
+    "compiled-brief":_intel_schema("compiled-brief","Production graph, authoring candidates, assumptions and unresolved gates.",{
+        **INTEL_SIGNATURE,"kind":{"enum":["cold","warm"]},"scope":ID,"genre":{"type":["string","null"]},"profile":{"enum":list(PROFILES)},
+        "engine":{"enum":list(ENGINES)},"platform":{"enum":list(PLATFORMS)},"graph":INTEL_OBJECT,"components":_list(INTEL_OBJECT),
+        "creative":INTEL_OBJECT,"reference_sha256":INTEL_NULL_SHA,"assumptions":_list(INTEL_OBJECT),"gameplay_loop":_list(ID),
+        "playable_slice":{"anyOf":[{"type":"null"},_required({"spec":INTEL_SLICE,"offline_checks":INTEL_OBJECT,"runtime":{"const":"pending"}})]},
+        "blockers":_list(INTEL_OBJECT),"missing_capabilities":_list(INTEL_OBJECT),"gates":_required({p:_list(ID,3,3) for p in PILLARS}),
+        "can_start_full_production":{"type":"boolean"},"evidence_scope":ID}),
+    "quality-contract":_intel_schema("quality-contract","Independent technical, functional and artistic quality requirements for six fidelity pillars.",{
+        **INTEL_SIGNATURE,"profile":{"enum":list(PROFILES)},"reference_sha256":INTEL_NULL_SHA,"creative_sha256":INTEL_NULL_SHA,
+        "pillars":_required({p:_required({"applicable":{"type":"boolean"},"requirements":_list(INTEL_REQUIREMENT)}) for p in PILLARS})}),
+    "quality-inspection":_intel_schema("quality-inspection","Observed deficiencies and independent evidence-channel verdicts.",{
+        **INTEL_SIGNATURE,"contract_sha256":NATIVE_SHA,"artifact_sha256":_map(NATIVE_SHA),"findings":_list(INTEL_OBJECT),
+        "deficiencies":_list(INTEL_OBJECT),**{c:INTEL_STATUS for c in INTEL_CHANNELS},"acceptance":ID}),
+    "repair-ledger":_intel_schema("repair-ledger","Bounded repair history bound to one contract and current inspection.",{
+        "sha256":NATIVE_SHA,"contract_sha256":NATIVE_SHA,"limit":_int(0,8),"current_inspection_sha256":NATIVE_SHA,
+        "history":_list(_required({"attempt":_int(1,8),"component":ID,"requirement":ID,"operation":ID,"before_sha256":NATIVE_SHA,
+                                   "after_sha256":NATIVE_SHA,"verdict":{"enum":["repaired","unresolved","regressed"]}}),0,8)}),
+    "repair-result":_s("repair-result","Component-scoped transaction, cache invalidation and its revalidation result.",_obj({
+        "schema":{"const":"aaa-foundry/repair-result/1"},"sha256":NATIVE_SHA,
+        "status":{"enum":["ready-for-review","manual-or-blocked","budget-exhausted","planned","repaired","unresolved","regressed"]},
+        "target":{"type":["string","null"]},"inspection":INTEL_OBJECT,"ledger":INTEL_OBJECT,"kept":_list(ID),"affected":_list(ID),
+        "invalidated_cache":_list(ID),"attempts_left":_int(0,8),"cache":_map(NATIVE_SHA),
+        "action":_required({"requirement":ID,"failed_check":ID,"operation":ID,"reason":ID,"revalidate":ID}),
+        "still_unresolved":_list(INTEL_OBJECT),"evidence":INTEL_OBJECT},
+        ["schema","sha256","status","target","inspection","ledger","kept","invalidated_cache","cache"])),
+    "production-memory":_intel_schema("production-memory","Project-local checkpoint containing continuity identifiers, approved direction and content hashes.",{
+        **INTEL_SIGNATURE,"revision":_int(1,1_000_001),"data":_required({
+            "references":_list(_required({"id":ID,"sha256":NATIVE_SHA,"rights":ID})),"creative":{"type":["object","null"]},
+            "components":_list(INTEL_OBJECT),"rejections":_list(INTEL_OBJECT),"quality":_list(INTEL_OBJECT),
+            "repairs":_list(INTEL_OBJECT),"blockers":_list(INTEL_OBJECT)})}),
+})
 
 
 def get_schema(name):

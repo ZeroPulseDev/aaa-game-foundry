@@ -24,7 +24,9 @@ Run from the repository root with `PYTHONPATH=.` (Python 3.11+, numpy). Every co
 | native preflight | `python -m foundry op native.route` · `python -m foundry run-op native.detect` · `python -m foundry plan <brief> --native-context <file>` |
 | skills + deps | `python -m foundry skills` |
 | recipes | `python -m foundry recipes` · `python -m foundry recipe validate|run <file.json>` |
-| plan a game | `python -m foundry plan "<brief>" --quality prototype|production --compact` |
+| plan a game | `python -m foundry plan "<brief>" --quality frontier --compact` · also supports `prototype` and `production` |
+| reference-led brief | `python -m foundry op intel.compile` · `python -m foundry recipe run foundry/production/recipes/reference_intelligence.json --params examples/reference-intelligence/game.json` |
+| quality and repair | `python -m foundry op intel.quality_contract` · `python -m foundry op intel.inspect` · `python -m foundry op intel.repair` |
 | workflows | `python -m foundry workflow run|resume|status <workflow.json>` |
 | results | `python -m foundry summary <report.json>` |
 | environment | `python -m foundry doctor` (fast) · `python -m foundry probe` (full) |

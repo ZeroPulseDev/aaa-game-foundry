@@ -1,0 +1,132 @@
+{
+  "id": "copper_gallery",
+  "prompt": "Create a modular train service gallery with visible structure and an unobstructed passage.",
+  "kind": "cold",
+  "scope": "architecture",
+  "profile": "production",
+  "requirements": {
+    "engine": "unity"
+  },
+  "environment": {
+    "available_methods": [
+      "procedural",
+      "blender_mesh"
+    ]
+  },
+  "decisions": {
+    "architecture": {
+      "value": "Repeated masonry bays and copper service trays.",
+      "status": "approved",
+      "authority": "owner",
+      "decision": "gallery_style_01"
+    }
+  },
+  "references": [
+    {
+      "id": "bay_notes",
+      "category": "architecture",
+      "purpose": "technical",
+      "medium": "synthetic",
+      "priority": 70,
+      "provenance": {
+        "source": "Foundry original synthetic fixture specification",
+        "rights": "approved",
+        "license": "repository license"
+      },
+      "observations": [
+        {
+          "component": "portal",
+          "feature": "clearance",
+          "kind": "fact",
+          "value": "keep the passage open",
+          "statement": "The module has a rectangular clear opening.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "gallery_palette",
+      "category": "interior",
+      "purpose": "appearance",
+      "medium": "synthetic",
+      "priority": 70,
+      "provenance": {
+        "source": "Foundry original synthetic fixture specification",
+        "rights": "approved",
+        "license": "repository license"
+      },
+      "observations": [
+        {
+          "component": "ducts",
+          "feature": "routing",
+          "kind": "preference",
+          "value": "follow structural bay",
+          "statement": "Align exposed conduits with the bay.",
+          "confidence": 0.9
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "portal",
+      "shape": "repeatable",
+      "references": [
+        "bay_notes"
+      ]
+    },
+    {
+      "id": "ducts",
+      "shape": "irregular",
+      "references": [
+        "gallery_palette"
+      ],
+      "parent": "portal"
+    }
+  ],
+  "applicable": [
+    "geometry",
+    "environment"
+  ],
+  "acceptance": [
+    {
+      "id": "opening",
+      "pillar": "geometry",
+      "component": "portal",
+      "statement": "Supply an authored portal with a clear opening.",
+      "references": [
+        "bay_notes"
+      ],
+      "checks": [
+        {
+          "kind": "component_present"
+        },
+        {
+          "kind": "substitution"
+        }
+      ],
+      "reference_feature": "clearance",
+      "artistic": [
+        "Review the threshold and side opening in perspective."
+      ]
+    },
+    {
+      "id": "support",
+      "pillar": "environment",
+      "component": "portal",
+      "statement": "Ground the portal at the project datum.",
+      "references": [
+        "bay_notes"
+      ],
+      "checks": [
+        {
+          "kind": "ground_contact",
+          "params": {
+            "height_m": 0,
+            "tolerance": 0.002
+          }
+        }
+      ]
+    }
+  ]
+}

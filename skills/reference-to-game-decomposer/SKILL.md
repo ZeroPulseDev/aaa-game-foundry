@@ -19,3 +19,13 @@ Deterministic local-first decomposition of target gameplay GIFs/videos into sche
 
 1. Any `reference_spec.json` that conflates inferred engine design choices with measured pixel properties.
 2. Missing extracted PNG frames, missing `3x2` contact sheet, or SHA-256 mismatch with source media.
+
+## Stage 3 production brief
+
+Use `intel.reconcile` for attributed observations from images, view sheets, sequences and gameplay footage. Supply reference purpose, source rights, digest, priorities and confidence. Calibrate metric claims with technical documentation or an orthographic scale anchor. A vision-capable agent supplies semantic observations. A text-only agent can continue from a structured bundle.
+
+Use `intel.direct` to preserve approved creative decisions, then `intel.compile` for a dependency graph. Review open conflicts, assumptions and capability gaps before starting production. Run the shared fixture and change its parameter file for other genres or asset classes.
+
+```powershell
+python -m foundry recipe run foundry/production/recipes/reference_intelligence.json --params examples/reference-intelligence/game.json
+```

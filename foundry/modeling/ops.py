@@ -6,6 +6,7 @@ from ..production import animation, character, characters, gameplay, gltf, gltf_
 from ..production import architecture, environment, infrastructure, spatial_world, terrain, world_pipeline  # noqa: F401,E402
 from ..production import graphics, pbr, textures  # noqa: F401,E402
 from ..production import native_assets, native_engines, native_fixture, native_jobs, native_quality, reference_compiler  # noqa: F401,E402
+from ..production import creative_intelligence, intelligence_quality, intelligence_repair, reference_intelligence  # noqa: F401,E402
 from .examples import attach as _attach_examples  # noqa: E402
 from .registry import REGISTRY as _REGISTRY  # noqa: E402
 

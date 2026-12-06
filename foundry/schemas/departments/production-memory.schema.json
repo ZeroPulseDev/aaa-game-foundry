@@ -1,0 +1,118 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/production-memory/1",
+ "title": "production-memory",
+ "description": "Project-local checkpoint containing continuity identifiers, approved direction and content hashes.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/production-memory/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "revision": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 1000001
+  },
+  "data": {
+   "type": "object",
+   "properties": {
+    "references": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "sha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+       },
+       "rights": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "required": [
+       "id",
+       "sha256",
+       "rights"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 0
+    },
+    "creative": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "components": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "minItems": 0
+    },
+    "rejections": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "minItems": 0
+    },
+    "quality": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "minItems": 0
+    },
+    "repairs": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "minItems": 0
+    },
+    "blockers": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "minItems": 0
+    }
+   },
+   "required": [
+    "references",
+    "creative",
+    "components",
+    "rejections",
+    "quality",
+    "repairs",
+    "blockers"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "id",
+  "revision",
+  "data"
+ ],
+ "additionalProperties": false
+}

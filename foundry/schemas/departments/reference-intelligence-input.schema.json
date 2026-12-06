@@ -1,0 +1,320 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/reference-intelligence-input/1",
+ "title": "reference-intelligence-input",
+ "description": "Attributed semantic observations and bounded registered views.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "references": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "category": {
+      "enum": [
+       "automotive",
+       "mechanical",
+       "character",
+       "creature",
+       "architecture",
+       "natural_environment",
+       "urban_environment",
+       "interior",
+       "material",
+       "texture",
+       "interface",
+       "motion",
+       "gameplay"
+      ]
+     },
+     "purpose": {
+      "enum": [
+       "technical",
+       "appearance",
+       "gameplay",
+       "interface",
+       "quality_standard"
+      ]
+     },
+     "medium": {
+      "enum": [
+       "synthetic",
+       "document",
+       "image",
+       "sequence",
+       "footage"
+      ]
+     },
+     "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "provenance": {
+      "type": "object",
+      "properties": {
+       "source": {
+        "type": "string",
+        "minLength": 1
+       },
+       "rights": {
+        "enum": [
+         "approved",
+         "reference_only",
+         "restricted",
+         "unknown"
+        ]
+       },
+       "license": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "required": [
+       "source",
+       "rights"
+      ],
+      "additionalProperties": false
+     },
+     "source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "views": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "minLength": 1
+        },
+        "projection": {
+         "enum": [
+          "orthographic",
+          "perspective"
+         ]
+        },
+        "orientation": {
+         "type": "string",
+         "minLength": 1
+        },
+        "size_px": {
+         "type": "array",
+         "items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32768
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "mask": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 1,
+         "maxItems": 128
+        },
+        "alignment_group": {
+         "type": "string",
+         "minLength": 1
+        },
+        "landmarks": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         },
+         "minItems": 0,
+         "maxItems": 64
+        },
+        "anchors": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         },
+         "minItems": 0,
+         "maxItems": 8
+        },
+        "boundaries": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         },
+         "minItems": 0,
+         "maxItems": 64
+        },
+        "measurements": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         },
+         "minItems": 0,
+         "maxItems": 32
+        },
+        "time_s": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 86400
+        }
+       },
+       "required": [
+        "id",
+        "projection",
+        "orientation",
+        "size_px"
+       ],
+       "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 12
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "observations": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "component": {
+         "type": "string",
+         "minLength": 1
+        },
+        "feature": {
+         "type": "string",
+         "minLength": 1
+        },
+        "kind": {
+         "enum": [
+          "fact",
+          "inference",
+          "preference",
+          "unknown",
+          "assumption"
+         ]
+        },
+        "unit": {
+         "enum": [
+          "text",
+          "ratio",
+          "metres",
+          "seconds",
+          "count"
+         ]
+        },
+        "value": {
+         "anyOf": [
+          {
+           "type": "string",
+           "minLength": 1
+          },
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "basis": {
+         "type": "string",
+         "minLength": 1
+        },
+        "confidence": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "statement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "reference": {
+         "type": "string",
+         "minLength": 1
+        },
+        "priority": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100
+        },
+        "view": {
+         "type": "string",
+         "minLength": 1
+        },
+        "evidence": {
+         "type": "string",
+         "minLength": 1
+        },
+        "authority": {
+         "const": "owner"
+        },
+        "decision": {
+         "type": "string",
+         "minLength": 1
+        },
+        "axis": {
+         "enum": [
+          "x",
+          "y",
+          "z"
+         ]
+        }
+       },
+       "required": [
+        "component",
+        "feature",
+        "kind",
+        "confidence",
+        "statement"
+       ],
+       "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 128
+     }
+    },
+    "required": [
+     "id",
+     "category",
+     "purpose",
+     "provenance"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0,
+   "maxItems": 24
+  },
+  "resolutions": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object"
+   }
+  },
+  "absolute_tolerances": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number",
+    "minimum": 0
+   }
+  }
+ },
+ "required": [
+  "id"
+ ],
+ "additionalProperties": false
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "aaa-foundry/modeling-recipe/1",
+  "recipe": "reference_intelligence",
+  "description": "Compile references, creative direction, a production graph and independent quality gates using the declared fixture parameters.",
+  "tier": 2,
+  "params": {
+    "id": "checkpoint_hall", "prompt": "Explore a dim pump hall in a browser.", "kind": "cold", "scope": "game",
+    "profile": "prototype", "references": [], "absolute_tolerances": {}, "resolutions": {},
+    "decisions": {}, "requirements": {}, "environment": {}, "assumptions": [],
+    "components": [{"id": "corridor", "shape": "repeatable"}], "applicable": ["gameplay"],
+    "acceptance": [{"id":"cross", "pillar":"gameplay", "component":"corridor", "statement":"Cross from the entry to the marked checkpoint.", "checks":[{"kind":"nav_path","params":{"start":[0,0],"goal":[2,0]}}]}]
+  },
+  "steps": [
+    {"id":"refs","op":"intel.reconcile","args":{"spec":{"id":"${id}","references":"${references}","absolute_tolerances":"${absolute_tolerances}","resolutions":"${resolutions}"}}},
+    {"id":"director","op":"intel.direct","args":{"spec":{"id":"${id}","decisions":"${decisions}"}}},
+    {"id":"brief","op":"intel.compile","args":{"spec":{"id":"${id}","kind":"${kind}","prompt":"${prompt}","scope":"${scope}","profile":"${profile}","reference":"$refs","creative":"$director","requirements":"${requirements}","components":"${components}","environment":"${environment}","assumptions":"${assumptions}"}}},
+    {"id":"quality","op":"intel.quality_contract","args":{"spec":{"id":"${id}","profile":"${profile}","brief":"$brief","reference":"$refs","applicable":"${applicable}","requirements":"${acceptance}"}}}
+  ],
+  "outputs": {"reference":"$refs","direction":"$director","brief":"$brief","quality":"$quality"}
+}

@@ -48,3 +48,9 @@ Register a specialist as executable only for integrations backed by declared-tie
 Short image-led prompts and detailed briefs use the same contract. Classify sources as technical construction, appearance, gameplay, interface or quality standard. Record observed details, permitted use, unknowns and independently supported dimensions. The supplied reference boards define directions and quality goals. Their captures establish neither physical dimensions nor hidden construction.
 
 Evaluate geometric, material, motion, environmental, gameplay and interface fidelity from actual assets, engine renders and playtests. Reject unapproved primitives, missing detail, generic materials, bad topology or proportions, stiff movement, float or intersection, broken interactions, nonfunctional UI and unsupported graphics claims. Record technical and artistic verdicts separately. Repair the affected components with at most three attempts and inspect the evidence files before owner acceptance.
+
+### Stage 3 · Reference-to-game intelligence
+
+Stage 3 implements attributed multi-view reconciliation, persistent creative direction, brief compilation, per-component authoring routes, six-pillar inspection, bounded repairs and local continuity. Four independent synthetic briefs exercise the same workflow. The game fixture executes a route and HUD check with a targeted repair. Native and artistic validation retain their evidence gates. [Stage 3 checkpoint](agents/reference-intelligence-stage3.md)
+
+The next gameplay milestone is a small independently referenced slice with real input, state changes and a captured playtest. Schedule the existing Unreal and Unity isolation gates when the required editors and guard capacity are available.

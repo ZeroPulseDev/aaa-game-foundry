@@ -34,10 +34,25 @@
   "version": "1.0.0",
   "file": "character_controller.schema.json"
  },
+ "compiled-brief": {
+  "id": "aaa-foundry/compiled-brief/1",
+  "version": "1.0.0",
+  "file": "compiled-brief.schema.json"
+ },
+ "creative-direction": {
+  "id": "aaa-foundry/creative-direction/1",
+  "version": "1.0.0",
+  "file": "creative-direction.schema.json"
+ },
  "entities": {
   "id": "aaa-foundry/entities/1",
   "version": "1.0.0",
   "file": "entities.schema.json"
+ },
+ "game-brief-input": {
+  "id": "aaa-foundry/game-brief-input/1",
+  "version": "1.0.0",
+  "file": "game-brief-input.schema.json"
  },
  "graphics-quality": {
   "id": "aaa-foundry/graphics-quality/1",
@@ -149,6 +164,21 @@
   "version": "1.0.0",
   "file": "pbr-surface.schema.json"
  },
+ "production-memory": {
+  "id": "aaa-foundry/production-memory/1",
+  "version": "1.0.0",
+  "file": "production-memory.schema.json"
+ },
+ "quality-contract": {
+  "id": "aaa-foundry/quality-contract/1",
+  "version": "1.0.0",
+  "file": "quality-contract.schema.json"
+ },
+ "quality-inspection": {
+  "id": "aaa-foundry/quality-inspection/1",
+  "version": "1.0.0",
+  "file": "quality-inspection.schema.json"
+ },
  "reference-asset": {
   "id": "aaa-foundry/reference-asset/1",
   "version": "1.0.0",
@@ -159,10 +189,30 @@
   "version": "1.0.0",
   "file": "reference-asset-input.schema.json"
  },
+ "reference-intelligence-input": {
+  "id": "aaa-foundry/reference-intelligence-input/1",
+  "version": "1.0.0",
+  "file": "reference-intelligence-input.schema.json"
+ },
  "reference-production": {
   "id": "aaa-foundry/reference-production/1",
   "version": "1.0.0",
   "file": "reference-production.schema.json"
+ },
+ "reference-reconciliation": {
+  "id": "aaa-foundry/reference-reconciliation/1",
+  "version": "1.0.0",
+  "file": "reference-reconciliation.schema.json"
+ },
+ "repair-ledger": {
+  "id": "aaa-foundry/repair-ledger/1",
+  "version": "1.0.0",
+  "file": "repair-ledger.schema.json"
+ },
+ "repair-result": {
+  "id": "aaa-foundry/repair-result/1",
+  "version": "1.0.0",
+  "file": "repair-result.schema.json"
  },
  "road_network": {
   "id": "aaa-foundry/road_network/1",

@@ -1,0 +1,92 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/repair-ledger/1",
+ "title": "repair-ledger",
+ "description": "Bounded repair history bound to one contract and current inspection.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/repair-ledger/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "contract_sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "limit": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 8
+  },
+  "current_inspection_sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "history": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+     },
+     "component": {
+      "type": "string",
+      "minLength": 1
+     },
+     "requirement": {
+      "type": "string",
+      "minLength": 1
+     },
+     "operation": {
+      "type": "string",
+      "minLength": 1
+     },
+     "before_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "after_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "verdict": {
+      "enum": [
+       "repaired",
+       "unresolved",
+       "regressed"
+      ]
+     }
+    },
+    "required": [
+     "attempt",
+     "component",
+     "requirement",
+     "operation",
+     "before_sha256",
+     "after_sha256",
+     "verdict"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0,
+   "maxItems": 8
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "contract_sha256",
+  "limit",
+  "current_inspection_sha256",
+  "history"
+ ],
+ "additionalProperties": false
+}

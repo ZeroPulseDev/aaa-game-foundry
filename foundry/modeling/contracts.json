@@ -11478,6 +11478,529 @@
       ]
     },
     {
+      "name": "intel.compile",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Compile a cold or warm asset/game brief into reusable production requirements and acceptance gates.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{id,genre,engine,profile,graph,components,creative,assumptions,blockers,gates,sha256}"
+      },
+      "validation": [
+        "explicit user engine and requirements override defaults",
+        "frontier is a target with production gates"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "intel.compile",
+          "args": {
+            "spec": {
+              "id": "hall",
+              "prompt": "Explore a pump hall in a browser.",
+              "profile": "prototype"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "intel.direct",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Compile persistent creative decisions and require explicit supersession for approved changes.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{id,revision,decisions,sha256}"
+      },
+      "validation": [
+        "decisions keep status and authority",
+        "approved values cannot drift implicitly"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "intel.direct",
+          "args": {
+            "spec": {
+              "id": "hall",
+              "decisions": {
+                "palette": {
+                  "value": [
+                    "#202f30",
+                    "#935731"
+                  ],
+                  "status": "proposal"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "intel.inspect",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Run applicable package, animation, navigation and interface validations and attach scoped evidence.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{id,contract_sha256,findings,deficiencies,technical,functional,artistic,sha256}"
+      },
+      "validation": [
+        "independent gate status",
+        "missing playtest evidence cannot pass an offline check"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "intel.inspect",
+          "setup": [
+            {
+              "id": "quality",
+              "op": "intel.quality_contract",
+              "args": {
+                "spec": {
+                  "id": "hall",
+                  "profile": "prototype",
+                  "applicable": [
+                    "gameplay"
+                  ],
+                  "requirements": [
+                    {
+                      "id": "route",
+                      "component": "corridor",
+                      "pillar": "gameplay",
+                      "statement": "Reach the beacon.",
+                      "checks": [
+                        {
+                          "kind": "nav_path",
+                          "params": {
+                            "start": [
+                              0,
+                              0
+                            ],
+                            "goal": [
+                              2,
+                              0
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "args": {
+            "spec": {
+              "contract": "$quality",
+              "artifacts": {
+                "corridor": {
+                  "grid": [
+                    "..."
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "intel.memory",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Read or atomically checkpoint project-local production continuity with revision checks.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{status,record}"
+      },
+      "validation": [
+        "private media stays out of the memory document",
+        "stale writers cannot overwrite a revision"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "intel.memory",
+          "args": {
+            "spec": {
+              "id": "hall",
+              "action": "preview",
+              "expected_revision": 0,
+              "data": {}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "intel.quality_contract",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Compile six-pillar requirements with authored tolerances, reference attribution and separate evidence channels.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{id,profile,reference_sha256,creative_sha256,pillars,sha256}"
+      },
+      "validation": [
+        "applicable checks remain independent",
+        "no universal realism or aggregate score"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "intel.quality_contract",
+          "args": {
+            "spec": {
+              "id": "hall",
+              "profile": "prototype",
+              "applicable": [
+                "gameplay"
+              ],
+              "requirements": [
+                {
+                  "id": "route",
+                  "component": "corridor",
+                  "pillar": "gameplay",
+                  "statement": "Reach the beacon.",
+                  "checks": [
+                    {
+                      "kind": "nav_path",
+                      "params": {
+                        "start": [
+                          0,
+                          0
+                        ],
+                        "goal": [
+                          2,
+                          0
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "intel.reconcile",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Reconcile attributed multi-view references and measure bounded silhouettes or calibrated spans.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{id,references,claims,resolutions,conflicts,correspondences,silhouette_comparisons,sha256}"
+      },
+      "validation": [
+        "perspective landmarks cannot yield physical dimensions",
+        "priority proposes a candidate without erasing disagreement"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "intel.reconcile",
+          "args": {
+            "spec": {
+              "id": "hall",
+              "references": [
+                {
+                  "id": "route-notes",
+                  "purpose": "gameplay",
+                  "category": "gameplay",
+                  "provenance": {
+                    "source": "Foundry original fixture notes",
+                    "rights": "approved",
+                    "license": "repository license"
+                  },
+                  "observations": [
+                    {
+                      "component": "corridor",
+                      "feature": "path",
+                      "kind": "fact",
+                      "value": "entry to beacon",
+                      "confidence": 0.9,
+                      "statement": "The player starts at the entry and travels to a beacon."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "intel.repair",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Plan or apply one local repair, recheck its dependency cone, and preserve bounded before/after history.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{status,target,invalidated_cache,kept,ledger,inspection,sha256}"
+      },
+      "validation": [
+        "unaffected artifacts stay byte-equivalent",
+        "regressions stay visible and consume the attempt budget"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "intel.repair",
+          "setup": [
+            {
+              "id": "quality",
+              "op": "intel.quality_contract",
+              "args": {
+                "spec": {
+                  "id": "hall",
+                  "profile": "prototype",
+                  "applicable": [
+                    "gameplay"
+                  ],
+                  "requirements": [
+                    {
+                      "id": "route",
+                      "component": "corridor",
+                      "pillar": "gameplay",
+                      "statement": "Reach the beacon.",
+                      "checks": [
+                        {
+                          "kind": "nav_path",
+                          "params": {
+                            "start": [
+                              0,
+                              0
+                            ],
+                            "goal": [
+                              2,
+                              0
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "args": {
+            "spec": {
+              "contract": "$quality",
+              "components": [
+                {
+                  "id": "corridor",
+                  "cache": "corridor-nav"
+                }
+              ],
+              "artifacts": {
+                "corridor": {
+                  "grid": [
+                    ".#."
+                  ]
+                }
+              },
+              "replacement": {
+                "corridor": {
+                  "grid": [
+                    "..."
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "interface.clearance",
       "lane": "V",
       "lane_description": "validation and inspection (curvature, topology, continuity, intersections)",

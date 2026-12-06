@@ -1,0 +1,777 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/quality-contract/1",
+ "title": "quality-contract",
+ "description": "Independent technical, functional and artistic quality requirements for six fidelity pillars.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/quality-contract/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "profile": {
+   "enum": [
+    "prototype",
+    "production",
+    "frontier"
+   ]
+  },
+  "reference_sha256": {
+   "anyOf": [
+    {
+     "type": "string",
+     "pattern": "^[a-f0-9]{64}$"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "creative_sha256": {
+   "anyOf": [
+    {
+     "type": "string",
+     "pattern": "^[a-f0-9]{64}$"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "pillars": {
+   "type": "object",
+   "properties": {
+    "geometry": {
+     "type": "object",
+     "properties": {
+      "applicable": {
+       "type": "boolean"
+      },
+      "requirements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "minLength": 1
+         },
+         "component": {
+          "type": "string",
+          "minLength": 1
+         },
+         "statement": {
+          "type": "string",
+          "minLength": 1
+         },
+         "references": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "checks": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "minLength": 1
+            },
+            "params": {
+             "type": "object"
+            },
+            "channel": {
+             "enum": [
+              "technical",
+              "functional"
+             ]
+            }
+           },
+           "required": [
+            "kind",
+            "params",
+            "channel"
+           ],
+           "additionalProperties": false
+          },
+          "minItems": 0
+         },
+         "artistic": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "evidence": {
+          "type": "array",
+          "items": {
+           "enum": [
+            "technical",
+            "functional",
+            "artistic"
+           ]
+          },
+          "minItems": 1
+         },
+         "unsupported": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "uncertainties": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         }
+        },
+        "required": [
+         "id",
+         "component",
+         "statement",
+         "references",
+         "checks",
+         "artistic",
+         "evidence",
+         "unsupported",
+         "uncertainties"
+        ],
+        "additionalProperties": true
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "applicable",
+      "requirements"
+     ],
+     "additionalProperties": false
+    },
+    "materials": {
+     "type": "object",
+     "properties": {
+      "applicable": {
+       "type": "boolean"
+      },
+      "requirements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "minLength": 1
+         },
+         "component": {
+          "type": "string",
+          "minLength": 1
+         },
+         "statement": {
+          "type": "string",
+          "minLength": 1
+         },
+         "references": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "checks": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "minLength": 1
+            },
+            "params": {
+             "type": "object"
+            },
+            "channel": {
+             "enum": [
+              "technical",
+              "functional"
+             ]
+            }
+           },
+           "required": [
+            "kind",
+            "params",
+            "channel"
+           ],
+           "additionalProperties": false
+          },
+          "minItems": 0
+         },
+         "artistic": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "evidence": {
+          "type": "array",
+          "items": {
+           "enum": [
+            "technical",
+            "functional",
+            "artistic"
+           ]
+          },
+          "minItems": 1
+         },
+         "unsupported": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "uncertainties": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         }
+        },
+        "required": [
+         "id",
+         "component",
+         "statement",
+         "references",
+         "checks",
+         "artistic",
+         "evidence",
+         "unsupported",
+         "uncertainties"
+        ],
+        "additionalProperties": true
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "applicable",
+      "requirements"
+     ],
+     "additionalProperties": false
+    },
+    "motion": {
+     "type": "object",
+     "properties": {
+      "applicable": {
+       "type": "boolean"
+      },
+      "requirements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "minLength": 1
+         },
+         "component": {
+          "type": "string",
+          "minLength": 1
+         },
+         "statement": {
+          "type": "string",
+          "minLength": 1
+         },
+         "references": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "checks": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "minLength": 1
+            },
+            "params": {
+             "type": "object"
+            },
+            "channel": {
+             "enum": [
+              "technical",
+              "functional"
+             ]
+            }
+           },
+           "required": [
+            "kind",
+            "params",
+            "channel"
+           ],
+           "additionalProperties": false
+          },
+          "minItems": 0
+         },
+         "artistic": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "evidence": {
+          "type": "array",
+          "items": {
+           "enum": [
+            "technical",
+            "functional",
+            "artistic"
+           ]
+          },
+          "minItems": 1
+         },
+         "unsupported": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "uncertainties": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         }
+        },
+        "required": [
+         "id",
+         "component",
+         "statement",
+         "references",
+         "checks",
+         "artistic",
+         "evidence",
+         "unsupported",
+         "uncertainties"
+        ],
+        "additionalProperties": true
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "applicable",
+      "requirements"
+     ],
+     "additionalProperties": false
+    },
+    "environment": {
+     "type": "object",
+     "properties": {
+      "applicable": {
+       "type": "boolean"
+      },
+      "requirements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "minLength": 1
+         },
+         "component": {
+          "type": "string",
+          "minLength": 1
+         },
+         "statement": {
+          "type": "string",
+          "minLength": 1
+         },
+         "references": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "checks": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "minLength": 1
+            },
+            "params": {
+             "type": "object"
+            },
+            "channel": {
+             "enum": [
+              "technical",
+              "functional"
+             ]
+            }
+           },
+           "required": [
+            "kind",
+            "params",
+            "channel"
+           ],
+           "additionalProperties": false
+          },
+          "minItems": 0
+         },
+         "artistic": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "evidence": {
+          "type": "array",
+          "items": {
+           "enum": [
+            "technical",
+            "functional",
+            "artistic"
+           ]
+          },
+          "minItems": 1
+         },
+         "unsupported": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "uncertainties": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         }
+        },
+        "required": [
+         "id",
+         "component",
+         "statement",
+         "references",
+         "checks",
+         "artistic",
+         "evidence",
+         "unsupported",
+         "uncertainties"
+        ],
+        "additionalProperties": true
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "applicable",
+      "requirements"
+     ],
+     "additionalProperties": false
+    },
+    "gameplay": {
+     "type": "object",
+     "properties": {
+      "applicable": {
+       "type": "boolean"
+      },
+      "requirements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "minLength": 1
+         },
+         "component": {
+          "type": "string",
+          "minLength": 1
+         },
+         "statement": {
+          "type": "string",
+          "minLength": 1
+         },
+         "references": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "checks": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "minLength": 1
+            },
+            "params": {
+             "type": "object"
+            },
+            "channel": {
+             "enum": [
+              "technical",
+              "functional"
+             ]
+            }
+           },
+           "required": [
+            "kind",
+            "params",
+            "channel"
+           ],
+           "additionalProperties": false
+          },
+          "minItems": 0
+         },
+         "artistic": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "evidence": {
+          "type": "array",
+          "items": {
+           "enum": [
+            "technical",
+            "functional",
+            "artistic"
+           ]
+          },
+          "minItems": 1
+         },
+         "unsupported": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "uncertainties": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         }
+        },
+        "required": [
+         "id",
+         "component",
+         "statement",
+         "references",
+         "checks",
+         "artistic",
+         "evidence",
+         "unsupported",
+         "uncertainties"
+        ],
+        "additionalProperties": true
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "applicable",
+      "requirements"
+     ],
+     "additionalProperties": false
+    },
+    "interface": {
+     "type": "object",
+     "properties": {
+      "applicable": {
+       "type": "boolean"
+      },
+      "requirements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "minLength": 1
+         },
+         "component": {
+          "type": "string",
+          "minLength": 1
+         },
+         "statement": {
+          "type": "string",
+          "minLength": 1
+         },
+         "references": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "checks": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "minLength": 1
+            },
+            "params": {
+             "type": "object"
+            },
+            "channel": {
+             "enum": [
+              "technical",
+              "functional"
+             ]
+            }
+           },
+           "required": [
+            "kind",
+            "params",
+            "channel"
+           ],
+           "additionalProperties": false
+          },
+          "minItems": 0
+         },
+         "artistic": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "evidence": {
+          "type": "array",
+          "items": {
+           "enum": [
+            "technical",
+            "functional",
+            "artistic"
+           ]
+          },
+          "minItems": 1
+         },
+         "unsupported": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "uncertainties": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         }
+        },
+        "required": [
+         "id",
+         "component",
+         "statement",
+         "references",
+         "checks",
+         "artistic",
+         "evidence",
+         "unsupported",
+         "uncertainties"
+        ],
+        "additionalProperties": true
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "applicable",
+      "requirements"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "geometry",
+    "materials",
+    "motion",
+    "environment",
+    "gameplay",
+    "interface"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "id",
+  "profile",
+  "reference_sha256",
+  "creative_sha256",
+  "pillars"
+ ],
+ "additionalProperties": false
+}

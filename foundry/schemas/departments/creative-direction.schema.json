@@ -1,0 +1,729 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/creative-direction/1",
+ "title": "creative-direction",
+ "description": "Persistent versioned decisions with explicit owner approval.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/creative-direction/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "revision": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 1000000
+  },
+  "decisions": {
+   "type": "object",
+   "properties": {
+    "art_style": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    },
+    "realism": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    },
+    "geometry_complexity": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    },
+    "material_language": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    },
+    "palette": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    },
+    "architecture": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    },
+    "composition": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    },
+    "character_design": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    },
+    "lighting": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    },
+    "animation": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    },
+    "interface": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    },
+    "camera": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    },
+    "audio": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    },
+    "prohibited_substitutions": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 0
+        }
+       ]
+      },
+      "status": {
+       "enum": [
+        "proposal",
+        "approved"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority": {
+       "const": "owner"
+      },
+      "decision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "value",
+      "status",
+      "basis"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "art_style",
+    "realism",
+    "geometry_complexity",
+    "material_language",
+    "palette",
+    "architecture",
+    "composition",
+    "character_design",
+    "lighting",
+    "animation",
+    "interface",
+    "camera",
+    "audio",
+    "prohibited_substitutions"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "id",
+  "revision",
+  "decisions"
+ ],
+ "additionalProperties": false
+}
