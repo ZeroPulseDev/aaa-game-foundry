@@ -259,7 +259,8 @@ def test_material_gltf_mapping_and_extensions():
 def test_department_schemas_are_complete_versioned_and_in_sync():
     want = {"material", "skeleton", "state_machine", "blend_space", "heightfield", "biomes", "road_network", "world_chunks", "navigation", "traffic",
             "vehicle", "entities", "mission_graph", "input_map", "save_state", "hud_layout",
-            "character", "animation_clip", "animation_graph", "character_controller"}
+            "character", "animation_clip", "animation_graph", "character_controller",
+            "terrain-grid", "terrain-chunks", "world-spec", "world-manifest", "world-state"}
     assert set(S.SCHEMAS) == want and not S.files_in_sync()
     for n, s in S.SCHEMAS.items():
         assert s["$id"] == f"aaa-foundry/{n}/1" and re.fullmatch(r"\d+\.\d+\.\d+", s["x-foundry-version"]) and "x-migrations" in s

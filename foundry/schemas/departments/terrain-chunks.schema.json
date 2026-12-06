@@ -1,0 +1,183 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/terrain-chunks/1",
+ "title": "terrain-chunks",
+ "description": "Terrain LOD geometry and collision with common world and border coordinates.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/terrain-chunks/1"
+  },
+  "origin": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "cell_m": {
+   "type": "number",
+   "minimum": 0.001
+  },
+  "chunk_size_m": {
+   "type": "number",
+   "minimum": 0.002
+  },
+  "chunks": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "grid": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "bounds": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "collision": {
+      "type": "object",
+      "properties": {
+       "schema": {
+        "const": "aaa-foundry/terrain-grid/1"
+       },
+       "type": {
+        "const": "heightfield"
+       },
+       "origin": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "cell_m": {
+        "type": "number",
+        "minimum": 0.001
+       },
+       "heights": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 257
+        },
+        "minItems": 2,
+        "maxItems": 257
+       }
+      },
+      "required": [
+       "schema",
+       "type",
+       "origin",
+       "cell_m",
+       "heights"
+      ],
+      "additionalProperties": false
+     },
+     "lods": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "vertices": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+         },
+         "minItems": 3
+        },
+        "triangles": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "minItems": 3,
+          "maxItems": 3
+         },
+         "minItems": 1
+        },
+        "uv": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+         },
+         "minItems": 0
+        },
+        "normals": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+         },
+         "minItems": 0
+        }
+       },
+       "required": [
+        "vertices",
+        "triangles"
+       ],
+       "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 8
+     }
+    },
+    "required": [
+     "grid",
+     "bounds",
+     "collision",
+     "lods"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "schema",
+  "origin",
+  "cell_m",
+  "chunk_size_m",
+  "chunks"
+ ],
+ "additionalProperties": false
+}

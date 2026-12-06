@@ -84,6 +84,16 @@
   "version": "1.0.0",
   "file": "state_machine.schema.json"
  },
+ "terrain-chunks": {
+  "id": "aaa-foundry/terrain-chunks/1",
+  "version": "1.0.0",
+  "file": "terrain-chunks.schema.json"
+ },
+ "terrain-grid": {
+  "id": "aaa-foundry/terrain-grid/1",
+  "version": "1.0.0",
+  "file": "terrain-grid.schema.json"
+ },
  "traffic": {
   "id": "aaa-foundry/traffic/1",
   "version": "1.0.0",
@@ -93,6 +103,21 @@
   "id": "aaa-foundry/vehicle/1",
   "version": "1.0.0",
   "file": "vehicle.schema.json"
+ },
+ "world-manifest": {
+  "id": "aaa-foundry/world-manifest/1",
+  "version": "1.0.0",
+  "file": "world-manifest.schema.json"
+ },
+ "world-spec": {
+  "id": "aaa-foundry/world-spec/1",
+  "version": "1.0.0",
+  "file": "world-spec.schema.json"
+ },
+ "world-state": {
+  "id": "aaa-foundry/world-state/1",
+  "version": "1.0.0",
+  "file": "world-state.schema.json"
  },
  "world_chunks": {
   "id": "aaa-foundry/world_chunks/1",

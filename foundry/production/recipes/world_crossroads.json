@@ -1,0 +1,18 @@
+{
+  "schema": "aaa-foundry/modeling-recipe/1",
+  "recipe": "world_crossroads",
+  "description": "PROTOTYPE metric street grid with a neighborhood park, traversable buildings and seeded environment placements.",
+  "tier": 2,
+  "params": {"spec": {
+    "id": "crossroads", "quality": "prototype", "seed": 12,
+    "terrain": {"resolution": 17, "cell_m": 6, "elevation_m": [0, 0]},
+    "grid": {"bounds": [[8, 8], [88, 88]], "columns": 3, "rows": 3},
+    "districts": {"park_every": 4},
+    "max_instances": 30
+  }},
+  "steps": [
+    {"id": "world", "op": "world.world_assemble", "args": {"spec": "${spec}"}},
+    {"id": "sim", "op": "world.world_reference_sim", "args": {"fixture": "$world"}}
+  ],
+  "outputs": {"fixture": "$world", "evidence": "$sim"}
+}

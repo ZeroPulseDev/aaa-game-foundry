@@ -1,0 +1,50 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/terrain-grid/1",
+ "title": "terrain-grid",
+ "description": "Metric heightfield samples indexed by row Y and column X.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/terrain-grid/1"
+  },
+  "type": {
+   "const": "heightfield"
+  },
+  "origin": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "cell_m": {
+   "type": "number",
+   "minimum": 0.001
+  },
+  "heights": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "number"
+    },
+    "minItems": 2,
+    "maxItems": 257
+   },
+   "minItems": 2,
+   "maxItems": 257
+  }
+ },
+ "required": [
+  "schema",
+  "type",
+  "origin",
+  "cell_m",
+  "heights"
+ ],
+ "additionalProperties": false
+}

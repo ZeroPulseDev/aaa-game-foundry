@@ -1,0 +1,475 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/world-manifest/1",
+ "title": "world-manifest",
+ "description": "Shared metric world, collision, asset dependencies and chunk entity ownership.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/world-manifest/1"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "seed": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 4294967295
+  },
+  "coordinates": {
+   "const": "metric-z-up-xy"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "terrain": {
+   "type": "object",
+   "properties": {
+    "schema": {
+     "const": "aaa-foundry/terrain-chunks/1"
+    },
+    "origin": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "cell_m": {
+     "type": "number",
+     "minimum": 0.001
+    },
+    "chunk_size_m": {
+     "type": "number",
+     "minimum": 0.002
+    },
+    "chunks": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "properties": {
+       "grid": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "bounds": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "collision": {
+        "type": "object",
+        "properties": {
+         "schema": {
+          "const": "aaa-foundry/terrain-grid/1"
+         },
+         "type": {
+          "const": "heightfield"
+         },
+         "origin": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+         },
+         "cell_m": {
+          "type": "number",
+          "minimum": 0.001
+         },
+         "heights": {
+          "type": "array",
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           },
+           "minItems": 2,
+           "maxItems": 257
+          },
+          "minItems": 2,
+          "maxItems": 257
+         }
+        },
+        "required": [
+         "schema",
+         "type",
+         "origin",
+         "cell_m",
+         "heights"
+        ],
+        "additionalProperties": false
+       },
+       "lods": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "vertices": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+           },
+           "minItems": 3
+          },
+          "triangles": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "minItems": 3,
+            "maxItems": 3
+           },
+           "minItems": 1
+          },
+          "uv": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+           },
+           "minItems": 0
+          },
+          "normals": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+           },
+           "minItems": 0
+          }
+         },
+         "required": [
+          "vertices",
+          "triangles"
+         ],
+         "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 8
+       }
+      },
+      "required": [
+       "grid",
+       "bounds",
+       "collision",
+       "lods"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "schema",
+    "origin",
+    "cell_m",
+    "chunk_size_m",
+    "chunks"
+   ],
+   "additionalProperties": false
+  },
+  "ground": {
+   "type": "object",
+   "properties": {
+    "base": {
+     "type": "object",
+     "properties": {
+      "type": {
+       "enum": [
+        "plane",
+        "heightfield"
+       ]
+      },
+      "z": {
+       "type": "number"
+      },
+      "slope": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "heights": {
+       "type": "array"
+      },
+      "cell_m": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "origin": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    "boxes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "min": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "max": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       }
+      },
+      "required": [
+       "min",
+       "max"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "roads": {
+   "type": "object"
+  },
+  "friction": {
+   "type": "object",
+   "properties": {
+    "road": {
+     "type": "number"
+    },
+    "ground": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "road",
+    "ground"
+   ],
+   "additionalProperties": false
+  },
+  "assets": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "lod_triangles": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "minItems": 1,
+      "maxItems": 8
+     },
+     "textures": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      },
+      "minItems": 0
+     }
+    },
+    "required": [
+     "id",
+     "lod_triangles",
+     "textures"
+    ],
+    "additionalProperties": true
+   }
+  },
+  "entities": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "asset": {
+      "type": "string",
+      "minLength": 1
+     },
+     "position": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "bounds": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 3,
+       "maxItems": 3
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "owner": {
+      "type": "string",
+      "minLength": 1
+     },
+     "references": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 0
+     }
+    },
+    "required": [
+     "id",
+     "asset",
+     "position",
+     "bounds",
+     "owner",
+     "references"
+    ],
+    "additionalProperties": true
+   }
+  },
+  "chunks": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "grid": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "bounds": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "owned": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 0
+     },
+     "overlap": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 0
+     },
+     "assets": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 0
+     }
+    },
+    "required": [
+     "grid",
+     "bounds",
+     "owned",
+     "overlap",
+     "assets"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "schema",
+  "id",
+  "seed",
+  "coordinates",
+  "revision",
+  "terrain",
+  "ground",
+  "roads",
+  "friction",
+  "assets",
+  "entities",
+  "chunks"
+ ],
+ "additionalProperties": false
+}

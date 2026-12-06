@@ -1,0 +1,27 @@
+{
+  "schema": "aaa-foundry/modeling-recipe/1",
+  "recipe": "world_ridge",
+  "description": "PROTOTYPE skewed loop, curving through route, districts and reserved utilities on an offset terrain grid.",
+  "tier": 2,
+  "params": {"spec": {
+    "id": "ridge", "quality": "prototype", "seed": 43,
+    "terrain": {"resolution": 17, "origin": [-48, -48], "cell_m": 6, "elevation_m": [0, 0.8], "profile": {"exponent": 1.3}},
+    "erosion": {"thermal_steps": 2, "hydraulic_steps": 2},
+    "roads": {
+      "lane_width_m": 2.8, "sample_m": 4,
+      "nodes": {"a": [-35, -35], "b": [34, -30], "c": [31, 32], "d": [-34, 37], "east": [45, 35], "west": [-46, -35]},
+      "edges": [{"id": "south", "a": "west", "b": "a", "elevation": "linear"},
+        {"id": "valley", "a": "a", "b": "b", "points": [[0, -32]], "speed_kph": 15},
+        {"id": "east-wall", "a": "b", "b": "c"}, {"id": "ridge", "a": "c", "b": "d"},
+        {"id": "west-wall", "a": "d", "b": "a"}, {"id": "gate", "a": "c", "b": "east"}]
+    },
+    "districts": {"parcel_size_m": 22, "parcel_inset_m": 7, "districts": [{"id": "ridge-hamlet", "density": 1, "max_height_m": 5}], "corridors": [[[-3, -12], [2, 14]]]},
+    "biomes": [{"name": "upland", "altitude_m": [0.32, 10], "priority": 2}, {"name": "meadow"}],
+    "climate": {"temperature_c": 12, "moisture_bias": 0.12}, "max_instances": 28
+  }},
+  "steps": [
+    {"id": "world", "op": "world.world_assemble", "args": {"spec": "${spec}"}},
+    {"id": "sim", "op": "world.world_reference_sim", "args": {"fixture": "$world"}}
+  ],
+  "outputs": {"fixture": "$world", "evidence": "$sim"}
+}

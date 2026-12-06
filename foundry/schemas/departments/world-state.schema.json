@@ -1,0 +1,46 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/world-state/1",
+ "title": "world-state",
+ "description": "Revision-bound chunk residency and persistent entity modification snapshot.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/world-state/1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "tick": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 9007199254740991
+  },
+  "active": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0,
+   "maxItems": 1024
+  },
+  "modifications": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object"
+   }
+  }
+ },
+ "required": [
+  "schema",
+  "revision",
+  "tick",
+  "active",
+  "modifications"
+ ],
+ "additionalProperties": false
+}

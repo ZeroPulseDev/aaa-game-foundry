@@ -39,9 +39,14 @@ NODES = {
     "engine_unreal_character": {"caps": ["engine.unreal_runtime"], "deps": ["engine_unreal", "character_animation", "character_controller"]},
     "terrain": {"caps": ["world.terrain_heightfield", "world.biome_rules", "world.terrain_meshing_scatter"], "deps": ["materials"],
                 "prototype_substitute": "engine.prototype_geometry"},
-    "road_network": {"caps": ["world.road_network"], "deps": ["terrain"]},
+    "road_network": {"caps": ["world.road_network", "world.road_engineering"], "deps": ["terrain"]},
     "navigation": {"caps": ["gameplay.navigation"], "deps": ["road_network"]},
-    "world_streaming": {"caps": ["world.chunk_streaming"], "deps": ["terrain"]},
+    "world_spatial": {"caps": ["world.spatial_manifest"], "deps": ["terrain"]},
+    "world_streaming": {"caps": ["world.chunk_streaming", "world.streaming_lifecycle"], "deps": ["world_spatial", "state_persistence"]},
+    "world_backend": {"caps": ["world.production_streaming_backend"], "deps": ["world_streaming"],
+                      "prototype_substitute": "world.reference_runtime"},
+    "modular_architecture": {"caps": ["world.modular_architecture"], "deps": ["world_spatial"]},
+    "urban_layout": {"caps": ["world.urban_layout"], "deps": ["road_network", "modular_architecture", "navigation"]},
     "gameplay_core": {"caps": ["gameplay.ecs_core", "gameplay.fixed_step_scheduling"], "deps": []},
     "input": {"caps": ["gameplay.input_mapping"], "deps": ["gameplay_core"]},
     "cameras": {"caps": ["gameplay.chase_camera"], "deps": ["gameplay_core"]},
@@ -64,6 +69,7 @@ CORE = ["materials", "gameplay_core", "input", "cameras", "audio", "hud", "menus
 FEATURES = [  # (pattern, nodes)
     (r"\bracing\b|\bracer\b|\bdriving\b|\bcar(s)?\b|\bvehicle", ["vehicle_assets", "vehicle_dynamics", "road_network", "navigation", "terrain", "progression"]),
     (r"open[- ]world|sandbox|free[- ]roam", ["terrain", "world_streaming", "road_network", "navigation"]),
+    (r"open[- ]world|sandbox|free[- ]roam|survival|\brpg\b|role[- ]playing|explor", ["world_backend", "world_spatial"]),
     (r"traffic|commut|city driving", ["traffic"]),
     (r"opponent|rival|race against|\bai\b", ["opponents"]),
     (r"enem(y|ies)|npc|pedestrian", ["npc_behaviour"]),
@@ -74,10 +80,11 @@ FEATURES = [  # (pattern, nodes)
                                  "npc_behaviour", "progression"]),
     (r"first[- ]person|\bfps\b", ["character_assets", "character_animation", "character_controller", "first_person_camera", "targeting"]),
     (r"survival|crafting|scaveng", ["character_assets", "character_animation", "character_controller", "third_person_camera", "targeting", "npc_behaviour",
-                                   "terrain", "progression"]),
+                                   "terrain", "modular_architecture", "navigation", "progression"]),
     (r"combat|sword|weapon|fight|hitbox", ["combat"]),
     (r"mission|campaign|career|progression|unlock", ["progression"]),
-    (r"city|urban|town", ["road_network", "terrain", "traffic"]),
+    (r"city|urban|town", ["urban_layout", "traffic", "world_backend"]),
+    (r"\brpg\b|role[- ]playing|first[- ]person.*explor|explor.*first[- ]person", ["modular_architecture", "navigation", "world_backend"]),
 ]
 
 

@@ -94,7 +94,57 @@ WIDGET = _obj({"id": ID, "anchor": {"enum": ["top_left", "top", "top_right", "le
                "size": VEC2, "offset": VEC2, "relative": {"type": "boolean"}, "layer": {"type": "integer"}, "min_px": VEC2,
                "bind": {"type": "string", "doc": "data-binding path, e.g. vehicle.speed_kph"}, "format": {"type": "string"}}, ["id", "anchor", "size"])
 
+def _list(item, minimum=0, maximum=None):
+    return {"type": "array", "items": item, "minItems": minimum, **({"maxItems": maximum} if maximum is not None else {})}
+
+
+def _map(item):
+    return {"type": "object", "additionalProperties": item}
+
+
+def _required(props, extra=False):
+    return _obj(props, props, extra)
+
+
+WORLD_GRID = _required({"schema": {"const": "aaa-foundry/terrain-grid/1"}, "type": {"const": "heightfield"},
+                        "origin": VEC2, "cell_m": {"type": "number", "minimum": 0.001},
+                        "heights": _list(_list(NUM, 2, 257), 2, 257)})
+WORLD_U32 = {"type": "integer", "minimum": 0, "maximum": 4294967295}
+WORLD_REV = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+WORLD_MESH = _obj({"vertices": _list(VEC3, 3), "triangles": _list(_list({"type": "integer", "minimum": 0}, 3, 3), 1),
+                   "uv": _list(VEC2), "normals": _list(VEC3)}, ["vertices", "triangles"])
+WORLD_TERRAIN = _required({"schema": {"const": "aaa-foundry/terrain-chunks/1"}, "origin": VEC2,
+                           "cell_m": {"type": "number", "minimum": 0.001}, "chunk_size_m": {"type": "number", "minimum": .002},
+                           "chunks": _map(_required({"grid": CELL, "bounds": _list(VEC2, 2, 2),
+                                                     "collision": WORLD_GRID, "lods": _list(WORLD_MESH, 1, 8)}))})
+WORLD_SPEC = _obj({"id": ID, "quality": {"const": "prototype"}, "seed": WORLD_U32, "terrain": {"type": "object"},
+                   "grid": {"type": "object"}, "roads": {"type": "object"}, "districts": {"type": "object"},
+                   "biomes": _list({"type": "object"}, 1, 32), "climate": {"type": "object"}, "erosion": {"type": "object"},
+                   "scatter_rules": _list({"type": "object"}, 0, 32), "max_buildings": {"type": "integer", "minimum": 0, "maximum": 16},
+                   "max_instances": {"type": "integer", "minimum": 0, "maximum": 200},
+                   "chunk_cells": {"type": "integer", "minimum": 2, "maximum": 48}}, ["id", "quality"])
+WORLD_SPEC["oneOf"] = [{"required": ["grid"]}, {"required": ["roads"]}]
+WORLD_MANIFEST = _required({"schema": {"const": "aaa-foundry/world-manifest/1"}, "id": ID, "seed": WORLD_U32,
+                            "coordinates": {"const": "metric-z-up-xy"}, "revision": WORLD_REV,
+                            "terrain": WORLD_TERRAIN, "ground": TERRAIN, "roads": {"type": "object"},
+                            "friction": _required({"road": NUM, "ground": NUM}),
+                            "assets": _map(_obj({"id": ID, "lod_triangles": _list({"type": "integer", "minimum": 0}, 1, 8),
+                                                  "textures": _list({"type": "object"})}, ["id", "lod_triangles", "textures"], True)),
+                            "entities": _map(_required({"id": ID, "asset": ID, "position": VEC3, "bounds": _list(VEC3, 2, 2),
+                                                        "owner": ID, "references": _list(ID)}, True)),
+                            "chunks": _map(_required({"grid": CELL, "bounds": _list(VEC2, 2, 2), "owned": _list(ID),
+                                                      "overlap": _list(ID), "assets": _list(ID)}))})
+WORLD_STATE = _required({"schema": {"const": "aaa-foundry/world-state/1"}, "revision": WORLD_REV,
+                         "tick": {"type": "integer", "minimum": 0, "maximum": 2**53-1},
+                         "active": _list(ID, 0, 1024), "modifications": _map({"type": "object"})})
+
+
 SCHEMAS = {
+    "terrain-grid": _s("terrain-grid", "Metric heightfield samples indexed by row Y and column X.", WORLD_GRID),
+    "terrain-chunks": _s("terrain-chunks", "Terrain LOD geometry and collision with common world and border coordinates.", WORLD_TERRAIN),
+    "world-spec": _s("world-spec", "Parameterized deterministic Foundry prototype world with a grid or authored street layout.", WORLD_SPEC),
+    "world-manifest": _s("world-manifest", "Shared metric world, collision, asset dependencies and chunk entity ownership.", WORLD_MANIFEST),
+    "world-state": _s("world-state", "Revision-bound chunk residency and persistent entity modification snapshot.", WORLD_STATE),
     "material": _s("material", "Foundry PBR metallic-roughness material (material.validate).", _obj({
         "name": {"type": "string", "pattern": "^[A-Za-z0-9_]+$"}, "base_color": COLOR, "metallic": UNIT, "roughness": UNIT, "specular": UNIT, "emissive": COLOR,
         "emissive_strength": {"type": "number", "minimum": 0}, "opacity": UNIT, "alpha_mode": {"enum": ["opaque", "mask", "blend"]}, "alpha_cutoff": UNIT,

@@ -1,0 +1,89 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/world-spec/1",
+ "title": "world-spec",
+ "description": "Parameterized deterministic Foundry prototype world with a grid or authored street layout.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "quality": {
+   "const": "prototype"
+  },
+  "seed": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 4294967295
+  },
+  "terrain": {
+   "type": "object"
+  },
+  "grid": {
+   "type": "object"
+  },
+  "roads": {
+   "type": "object"
+  },
+  "districts": {
+   "type": "object"
+  },
+  "biomes": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 1,
+   "maxItems": 32
+  },
+  "climate": {
+   "type": "object"
+  },
+  "erosion": {
+   "type": "object"
+  },
+  "scatter_rules": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0,
+   "maxItems": 32
+  },
+  "max_buildings": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 16
+  },
+  "max_instances": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 200
+  },
+  "chunk_cells": {
+   "type": "integer",
+   "minimum": 2,
+   "maximum": 48
+  }
+ },
+ "required": [
+  "id",
+  "quality"
+ ],
+ "additionalProperties": false,
+ "oneOf": [
+  {
+   "required": [
+    "grid"
+   ]
+  },
+  {
+   "required": [
+    "roads"
+   ]
+  }
+ ]
+}

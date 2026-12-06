@@ -1178,7 +1178,7 @@
         "doc": "{pose? | clip?, mapping, unmapped_target, warnings}"
       },
       "validation": [
-        "rest pose retargets to the target rest pose",
+        "identical rest poses map rest to rest",
         "mapped bone directions match the source pose directions"
       ],
       "failure_modes": [
@@ -23114,6 +23114,80 @@
       ]
     },
     {
+      "name": "world.biome_map",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Select elevation, temperature, moisture and slope biomes with transition weights.",
+      "params": {
+        "heightfield": {
+          "type": "object"
+        },
+        "rules": {
+          "type": "list"
+        },
+        "climate": {
+          "type": "object",
+          "default": null
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{origin, cell_m, biomes, labels[y][x], temperature_c, moisture, transitions: {biome: grid}}"
+      },
+      "validation": [
+        "priority resolves overlap",
+        "transition weights sum to one",
+        "uncovered cells require a fallback"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.biome_map",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            }
+          ],
+          "args": {
+            "heightfield": "$h",
+            "rules": [
+              {
+                "name": "meadow"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "world.biome_validate",
       "lane": "W",
       "lane_description": "world (terrain, biomes, roads, chunk streaming)",
@@ -23253,6 +23327,64 @@
               ]
             },
             "samples": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.building_layout",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Assemble metric floor plates, walls with actual openings, room access and roof geometry.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,footprint,parts,facade,roof_mesh,collision,nav,entrance,bounds}"
+      },
+      "validation": [
+        "entry and every ground-floor room connect to a walkable corridor",
+        "upper-floor vertical circulation is outside this contract"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.building_layout",
+          "setup": [],
+          "args": {
+            "spec": {
+              "id": "store",
+              "footprint": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  8,
+                  12
+                ]
+              ],
+              "roof": "gable"
+            }
           }
         }
       ]
@@ -23401,6 +23533,282 @@
       ]
     },
     {
+      "name": "world.performance_report",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Select LODs and report triangle, instance, texture and draw-call budget estimates.",
+      "params": {
+        "world": {
+          "type": "object"
+        },
+        "view": {
+          "type": "object"
+        },
+        "budget": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{estimated,visible,lods,counts,chunks,violations}"
+      },
+      "validation": [
+        "hysteresis stabilizes distance LOD, bounds filter visibility, figures are estimates"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.performance_report",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t",
+              "op": "world.terrain_chunks",
+              "args": {
+                "heightfield": "$h",
+                "chunk_cells": 4
+              }
+            },
+            {
+              "id": "w",
+              "op": "world.world_manifest",
+              "args": {
+                "spec": {
+                  "id": "contract-demo"
+                },
+                "heightfield": "$h",
+                "terrain": "$t",
+                "entities": [],
+                "assets": []
+              }
+            }
+          ],
+          "args": {
+            "world": "$w",
+            "view": {
+              "position": [
+                5,
+                8,
+                0
+              ]
+            },
+            "budget": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.road_build",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Build metric splines, road sections, junctions and navigation lanes from one road specification.",
+      "params": {
+        "spec": {
+          "type": "object"
+        },
+        "heightfield": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema, valid, errors, network, lane_graph, surfaces, junctions, structures, road_zones, collision_boundaries}"
+      },
+      "validation": [
+        "one surface specification drives navigation and traffic lanes",
+        "report grade, curvature and undeclared intersections",
+        "bridge and tunnel entries are interface-only and absent from the traversable network"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.road_build",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            },
+            {
+              "id": "s",
+              "op": "world.street_grid",
+              "args": {
+                "spec": {
+                  "bounds": [
+                    [
+                      8,
+                      8
+                    ],
+                    [
+                      56,
+                      56
+                    ]
+                  ]
+                }
+              }
+            }
+          ],
+          "args": {
+            "spec": "$s",
+            "heightfield": "$h"
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.road_earthwork",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Grade the terrain along road formation and feather the cut or fill into adjacent ground.",
+      "params": {
+        "heightfield": {
+          "type": "object"
+        },
+        "roads": {
+          "type": "object"
+        },
+        "transition_m": {
+          "type": "number",
+          "min": 0.05,
+          "max": 100,
+          "default": 3
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{heightfield, cut_m3_estimate, fill_m3_estimate, affected_samples, max_change_m}"
+      },
+      "validation": [
+        "ground centerline is projected from the same sampled profile as the road",
+        "earthwork filters interface-only structures"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.road_earthwork",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            },
+            {
+              "id": "s",
+              "op": "world.street_grid",
+              "args": {
+                "spec": {
+                  "bounds": [
+                    [
+                      8,
+                      8
+                    ],
+                    [
+                      56,
+                      56
+                    ]
+                  ]
+                }
+              }
+            },
+            {
+              "id": "r",
+              "op": "world.road_build",
+              "args": {
+                "spec": "$s",
+                "heightfield": "$h"
+              }
+            }
+          ],
+          "args": {
+            "heightfield": "$h",
+            "roads": "$r"
+          }
+        }
+      ]
+    },
+    {
       "name": "world.road_network_validate",
       "lane": "W",
       "lane_description": "world (terrain, biomes, roads, chunk streaming)",
@@ -23523,6 +23931,1156 @@
                 }
               ]
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.scatter_instances",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Scatter supplied vegetation, rocks and ground detail with metric spacing, masks and exclusion zones.",
+      "params": {
+        "heightfield": {
+          "type": "object"
+        },
+        "biomes": {
+          "type": "object"
+        },
+        "assets": {
+          "type": "list"
+        },
+        "rules": {
+          "type": "list"
+        },
+        "params": {
+          "type": "object",
+          "default": null
+        },
+        "exclusions": {
+          "type": "list",
+          "default": []
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{instances:[{id,asset,kind,position,yaw_rad,scale}], assets, budget, rejected, quality}"
+      },
+      "validation": [
+        "deterministic transforms",
+        "honors minimum separation, exclusion geometry and instance limits",
+        "external asset evidence is carried through as supplied"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.scatter_instances",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            },
+            {
+              "id": "b",
+              "op": "world.biome_map",
+              "args": {
+                "heightfield": "$h",
+                "rules": [
+                  {
+                    "name": "meadow"
+                  }
+                ]
+              }
+            }
+          ],
+          "args": {
+            "heightfield": "$h",
+            "biomes": "$b",
+            "assets": [
+              {
+                "id": "rock",
+                "kind": "rock",
+                "provenance": "prototype"
+              }
+            ],
+            "rules": [
+              {
+                "asset": "rock",
+                "distance_m": 2
+              }
+            ],
+            "params": {
+              "max_instances": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.stream_tick",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Plan and apply one deterministic distance-driven world lifecycle tick.",
+      "params": {
+        "world": {
+          "type": "object"
+        },
+        "viewer": {
+          "type": "object"
+        },
+        "policy": {
+          "type": "object"
+        },
+        "state": {
+          "type": "object",
+          "default": null
+        },
+        "modifications": {
+          "type": "object",
+          "default": null
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{state,queues,events,metrics}"
+      },
+      "validation": [
+        "bounded residency, directional prefetch and hysteresis",
+        "state survives unload and assets release only when the last chunk lets go"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.stream_tick",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t",
+              "op": "world.terrain_chunks",
+              "args": {
+                "heightfield": "$h",
+                "chunk_cells": 4
+              }
+            },
+            {
+              "id": "w",
+              "op": "world.world_manifest",
+              "args": {
+                "spec": {
+                  "id": "contract-demo"
+                },
+                "heightfield": "$h",
+                "terrain": "$t",
+                "entities": [],
+                "assets": []
+              }
+            }
+          ],
+          "args": {
+            "world": "$w",
+            "viewer": {
+              "position": [
+                15,
+                18
+              ]
+            },
+            "policy": {
+              "active_limit": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.street_grid",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Create a connected rectangular road specification with configurable metric spacing.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{nodes,edges,lane_width_m,sidewalk_m,shoulder_m,sample_m}"
+      },
+      "validation": [
+        "positive spacing and connected orthogonal road topology"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.street_grid",
+          "setup": [],
+          "args": {
+            "spec": {
+              "bounds": [
+                [
+                  8,
+                  8
+                ],
+                [
+                  56,
+                  56
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.terrain_analyze",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Derive upward normals, slope, elevation and combined threshold masks.",
+      "params": {
+        "heightfield": {
+          "type": "object"
+        },
+        "mask": {
+          "type": "object",
+          "default": null
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{elevation_m, slope_deg, normals, mask, dimensions, min_m, max_m}"
+      },
+      "validation": [
+        "axis order is [y,x]",
+        "normals are normalized and share global samples with chunk meshes"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.terrain_analyze",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            }
+          ],
+          "args": {
+            "heightfield": "$h",
+            "mask": {
+              "slope_deg": [
+                0,
+                25
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.terrain_chunks",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Subdivide a heightfield into render LODs with full-resolution shared rims and collision grids.",
+      "params": {
+        "heightfield": {
+          "type": "object"
+        },
+        "chunk_cells": {
+          "type": "integer",
+          "min": 2,
+          "max": 128
+        },
+        "lod_steps": {
+          "type": "list",
+          "default": [
+            1,
+            2,
+            4
+          ]
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema, origin, cell_m, chunk_size_m, chunks: {id: {bounds, grid, collision, lods}}}"
+      },
+      "validation": [
+        "all LODs retain the same boundary vertices and edges",
+        "collision tiles include both shared edges"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.terrain_chunks",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            }
+          ],
+          "args": {
+            "heightfield": "$h",
+            "chunk_cells": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.terrain_edit",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Blend compatible grids using a mask and apply optional thermal and hydraulic erosion approximations.",
+      "params": {
+        "heightfield": {
+          "type": "object"
+        },
+        "blend": {
+          "type": "object",
+          "default": null
+        },
+        "erosion": {
+          "type": "object",
+          "default": null
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{heightfield, metrics: {max_change_m, thermal_steps, hydraulic_steps, model}}"
+      },
+      "validation": [
+        "blends require matching coordinates",
+        "closed boundaries conserve the approximate bed load"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.terrain_edit",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            }
+          ],
+          "args": {
+            "heightfield": "$h",
+            "erosion": {
+              "thermal_steps": 2,
+              "hydraulic_steps": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.terrain_generate",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Generate a seeded multi-octave elevation grid with an optional radial profile.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema, type, origin, cell_m, heights}"
+      },
+      "validation": [
+        "seed and inputs reproduce identical samples",
+        "elevation stays inside the specified range"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.terrain_generate",
+          "setup": [],
+          "args": {
+            "spec": {
+              "resolution": 9,
+              "cell_m": 8,
+              "seed": 5,
+              "elevation_m": [
+                0,
+                0.25
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.terrain_seams",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Compare actual boundary segments across every neighboring LOD pair and collision tile.",
+      "params": {
+        "terrain": {
+          "type": "object"
+        },
+        "tolerance_m": {
+          "type": "number",
+          "min": 1e-09,
+          "max": 0.1,
+          "default": 1e-06
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{valid, checked_pairs, errors}"
+      },
+      "validation": [
+        "detect mismatched border heights and T-junctions"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.terrain_seams",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t",
+              "op": "world.terrain_chunks",
+              "args": {
+                "heightfield": "$h",
+                "chunk_cells": 4
+              }
+            }
+          ],
+          "args": {
+            "terrain": "$t"
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.urban_layout",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Subdivide closed street blocks into reserved land and accessible buildable parcels.",
+      "params": {
+        "roads": {
+          "type": "object"
+        },
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,blocks,parcels,parks,corridors,pedestrian_routes,rejected}"
+      },
+      "validation": [
+        "derive bounded faces from authored planar road graphs",
+        "keep parcels inside road reserves and connect frontage"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.urban_layout",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            },
+            {
+              "id": "s",
+              "op": "world.street_grid",
+              "args": {
+                "spec": {
+                  "bounds": [
+                    [
+                      8,
+                      8
+                    ],
+                    [
+                      56,
+                      56
+                    ]
+                  ]
+                }
+              }
+            },
+            {
+              "id": "r",
+              "op": "world.road_build",
+              "args": {
+                "spec": "$s",
+                "heightfield": "$h"
+              }
+            }
+          ],
+          "args": {
+            "roads": "$r",
+            "spec": {
+              "seed": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.world_assemble",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Build a small parameterized world with connected terrain, streets, architecture and environment placements.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{quality,world,layout,buildings,seams,earthwork,runtime}"
+      },
+      "validation": [
+        "requires explicit prototype quality",
+        "use the same manifest for rendering and reference simulation"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.world_assemble",
+          "setup": [],
+          "args": {
+            "spec": {
+              "id": "crossroads",
+              "quality": "prototype",
+              "seed": 12,
+              "terrain": {
+                "resolution": 17,
+                "cell_m": 6,
+                "elevation_m": [
+                  0,
+                  0
+                ]
+              },
+              "grid": {
+                "bounds": [
+                  [
+                    8,
+                    8
+                  ],
+                  [
+                    88,
+                    88
+                  ]
+                ],
+                "columns": 3,
+                "rows": 3
+              },
+              "districts": {
+                "park_every": 4
+              },
+              "max_instances": 30
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.world_manifest",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Build the versioned spatial index, chunk ownership, and asset/dependency manifests.",
+      "params": {
+        "spec": {
+          "type": "object"
+        },
+        "heightfield": {
+          "type": "object"
+        },
+        "terrain": {
+          "type": "object"
+        },
+        "entities": {
+          "type": "list"
+        },
+        "assets": {
+          "type": "list"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,id,seed,coordinates,terrain,ground,roads,assets,entities,chunks,revision}"
+      },
+      "validation": [
+        "one metric Z-up world, one spawning owner, overlapping chunk references, validated dependency IDs"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.world_manifest",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t",
+              "op": "world.terrain_chunks",
+              "args": {
+                "heightfield": "$h",
+                "chunk_cells": 4
+              }
+            }
+          ],
+          "args": {
+            "spec": {
+              "id": "contract-demo"
+            },
+            "heightfield": "$h",
+            "terrain": "$t",
+            "entities": [],
+            "assets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.world_query",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Query world and chunk coordinates, broad-phase bounds, and shared ground, friction and collision.",
+      "params": {
+        "world": {
+          "type": "object"
+        },
+        "query": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{chunk,local_xy,world_xy,surface,entities,hit}"
+      },
+      "validation": [
+        "bounds include overlapping chunk references",
+        "collision uses the established ground and ray proxy contract"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.world_query",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t",
+              "op": "world.terrain_chunks",
+              "args": {
+                "heightfield": "$h",
+                "chunk_cells": 4
+              }
+            },
+            {
+              "id": "w",
+              "op": "world.world_manifest",
+              "args": {
+                "spec": {
+                  "id": "contract-demo"
+                },
+                "heightfield": "$h",
+                "terrain": "$t",
+                "entities": [],
+                "assets": []
+              }
+            }
+          ],
+          "args": {
+            "world": "$w",
+            "query": {
+              "xy": [
+                5,
+                8
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.world_reference_sim",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Exercise a shared world with vehicle, character, NPC navigation, traffic and lifecycle systems.",
+      "params": {
+        "fixture": {
+          "type": "object"
+        },
+        "steps": {
+          "type": "integer",
+          "min": 1,
+          "max": 160,
+          "default": 30
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{character,vehicle,camera,npc,traffic,stream,save,runtime_save,hud,ecs,budget}"
+      },
+      "validation": [
+        "both reference controllers consume shared terrain and collision",
+        "runs without rendering"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.world_reference_sim",
+          "setup": [
+            {
+              "id": "fixture",
+              "op": "world.world_assemble",
+              "args": {
+                "spec": {
+                  "id": "crossroads",
+                  "quality": "prototype",
+                  "seed": 12,
+                  "terrain": {
+                    "resolution": 17,
+                    "cell_m": 6,
+                    "elevation_m": [
+                      0,
+                      0
+                    ]
+                  },
+                  "grid": {
+                    "bounds": [
+                      [
+                        8,
+                        8
+                      ],
+                      [
+                        88,
+                        88
+                      ]
+                    ],
+                    "columns": 3,
+                    "rows": 3
+                  },
+                  "districts": {
+                    "park_every": 4
+                  },
+                  "max_instances": 30
+                }
+              }
+            }
+          ],
+          "args": {
+            "fixture": "$fixture",
+            "steps": 12
+          }
+        }
+      ]
+    },
+    {
+      "name": "world.world_snapshot",
+      "lane": "W",
+      "lane_description": "world (terrain, biomes, roads, chunk streaming)",
+      "summary": "Serialize or restore a versioned world lifecycle snapshot with revision validation.",
+      "params": {
+        "world": {
+          "type": "object"
+        },
+        "snapshot": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{state,json,digest}"
+      },
+      "validation": [
+        "canonical JSON, active references validated, restoration bound to the world revision"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_WORLD",
+          "when": "nested data or geometry violates the world contract",
+          "hint": "check the reported field, metric dimensions and coordinate convention"
+        },
+        {
+          "code": "E_BUDGET",
+          "when": "the request exceeds the bounded reference workload",
+          "hint": "reduce resolution, item count or split the work by region"
+        }
+      ],
+      "examples": [
+        {
+          "op": "world.world_snapshot",
+          "setup": [
+            {
+              "id": "h",
+              "op": "world.terrain_generate",
+              "args": {
+                "spec": {
+                  "resolution": 9,
+                  "cell_m": 8,
+                  "seed": 5,
+                  "elevation_m": [
+                    0,
+                    0.25
+                  ]
+                }
+              }
+            },
+            {
+              "id": "t",
+              "op": "world.terrain_chunks",
+              "args": {
+                "heightfield": "$h",
+                "chunk_cells": 4
+              }
+            },
+            {
+              "id": "w",
+              "op": "world.world_manifest",
+              "args": {
+                "spec": {
+                  "id": "contract-demo"
+                },
+                "heightfield": "$h",
+                "terrain": "$t",
+                "entities": [],
+                "assets": []
+              }
+            },
+            {
+              "id": "lifecycle",
+              "op": "world.stream_tick",
+              "args": {
+                "world": "$w",
+                "viewer": {
+                  "position": [
+                    15,
+                    18
+                  ]
+                },
+                "policy": {
+                  "active_limit": 2
+                }
+              }
+            }
+          ],
+          "args": {
+            "world": "$w",
+            "snapshot": "$lifecycle.state"
           }
         }
       ]

@@ -10,6 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..production import fixtures as FX
+from ..production.world_examples import EXAMPLES as WORLD_EXAMPLES
 from .recipe import run as run_recipe
 
 
@@ -84,6 +85,7 @@ MESH = {"id": "m", "op": "character.build_mesh", "args": {"character": "$c", "si
 CLIPS = {"id": "clips", "op": "anim.procedural_clips", "args": {"character": "$c", "which": ["idle", "walk"], "fps": 20}}
 
 EXAMPLES = {
+    **WORLD_EXAMPLES,
     "assembly.build": {"setup": [G3, S], "args": {"name": "demo", "nodes": [{"name": "a", "mesh": "$s"},
                                                                             {"name": "b", "mesh": "$s", "translate": [0, 0, 0.2], "materials": ["paint"]}],
                                                     "interfaces": []}},

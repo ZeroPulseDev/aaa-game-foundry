@@ -1939,7 +1939,7 @@ Retarget a pose or an animation clip between humanoid skeletons with different p
 
 Returns: object: {pose? | clip?, mapping, unmapped_target, warnings}
 
-Validation: rest pose retargets to the target rest pose; mapped bone directions match the source pose directions
+Validation: identical rest poses map rest to rest; mapped bone directions match the source pose directions
 
 Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_MAPPING_INCOMPLETE` (required joints have no counterpart); `E_MAPPING_SIDE` (left mapped to right); `E_HIERARCHY` (mapped hierarchies disagree); `E_COORDINATES` (unsupported up axis / handedness)
 
@@ -2022,6 +2022,26 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEM
 
 ## Lane W
 
+### `world.biome_map`
+
+Select elevation, temperature, moisture and slope biomes with transition weights.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `heightfield` | object | required |  |  |
+| `rules` | list | required |  |  |
+| `climate` | object | null |  |  |
+
+Returns: object: {origin, cell_m, biomes, labels[y][x], temperature_c, moisture, transitions: {biome: grid}}
+
+Validation: priority resolves overlap; transition weights sum to one; uncovered cells require a fallback
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.biome_map", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}], "args": {"heightfield": "$h", "rules": [{"name": "meadow"}]}}
+```
+
 ### `world.biome_validate`
 
 Validate a biome specification: each biome's altitude / slope / moisture ranges are well formed, the set covers the declared domain without gaps (sampled), and overlapping rules have explicit priorities.
@@ -2038,6 +2058,24 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEM
 
 ```json
 {"op": "world.biome_validate", "args": {"biomes": [{"name": "beach", "altitude_m": [0, 5], "slope_deg": [0, 90], "moisture": [0, 1], "priority": 3}, {"name": "cliff", "altitude_m": [0, 400], "slope_deg": [35, 90], "moisture": [0, 1], "priority": 2}, {"name": "forest", "altitude_m": [5, 300], "slope_deg": [0, 35], "moisture": [0.4, 1], "priority": 1}, {"name": "grassland", "altitude_m": [5, 300], "slope_deg": [0, 35], "moisture": [0, 0.4], "priority": 1}, {"name": "alpine", "altitude_m": [300, 400], "slope_deg": [0, 35], "moisture": [0, 1], "priority": 1}], "domain": {"altitude_m": [0, 400], "slope_deg": [0, 90], "moisture": [0, 1]}, "samples": 8}}
+```
+
+### `world.building_layout`
+
+Assemble metric floor plates, walls with actual openings, room access and roof geometry.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,footprint,parts,facade,roof_mesh,collision,nav,entrance,bounds}
+
+Validation: entry and every ground-floor room connect to a walkable corridor; upper-floor vertical circulation is outside this contract
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.building_layout", "setup": [], "args": {"spec": {"id": "store", "footprint": [[0, 0], [8, 12]], "roof": "gable"}}}
 ```
 
 ### `world.chunk_stream_set`
@@ -2087,6 +2125,65 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract)
 {"op": "world.heightfield", "args": {"size_m": 1024.0, "resolution": 65, "seed": 7, "height_m": 120.0}}
 ```
 
+### `world.performance_report`
+
+Select LODs and report triangle, instance, texture and draw-call budget estimates.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `world` | object | required |  |  |
+| `view` | object | required |  |  |
+| `budget` | object | required |  |  |
+
+Returns: object: {estimated,visible,lods,counts,chunks,violations}
+
+Validation: hysteresis stabilizes distance LOD, bounds filter visibility, figures are estimates
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.performance_report", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}, {"id": "t", "op": "world.terrain_chunks", "args": {"heightfield": "$h", "chunk_cells": 4}}, {"id": "w", "op": "world.world_manifest", "args": {"spec": {"id": "contract-demo"}, "heightfield": "$h", "terrain": "$t", "entities": [], "assets": []}}], "args": {"world": "$w", "view": {"position": [5, 8, 0]}, "budget": {}}}
+```
+
+### `world.road_build`
+
+Build metric splines, road sections, junctions and navigation lanes from one road specification.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+| `heightfield` | object | required |  |  |
+
+Returns: object: {schema, valid, errors, network, lane_graph, surfaces, junctions, structures, road_zones, collision_boundaries}
+
+Validation: one surface specification drives navigation and traffic lanes; report grade, curvature and undeclared intersections; bridge and tunnel entries are interface-only and absent from the traversable network
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.road_build", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}, {"id": "s", "op": "world.street_grid", "args": {"spec": {"bounds": [[8, 8], [56, 56]]}}}], "args": {"spec": "$s", "heightfield": "$h"}}
+```
+
+### `world.road_earthwork`
+
+Grade the terrain along road formation and feather the cut or fill into adjacent ground.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `heightfield` | object | required |  |  |
+| `roads` | object | required |  |  |
+| `transition_m` | number | 3 | [0.05, 100] |  |
+
+Returns: object: {heightfield, cut_m3_estimate, fill_m3_estimate, affected_samples, max_change_m}
+
+Validation: ground centerline is projected from the same sampled profile as the road; earthwork filters interface-only structures
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.road_earthwork", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}, {"id": "s", "op": "world.street_grid", "args": {"spec": {"bounds": [[8, 8], [56, 56]]}}}, {"id": "r", "op": "world.road_build", "args": {"spec": "$s", "heightfield": "$h"}}], "args": {"heightfield": "$h", "roads": "$r"}}
+```
+
 ### `world.road_network_validate`
 
 Validate a road graph: nodes / edges resolve, the network is connected, junction degrees are within limits, polyline segments meet a minimum curve radius for their design speed, and grades stay below a maximum.
@@ -2105,6 +2202,281 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEM
 
 ```json
 {"op": "world.road_network_validate", "args": {"network": {"nodes": {"a": [0, 0, 0], "b": [200, 0, 2], "c": [400, 150, 6], "d": [200, -250, 0]}, "edges": [{"id": "ab", "a": "a", "b": "b", "speed_kph": 80, "lanes": 2}, {"id": "bc", "a": "b", "b": "c", "points": [[300, 20, 4], [360, 80, 5]], "speed_kph": 60, "lanes": 2}, {"id": "bd", "a": "b", "b": "d", "points": [[220, -120, 1]], "speed_kph": 50, "lanes": 1}]}}}
+```
+
+### `world.scatter_instances`
+
+Scatter supplied vegetation, rocks and ground detail with metric spacing, masks and exclusion zones.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `heightfield` | object | required |  |  |
+| `biomes` | object | required |  |  |
+| `assets` | list | required |  |  |
+| `rules` | list | required |  |  |
+| `params` | object | null |  |  |
+| `exclusions` | list | [] |  |  |
+
+Returns: object: {instances:[{id,asset,kind,position,yaw_rad,scale}], assets, budget, rejected, quality}
+
+Validation: deterministic transforms; honors minimum separation, exclusion geometry and instance limits; external asset evidence is carried through as supplied
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.scatter_instances", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}, {"id": "b", "op": "world.biome_map", "args": {"heightfield": "$h", "rules": [{"name": "meadow"}]}}], "args": {"heightfield": "$h", "biomes": "$b", "assets": [{"id": "rock", "kind": "rock", "provenance": "prototype"}], "rules": [{"asset": "rock", "distance_m": 2}], "params": {"max_instances": 4}}}
+```
+
+### `world.stream_tick`
+
+Plan and apply one deterministic distance-driven world lifecycle tick.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `world` | object | required |  |  |
+| `viewer` | object | required |  |  |
+| `policy` | object | required |  |  |
+| `state` | object | null |  |  |
+| `modifications` | object | null |  |  |
+
+Returns: object: {state,queues,events,metrics}
+
+Validation: bounded residency, directional prefetch and hysteresis; state survives unload and assets release only when the last chunk lets go
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.stream_tick", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}, {"id": "t", "op": "world.terrain_chunks", "args": {"heightfield": "$h", "chunk_cells": 4}}, {"id": "w", "op": "world.world_manifest", "args": {"spec": {"id": "contract-demo"}, "heightfield": "$h", "terrain": "$t", "entities": [], "assets": []}}], "args": {"world": "$w", "viewer": {"position": [15, 18]}, "policy": {"active_limit": 2}}}
+```
+
+### `world.street_grid`
+
+Create a connected rectangular road specification with configurable metric spacing.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {nodes,edges,lane_width_m,sidewalk_m,shoulder_m,sample_m}
+
+Validation: positive spacing and connected orthogonal road topology
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.street_grid", "setup": [], "args": {"spec": {"bounds": [[8, 8], [56, 56]]}}}
+```
+
+### `world.terrain_analyze`
+
+Derive upward normals, slope, elevation and combined threshold masks.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `heightfield` | object | required |  |  |
+| `mask` | object | null |  |  |
+
+Returns: object: {elevation_m, slope_deg, normals, mask, dimensions, min_m, max_m}
+
+Validation: axis order is [y,x]; normals are normalized and share global samples with chunk meshes
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.terrain_analyze", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}], "args": {"heightfield": "$h", "mask": {"slope_deg": [0, 25]}}}
+```
+
+### `world.terrain_chunks`
+
+Subdivide a heightfield into render LODs with full-resolution shared rims and collision grids.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `heightfield` | object | required |  |  |
+| `chunk_cells` | integer | required | [2, 128] |  |
+| `lod_steps` | list | [1, 2, 4] |  |  |
+
+Returns: object: {schema, origin, cell_m, chunk_size_m, chunks: {id: {bounds, grid, collision, lods}}}
+
+Validation: all LODs retain the same boundary vertices and edges; collision tiles include both shared edges
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.terrain_chunks", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}], "args": {"heightfield": "$h", "chunk_cells": 4}}
+```
+
+### `world.terrain_edit`
+
+Blend compatible grids using a mask and apply optional thermal and hydraulic erosion approximations.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `heightfield` | object | required |  |  |
+| `blend` | object | null |  |  |
+| `erosion` | object | null |  |  |
+
+Returns: object: {heightfield, metrics: {max_change_m, thermal_steps, hydraulic_steps, model}}
+
+Validation: blends require matching coordinates; closed boundaries conserve the approximate bed load
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.terrain_edit", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}], "args": {"heightfield": "$h", "erosion": {"thermal_steps": 2, "hydraulic_steps": 2}}}
+```
+
+### `world.terrain_generate`
+
+Generate a seeded multi-octave elevation grid with an optional radial profile.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema, type, origin, cell_m, heights}
+
+Validation: seed and inputs reproduce identical samples; elevation stays inside the specified range
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.terrain_generate", "setup": [], "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}
+```
+
+### `world.terrain_seams`
+
+Compare actual boundary segments across every neighboring LOD pair and collision tile.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `terrain` | object | required |  |  |
+| `tolerance_m` | number | 1e-06 | [1e-09, 0.1] |  |
+
+Returns: object: {valid, checked_pairs, errors}
+
+Validation: detect mismatched border heights and T-junctions
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.terrain_seams", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}, {"id": "t", "op": "world.terrain_chunks", "args": {"heightfield": "$h", "chunk_cells": 4}}], "args": {"terrain": "$t"}}
+```
+
+### `world.urban_layout`
+
+Subdivide closed street blocks into reserved land and accessible buildable parcels.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `roads` | object | required |  |  |
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,blocks,parcels,parks,corridors,pedestrian_routes,rejected}
+
+Validation: derive bounded faces from authored planar road graphs; keep parcels inside road reserves and connect frontage
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.urban_layout", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}, {"id": "s", "op": "world.street_grid", "args": {"spec": {"bounds": [[8, 8], [56, 56]]}}}, {"id": "r", "op": "world.road_build", "args": {"spec": "$s", "heightfield": "$h"}}], "args": {"roads": "$r", "spec": {"seed": 1}}}
+```
+
+### `world.world_assemble`
+
+Build a small parameterized world with connected terrain, streets, architecture and environment placements.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {quality,world,layout,buildings,seams,earthwork,runtime}
+
+Validation: requires explicit prototype quality; use the same manifest for rendering and reference simulation
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.world_assemble", "setup": [], "args": {"spec": {"id": "crossroads", "quality": "prototype", "seed": 12, "terrain": {"resolution": 17, "cell_m": 6, "elevation_m": [0, 0]}, "grid": {"bounds": [[8, 8], [88, 88]], "columns": 3, "rows": 3}, "districts": {"park_every": 4}, "max_instances": 30}}}
+```
+
+### `world.world_manifest`
+
+Build the versioned spatial index, chunk ownership, and asset/dependency manifests.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+| `heightfield` | object | required |  |  |
+| `terrain` | object | required |  |  |
+| `entities` | list | required |  |  |
+| `assets` | list | required |  |  |
+
+Returns: object: {schema,id,seed,coordinates,terrain,ground,roads,assets,entities,chunks,revision}
+
+Validation: one metric Z-up world, one spawning owner, overlapping chunk references, validated dependency IDs
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.world_manifest", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}, {"id": "t", "op": "world.terrain_chunks", "args": {"heightfield": "$h", "chunk_cells": 4}}], "args": {"spec": {"id": "contract-demo"}, "heightfield": "$h", "terrain": "$t", "entities": [], "assets": []}}
+```
+
+### `world.world_query`
+
+Query world and chunk coordinates, broad-phase bounds, and shared ground, friction and collision.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `world` | object | required |  |  |
+| `query` | object | required |  |  |
+
+Returns: object: {chunk,local_xy,world_xy,surface,entities,hit}
+
+Validation: bounds include overlapping chunk references; collision uses the established ground and ray proxy contract
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.world_query", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}, {"id": "t", "op": "world.terrain_chunks", "args": {"heightfield": "$h", "chunk_cells": 4}}, {"id": "w", "op": "world.world_manifest", "args": {"spec": {"id": "contract-demo"}, "heightfield": "$h", "terrain": "$t", "entities": [], "assets": []}}], "args": {"world": "$w", "query": {"xy": [5, 8]}}}
+```
+
+### `world.world_reference_sim`
+
+Exercise a shared world with vehicle, character, NPC navigation, traffic and lifecycle systems.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `fixture` | object | required |  |  |
+| `steps` | integer | 30 | [1, 160] |  |
+
+Returns: object: {character,vehicle,camera,npc,traffic,stream,save,runtime_save,hud,ecs,budget}
+
+Validation: both reference controllers consume shared terrain and collision; runs without rendering
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.world_reference_sim", "setup": [{"id": "fixture", "op": "world.world_assemble", "args": {"spec": {"id": "crossroads", "quality": "prototype", "seed": 12, "terrain": {"resolution": 17, "cell_m": 6, "elevation_m": [0, 0]}, "grid": {"bounds": [[8, 8], [88, 88]], "columns": 3, "rows": 3}, "districts": {"park_every": 4}, "max_instances": 30}}}], "args": {"fixture": "$fixture", "steps": 12}}
+```
+
+### `world.world_snapshot`
+
+Serialize or restore a versioned world lifecycle snapshot with revision validation.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `world` | object | required |  |  |
+| `snapshot` | object | required |  |  |
+
+Returns: object: {state,json,digest}
+
+Validation: canonical JSON, active references validated, restoration bound to the world revision
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (nested data or geometry violates the world contract); `E_BUDGET` (the request exceeds the bounded reference workload)
+
+```json
+{"op": "world.world_snapshot", "setup": [{"id": "h", "op": "world.terrain_generate", "args": {"spec": {"resolution": 9, "cell_m": 8, "seed": 5, "elevation_m": [0, 0.25]}}}, {"id": "t", "op": "world.terrain_chunks", "args": {"heightfield": "$h", "chunk_cells": 4}}, {"id": "w", "op": "world.world_manifest", "args": {"spec": {"id": "contract-demo"}, "heightfield": "$h", "terrain": "$t", "entities": [], "assets": []}}, {"id": "lifecycle", "op": "world.stream_tick", "args": {"world": "$w", "viewer": {"position": [15, 18]}, "policy": {"active_limit": 2}}}], "args": {"world": "$w", "snapshot": "$lifecycle.state"}}
 ```
 
 ## Lane G

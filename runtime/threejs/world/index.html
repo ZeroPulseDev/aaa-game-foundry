@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Foundry World Engineering Fixture</title>
+  <style>
+    :root{color-scheme:dark;font:15px/1.5 system-ui,sans-serif} body{margin:0;background:#111a22;color:#eef3f7}
+    canvas{display:block;width:100vw;height:100dvh} .panel{position:fixed;inset:1rem auto auto 1rem;max-width:min(28rem,calc(100vw - 4rem));padding:1rem;background:#101922ee;border:1px solid #4b687a;border-radius:.5rem}
+    h1{font-size:1.1rem;margin:0 0 .4rem} p{margin:.45rem 0} button{font:inherit;padding:.25rem .6rem;margin:.2rem .3rem .2rem 0} #hud{font-variant-numeric:tabular-nums;color:#b6e4f4}
+  </style>
+  <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
+</head>
+<body>
+  <section class="panel" aria-label="World controls">
+    <h1>Foundry World Fixture · Prototype</h1>
+    <p>WASD moves or drives. Arrow keys orbit. Space jumps. V switches controller.</p>
+    <button id="mode" type="button">Drive</button><button id="save" type="button">Save stream</button><button id="restore" type="button">Restore stream</button>
+    <p id="hud">Loading world…</p><p id="status" role="status"></p>
+  </section>
+  <script type="module" src="./view.mjs"></script>
+</body>
+</html>
