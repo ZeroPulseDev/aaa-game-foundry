@@ -9,6 +9,11 @@
   "version": "1.0.0",
   "file": "animation_graph.schema.json"
  },
+ "asset-streaming": {
+  "id": "aaa-foundry/asset-streaming/1",
+  "version": "1.0.0",
+  "file": "asset-streaming.schema.json"
+ },
  "biomes": {
   "id": "aaa-foundry/biomes/1",
   "version": "1.0.0",
@@ -34,6 +39,11 @@
   "version": "1.0.0",
   "file": "entities.schema.json"
  },
+ "graphics-quality": {
+  "id": "aaa-foundry/graphics-quality/1",
+  "version": "1.0.0",
+  "file": "graphics-quality.schema.json"
+ },
  "heightfield": {
   "id": "aaa-foundry/heightfield/1",
   "version": "1.0.0",
@@ -49,6 +59,11 @@
   "version": "1.0.0",
   "file": "input_map.schema.json"
  },
+ "lighting": {
+  "id": "aaa-foundry/lighting/1",
+  "version": "1.0.0",
+  "file": "lighting.schema.json"
+ },
  "material": {
   "id": "aaa-foundry/material/1",
   "version": "1.0.0",
@@ -63,6 +78,11 @@
   "id": "aaa-foundry/navigation/1",
   "version": "1.0.0",
   "file": "navigation.schema.json"
+ },
+ "pbr-surface": {
+  "id": "aaa-foundry/pbr-surface/1",
+  "version": "1.0.0",
+  "file": "pbr-surface.schema.json"
  },
  "road_network": {
   "id": "aaa-foundry/road_network/1",
@@ -94,6 +114,16 @@
   "version": "1.0.0",
   "file": "terrain-grid.schema.json"
  },
+ "texture-manifest": {
+  "id": "aaa-foundry/texture-manifest/1",
+  "version": "1.0.0",
+  "file": "texture-manifest.schema.json"
+ },
+ "texture-raster": {
+  "id": "aaa-foundry/texture-raster/1",
+  "version": "1.0.0",
+  "file": "texture-raster.schema.json"
+ },
  "traffic": {
   "id": "aaa-foundry/traffic/1",
   "version": "1.0.0",
@@ -103,6 +133,11 @@
   "id": "aaa-foundry/vehicle/1",
   "version": "1.0.0",
   "file": "vehicle.schema.json"
+ },
+ "weather-state": {
+  "id": "aaa-foundry/weather-state/1",
+  "version": "1.0.0",
+  "file": "weather-state.schema.json"
  },
  "world-manifest": {
   "id": "aaa-foundry/world-manifest/1",

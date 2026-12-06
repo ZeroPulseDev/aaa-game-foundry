@@ -34,6 +34,7 @@ LANES = {
     "V": "validation and inspection (curvature, topology, continuity, intersections)",
     # production departments beyond geometry (foundry/production; see foundry/production/departments.py)
     "M": "materials (PBR definitions, parameter schemas, engine material export)",
+    "Q": "graphics (lighting, atmosphere, rendering and resource budgets)",
     "R": "characters and rigging (skeleton hierarchies, retargeting maps)",
     "N": "animation (state machines, blending)",
     "W": "world (terrain, biomes, roads, chunk streaming)",

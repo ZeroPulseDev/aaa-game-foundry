@@ -1,0 +1,13 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Graphics skill CLI arguments",
+  "type":"object",
+  "required":["out"],
+  "additionalProperties":false,
+  "properties":{
+    "preset":{"enum":["asphalt","concrete","brushed-metal","painted-metal","carbon-fiber","leather","fabric","glass","wood","stone-and-soil"],"default":"asphalt"},
+    "seed":{"type":"integer","minimum":0,"maximum":4294967295,"default":11},
+    "size":{"type":"integer","minimum":4,"maximum":128,"default":32},
+    "out":{"type":"string","minLength":1}
+  }
+}

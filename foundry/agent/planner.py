@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 
 NODES = {
-    "materials": {"caps": ["material.pbr_definition_validation", "material.engine_export", "material.texture_baking"], "deps": []},
+    "materials": {"caps": ["material.pbr_definition_validation", "material.engine_export", "material.texture_baking", "material.physical_surface_contract"], "deps": []},
     "vehicle_assets": {"caps": ["geometry.procedural_parts", "geometry.precision_surfaces", "geometry.assembly_interfaces",
                                 "geometry.vehicle_exterior_benchmark"], "deps": ["materials"],
                        "prototype_substitute": "engine.prototype_geometry"},
@@ -59,7 +59,12 @@ NODES = {
     "menus": {"caps": ["interface.menus_flows"], "deps": ["hud"]},
     "progression": {"caps": ["gameplay.missions_progression"], "deps": ["gameplay_core", "state_persistence"]},
     "state_persistence": {"caps": ["gameplay.save_load", "infra.department_schemas"], "deps": ["gameplay_core"]},
-    "rendering": {"caps": ["graphics.atmosphere_fx_skills", "graphics.lod_performance_budgets"], "deps": ["materials"]},
+    "rendering": {"caps": ["graphics.atmosphere_fx_skills", "graphics.lod_performance_budgets", "graphics.render_budgets"], "deps": ["materials"]},
+    "texture_authoring": {"caps": ["material.procedural_texture_maps", "material.uv_atlas_and_provenance"], "deps": ["materials"]},
+    "graphics_effects": {"caps": ["graphics.lighting_weather", "graphics.three_material_objects"], "deps": ["rendering", "texture_authoring"]},
+    "graphics_assets": {"caps": ["graphics.async_chunk_resources"], "deps": ["world_streaming", "graphics_effects"]},
+    "visual_acceptance": {"caps": ["graphics.production_visual_acceptance"], "deps": ["graphics_effects"], "prototype_substitute": "graphics.webgl_lab"},
+    "webgpu_graphics": {"caps": ["graphics.webgpu_rendering"], "deps": ["graphics_effects"]},
     "engine_threejs": {"caps": ["engine.threejs_runtime_adapter"], "deps": ["gameplay_core"]},
     "engine_unreal": {"caps": ["engine.cpp_contracts", "engine.unreal_adapter", "engine.unreal_runtime"], "deps": ["gameplay_core"]},
     "packaging": {"caps": ["engine.packaging_playtest"], "deps": []},
@@ -67,6 +72,10 @@ NODES = {
 }
 CORE = ["materials", "gameplay_core", "input", "cameras", "audio", "hud", "menus", "state_persistence", "rendering", "packaging", "playtesting"]
 FEATURES = [  # (pattern, nodes)
+    (r"racing|action|\brpg\b|survival|first[- ]person|weather|rain|lighting|\bpbr\b|high[- ]fidelity", ["graphics_effects"]),
+    (r"realistic|photoreal|high[- ]fidelity|visual benchmark|\baaa\b", ["visual_acceptance"]),
+    (r"open[- ]world|streaming", ["graphics_assets"]),
+    (r"\bwebgpu\b|\btsl\b", ["webgpu_graphics"]),
     (r"\bracing\b|\bracer\b|\bdriving\b|\bcar(s)?\b|\bvehicle", ["vehicle_assets", "vehicle_dynamics", "road_network", "navigation", "terrain", "progression"]),
     (r"open[- ]world|sandbox|free[- ]roam", ["terrain", "world_streaming", "road_network", "navigation"]),
     (r"open[- ]world|sandbox|free[- ]roam|survival|\brpg\b|role[- ]playing|explor", ["world_backend", "world_spatial"]),

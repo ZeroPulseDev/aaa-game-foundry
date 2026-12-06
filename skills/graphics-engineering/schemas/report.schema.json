@@ -1,0 +1,9 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Graphics material pack result",
+  "oneOf":[
+    {"type":"object","required":["status","quality","outputs","estimated_decoded_bytes"],"additionalProperties":false,"properties":{"status":{"const":"pass"},"quality":{"const":"engineering-reference"},"outputs":{"type":"array","minItems":3,"items":{"type":"string"}},"estimated_decoded_bytes":{"type":"integer","minimum":0}}},
+    {"type":"object","required":["status","reason"],"additionalProperties":false,"properties":{"status":{"const":"deferred"},"reason":{"type":"string"}}},
+    {"type":"object","required":["status","error"],"additionalProperties":false,"properties":{"status":{"const":"error"},"error":{"type":"object","required":["code","message","hint"]}}}
+  ]
+}

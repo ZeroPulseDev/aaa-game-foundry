@@ -191,10 +191,15 @@ def test_existing_operations_are_preserved():
 
 
 def test_progressive_discovery_is_compact():
+    from foundry.production.graphics_examples import EXAMPLES as graphics_examples
+
     d = D.departments()
     assert [x["id"] for x in d["departments"]] == ["geometry", "material", "character", "animation", "world", "graphics", "gameplay", "interface"]
     o = D.ops(department="material")
-    assert o["count"] == 5 and all(len(x["summary"]) <= 140 for x in o["ops"])  # validate, library_validate, to_threejs, to_unreal, to_gltf
+    legacy = {f"material.{name}" for name in ("validate", "library_validate", "to_threejs", "to_unreal", "to_gltf")}
+    expected = legacy | {name for name in graphics_examples if name.startswith("material.")}
+    assert o["count"] == len(expected) and {x["name"] for x in o["ops"]} == expected
+    assert all(x.keys() == {"name", "lane", "summary"} and len(x["summary"]) <= 140 for x in o["ops"])
     assert D.op_contract("world.heightfield")["params"]["resolution"]["max"] == 2049
     assert D.op_contract("world.height")["error"]["code"] == "E_UNKNOWN_OP"
 

@@ -18,6 +18,7 @@ import json
 from pathlib import Path
 
 from foundry.modeling.registry import OpError
+from .png_contract import same_gltf_fixture
 
 from . import fixtures as FX
 from . import animation, characters, gameplay, gltf, gltf_character, locomotion, navigation, schemas, traffic, vehicle
@@ -155,6 +156,10 @@ def in_sync(out_dir=OUT, char_dir=CHAR_OUT):
     chd, chg = build_character()
     want = {Path(out_dir) / "city.json": city, Path(out_dir) / "humanoid_skin.gltf": skin, Path(char_dir) / "character.json": chd, Path(char_dir) / "mannequin.gltf": chg}
     try:
-        return all(json.loads(f.read_text(encoding="utf-8")) == json.loads(json.dumps(v)) for f, v in want.items())
-    except FileNotFoundError:
+        for path, value in want.items():
+            actual, expected = json.loads(path.read_text(encoding="utf-8")), json.loads(json.dumps(value))
+            if not (same_gltf_fixture(actual, expected) if path.suffix == '.gltf' else actual == expected):
+                return False
+        return True
+    except (OSError, ValueError, TypeError, AttributeError):
         return False

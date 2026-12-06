@@ -1,0 +1,36 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/asset-streaming/1",
+ "title": "asset-streaming",
+ "description": "Bounds for the cancellable chunk asset scheduler.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/asset-streaming/1"
+  },
+  "concurrency": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 16
+  },
+  "retries": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 4
+  },
+  "cache_entries": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 64
+  }
+ },
+ "required": [
+  "schema",
+  "concurrency",
+  "retries",
+  "cache_entries"
+ ],
+ "additionalProperties": false
+}

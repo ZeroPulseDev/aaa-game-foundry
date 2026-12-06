@@ -1,0 +1,92 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/weather-state/1",
+ "title": "weather-state",
+ "description": "Approximate sky, atmosphere and surface wetness state.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/weather-state/1"
+  },
+  "hour": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 24
+  },
+  "rain": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "cloud": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "wetness": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "daylight": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "wind_mps": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "sun_direction": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "sky_linear": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "fog_linear": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "visibility_m": {
+   "type": "number"
+  },
+  "environment_intensity": {
+   "type": "number"
+  }
+ },
+ "required": [
+  "schema",
+  "hour",
+  "rain",
+  "cloud",
+  "wetness",
+  "daylight",
+  "wind_mps",
+  "sun_direction",
+  "sky_linear",
+  "fog_linear",
+  "visibility_m",
+  "environment_intensity"
+ ],
+ "additionalProperties": false
+}

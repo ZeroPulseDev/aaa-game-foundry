@@ -1,0 +1,20 @@
+{
+  "schema": "aaa-foundry/modeling-recipe/1",
+  "recipe": "graphics_surface_library",
+  "description": "Ten deterministic engineering-reference surfaces with base color, tangent normals, and packed ORM maps.",
+  "tier": 2,
+  "params": {"size": 12, "seed": 11},
+  "steps": [
+    {"id":"asphalt","op":"material.surface_preset","args":{"spec":{"preset":"asphalt","size":"${size}","seed":"${seed}"}}},
+    {"id":"concrete","op":"material.surface_preset","args":{"spec":{"preset":"concrete","size":"${size}","seed":"${seed}"}}},
+    {"id":"brushed","op":"material.surface_preset","args":{"spec":{"preset":"brushed-metal","size":"${size}","seed":"${seed}"}}},
+    {"id":"painted","op":"material.surface_preset","args":{"spec":{"preset":"painted-metal","size":"${size}","seed":"${seed}"}}},
+    {"id":"carbon","op":"material.surface_preset","args":{"spec":{"preset":"carbon-fiber","size":"${size}","seed":"${seed}"}}},
+    {"id":"leather","op":"material.surface_preset","args":{"spec":{"preset":"leather","size":"${size}","seed":"${seed}"}}},
+    {"id":"fabric","op":"material.surface_preset","args":{"spec":{"preset":"fabric","size":"${size}","seed":"${seed}"}}},
+    {"id":"glass","op":"material.surface_preset","args":{"spec":{"preset":"glass","size":"${size}","seed":"${seed}"}}},
+    {"id":"wood","op":"material.surface_preset","args":{"spec":{"preset":"wood","size":"${size}","seed":"${seed}"}}},
+    {"id":"stone","op":"material.surface_preset","args":{"spec":{"preset":"stone-and-soil","size":"${size}","seed":"${seed}"}}}
+  ],
+  "outputs": {"asphalt":"$asphalt","concrete":"$concrete","brushed_metal":"$brushed","painted_metal":"$painted","carbon_fiber":"$carbon","leather":"$leather","fabric":"$fabric","glass":"$glass","wood":"$wood","stone_and_soil":"$stone"}
+}

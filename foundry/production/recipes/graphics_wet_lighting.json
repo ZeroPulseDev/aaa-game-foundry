@@ -1,0 +1,16 @@
+{
+  "schema": "aaa-foundry/modeling-recipe/1",
+  "recipe": "graphics_wet_lighting",
+  "description": "Reference lighting and weather recipe with material response and renderer budget.",
+  "tier": 2,
+  "params": {"rain": 0.9, "hour": 18, "profile": "medium"},
+  "steps": [
+    {"id":"lighting","op":"graphics.lighting_spec","args":{"spec":{"shadow_distance_m":32,"lights":[{"id":"sun","type":"directional","intensity":2.8,"temperature_k":4600,"shadow":{"enabled":true,"resolution":512}},{"id":"sky","type":"ambient","intensity":0.23}],"environment":{"texture":"sky"}}}},
+    {"id":"weather","op":"graphics.weather_step","args":{"state":{"hour":"${hour}"},"target":{"rain":"${rain}","cloud":0.6},"dt_s":10}},
+    {"id":"surface","op":"material.pbr_contract","args":{"spec":{"id":"road","base_color":"#464649","roughness":0.84}}},
+    {"id":"wet","op":"graphics.wet_surface","args":{"material":"$surface.material","weather":"$weather"}},
+    {"id":"budget","op":"graphics.quality_budget","args":{"spec":{"profile":"${profile}","counters":{"lights":2,"shadow_lights":1,"shadow_resolution":512}}}},
+    {"id":"backend","op":"graphics.backend_mapping","args":{"spec":{"backend":"three_webgl","lighting":"$lighting","weather":"$weather","quality":"$budget","material":"$surface.material"}}}
+  ],
+  "outputs": {"lighting":"$lighting","weather":"$weather","wet_surface":"$wet","budget":"$budget","backend":"$backend"}
+}

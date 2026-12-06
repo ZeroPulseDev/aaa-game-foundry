@@ -20,6 +20,8 @@ import re
 from pathlib import Path
 
 from ..modeling.registry import OpError, op
+from .pbr import COLORS as PBR_COLORS, SCALARS as PBR_SCALARS, SLOTS as PBR_SLOTS
+from .graphics import BUDGET_KEYS
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_DIR = ROOT / "foundry" / "schemas" / "departments"
@@ -138,8 +140,52 @@ WORLD_STATE = _required({"schema": {"const": "aaa-foundry/world-state/1"}, "revi
                          "tick": {"type": "integer", "minimum": 0, "maximum": 2**53-1},
                          "active": _list(ID, 0, 1024), "modifications": _map({"type": "object"})})
 
+def _int(minimum, maximum):
+    return {"type":"integer","minimum":minimum,"maximum":maximum}
+
+
+PBR_SURFACE = _required({"schema":{"const":"aaa-foundry/pbr-surface/1"},"id":ID,
+                         **{k:{"type":"number","minimum":lo,"maximum":hi} for k,(_,lo,hi) in PBR_SCALARS.items()},
+                         **{k:_list(UNIT,3,3) for k in PBR_COLORS},
+                         "normal_orientation":{"enum":["opengl","directx"]},"textures":_obj({k:ID for k in PBR_SLOTS})})
+TEX_RASTER = _required({"schema":{"const":"aaa-foundry/texture-raster/1"},"width":_int(1,256),"height":_int(1,256),
+                        "channels":_int(1,4),"encoding":{"enum":["linear","srgb","data"]},"data":_list(UNIT,1,262144)})
+TEX_ENTRY = _required({"uri":{"type":"string","pattern":"^data:image/png;base64,"}, "width":_int(1,256),"height":_int(1,256),
+                       "encoding":{"enum":["linear","srgb","data"]},"levels":_int(1,9),"sha256":WORLD_REV,
+                       "estimated_decoded_bytes":_int(0,2**32),"provenance":_obj({"source":ID,"license":ID},["source","license"],True)})
+LIGHT_SHADOWS = _required({"enabled":{"type":"boolean"},"resolution":_int(64,4096),"bias":NUM,"normal_bias_m":NUM,"cascades":_int(1,4)})
+LIGHT_NODE = _obj({"id":ID,"type":{"enum":["ambient","directional","point","spot"]},"color":_list(UNIT,3,3),
+                   "intensity":NUM,"temperature_k":NUM,"position":VEC3,"direction":VEC3,"range_m":NUM,"angle_deg":NUM,
+                   "penumbra":UNIT,"shadow":LIGHT_SHADOWS},["id","type","color","intensity","temperature_k","shadow"])
+LIGHTING = _required({"schema":{"const":"aaa-foundry/lighting/1"},"lights":_list(LIGHT_NODE,0,64),
+                      "environment":_obj({"intensity":NUM,"texture":ID},["intensity"]),
+                      "probes":_list(_required({"id":ID,"asset":ID,"position":VEC3,"radius_m":NUM,"priority":_int(-100,100)}),0,64),
+                      "exposure_ev":NUM,"shadow_distance_m":NUM,"limitations":_list(ID)})
+WEATHER = _required({"schema":{"const":"aaa-foundry/weather-state/1"},"hour":{"type":"number","minimum":0,"maximum":24},
+                     **{k:UNIT for k in ("rain","cloud","wetness","daylight")},
+                     **{k:VEC3 for k in ("wind_mps","sun_direction","sky_linear","fog_linear")},
+                     "visibility_m":NUM,"environment_intensity":NUM})
+GRAPHICS_QUALITY = _required({"schema":{"const":"aaa-foundry/graphics-quality/1"},
+                              "profile":{"enum":["low","medium","high","ultra","custom"]},
+                              "budgets":_required({k:_int(0,10**12) for k in BUDGET_KEYS}),
+                              "violations":_list(_required({"field":{"enum":list(BUDGET_KEYS)},"observed":_int(0,10**13),"limit":_int(0,10**12)})),
+                              "observations":_required({"supplied_counts":_obj({k:_int(0,10**13) for k in BUDGET_KEYS}),
+                                                        "texture_bytes_are_estimated":{"const":True},"frame_sample_count":_int(0,240),
+                                                        "frame_p90_ms":{"type":["number","null"]}}),
+                              "adaptive":{"enum":["hold","reduce"]}})
+
 
 SCHEMAS = {
+    "pbr-surface":_s("pbr-surface","Normalized linear-light metallic/roughness surface and texture assignments.",PBR_SURFACE),
+    "texture-raster":_s("texture-raster","Row-major normalized samples, top row first, with explicit color encoding.",TEX_RASTER),
+    "texture-manifest":_s("texture-manifest","Embedded texture bytes, color space, provenance, and memory estimates.",_obj({
+        "schema":{"const":"aaa-foundry/texture-manifest/1"},"textures":_map(TEX_ENTRY),"estimated_decoded_bytes":_int(0,2**40),
+        "compression_tools":_map({"type":"boolean"})},["schema","textures","estimated_decoded_bytes"])),
+    "lighting":_s("lighting","Metric Z-up lights, shadow budgets and supplied local reflection probes.",LIGHTING),
+    "weather-state":_s("weather-state","Approximate sky, atmosphere and surface wetness state.",WEATHER),
+    "graphics-quality":_s("graphics-quality","Graphics budgets and separate observed counters and frame samples.",GRAPHICS_QUALITY),
+    "asset-streaming":_s("asset-streaming","Bounds for the cancellable chunk asset scheduler.",_required({
+        "schema":{"const":"aaa-foundry/asset-streaming/1"},"concurrency":_int(1,16),"retries":_int(0,4),"cache_entries":_int(0,64)})),
     "terrain-grid": _s("terrain-grid", "Metric heightfield samples indexed by row Y and column X.", WORLD_GRID),
     "terrain-chunks": _s("terrain-chunks", "Terrain LOD geometry and collision with common world and border coordinates.", WORLD_TERRAIN),
     "world-spec": _s("world-spec", "Parameterized deterministic Foundry prototype world with a grid or authored street layout.", WORLD_SPEC),

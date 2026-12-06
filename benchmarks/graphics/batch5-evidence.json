@@ -1,0 +1,31 @@
+{
+  "checkpoint": "Advanced graphics and materials",
+  "png_regression": {
+    "baseline_commit": "3b9a5a7",
+    "failed_checks": ["test_runtime_fixture_data_is_generated_from_validated_contracts", "test_character_fixture_data_in_sync_and_valid"],
+    "embedded_image_json_path": "images[0].uri in runtime/threejs/character/data/mannequin.gltf",
+    "checked_png_sha256": "0084fe1feb3b946b0a4160845a76d852c0d9891ad8cbf2237750ccac5d71cb74",
+    "local_png_sha256": "e786c2c59293d76f8e581e705b1a2d9d88d39696d3070790b846948112fd67b6",
+    "both_decoded_rgba8_sha256": "b24ef507ed5904f39af703af8620f0d7ec23464b02de8afa5f72cf3844654c48",
+    "dimensions": [64,64],
+    "png_byte_lengths": [205,205],
+    "local_zlib": "1.3.1",
+    "difference": "Only deflate bytes differ; decoded samples, uncompressed scanlines and remaining PNG chunks match exactly. The archived fixture was preserved."
+  },
+  "renderer": {
+    "backend": "Chromium WebGL2 software SwiftShader",
+    "three_js_revision": 183,
+    "mode": "graphics engineering demonstration",
+    "load_unload_cycles": 3,
+    "loaded_each_cycle": {"geometries":62,"textures":34,"draw_calls":151,"submitted_triangles":10548},
+    "unloaded_each_cycle": {"geometries":1,"textures":7,"draw_calls":1,"submitted_triangles":2},
+    "tracked_live_after_teardown": 0,
+    "async_textures_disposed": 81,
+    "road_roughness_factor_dry": 1,
+    "road_roughness_factor_wet": 0.6576371347547739,
+    "renderer_counters_are_object_counts": true,
+    "hardware_gpu_measurement": "deferred",
+    "guard": {"free_gib":4.68,"host_cpu_percent":5.3}
+  },
+  "node": {"wall_ms":7.4035,"rss_bytes_after":60399616,"ownership_cycle_disposals":140,"stale_and_fresh_asset_disposals":2}
+}

@@ -1,0 +1,256 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/pbr-surface/1",
+ "title": "pbr-surface",
+ "description": "Normalized linear-light metallic/roughness surface and texture assignments.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/pbr-surface/1"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "metallic": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "roughness": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "ior": {
+   "type": "number",
+   "minimum": 1,
+   "maximum": 2.333
+  },
+  "specular_intensity": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "normal_strength": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 4
+  },
+  "occlusion_strength": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "emissive_strength": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 100
+  },
+  "clearcoat": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "clearcoat_roughness": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "anisotropy": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "anisotropy_rotation_rad": {
+   "type": "number",
+   "minimum": -6.284,
+   "maximum": 6.284
+  },
+  "transmission": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "thickness_m": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 100
+  },
+  "attenuation_distance_m": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 100000
+  },
+  "sheen": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "sheen_roughness": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "subsurface": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "subsurface_radius_m": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 10
+  },
+  "wet_response": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "wet_darkening": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "base_color": {
+   "type": "array",
+   "items": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "specular_color": {
+   "type": "array",
+   "items": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "emissive": {
+   "type": "array",
+   "items": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "attenuation_color": {
+   "type": "array",
+   "items": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "sheen_color": {
+   "type": "array",
+   "items": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "subsurface_color": {
+   "type": "array",
+   "items": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "normal_orientation": {
+   "enum": [
+    "opengl",
+    "directx"
+   ]
+  },
+  "textures": {
+   "type": "object",
+   "properties": {
+    "base_color": {
+     "type": "string",
+     "minLength": 1
+    },
+    "emissive": {
+     "type": "string",
+     "minLength": 1
+    },
+    "normal": {
+     "type": "string",
+     "minLength": 1
+    },
+    "detail_normal": {
+     "type": "string",
+     "minLength": 1
+    },
+    "clearcoat_normal": {
+     "type": "string",
+     "minLength": 1
+    },
+    "orm": {
+     "type": "string",
+     "minLength": 1
+    },
+    "anisotropy": {
+     "type": "string",
+     "minLength": 1
+    },
+    "thickness": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "schema",
+  "id",
+  "metallic",
+  "roughness",
+  "ior",
+  "specular_intensity",
+  "normal_strength",
+  "occlusion_strength",
+  "emissive_strength",
+  "clearcoat",
+  "clearcoat_roughness",
+  "anisotropy",
+  "anisotropy_rotation_rad",
+  "transmission",
+  "thickness_m",
+  "attenuation_distance_m",
+  "sheen",
+  "sheen_roughness",
+  "subsurface",
+  "subsurface_radius_m",
+  "wet_response",
+  "wet_darkening",
+  "base_color",
+  "specular_color",
+  "emissive",
+  "attenuation_color",
+  "sheen_color",
+  "subsurface_color",
+  "normal_orientation",
+  "textures"
+ ],
+ "additionalProperties": false
+}

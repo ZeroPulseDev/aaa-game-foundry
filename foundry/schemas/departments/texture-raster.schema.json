@@ -1,0 +1,55 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/texture-raster/1",
+ "title": "texture-raster",
+ "description": "Row-major normalized samples, top row first, with explicit color encoding.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/texture-raster/1"
+  },
+  "width": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 256
+  },
+  "height": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 256
+  },
+  "channels": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 4
+  },
+  "encoding": {
+   "enum": [
+    "linear",
+    "srgb",
+    "data"
+   ]
+  },
+  "data": {
+   "type": "array",
+   "items": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1
+   },
+   "minItems": 1,
+   "maxItems": 262144
+  }
+ },
+ "required": [
+  "schema",
+  "width",
+  "height",
+  "channels",
+  "encoding",
+  "data"
+ ],
+ "additionalProperties": false
+}

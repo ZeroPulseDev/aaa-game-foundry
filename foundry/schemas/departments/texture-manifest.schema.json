@@ -1,0 +1,103 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/texture-manifest/1",
+ "title": "texture-manifest",
+ "description": "Embedded texture bytes, color space, provenance, and memory estimates.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/texture-manifest/1"
+  },
+  "textures": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "uri": {
+      "type": "string",
+      "pattern": "^data:image/png;base64,"
+     },
+     "width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 256
+     },
+     "height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 256
+     },
+     "encoding": {
+      "enum": [
+       "linear",
+       "srgb",
+       "data"
+      ]
+     },
+     "levels": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "estimated_decoded_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967296
+     },
+     "provenance": {
+      "type": "object",
+      "properties": {
+       "source": {
+        "type": "string",
+        "minLength": 1
+       },
+       "license": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "required": [
+       "source",
+       "license"
+      ],
+      "additionalProperties": true
+     }
+    },
+    "required": [
+     "uri",
+     "width",
+     "height",
+     "encoding",
+     "levels",
+     "sha256",
+     "estimated_decoded_bytes",
+     "provenance"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "estimated_decoded_bytes": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 1099511627776
+  },
+  "compression_tools": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "boolean"
+   }
+  }
+ },
+ "required": [
+  "schema",
+  "textures",
+  "estimated_decoded_bytes"
+ ],
+ "additionalProperties": false
+}

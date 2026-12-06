@@ -1,0 +1,19 @@
+{
+  "skill_id":"graphics-engineering",
+  "version":"1.0.0",
+  "domain":"material_texture_and_runtime_graphics_engineering",
+  "phase_introduced":5,
+  "implementation_mode":"executable_production",
+  "execution_contract":{
+    "summary":"Export a bounded deterministic engineering surface pack with PNG channels, embedded glTF and provenance. Runtime lighting and streaming use the related Foundry registry and adapter contracts.",
+    "deterministic_outputs":["Exact decoded surface samples","manifest with per-payload integrity hashes","validated glTF material and texture references"],
+    "max_runtime_s":30
+  },
+  "dependencies":{"engines":["engine-neutral Python","Three.js WebGL for optional visual demo"],"tools":["Python 3.11+","NumPy","Pillow","psutil"],"paid_cloud_apis_required":false},
+  "entrypoints":["skills/graphics-engineering/scripts/run.py"],
+  "input_schema":"skills/graphics-engineering/schemas/job.schema.json",
+  "output_schema":"skills/graphics-engineering/schemas/report.schema.json",
+  "examples":["python skills/graphics-engineering/scripts/run.py --preset painted-metal --out workspace/painted-metal","python -m foundry recipe run foundry/production/recipes/graphics_wet_lighting.json"],
+  "rejection_criteria":["Unknown preset, invalid resolution or missing asset provenance","Budget refusal reports deferred without exporting"],
+  "automated_tests":["tests/test_graphics_engineering.py::test_pbr_provenance_compatibility_and_embedded_gltf","tests/test_graphics_integration.py::test_graphics_skill_emits_png_and_gltf"]
+}

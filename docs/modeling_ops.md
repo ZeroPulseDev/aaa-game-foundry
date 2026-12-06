@@ -11,6 +11,7 @@ Generated from `foundry/modeling/registry.py` contracts by `python -m foundry mo
 - **E**: component assembly (identities, transforms, pivots, materials, provenance, interfaces)
 - **V**: validation and inspection (curvature, topology, continuity, intersections)
 - **M**: materials (PBR definitions, parameter schemas, engine material export)
+- **Q**: graphics (lighting, atmosphere, rendering and resource budgets)
 - **R**: characters and rigging (skeleton hierarchies, retargeting maps)
 - **N**: animation (state machines, blending)
 - **W**: world (terrain, biomes, roads, chunk streaming)
@@ -1543,6 +1544,230 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEM
 {"op": "material.library_validate", "args": {"materials": [{"name": "car_paint_red", "base_color": "#8c0a08", "metallic": 0.0, "roughness": 0.35, "clearcoat": 1.0, "clearcoat_roughness": 0.03, "category": "paint"}, {"name": "brushed_aluminium", "base_color": [0.91, 0.92, 0.92], "metallic": 1.0, "roughness": 0.3, "category": "metal", "textures": {"normal": "textures/brushed_n.png", "orm": "textures/brushed_orm.png"}}, {"name": "asphalt_wet", "base_color": "#3a3a3a", "metallic": 0.0, "roughness": 0.15, "category": "ground", "textures": {"base_color": "textures/asphalt_bc.png", "orm": "textures/asphalt_orm.png", "normal": "textures/asphalt_n.png"}, "texel_density_px_per_m": 512}, {"name": "headlamp_lens", "base_color": [1.0, 1.0, 1.0], "metallic": 0.0, "roughness": 0.02, "opacity": 0.15, "alpha_mode": "blend", "category": "glass"}]}}
 ```
 
+### `material.normal_detail`
+
+Compose two OpenGL tangent-space maps with reoriented normal mapping.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `base` | object | required |  |  |
+| `detail` | object | required |  |  |
+
+Returns: object: {raster,orientation}
+
+Validation: flat detail preserves base direction; result is normalized
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "material.normal_detail", "setup": [], "args": {"base": {"schema": "aaa-foundry/texture-raster/1", "width": 2, "height": 2, "channels": 3, "encoding": "data", "data": [0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1]}, "detail": {"schema": "aaa-foundry/texture-raster/1", "width": 2, "height": 2, "channels": 3, "encoding": "data", "data": [0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1]}}}
+```
+
+### `material.pbr_contract`
+
+Normalize a reusable linear-light PBR surface and report backend feature availability.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {material,dielectric_f0,normal_convention,compatibility}
+
+Validation: color arrays are linear and hex is sRGB; unavailable features are reported explicitly
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "material.pbr_contract", "setup": [], "args": {"spec": {"id": "coated", "base_color": "#86583d", "roughness": 0.42, "clearcoat": 0.6}}}
+```
+
+### `material.pbr_gltf`
+
+Export the common PBR material and texture assignments as a validated glTF material library.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+| `manifest` | object | required |  |  |
+| `asset` | object | null |  |  |
+
+Returns: object: {gltf,validation,limitations}
+
+Validation: valid embedded image references; retain explicit limitations and source provenance
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "material.pbr_gltf", "setup": [{"id": "maps", "op": "material.texture_manifest", "args": {"spec": {"textures": {"orm": {"raster": {"schema": "aaa-foundry/texture-raster/1", "width": 2, "height": 2, "channels": 3, "encoding": "data", "data": [0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1]}, "provenance": {"source": "foundry:example", "license": "repository license", "type": "procedural"}}}}}}], "args": {"spec": {"id": "coated", "base_color": "#86583d", "roughness": 0.42, "clearcoat": 0.6, "textures": {"orm": "orm"}}, "manifest": "$maps"}}
+```
+
+### `material.surface_maps`
+
+Derive roughness, color variation, scratches, dirt and wear from an authored height signal.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `heightmap` | object | required |  |  |
+| `spec` | object | required |  |  |
+| `geometry` | object | null |  |  |
+
+Returns: object: {maps,geometry_assisted}
+
+Validation: pack ORM in R/G/B order; label approximate cavity when no geometry input exists
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "material.surface_maps", "setup": [], "args": {"heightmap": {"schema": "aaa-foundry/texture-raster/1", "width": 4, "height": 4, "encoding": "data", "channels": 1, "data": [0, 0.3, 0.7, 1, 0, 0.3, 0.7, 1, 0, 0.3, 0.7, 1, 0, 0.3, 0.7, 1]}, "spec": {"roughness": 0.67, "exposed_metal": 0.5}}}
+```
+
+### `material.surface_preset`
+
+Generate a bounded material swatch and its authored texture maps from a reusable preset.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {material,maps,provenance,quality}
+
+Validation: all results are labeled reference swatches
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "material.surface_preset", "setup": [], "args": {"spec": {"preset": "fabric", "size": 8, "seed": 7}}}
+```
+
+### `material.texel_density`
+
+Measure UV-space area coverage relative to metric triangle area.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {texels_per_m,world_area_m2,uv_area,degenerate_faces}
+
+Validation: metric dimensions; exclude zero-area faces and report their count
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "material.texel_density", "setup": [], "args": {"spec": {"positions": [[0, 0, 0], [2, 0, 0], [0, 2, 0]], "uv": [[0, 0], [1, 0], [0, 1]], "triangles": [[0, 1, 2]], "texture_size": [64, 64]}}}
+```
+
+### `material.texture_atlas`
+
+Bake aligned texture tiles into a UV atlas with edge-dilated padding.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `tiles` | list | required |  |  |
+| `spec` | object | required |  |  |
+
+Returns: object: {raster,regions,padding_px}
+
+Validation: bake actual pixels into atlas; record UV bounds in bottom-left convention
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "material.texture_atlas", "setup": [], "args": {"tiles": [{"id": "strip", "texture": {"schema": "aaa-foundry/texture-raster/1", "width": 2, "height": 2, "channels": 1, "encoding": "data", "data": [0, 0.3, 0.7, 1]}}], "spec": {"tile_px": 8}}}
+```
+
+### `material.texture_combine`
+
+Pack scalar channels or blend aligned textures in linear space with a mask.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `sources` | list | required |  |  |
+| `spec` | object | required |  |  |
+
+Returns: object: {raster}
+
+Validation: keep channel order; preserve mask semantics
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "material.texture_combine", "setup": [], "args": {"sources": [{"schema": "aaa-foundry/texture-raster/1", "width": 2, "height": 2, "channels": 1, "encoding": "data", "data": [0, 0.3, 0.7, 1]}, {"schema": "aaa-foundry/texture-raster/1", "width": 2, "height": 2, "channels": 1, "encoding": "data", "data": [0, 0.3, 0.7, 1]}, {"schema": "aaa-foundry/texture-raster/1", "width": 2, "height": 2, "channels": 1, "encoding": "data", "data": [0, 0.3, 0.7, 1]}], "spec": {"action": "pack"}}}
+```
+
+### `material.texture_compress`
+
+Compress an authored texture with an optional local Khronos toktx executable.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {status,encoding,uri?,bytes?}
+
+Validation: returns explicit unavailable status if toktx is absent; never installs a compressor
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "material.texture_compress", "setup": [], "args": {"spec": {"texture": {"schema": "aaa-foundry/texture-raster/1", "width": 2, "height": 2, "channels": 3, "encoding": "data", "data": [0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1]}, "inspect": true}}}
+```
+
+### `material.texture_manifest`
+
+Encode validated rasters as embedded PNG assets and roll up estimated texture memory.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,textures,estimated_decoded_bytes,compression_tools}
+
+Validation: record raw PNG SHA-256 and provenance; color-space labels follow usage; optional compressors are detected locally
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "material.texture_manifest", "setup": [], "args": {"spec": {"textures": {"orm": {"raster": {"schema": "aaa-foundry/texture-raster/1", "width": 2, "height": 2, "channels": 3, "encoding": "data", "data": [0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1]}, "provenance": {"source": "foundry:example", "license": "repository license", "type": "procedural"}}}}}}
+```
+
+### `material.texture_pattern`
+
+Synthesize seeded tileable value noise, fBm, Voronoi or periodic surface patterns.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {raster,periodic,pattern,seed}
+
+Validation: continuous periodic sampler; samples in [0,1]
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "material.texture_pattern", "setup": [], "args": {"spec": {"pattern": "voronoi", "width": 16, "height": 16, "seed": 13}}}
+```
+
+### `material.texture_process`
+
+Convert color spaces, area-resize, build mips or derive tangent normals with periodic derivatives.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `texture` | object | required |  |  |
+| `spec` | object | required |  |  |
+
+Returns: object: {raster,mips,normal_orientation?}
+
+Validation: filter sRGB in linear space; preserve data channels and renormalize normal mip samples
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "material.texture_process", "setup": [], "args": {"texture": {"schema": "aaa-foundry/texture-raster/1", "width": 2, "height": 2, "channels": 1, "encoding": "data", "data": [0, 0.3, 0.7, 1]}, "spec": {"action": "normal"}}}
+```
+
 ### `material.to_gltf`
 
 Export validated Foundry PBR materials as glTF 2.0 materials: metallic-roughness factors, base colour / ORM / normal / emissive texture references (ORM packing maps directly to glTF occlusion + metallicRoughness), alpha modes and cutoff, and KHR_materials_clearcoat / emissive_strength / specular extensions where needed.
@@ -1609,6 +1834,138 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEM
 
 ```json
 {"op": "material.validate", "args": {"material": {"name": "car_paint_red", "base_color": "#8c0a08", "metallic": 0.0, "roughness": 0.35, "clearcoat": 1.0, "clearcoat_roughness": 0.03, "category": "paint"}}}
+```
+
+## Lane Q
+
+### `graphics.backend_mapping`
+
+Produce engine bindings and explicit fallback diagnostics from shared graphics inputs.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {backend,mappings,features,post}
+
+Validation: preserve parameters and identify unsupported rendering methods
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "graphics.backend_mapping", "setup": [], "args": {"spec": {"backend": "three_webgl", "post": {"ambient_occlusion": "screen"}}}}
+```
+
+### `graphics.lighting_spec`
+
+Validate lights, environment, shadow budgets and reflection-probe influence volumes.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,lights,environment,probes,exposure_ev,shadow_distance_m,limitations}
+
+Validation: spot and directional orientations are metric Z-up; capability boundaries remain explicit
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "graphics.lighting_spec", "setup": [], "args": {"spec": {"lights": [{"id": "sun", "type": "directional", "temperature_k": 5200, "shadow": {"enabled": true}}], "environment": {"texture": "sky"}, "probes": [{"id": "shop", "asset": "interior", "position": [2, 1, 1]}]}}}
+```
+
+### `graphics.quality_budget`
+
+Apply low, medium, high, ultra or custom budgets and report observations separately from estimates.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,profile,budgets,violations,observations,adaptive}
+
+Validation: measure frame time only from supplied samples; texture bytes remain estimates
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "graphics.quality_budget", "setup": [], "args": {"spec": {"profile": "low", "counters": {"shadow_lights": 2}}}}
+```
+
+### `graphics.reflection_select`
+
+Pick the highest-priority containing HDR probe or the scene environment.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `lighting` | object | required |  |  |
+| `query` | object | required |  |  |
+
+Returns: object: {asset,probe,distance_m}
+
+Validation: cross-engine deterministic tie break
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "graphics.reflection_select", "setup": [{"id": "light", "op": "graphics.lighting_spec", "args": {"spec": {"lights": [{"id": "sun", "type": "directional", "temperature_k": 5200, "shadow": {"enabled": true}}], "environment": {"texture": "sky"}, "probes": [{"id": "shop", "asset": "interior", "position": [2, 1, 1]}]}}}], "args": {"lighting": "$light", "query": {"position": [3, 2, 1]}}}
+```
+
+### `graphics.streaming_policy`
+
+Normalize asynchronous chunk-asset scheduler limits and retry policy.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,concurrency,retries,cache_entries}
+
+Validation: retry count excludes the first attempt; cache bounds apply to unowned assets
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "graphics.streaming_policy", "setup": [], "args": {"spec": {"concurrency": 2, "retries": 1, "cache_entries": 1}}}
+```
+
+### `graphics.weather_step`
+
+Advance a bounded weather state and derive approximate sky, sun, fog and material wetness.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `state` | object | required |  |  |
+| `target` | object | required |  |  |
+| `dt_s` | number | required | [0, 86400] |  |
+
+Returns: object: {schema,hour,rain,cloud,wetness,wind_mps,daylight,sun_direction,sky_linear,fog_linear,visibility_m,environment_intensity}
+
+Validation: exponential weather blending and drying; portable deterministic model with metric up axis
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "graphics.weather_step", "setup": [], "args": {"state": {"hour": 16, "rain": 0.15}, "target": {"rain": 0.75}, "dt_s": 3}}
+```
+
+### `graphics.wet_surface`
+
+Apply weather wetness to material roughness, clearcoat and dielectric darkening.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `material` | object | required |  |  |
+| `weather` | object | required |  |  |
+
+Returns: object: {roughness_multiplier,clearcoat,base_color_multiplier,wetness}
+
+Validation: dry state preserves base parameters; use wet response per material
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_WORLD` (graphics input violates a nested data contract); `E_BUDGET` (work exceeds the reference resource bounds)
+
+```json
+{"op": "graphics.wet_surface", "setup": [], "args": {"material": {"id": "coated", "base_color": "#86583d", "roughness": 0.42, "clearcoat": 0.6}, "weather": {"wetness": 0.7}}}
 ```
 
 ## Lane R

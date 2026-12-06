@@ -22,11 +22,11 @@ Boundary: produces meshes / surfaces / assemblies with provenance; materials are
 
 ## Material Foundry (`material`)
 
-Responsibilities: PBR material definitions and parameter schemas; physical plausibility checks; engine material export (Three.js, Unreal, glTF); texture-set conventions (ORM packing); texture baking (skill scripts; not a registry op).
+Responsibilities: PBR material definitions and parameter schemas; physical plausibility checks; engine material export (Three.js, Unreal, glTF); periodic texture synthesis, processing, UV atlases and embedded texture manifests.
 
 Engines: Three.js (MeshPhysicalMaterial), Unreal (material instances), glTF 2.0 (+ KHR clearcoat / emissive_strength / specular). Dependencies: required python>=3.11; optional blender (baking).
 
-Boundary: consumes material names from geometry; emits engine parameter sets; does not author textures yet. Validation tiers: [1, 2, 3]. Registry ops: 5. Recipes: foundry/production/recipes/material_library.json.
+Boundary: authors reference PBR surfaces and texture maps; high-poly projection and advanced ray-based baking remain separate. Validation tiers: [1, 2, 3]. Registry ops: 17. Recipes: foundry/production/recipes/material_library.json, foundry/production/recipes/graphics_surface_library.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
@@ -34,6 +34,11 @@ Boundary: consumes material names from geometry; emits engine parameter sets; do
 | `material.engine_export` | verified | operation | 1 | ops: material.to_threejs, material.to_unreal | parameter sets only; runtime rendering of the exported materials is a Tier 3 check not yet run |
 | `material.texture_baking` | implemented | skill |  | skills: trim-sheet-and-orm-baker | Blender scripts exist in the skill; not a registry op and no Tier-3 run in this cycle |
 | `material.gltf_export` | verified | operation | 2 | ops: material.to_gltf, gltf.validate | material parameters and texture references; image baking / embedding not included |
+| `material.physical_surface_contract` | verified | operation | 1 | ops: material.pbr_contract, material.normal_detail, material.pbr_gltf | linear PBR plus KHR extensions; shader subsurface is unsupported |
+| `material.procedural_texture_maps` | verified | operation | 1 | ops: material.texture_pattern, material.surface_maps, material.surface_preset, material.texture_process, material.texture_combine | bounded periodic engineering-reference materials |
+| `material.uv_atlas_and_provenance` | verified | operation | 1 | ops: material.texture_atlas, material.texel_density, material.texture_manifest | pixel atlas baking; physical high-poly and ray AO bakes remain open |
+| `material.optional_ktx2` | implemented | operation |  | ops: material.texture_compress | optional local toktx entrypoint; real encoding requires an installed compressor |
+| `material.geometry_dependent_baking` | planned | operation |  |  | high-poly projection and geometry ray-based AO remain open |
 
 ## Character Foundry (`character`)
 
@@ -76,32 +81,47 @@ Boundary: consumes skeletons (Character); drives NPC behaviour (Gameplay) throug
 
 ## World Foundry (`world`)
 
-Responsibilities: terrain heightfields; biome rules; road networks; chunked streaming; scatter and terrain meshing (planned).
+Responsibilities: terrain grids and seam-safe meshes; biomes and placement; roads and urban parcels; modular architecture; spatial manifests and streaming.
 
-Engines: engine-neutral data, Unreal World Partition / Three.js chunk loader (planned). Dependencies: required python>=3.11, numpy.
+Engines: engine-neutral data, Three.js prototype lifecycle, Unreal World Partition (planned). Dependencies: required python>=3.11, numpy.
 
-Boundary: emits world data and streaming sets; meshes / materials for the terrain come from Geometry / Material. Validation tiers: [1, 2, 3, 4]. Registry ops: 4. Recipes: foundry/production/recipes/world_blockout.json.
+Boundary: emits terrain and engineering geometry, shared world data and lifecycle events; upstream source assets and GPU evidence have separate contracts. Validation tiers: [1, 2, 3, 4]. Registry ops: 23. Recipes: foundry/production/recipes/world_blockout.json, foundry/production/recipes/world_crossroads.json, foundry/production/recipes/world_ridge.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
 | `world.terrain_heightfield` | verified | operation | 1 | ops: world.heightfield | blockout generator, not final terrain |
 | `world.biome_rules` | verified | operation | 1 | ops: world.biome_validate |  |
-| `world.road_network` | verified | operation | 1 | ops: world.road_network_validate | graph validation; road mesh generation exists only in the world-ground-and-road-architect skill scripts |
+| `world.road_network` | verified | operation | 1 | ops: world.road_network_validate | legacy graph validator; the metric road engineering capability extends this graph |
 | `world.chunk_streaming` | verified | operation | 1 | ops: world.chunk_stream_set |  |
-| `world.terrain_meshing_scatter` | planned | operation |  |  |  |
+| `world.terrain_meshing_scatter` | verified | operation | 1 | ops: world.terrain_generate, world.terrain_analyze, world.terrain_edit, world.terrain_chunks, world.terrain_seams, world.biome_map, world.scatter_instances | bounded heightfields, approximate erosion and validated placement inputs |
+| `world.road_engineering` | verified | operation | 1 | ops: world.street_grid, world.road_build, world.road_earthwork | common spline and lane contracts; bridges and tunnels have interfaces |
+| `world.urban_layout` | verified | operation | 2 | ops: world.urban_layout | planar bounded faces, rectangular parcels and frontage routes |
+| `world.modular_architecture` | verified | operation | 2 | ops: world.building_layout | traversable engineering shells and same-floor circulation |
+| `world.spatial_manifest` | verified | operation | 1 | ops: world.world_manifest, world.world_query, world.world_snapshot |  |
+| `world.streaming_lifecycle` | verified | operation | 2 | ops: world.stream_tick | headless lifecycle conformance; browser resource behavior deferred |
+| `world.reference_runtime` | verified | prototype | 2 | ops: world.world_assemble, world.world_reference_sim; paths: runtime/threejs/world/index.html |  |
+| `world.production_streaming_backend` | planned | operation |  |  | asynchronous asset loading, engine-level residency, GPU verification and production world partition |
 
 ## Graphics Foundry (`graphics`)
 
-Responsibilities: lighting, atmosphere, post-processing; render validation; LOD and performance budgets (planned).
+Responsibilities: lighting, atmosphere, post-processing; render validation; estimated LOD and performance budgets.
 
-Engines: Three.js, Unreal, Blender (evidence renders). Dependencies: required python>=3.11; optional blender, node (Three.js), Unreal Engine 5.
+Engines: Three.js WebGL, Unreal and native C++ (mapping), WebGPU (unverified). Dependencies: required python>=3.11; optional blender, node (Three.js), Unreal Engine 5.
 
-Boundary: consumes assembled scenes; existing work is in skill scripts (see inventory) rather than registry ops. Validation tiers: [3, 4]. Registry ops: 0. Recipes: none yet.
+Boundary: consumes assembled scenes and authored maps; render fidelity and GPU behavior require separate evidence. Validation tiers: [1, 2, 3, 4]. Registry ops: 7. Recipes: foundry/production/recipes/graphics_wet_lighting.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
+| `graphics.lighting_weather` | verified | operation | 2 | ops: graphics.lighting_spec, graphics.weather_step, graphics.wet_surface, graphics.reflection_select | approximate daylight and wetness; Python/Node numeric agreement |
+| `graphics.render_budgets` | verified | operation | 1 | ops: graphics.quality_budget, graphics.backend_mapping | estimates and observed frame samples are separate |
+| `graphics.async_chunk_resources` | verified | operation | 2 | ops: graphics.streaming_policy; files: runtime/threejs/foundry-streaming.mjs | cancellable coalesced lifecycle and ownership exercised in Node |
+| `graphics.three_material_objects` | verified | operation | 2 | files: runtime/threejs/foundry-graphics.mjs | actual Three.js material objects constructed with data texture bindings in Node |
+| `graphics.webgl_lab` | verified | prototype | 3 | files: runtime/threejs/graphics/index.html, runtime/threejs/foundry-post.mjs | Chromium WebGL2 with SwiftShader; stable renderer object counts, hardware/VRAM acceptance separate |
+| `graphics.graphics_engineering_skill` | verified | skill | 2 | skills: graphics-engineering | executable pixel and glTF outputs with provenance |
+| `graphics.webgpu_rendering` | planned | operation |  |  | WebGPU/TSL execution needs a supported backend and separate evidence |
+| `graphics.production_visual_acceptance` | planned | benchmark |  |  | high-fidelity authored assets, browser acceptance and engine-specific visual evidence |
 | `graphics.atmosphere_fx_skills` | implemented | skill |  | skills: aaa-vfx-foundry | VFX skill scripts present (contract incomplete per audit-skills); cinematic-atmosphere-and-fx is documentation-only and not counted |
-| `graphics.lod_performance_budgets` | planned | operation |  |  |  |
+| `graphics.lod_performance_budgets` | verified | operation | 1 | ops: world.performance_report | estimates, distance hysteresis and bounds culling; measured GPU performance pending |
 | `engine.threejs_skill_templates` | implemented | skill |  | skills: aaa-game-director | WebGL assembly templates in the director skill |
 | `engine.prototype_character` | implemented | prototype |  | files: runtime/threejs/character/main.mjs, runtime/threejs/character/data/mannequin.gltf | Tier-3 browser character self-test deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 | `engine.prototype_geometry` | implemented | prototype |  | files: runtime/threejs/fixture/main.mjs | Tier-3 browser fixture test deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
@@ -159,6 +179,7 @@ Boundary: layout contracts only; widget rendering is engine-side. Validation tie
 
 | capability | state | tier | refs | note |
 |---|---|---|---|---|
+| `graphics.unreal_native_mapping` | implemented |  | ops: graphics.backend_mapping; files: runtime/cpp/include/foundry_graphics.hpp | mapping declarations; compiler and renderer integration outstanding |
 | `engine.threejs_runtime_adapter` | verified | 2 | files: runtime/threejs/foundry-runtime.mjs, runtime/threejs/fixture/main.mjs | JS runtime for vehicle, routing, traffic, input, camera, ECS, save, HUD, fixed step; verified by Python/JS agreement (Tier 2). The Tier-3 headless-browser fixture self-test (runtime prototype, not an AAA visual benchmark) is deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 | `engine.threejs_character_runtime` | verified | 2 | files: runtime/threejs/foundry-character.mjs, runtime/threejs/character/sim.mjs, runtime/threejs/character/main.mjs | JS skeleton / FK / LBS / constraints / IK / clips / animator / retarget / controller / orbit camera / targeting; Python = JS within 1e-9 (14 sections) and the renderer-free fixture self-test passes in Node (Tier 2). The Tier-3 browser self-test (WebGL, glTF load, glTF playback vs sampler, renderer skinning vs rig.lbs) is deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 | `engine.cpp_contracts` | verified | 1 | files: runtime/cpp/include/foundry/contracts.hpp | header contracts; field names checked against the JSON schemas (Tier 1). Compilation is exercised by the C++ conformance test, currently deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |

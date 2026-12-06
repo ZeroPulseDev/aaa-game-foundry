@@ -1,0 +1,202 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/lighting/1",
+ "title": "lighting",
+ "description": "Metric Z-up lights, shadow budgets and supplied local reflection probes.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/lighting/1"
+  },
+  "lights": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "type": {
+      "enum": [
+       "ambient",
+       "directional",
+       "point",
+       "spot"
+      ]
+     },
+     "color": {
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "intensity": {
+      "type": "number"
+     },
+     "temperature_k": {
+      "type": "number"
+     },
+     "position": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "direction": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "range_m": {
+      "type": "number"
+     },
+     "angle_deg": {
+      "type": "number"
+     },
+     "penumbra": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "shadow": {
+      "type": "object",
+      "properties": {
+       "enabled": {
+        "type": "boolean"
+       },
+       "resolution": {
+        "type": "integer",
+        "minimum": 64,
+        "maximum": 4096
+       },
+       "bias": {
+        "type": "number"
+       },
+       "normal_bias_m": {
+        "type": "number"
+       },
+       "cascades": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4
+       }
+      },
+      "required": [
+       "enabled",
+       "resolution",
+       "bias",
+       "normal_bias_m",
+       "cascades"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "id",
+     "type",
+     "color",
+     "intensity",
+     "temperature_k",
+     "shadow"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0,
+   "maxItems": 64
+  },
+  "environment": {
+   "type": "object",
+   "properties": {
+    "intensity": {
+     "type": "number"
+    },
+    "texture": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "intensity"
+   ],
+   "additionalProperties": false
+  },
+  "probes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "asset": {
+      "type": "string",
+      "minLength": 1
+     },
+     "position": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "radius_m": {
+      "type": "number"
+     },
+     "priority": {
+      "type": "integer",
+      "minimum": -100,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "id",
+     "asset",
+     "position",
+     "radius_m",
+     "priority"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0,
+   "maxItems": 64
+  },
+  "exposure_ev": {
+   "type": "number"
+  },
+  "shadow_distance_m": {
+   "type": "number"
+  },
+  "limitations": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0
+  }
+ },
+ "required": [
+  "schema",
+  "lights",
+  "environment",
+  "probes",
+  "exposure_ev",
+  "shadow_distance_m",
+  "limitations"
+ ],
+ "additionalProperties": false
+}

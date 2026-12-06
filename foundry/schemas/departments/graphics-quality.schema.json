@@ -1,0 +1,240 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/graphics-quality/1",
+ "title": "graphics-quality",
+ "description": "Graphics budgets and separate observed counters and frame samples.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/graphics-quality/1"
+  },
+  "profile": {
+   "enum": [
+    "low",
+    "medium",
+    "high",
+    "ultra",
+    "custom"
+   ]
+  },
+  "budgets": {
+   "type": "object",
+   "properties": {
+    "triangles": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000000000000
+    },
+    "draw_calls": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000000000000
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000000000000
+    },
+    "texture_bytes": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000000000000
+    },
+    "texture_resolution": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000000000000
+    },
+    "lights": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000000000000
+    },
+    "shadow_lights": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000000000000
+    },
+    "shadow_resolution": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000000000000
+    },
+    "render_targets": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000000000000
+    },
+    "post_effects": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000000000000
+    },
+    "chunks": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000000000000
+    }
+   },
+   "required": [
+    "triangles",
+    "draw_calls",
+    "instances",
+    "texture_bytes",
+    "texture_resolution",
+    "lights",
+    "shadow_lights",
+    "shadow_resolution",
+    "render_targets",
+    "post_effects",
+    "chunks"
+   ],
+   "additionalProperties": false
+  },
+  "violations": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "field": {
+      "enum": [
+       "triangles",
+       "draw_calls",
+       "instances",
+       "texture_bytes",
+       "texture_resolution",
+       "lights",
+       "shadow_lights",
+       "shadow_resolution",
+       "render_targets",
+       "post_effects",
+       "chunks"
+      ]
+     },
+     "observed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000000000000
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+     }
+    },
+    "required": [
+     "field",
+     "observed",
+     "limit"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0
+  },
+  "observations": {
+   "type": "object",
+   "properties": {
+    "supplied_counts": {
+     "type": "object",
+     "properties": {
+      "triangles": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10000000000000
+      },
+      "draw_calls": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10000000000000
+      },
+      "instances": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10000000000000
+      },
+      "texture_bytes": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10000000000000
+      },
+      "texture_resolution": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10000000000000
+      },
+      "lights": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10000000000000
+      },
+      "shadow_lights": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10000000000000
+      },
+      "shadow_resolution": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10000000000000
+      },
+      "render_targets": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10000000000000
+      },
+      "post_effects": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10000000000000
+      },
+      "chunks": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10000000000000
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    },
+    "texture_bytes_are_estimated": {
+     "const": true
+    },
+    "frame_sample_count": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 240
+    },
+    "frame_p90_ms": {
+     "type": [
+      "number",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "supplied_counts",
+    "texture_bytes_are_estimated",
+    "frame_sample_count",
+    "frame_p90_ms"
+   ],
+   "additionalProperties": false
+  },
+  "adaptive": {
+   "enum": [
+    "hold",
+    "reduce"
+   ]
+  }
+ },
+ "required": [
+  "schema",
+  "profile",
+  "budgets",
+  "violations",
+  "observations",
+  "adaptive"
+ ],
+ "additionalProperties": false
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundry Graphics Lab</title>
+<style>
+  :root{color-scheme:dark;font:15px/1.45 system-ui,sans-serif;color:#f0f6f9;background:#151e26}body{margin:0}
+  canvas{display:block}.tools{position:fixed;top:1rem;left:1rem;width:min(23rem,calc(100vw - 4rem));padding:1rem;background:#111c27ee;border:1px solid #4b6476;border-radius:.6rem}
+  h1{font-size:1.2rem;margin:0}.small{color:#b9cdd9;margin:.2rem 0 .8rem}.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin:.5rem 0}
+  input,select{font:inherit}#stats{font-variant-numeric:tabular-nums;color:#bbdfed;margin:.75rem 0 0}#notice{font-size:.84rem;color:#d6b48b;margin:.65rem 0 0}
+</style>
+<main class="tools">
+  <h1>Foundry Graphics Lab</h1>
+  <p class="small">Crossroads · Graphics engineering demonstration</p>
+  <div class="row"><label>Hour <input id="hour" type="range" min="0" max="24" step=".1" value="9"></label><output id="clock">09:00</output></div>
+  <div class="row"><label>Rain <input id="rain" type="range" min="0" max="1" step=".05" value="0"></label><output id="wet">Dry</output></div>
+  <div class="row"><label>Quality <select id="quality"><option>low</option><option selected>medium</option><option>high</option><option>ultra</option><option>custom</option></select></label><label>Exposure <input id="exposure" type="number" min="-4" max="4" step=".25" value="0"></label></div>
+  <div class="row"><label><input id="environment" type="checkbox" checked> Reflections</label><label><input id="shadows" type="checkbox" checked> Shadows</label><label><input id="bloom" type="checkbox" checked> Bloom</label></div>
+  <div class="row"><label><input id="grading" type="checkbox" checked> Grade</label><label><input id="depth" type="checkbox"> Depth fog</label><label><input id="adaptive" type="checkbox"> Adaptive</label></div>
+  <div class="row"><label>Anti-aliasing <select id="aa"><option value="none">Off</option><option value="fxaa" selected>Spatial</option><option value="msaa">MSAA</option></select></label><label><input id="ao" type="checkbox" checked> Material AO</label></div>
+  <p class="small">Drag to orbit. Use arrow keys to move between chunks.</p>
+  <p id="stats">Loading graphics data…</p><p id="notice" role="status"></p>
+</main>
+<script type="module" src="./view.mjs"></script>
+</html>
