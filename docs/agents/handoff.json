@@ -85,22 +85,36 @@
     "Bridge and tunnel generation, vertical building circulation, asynchronous assets, measured browser resource release, and engine production performance need separate engineering and acceptance."
    ],
    "commit": "0a9a986da26f84ac6f1470ab603d67372794982b"
+  },
+  {
+   "time": "2026-12-06T06:47:26",
+   "agent": "codex",
+   "summary": "Owner accepted Batch 4 checkpoints 0a9a986 and 5e90b95. Batch 5 added 19 registry operations, 14 capability entries and seven department schemas (173, 97 and 32 total), plus the executable graphics-engineering skill. Crossroads WebGL has PBR bindings, original procedural texture recipes, lighting/weather, post-processing, cancellable asset streaming and explicit resource ownership. Both Batch 3 PNG sync regressions pass after validating exact decoded pixels, intact compressed streams, per-chunk CRC and all PNG metadata. Original hashes and browser measurements are in benchmarks/graphics/batch5-evidence.json. The combined Tier 1 and 2 run had 415 passes, one stale discovery expectation corrected and passed in the final 107-case affected run, and one owner-deferred C++ case excluded. Three registered browser tests passed. Python/JS conformance, fixture export, schema sync, compilation and inventory audit passed.",
+   "next_steps": [
+    "Stop for owner review of Batch 5.",
+    "Recommended Batch 6: one hardware graphics acceptance scene with authored asset provenance, repeatable captures and measured frame times. Add a bounded, verified production texture bake and compression path."
+   ],
+   "blockers": [
+    "Keep Kestrel GT V3 paused. C++ conformance, Unreal compilation, external MCP client acceptance and owner Tier 3 acceptance remain open. WebGL renderer verification used software SwiftShader; hardware performance, VRAM measurement, WebGPU/TSL and native rendering remain unverified.",
+    "High-poly to low-poly and geometry-ray AO baking, shader subsurface, advanced shadows and screen-space techniques remain open. Optional toktx was absent on the verification host.",
+    "Carry forward advanced character generation, automatic skin weighting, animation import, first-person camera, advanced collision, combat, opponent AI, traffic lane changes, menus, packaging, advanced LOD and mesh retopology, advanced material work, bridges, tunnels and multi-floor traversal."
+   ],
+   "commit": "6fdd01bd0e3bbe8a84ff4f365f6b895264d0d96e"
   }
  ],
  "current": {
-  "time": "2026-12-06T01:31:48",
+  "time": "2026-12-06T06:47:26",
   "agent": "codex",
-  "summary": "Owner accepted Batch 3 engineering checkpoints 7e852c5 and 3b9a5a7. Batch 4 adds 19 executable world engineering operations (154 total), five schemas (25 total), and seven inventory entries (83 total). Crossroads and Ridge use the same parameterized recipe pipeline, share seam-safe chunks and metric ownership, and exercise the existing character, vehicle, road traffic, NPC, camera, ECS, save, input and HUD systems. Thirty-three targeted cases passed. The Tier 1 and Tier 2 selection returned 356 passed, two pre-existing exact-byte fixture-sync failures, and one owner-deferred C++ case deselected. Python and Node agree on the full simulated lifecycle and spatial comparisons. Foundry legacy Python/JS conformance, contract export, schema sync, inventory, compilation and fixture export passed. See docs/agents/batch-4-world-handoff.md for launch and measurements.",
+  "summary": "Owner accepted Batch 4 checkpoints 0a9a986 and 5e90b95. Batch 5 added 19 registry operations, 14 capability entries and seven department schemas (173, 97 and 32 total), plus the executable graphics-engineering skill. Crossroads WebGL has PBR bindings, original procedural texture recipes, lighting/weather, post-processing, cancellable asset streaming and explicit resource ownership. Both Batch 3 PNG sync regressions pass after validating exact decoded pixels, intact compressed streams, per-chunk CRC and all PNG metadata. Original hashes and browser measurements are in benchmarks/graphics/batch5-evidence.json. The combined Tier 1 and 2 run had 415 passes, one stale discovery expectation corrected and passed in the final 107-case affected run, and one owner-deferred C++ case excluded. Three registered browser tests passed. Python/JS conformance, fixture export, schema sync, compilation and inventory audit passed.",
   "next_steps": [
-   "Stop for owner review of the Batch 4 engineering checkpoint.",
-   "Recommended Batch 5: under the resource guard, run world browser acceptance, measure resource release, and add cancellable asynchronous Three.js asset loading with acceptance gates."
+   "Stop for owner review of Batch 5.",
+   "Recommended Batch 6: one hardware graphics acceptance scene with authored asset provenance, repeatable captures and measured frame times. Add a bounded, verified production texture bake and compression path."
   ],
   "blockers": [
-   "The two existing runtime fixture-sync failures also reproduce at Batch 3 commit 3b9a5a7. The mannequin PNG has identical decoded pixels and scanlines but locally produces different compressed bytes.",
-   "Kestrel GT V3 contract verification remains paused at 5d7231d. C++ conformance after the steering fix, Tier 3 browser validation, Unreal compilation and external MCP client acceptance remain deferred.",
-   "Keep automatic skin weighting, animation clip import, first-person camera, advanced character collision, full combat, opponent AI, traffic lane changes, menus and packaging, advanced materials and textures, and advanced mesh retopology open.",
-   "Bridge and tunnel generation, vertical building circulation, asynchronous assets, measured browser resource release, and engine production performance need separate engineering and acceptance."
+   "Keep Kestrel GT V3 paused. C++ conformance, Unreal compilation, external MCP client acceptance and owner Tier 3 acceptance remain open. WebGL renderer verification used software SwiftShader; hardware performance, VRAM measurement, WebGPU/TSL and native rendering remain unverified.",
+   "High-poly to low-poly and geometry-ray AO baking, shader subsurface, advanced shadows and screen-space techniques remain open. Optional toktx was absent on the verification host.",
+   "Carry forward advanced character generation, automatic skin weighting, animation import, first-person camera, advanced collision, combat, opponent AI, traffic lane changes, menus, packaging, advanced LOD and mesh retopology, advanced material work, bridges, tunnels and multi-floor traversal."
   ],
-  "commit": "0a9a986da26f84ac6f1470ab603d67372794982b"
+  "commit": "6fdd01bd0e3bbe8a84ff4f365f6b895264d0d96e"
  }
 }
