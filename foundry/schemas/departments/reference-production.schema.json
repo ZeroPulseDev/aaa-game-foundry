@@ -1,0 +1,275 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/reference-production/1",
+ "title": "reference-production",
+ "description": "Normalized cold or warm brief with separate measurement and appearance evidence.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/reference-production/1"
+  },
+  "prompt": {
+   "type": "string",
+   "minLength": 1
+  },
+  "brief_kind": {
+   "enum": [
+    "cold",
+    "warm"
+   ]
+  },
+  "pillars": {
+   "type": "object",
+   "properties": {
+    "geometry": {
+     "type": "object",
+     "properties": {
+      "state": {
+       "enum": [
+        "specified",
+        "unspecified"
+       ]
+      },
+      "intent": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "state"
+     ],
+     "additionalProperties": false
+    },
+    "materials": {
+     "type": "object",
+     "properties": {
+      "state": {
+       "enum": [
+        "specified",
+        "unspecified"
+       ]
+      },
+      "intent": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "state"
+     ],
+     "additionalProperties": false
+    },
+    "motion": {
+     "type": "object",
+     "properties": {
+      "state": {
+       "enum": [
+        "specified",
+        "unspecified"
+       ]
+      },
+      "intent": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "state"
+     ],
+     "additionalProperties": false
+    },
+    "environment": {
+     "type": "object",
+     "properties": {
+      "state": {
+       "enum": [
+        "specified",
+        "unspecified"
+       ]
+      },
+      "intent": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "state"
+     ],
+     "additionalProperties": false
+    },
+    "gameplay": {
+     "type": "object",
+     "properties": {
+      "state": {
+       "enum": [
+        "specified",
+        "unspecified"
+       ]
+      },
+      "intent": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "state"
+     ],
+     "additionalProperties": false
+    },
+    "interface": {
+     "type": "object",
+     "properties": {
+      "state": {
+       "enum": [
+        "specified",
+        "unspecified"
+       ]
+      },
+      "intent": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "state"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "geometry",
+    "materials",
+    "motion",
+    "environment",
+    "gameplay",
+    "interface"
+   ],
+   "additionalProperties": false
+  },
+  "references": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "kind": {
+      "enum": [
+       "technical",
+       "appearance",
+       "gameplay",
+       "interface",
+       "quality_standard"
+      ]
+     },
+     "observation": {
+      "type": "string",
+      "minLength": 1
+     },
+     "pillars": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "geometry",
+        "materials",
+        "motion",
+        "environment",
+        "gameplay",
+        "interface"
+       ]
+      },
+      "minItems": 0
+     },
+     "provenance": {
+      "type": "object",
+      "properties": {
+       "source": {
+        "type": "string",
+        "minLength": 1
+       },
+       "rights": {
+        "enum": [
+         "approved",
+         "reference_only",
+         "restricted",
+         "unknown"
+        ]
+       },
+       "license": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "required": [
+       "source",
+       "rights"
+      ],
+      "additionalProperties": false
+     },
+     "uncertainty": {
+      "type": "string",
+      "minLength": 1
+     },
+     "dimensions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "feature": {
+         "type": "string",
+         "minLength": 1
+        },
+        "metres": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "basis": {
+         "enum": [
+          "measured",
+          "manufacturer_drawing",
+          "user_dimensioned"
+         ]
+        },
+        "evidence": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "feature",
+        "metres",
+        "basis",
+        "evidence"
+       ],
+       "additionalProperties": false
+      },
+      "minItems": 0
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "observation",
+     "pillars",
+     "provenance",
+     "dimensions"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0,
+   "maxItems": 48
+  }
+ },
+ "required": [
+  "schema",
+  "prompt",
+  "brief_kind",
+  "pillars",
+  "references"
+ ],
+ "additionalProperties": false
+}

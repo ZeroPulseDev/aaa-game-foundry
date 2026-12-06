@@ -1,0 +1,82 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/native-compatibility/1",
+ "title": "native-compatibility",
+ "description": "Engine provider, capability maturity and specialist track inventory.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/native-compatibility/1"
+  },
+  "providers": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "role": {
+      "type": "string",
+      "minLength": 1
+     },
+     "status": {
+      "type": "string",
+      "minLength": 1
+     },
+     "platforms": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 0
+     },
+     "formats": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 0
+     },
+     "techniques": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 0
+     }
+    },
+    "required": [
+     "role",
+     "status",
+     "platforms",
+     "formats",
+     "techniques"
+    ],
+    "additionalProperties": true
+   }
+  },
+  "specialist_tracks": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 1
+    }
+   }
+  }
+ },
+ "required": [
+  "schema",
+  "providers",
+  "specialist_tracks"
+ ],
+ "additionalProperties": false
+}

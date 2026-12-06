@@ -1,0 +1,1 @@
+{"FileVersion":3,"EngineAssociation":"5.8","Plugins":[{"Name":"ModelContextProtocol","Enabled":true},{"Name":"GeometryScripting","Enabled":true},{"Name":"Interchange","Enabled":true},{"Name":"ChaosVehiclesPlugin","Enabled":false}]}

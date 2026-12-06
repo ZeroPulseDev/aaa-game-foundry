@@ -22,6 +22,7 @@ from pathlib import Path
 from ..modeling.registry import OpError, op
 from .pbr import COLORS as PBR_COLORS, SCALARS as PBR_SCALARS, SLOTS as PBR_SLOTS
 from .graphics import BUDGET_KEYS
+from .native_assets import PILLARS, REFERENCE_KINDS
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_DIR = ROOT / "foundry" / "schemas" / "departments"
@@ -175,7 +176,47 @@ GRAPHICS_QUALITY = _required({"schema":{"const":"aaa-foundry/graphics-quality/1"
                               "adaptive":{"enum":["hold","reduce"]}})
 
 
+NATIVE_ERROR = _required({"code":ID,"message":ID,"hint":ID})
+NATIVE_ENGINE = {"enum":["unity","unreal","threejs","native-cpp"]}
+NATIVE_JOB = _required({"engine":{"enum":["unity","unreal"]},"project":ID})
+NATIVE_PROVENANCE = _obj({"source":ID,"rights":{"enum":["approved","reference_only","restricted","unknown"]},"license":ID},["source","rights"])
+NATIVE_REFERENCE = _obj({"id":ID,"kind":{"enum":list(REFERENCE_KINDS)},"observation":ID,"pillars":_list({"enum":list(PILLARS)}),
+                         "provenance":NATIVE_PROVENANCE,"uncertainty":ID,"dimensions":_list(_required({"feature":ID,
+                             "metres":{"type":"number","exclusiveMinimum":0},"basis":{"enum":["measured","manufacturer_drawing","user_dimensioned"]},
+                             "evidence":ID}))},["id","kind","observation","pillars","provenance","dimensions"])
+
+
 SCHEMAS = {
+    "native-compatibility":_s("native-compatibility","Engine provider, capability maturity and specialist track inventory.",_required({
+        "schema":{"const":"aaa-foundry/native-compatibility/1"},"providers":_map(_obj({"role":ID,"status":ID,"platforms":_list(ID),
+             "formats":_list(ID),"techniques":_list(ID)},["role","status","platforms","formats","techniques"],True)),
+        "specialist_tracks":_map(_map(_list(ID,1)))})),
+    "native-inspection-job":_s("native-inspection-job","Read-only inspection job for an explicitly selected project.",NATIVE_JOB),
+    "native-project":_s("native-project","Observed Unity or Unreal project metadata, separate from a runtime receipt.",_required({
+        "schema":{"const":"aaa-foundry/native-project/1"},"engine":{"enum":["unity","unreal"]},"version":{"type":["string","null"]},
+        "packages":_map({"type":["string","null"]}),"plugins":_list(ID),"disabled_plugins":_list(ID),
+        "observed":{"const":"project-metadata-only"},"editor_association":{"type":["string","null"]}})),
+    "native-environment":_s("native-environment","Passive dependency and hardware observations.",_obj({
+        "schema":{"const":"aaa-foundry/native-environment/1"},"tools":_map({"type":"boolean"}),"versions":_map(_list(ID)),
+        "hardware":_obj({"os":ID,"cpu_threads":{"type":["integer","null"]},"free_memory_gb":{"type":["number","null"]},
+                        "total_memory_gb":{"type":["number","null"]},"graphics_adapters":_list(ID),"gpu_features":{"type":["array","null"],"items":ID},
+                        "vram_gb":{"type":["number","null"]}}),"project":{"type":"object"}},["schema","tools","versions","hardware"])),
+    "native-route":_s("native-route","Engine route qualification and per-candidate blockers.",_required({
+        "schema":{"const":"aaa-foundry/native-route/1"},"target":{"enum":["desktop","web","mobile","xr","console"]},
+        "quality":{"enum":["prototype","production"]},"genre":ID,"requested_engine":{"enum":["auto",*NATIVE_ENGINE['enum']]},
+        "selected_engine":NATIVE_ENGINE,"ready":{"type":"boolean"},"candidates":_list(_required({"engine":NATIVE_ENGINE,
+           "version":{"type":["string","null"]},"fit":_int(0,128),"preference":_int(0,10),"provider_status":ID,
+           "ready":{"type":"boolean"},"blockers":_list(NATIVE_ERROR)}),1,4),
+        "production_tools":_list(_required({"provider":ID,"state":ID,"use":ID}),1)})),
+    "reference-production":_s("reference-production","Normalized cold or warm brief with separate measurement and appearance evidence.",_required({
+        "schema":{"const":"aaa-foundry/reference-production/1"},"prompt":ID,"brief_kind":{"enum":["cold","warm"]},
+        "pillars":_required({p:_obj({"state":{"enum":["specified","unspecified"]},"intent":ID},["state"]) for p in PILLARS}),
+        "references":_list(NATIVE_REFERENCE,0,48)})),
+    "native-asset":_s("native-asset","Approved provenance and explicit engine import conventions for a shared asset.",_required({
+        "schema":{"const":"aaa-foundry/native-asset/1"},"asset":ID,"source":NATIVE_PROVENANCE,"coordinates":ID,"channels":_list(ID),
+        "targets":_map(_required({"engine":ID,"format":ID,"basis":_list(VEC3,3,3),"length_scale":{"type":"number","exclusiveMinimum":0},
+            "reverse_winding":{"type":"boolean"},"sidecar_channels":_list(ID),"payload_channels":_list(ID),"basis_scope":ID,
+            "payload_coordinates":ID,"import_conversion_owner":ID,"import_status":{"const":"unverified"},"required_checks":_list(ID,1)}))})),
     "pbr-surface":_s("pbr-surface","Normalized linear-light metallic/roughness surface and texture assignments.",PBR_SURFACE),
     "texture-raster":_s("texture-raster","Row-major normalized samples, top row first, with explicit color encoding.",TEX_RASTER),
     "texture-manifest":_s("texture-manifest","Embedded texture bytes, color space, provenance, and memory estimates.",_obj({

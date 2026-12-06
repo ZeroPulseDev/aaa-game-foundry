@@ -1,0 +1,15 @@
+{
+  "schema":"aaa-foundry/modeling-recipe/1",
+  "recipe":"native_engine_preflight",
+  "description":"Compare a portable asset contract to a fixture Unity project and report the native acceptance gate.",
+  "tier":2,
+  "params":{"project":"tests/fixtures/native/unity"},
+  "steps":[
+    {"id":"project","op":"native.inspect","args":{"spec":{"engine":"unity","project":"${project}"}}},
+    {"id":"brief","op":"native.reference_spec","args":{"spec":{"prompt":"Explore a quiet station at dusk","brief_kind":"cold","pillars":{"environment":"quiet dusk lighting"}}}},
+    {"id":"asset","op":"native.asset_plan","args":{"spec":{"id":"station-module","provenance":{"source":"Foundry example","rights":"approved","license":"repository license"},"channels":["mesh_hierarchy","uv_channels","collision"],"targets":[{"engine":"unity","format":"glb"},{"engine":"unreal","format":"fbx"}]}}},
+    {"id":"route","op":"native.route","args":{"request":{"engine":"unity","platform":"desktop","quality":"production","required_techniques":["asset_import"],"asset_formats":["glb"],"asset_rights":"approved","licenses":{"unity":"approved"},"budget":{"max_seconds":90}},"environment":{"project":"$project","tools":{"unity_cli":true},"versions":{"unity":["6000.0.25f1"]}}}},
+    {"id":"action","op":"native.adapter","args":{"spec":{"engine":"unity","action":"asset_import"}}}
+  ],
+  "outputs":{"project":"$project","brief":"$brief","asset":"$asset","route":"$route","action":"$action"}
+}

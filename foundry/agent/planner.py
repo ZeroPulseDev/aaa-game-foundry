@@ -37,6 +37,8 @@ NODES = {
     "engine_threejs_character": {"caps": ["engine.threejs_character_runtime"], "deps": ["engine_threejs", "character_animation", "character_controller"],
                                  "prototype_substitute": "engine.prototype_character"},
     "engine_unreal_character": {"caps": ["engine.unreal_runtime"], "deps": ["engine_unreal", "character_animation", "character_controller"]},
+    "engine_unity_character": {"caps": ["engine.unity_native_runtime"], "deps": ["engine_unity", "character_animation", "character_controller"]},
+    "engine_native_cpp_character": {"caps": ["engine.native_cpp_character_runtime"], "deps": ["engine_native_cpp", "character_animation", "character_controller"]},
     "terrain": {"caps": ["world.terrain_heightfield", "world.biome_rules", "world.terrain_meshing_scatter"], "deps": ["materials"],
                 "prototype_substitute": "engine.prototype_geometry"},
     "road_network": {"caps": ["world.road_network", "world.road_engineering"], "deps": ["terrain"]},
@@ -67,6 +69,8 @@ NODES = {
     "webgpu_graphics": {"caps": ["graphics.webgpu_rendering"], "deps": ["graphics_effects"]},
     "engine_threejs": {"caps": ["engine.threejs_runtime_adapter"], "deps": ["gameplay_core"]},
     "engine_unreal": {"caps": ["engine.cpp_contracts", "engine.unreal_adapter", "engine.unreal_runtime"], "deps": ["gameplay_core"]},
+    "engine_unity": {"caps": ["engine.unity_native_runtime"], "deps": ["gameplay_core"]},
+    "engine_native_cpp": {"caps": ["engine.cpp_contracts", "engine.native_cpp_runtime"], "deps": ["gameplay_core"]},
     "packaging": {"caps": ["engine.packaging_playtest"], "deps": []},
     "playtesting": {"caps": ["engine.packaging_playtest"], "deps": ["packaging"]},
 }
@@ -139,15 +143,39 @@ def _cap_ok(c, quality):
 
 
 def engine_for(brief: str) -> str:
-    return "engine_unreal" if re.search(r"\bunreal\b|\bue5\b|\bue\b", brief.lower()) else "engine_threejs"
+    for pattern,name in ((r"\bunreal\b|\bue5\b|\bue\b","engine_unreal"),(r"\bunity\b","engine_unity"),
+                         (r"(?:native|standalone)\s+c\+\+","engine_native_cpp")):
+        if re.search(pattern,brief.lower()):
+            return name
+    return "engine_threejs"
 
 
-def plan(brief: str, quality: str = "prototype") -> dict:
+def plan(brief: str, quality: str = "prototype", native_context: dict | None = None) -> dict:
     from foundry.production.departments import capability
     if quality not in ("prototype", "production"):
         return {"error": {"code": "E_PARAM", "message": f"quality {quality!r}", "hint": "use prototype or production"}}
     b = brief.lower()
-    want = list(CORE) + [engine_for(brief)]
+    selected=engine_for(brief)
+    native_route=None
+    if native_context is not None:
+        from foundry.modeling.registry import OpError
+        from foundry.production.native_engines import object_value, route
+        try:
+            context=object_value(native_context,'native context')
+            request={**object_value(context.get('request',{}),'native request'),'quality':quality}
+            if 'engine' not in request and selected!='engine_threejs':
+                request['engine']=selected.removeprefix('engine_').replace('_','-')
+            if 'genre' not in request:
+                request['genre']=next((name for pattern,name in ((r'rac(e|ing)|driving','racing'),(r'survival','survival'),
+                    (r'\brpg\b|role.playing','rpg'),(r'action|shooter','action')) if re.search(pattern,b)),'exploration')
+            if 'platform' not in request:
+                request['platform']=next((name for pattern,name in ((r'\b(webgl|webgpu|browser)\b','web'),
+                    (r'\b(mobile|android|ios)\b','mobile'),(r'\b(vr|xr)\b','xr'),(r'\bconsole\b','console')) if re.search(pattern,b)),'desktop')
+            native_route=route(request,context.get('environment',{}))
+            selected='engine_'+native_route['selected_engine'].replace('-','_')
+        except OpError as exc:
+            return {'error':exc.as_dict()}
+    want = list(CORE) + [selected]
     matched = []
     for pat, ns in FEATURES:
         if re.search(pat, b):
@@ -155,7 +183,7 @@ def plan(brief: str, quality: str = "prototype") -> dict:
             want += ns
     nodes = _expand(want)
     if any(n in nodes for n in ("character_animation", "character_controller")):  # character runtime on the chosen engine
-        nodes = _expand(nodes + ["engine_threejs_character" if engine_for(brief) == "engine_threejs" else "engine_unreal_character"])
+        nodes = _expand(nodes + [selected+"_character"])
     order = _topo(nodes)
     out, missing, subs = [], [], []
     for n in order:
@@ -180,8 +208,9 @@ def plan(brief: str, quality: str = "prototype") -> dict:
                              "label_required": True},
                "production": {"accepts": "accepted, or verified at tier >= 3 and not reference_only / prototype", "substitutions": "none",
                               "label_required": False}}[quality]
-    return {"schema": "aaa-foundry/production-plan/2", "brief": brief, "quality": quality, "profile": profile, "engine": engine_for(brief),
+    return {"schema": "aaa-foundry/production-plan/2", "brief": brief, "quality": quality, "profile": profile, "engine": selected,
             "matched_features": matched, "nodes": out, "order": order, "missing": missing, "prototype_substitutions": subs,
-            "executable": not missing,
+            "executable": not missing and (native_route is None or native_route['ready']),
+            **({'native_route':native_route} if native_route is not None else {}),
             "placeholder_policy": "no silent placeholders: missing capabilities block execution; prototype substitutions are explicit, listed and labelled",
             "note": "prototype plans must label every deliverable 'prototype'; production plans never substitute"}

@@ -256,6 +256,8 @@ Set `mode` to `arcade_vehicle` for driving prototypes.
 - Refined puddle rain-ripple shaders.
 - Expanded 4K trim sheet presets.
 
+See the [Foundry production roadmap](docs/production-roadmap.md) for the current architecture and the next Unity and Unreal milestones.
+
 ## Credits
 
 PBR textures, HDRIs and models fetched by the pipeline come from [Poly Haven](https://polyhaven.com) under [CC0](https://polyhaven.com/license). Live API requests follow the [Poly Haven API terms](https://github.com/Poly-Haven/Public-API/blob/master/ToS.md).

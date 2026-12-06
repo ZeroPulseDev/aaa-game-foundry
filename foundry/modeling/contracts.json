@@ -14215,6 +14215,518 @@
       ]
     },
     {
+      "name": "native.acceptance",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Evaluate technical and artistic evidence records and limit repair to affected components.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,technical,artistic,ready_for_owner,repair_components,attempts_left}"
+      },
+      "validation": [
+        "artistic and technical gates stay independent",
+        "prototype assets cannot qualify as production"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.acceptance",
+          "args": {
+            "spec": {
+              "quality": "production",
+              "attempt": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native.adapter",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Execute discovery or read-only inspection through the shared native adapter interface.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{engine,action,status,result?,failure?}"
+      },
+      "validation": [
+        "native mutations require a later verified driver"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.adapter",
+          "args": {
+            "spec": {
+              "engine": "unreal",
+              "action": "discover"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native.asset_plan",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Validate a canonical asset and derive engine coordinate and import contracts for selected outputs.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,asset,source,channels,targets}"
+      },
+      "validation": [
+        "one metric source",
+        "component transforms and winding conversion are explicit"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.asset_plan",
+          "args": {
+            "spec": {
+              "id": "station_module",
+              "provenance": {
+                "source": "Foundry native preflight fixture",
+                "rights": "approved",
+                "license": "repository license"
+              },
+              "channels": [
+                "mesh_hierarchy",
+                "uv_channels",
+                "material_slots",
+                "collision",
+                "sockets"
+              ],
+              "targets": [
+                {
+                  "engine": "unity",
+                  "format": "glb"
+                },
+                {
+                  "engine": "unreal",
+                  "format": "fbx"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native.asset_transform",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Convert flat transforms, directions, tangent signs and triangle winding between supported bases.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{target,transforms,vertices,normals,tangents,triangles}"
+      },
+      "validation": [
+        "unit conversion applies to lengths only",
+        "reflection also reverses winding"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.asset_transform",
+          "args": {
+            "spec": {
+              "target": "unreal",
+              "vertices": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ]
+              ],
+              "triangles": [
+                [
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native.catalog",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Discover provider roles, specialist work tracks, and documented engine compatibility bounds.",
+      "params": {},
+      "returns": {
+        "type": "object",
+        "doc": "{schema,providers,specialist_tracks}"
+      },
+      "validation": [
+        "vendor availability and Foundry maturity have separate states"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.catalog",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "name": "native.detect",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Detect local editors, CLI binaries and hardware evidence without launching tools.",
+      "params": {},
+      "returns": {
+        "type": "object",
+        "doc": "{schema,tools,versions,hardware}"
+      },
+      "validation": [
+        "missing or unprobed facts remain unknown",
+        "never attach to active projects"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.detect",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "name": "native.inspect",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Inspect metadata for one explicitly named Unity or Unreal project.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,engine,version,packages,plugins,observed}"
+      },
+      "validation": [
+        "bounded metadata reads",
+        "no engine startup or project mutation"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.inspect",
+          "args": {
+            "spec": {
+              "engine": "unity",
+              "project": "tests/fixtures/native/unity"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native.reference_spec",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Compile a cold or warm reference brief with classified observations and explicit uncertainty.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,prompt,brief_kind,pillars,references}"
+      },
+      "validation": [
+        "only documented technical dimensions become measurements"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.reference_spec",
+          "args": {
+            "spec": {
+              "prompt": "Explore a compact rain-soaked transit station.",
+              "brief_kind": "cold",
+              "pillars": {
+                "environment": "credible wet weather"
+              },
+              "references": [
+                {
+                  "id": "station-light",
+                  "kind": "appearance",
+                  "observation": "Warm windows against cool pavement",
+                  "pillars": [
+                    "materials",
+                    "environment"
+                  ],
+                  "provenance": {
+                    "source": "example observation",
+                    "rights": "reference_only"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native.route",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Rank engine and specialist routes against declared constraints and report qualification gaps.",
+      "params": {
+        "request": {
+          "type": "object"
+        },
+        "environment": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,target,requested_engine,selected_engine,ready,candidates,production_tools}"
+      },
+      "validation": [
+        "configured engines are not implicitly replaced",
+        "documented native features never imply verified execution"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.route",
+          "args": {
+            "request": {
+              "engine": "unity",
+              "platform": "desktop",
+              "genre": "exploration",
+              "quality": "production",
+              "required_techniques": [
+                "asset_import",
+                "pbr"
+              ],
+              "asset_formats": [
+                "glb"
+              ],
+              "asset_rights": "approved",
+              "licenses": {
+                "unity": "approved"
+              },
+              "budget": {
+                "max_seconds": 120,
+                "min_free_gb": 4,
+                "min_cpu_threads": 4
+              }
+            },
+            "environment": {
+              "tools": {
+                "unity_cli": true,
+                "blender": true
+              },
+              "versions": {
+                "unity": [
+                  "6000.0.25f1"
+                ]
+              },
+              "project": {
+                "engine": "unity",
+                "version": "6000.0.25f1",
+                "packages": {
+                  "com.unity.pipeline": "0.8.2",
+                  "com.unity.cloud.gltfast": "6.11.0"
+                }
+              },
+              "hardware": {
+                "cpu_threads": 8,
+                "free_memory_gb": 11,
+                "vram_gb": 8,
+                "gpu_features": [
+                  "hdrp"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "nav.grid_path",
       "lane": "P",
       "lane_description": "navigation (grid A*, reachability, re-planning, road routing, lane graphs, route progress)",

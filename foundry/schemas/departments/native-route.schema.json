@@ -1,0 +1,170 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/native-route/1",
+ "title": "native-route",
+ "description": "Engine route qualification and per-candidate blockers.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/native-route/1"
+  },
+  "target": {
+   "enum": [
+    "desktop",
+    "web",
+    "mobile",
+    "xr",
+    "console"
+   ]
+  },
+  "quality": {
+   "enum": [
+    "prototype",
+    "production"
+   ]
+  },
+  "genre": {
+   "type": "string",
+   "minLength": 1
+  },
+  "requested_engine": {
+   "enum": [
+    "auto",
+    "unity",
+    "unreal",
+    "threejs",
+    "native-cpp"
+   ]
+  },
+  "selected_engine": {
+   "enum": [
+    "unity",
+    "unreal",
+    "threejs",
+    "native-cpp"
+   ]
+  },
+  "ready": {
+   "type": "boolean"
+  },
+  "candidates": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "engine": {
+      "enum": [
+       "unity",
+       "unreal",
+       "threejs",
+       "native-cpp"
+      ]
+     },
+     "version": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "fit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 128
+     },
+     "preference": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "provider_status": {
+      "type": "string",
+      "minLength": 1
+     },
+     "ready": {
+      "type": "boolean"
+     },
+     "blockers": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "code": {
+         "type": "string",
+         "minLength": 1
+        },
+        "message": {
+         "type": "string",
+         "minLength": 1
+        },
+        "hint": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "code",
+        "message",
+        "hint"
+       ],
+       "additionalProperties": false
+      },
+      "minItems": 0
+     }
+    },
+    "required": [
+     "engine",
+     "version",
+     "fit",
+     "preference",
+     "provider_status",
+     "ready",
+     "blockers"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 1,
+   "maxItems": 4
+  },
+  "production_tools": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "provider": {
+      "type": "string",
+      "minLength": 1
+     },
+     "state": {
+      "type": "string",
+      "minLength": 1
+     },
+     "use": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "required": [
+     "provider",
+     "state",
+     "use"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 1
+  }
+ },
+ "required": [
+  "schema",
+  "target",
+  "quality",
+  "genre",
+  "requested_engine",
+  "selected_engine",
+  "ready",
+  "candidates",
+  "production_tools"
+ ],
+ "additionalProperties": false
+}

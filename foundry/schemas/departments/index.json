@@ -74,6 +74,36 @@
   "version": "1.0.0",
   "file": "mission_graph.schema.json"
  },
+ "native-asset": {
+  "id": "aaa-foundry/native-asset/1",
+  "version": "1.0.0",
+  "file": "native-asset.schema.json"
+ },
+ "native-compatibility": {
+  "id": "aaa-foundry/native-compatibility/1",
+  "version": "1.0.0",
+  "file": "native-compatibility.schema.json"
+ },
+ "native-environment": {
+  "id": "aaa-foundry/native-environment/1",
+  "version": "1.0.0",
+  "file": "native-environment.schema.json"
+ },
+ "native-inspection-job": {
+  "id": "aaa-foundry/native-inspection-job/1",
+  "version": "1.0.0",
+  "file": "native-inspection-job.schema.json"
+ },
+ "native-project": {
+  "id": "aaa-foundry/native-project/1",
+  "version": "1.0.0",
+  "file": "native-project.schema.json"
+ },
+ "native-route": {
+  "id": "aaa-foundry/native-route/1",
+  "version": "1.0.0",
+  "file": "native-route.schema.json"
+ },
  "navigation": {
   "id": "aaa-foundry/navigation/1",
   "version": "1.0.0",
@@ -83,6 +113,11 @@
   "id": "aaa-foundry/pbr-surface/1",
   "version": "1.0.0",
   "file": "pbr-surface.schema.json"
+ },
+ "reference-production": {
+  "id": "aaa-foundry/reference-production/1",
+  "version": "1.0.0",
+  "file": "reference-production.schema.json"
  },
  "road_network": {
   "id": "aaa-foundry/road_network/1",

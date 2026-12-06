@@ -21,6 +21,7 @@ Run from the repository root with `PYTHONPATH=.` (Python 3.11+, numpy). Every co
 | 3. op names | `python -m foundry ops --department world` (or `--lane W`, `--query road`) |
 | 4. one contract | `python -m foundry op world.road_network_validate` |
 | capability states | `python -m foundry capabilities --state planned` · `--check` (inventory vs repository) |
+| native preflight | `python -m foundry op native.route` · `python -m foundry run-op native.detect` · `python -m foundry plan <brief> --native-context <file>` |
 | skills + deps | `python -m foundry skills` |
 | recipes | `python -m foundry recipes` · `python -m foundry recipe validate|run <file.json>` |
 | plan a game | `python -m foundry plan "<brief>" --quality prototype|production --compact` |
@@ -77,3 +78,4 @@ Existing commands (`probe`, `audit-skills`, `modeling-contracts`, `phase2b*`, ..
 - `foundry/agent/` discovery, planner, workflows, CLI, MCP adapter · `foundry/schemas/` JSON schemas
 - `skills/` agent skills (classified by `python -m foundry audit-skills`) · `benchmarks/` evidence
 - `docs/agents/` compatibility guide, architecture audit, handoff · `docs/regression_backlog.md` open defects
+- `docs/production-roadmap.md` current expansion and native evidence gates

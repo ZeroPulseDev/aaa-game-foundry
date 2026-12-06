@@ -3,6 +3,13 @@
   "total_target_skills": 36,
   "preserved_v1_skills": 9,
   "new_v2_skills": 27,
+  "next_architectural_expansion": {
+    "name": "Native Engine Intelligence and Specialist Skills",
+    "roadmap": "docs/production-roadmap.md",
+    "compatibility_manifest": "foundry/production/native_compatibility.json",
+    "verified_scope": "read-only native project preflight",
+    "native_specialist_tracks_status": "planned pending engine integration evidence"
+  },
   "domains": [
     "orchestration_and_validation",
     "reference_reconstruction_and_modeling",

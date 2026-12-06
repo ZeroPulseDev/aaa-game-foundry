@@ -261,7 +261,8 @@ def test_department_schemas_are_complete_versioned_and_in_sync():
             "vehicle", "entities", "mission_graph", "input_map", "save_state", "hud_layout",
             "character", "animation_clip", "animation_graph", "character_controller",
             "terrain-grid", "terrain-chunks", "world-spec", "world-manifest", "world-state",
-            "pbr-surface", "texture-raster", "texture-manifest", "lighting", "weather-state", "graphics-quality", "asset-streaming"}
+            "pbr-surface", "texture-raster", "texture-manifest", "lighting", "weather-state", "graphics-quality", "asset-streaming",
+            "native-compatibility", "native-inspection-job", "native-project", "native-environment", "native-route", "reference-production", "native-asset"}
     assert set(S.SCHEMAS) == want and not S.files_in_sync()
     for n, s in S.SCHEMAS.items():
         assert s["$id"] == f"aaa-foundry/{n}/1" and re.fullmatch(r"\d+\.\d+\.\d+", s["x-foundry-version"]) and "x-migrations" in s

@@ -59,6 +59,7 @@ Boundary: provides validated skeletons to Animation; character meshes come from 
 | `character.gltf_character_export` | verified | operation | 2 | ops: character.to_gltf, gltf.validate | joints, skin, JOINTS_0 / WEIGHTS_0, IBMs, samplers / channels, material with embedded or referenced PNG; structure validated and deformation re-evaluated from the exported data alone (matches rig.lbs within float32). Visual playback in three.js (Tier 3) deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 | `character.gltf_skin_export` | verified | operation | 2 | ops: rig.to_gltf_skin, gltf.validate | joint hierarchy, inverse bind matrices, JOINTS_0 / WEIGHTS_0 on a diagnostic bone-box mesh; the Tier-3 three.js GLTFLoader check (tests/test_runtime_browser.py) is deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 | `character.automatic_skin_weighting` | planned | operation |  |  | weights for arbitrary production meshes are not computed |
+| `engine.native_cpp_character_runtime` | planned | operation |  |  | standalone character animation and runtime integration |
 
 ## Animation Foundry (`animation`)
 
@@ -159,6 +160,10 @@ Boundary: engine-neutral contracts + deterministic reference implementations; en
 | `gameplay.audio` | implemented | skill |  | skills: gameplay-physics-and-audio | procedural audio templates in the skill |
 | `engine.native_cpp_vehicle` | implemented | operation |  | files: runtime/cpp/src/vehicle_sim_main.cpp | C++ conformance test (MSVC compile + compare) deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed; the last pass (max diff 0.0) predates the steering-sign fix |
 | `engine.unreal_runtime` | planned | operation |  |  | Unreal build + in-engine runtime verification (deferred; needs a project build) |
+| `engine.unity_native_runtime` | planned | operation |  |  | Unity import, build, runtime and profiler evidence pending |
+| `engine.native_cpp_runtime` | planned | operation |  |  | standalone game runtime beyond the existing reference vehicle model |
+| `engine.unity_native_specialists` | planned | operation |  |  | six Unity production tracks, each requires a native fixture |
+| `engine.unreal_native_specialists` | planned | operation |  |  | six Unreal production tracks, each requires a native fixture |
 | `engine.packaging_playtest` | planned | operation |  |  |  |
 
 ## Interface Foundry (`interface`)
@@ -167,7 +172,7 @@ Responsibilities: HUD layout and safe areas; HUD data binding; menus and UI flow
 
 Engines: engine-neutral layout JSON, Three.js DOM overlay (runtime fixture), Unreal UMG (planned). Dependencies: required python>=3.11.
 
-Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 6. Recipes: foundry/production/recipes/gameplay_core.json, foundry/production/recipes/character_animation.json.
+Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 15. Recipes: foundry/production/recipes/gameplay_core.json, foundry/production/recipes/character_animation.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
@@ -184,6 +189,11 @@ Boundary: layout contracts only; widget rendering is engine-side. Validation tie
 | `engine.threejs_character_runtime` | verified | 2 | files: runtime/threejs/foundry-character.mjs, runtime/threejs/character/sim.mjs, runtime/threejs/character/main.mjs | JS skeleton / FK / LBS / constraints / IK / clips / animator / retarget / controller / orbit camera / targeting; Python = JS within 1e-9 (14 sections) and the renderer-free fixture self-test passes in Node (Tier 2). The Tier-3 browser self-test (WebGL, glTF load, glTF playback vs sampler, renderer skinning vs rig.lbs) is deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 | `engine.cpp_contracts` | verified | 1 | files: runtime/cpp/include/foundry/contracts.hpp | header contracts; field names checked against the JSON schemas (Tier 1). Compilation is exercised by the C++ conformance test, currently deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 | `engine.unreal_adapter` | implemented |  | files: runtime/unreal/FoundryRuntime/FoundryRuntime.uplugin | UE plugin source (types + fixed-step vehicle component); NOT compiled against Unreal Engine; standalone C++ compilation is not Unreal acceptance |
+| `infra.native_engine_preflight` | verified | 1 | ops: native.catalog, native.detect, native.inspect, native.route, native.adapter | project metadata and route qualification; no native editor driver |
+| `infra.native_asset_contract` | verified | 1 | ops: native.asset_plan, native.asset_transform | coordinate math and interchange plans; target imports remain pending |
+| `infra.native_reference_acceptance` | verified | 1 | ops: native.reference_spec, native.acceptance | reference observations and independent technical and artistic acceptance records |
+| `infra.unity_project_preflight_skill` | verified | 2 | skills: unity-project-preflight |  |
+| `infra.unreal_project_preflight_skill` | verified | 2 | skills: unreal-project-preflight |  |
 | `infra.capability_discovery_cli` | verified | 1 | modules: foundry.agent.discovery, foundry.agent.cli |  |
 | `infra.mcp_adapter` | verified | 2 | modules: foundry.agent.mcp_server | protocol-level test launches the server process; external MCP client acceptance unverified |
 | `infra.department_schemas` | verified | 1 | ops: schema.validate, schema.catalog | 20 versioned schemas; same verdicts in Python and JS (Tier 2) |

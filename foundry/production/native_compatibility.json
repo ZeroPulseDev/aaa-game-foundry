@@ -1,0 +1,30 @@
+{
+  "schema": "aaa-foundry/native-compatibility/1",
+  "providers": {
+    "foundry": {"role":"engine-independent", "status":"registry", "platforms":["any"], "formats":["glb","gltf","fbx","blend","json"], "techniques":["asset_contract","world_layout","navigation","pbr","reference_intelligence"], "registry_ops":{"asset_contract":"native.asset_plan","world_layout":"world.world_assemble","navigation":"nav.road_route","pbr":"material.pbr_contract","reference_intelligence":"native.reference_spec"}},
+    "blender": {"role":"asset-production", "status":"existing-specialist", "platforms":["any"], "formats":["glb","gltf","fbx","blend"], "techniques":["mesh_processing","asset_import","lod","rigging","uv"], "skill":"aaa-game-director"},
+    "threejs": {"role":"browser-runtime", "status":"verified-reference", "platforms":["web","desktop"], "formats":["glb","gltf"], "techniques":["pbr","weather","world_streaming","vehicle","navigation","ui"], "version":"r183"},
+    "unity": {"role":"native-runtime", "status":"preflight-only", "platforms":["desktop","mobile","web","xr","console"], "formats":["fbx","glb","gltf"], "editor_min":[6000,0], "transport":{"preferred":"Unity CLI + project Pipeline","required_package":"com.unity.pipeline","pipeline_loopback_min":[0,8,0],"optional":"Unity CLI MCP"}, "asset_plugins":{"glb":"com.unity.cloud.gltfast","gltf":"com.unity.cloud.gltfast"}, "techniques":["mesh_processing","asset_import","uv","lod","pbr","hdrp","urp","world_streaming","rigging","vehicle","navigation","ui","build","test","capture"], "feature_packages":{"hdrp":"com.unity.render-pipelines.high-definition","urp":"com.unity.render-pipelines.universal","world_streaming":"com.unity.addressables"}},
+    "unreal": {"role":"native-runtime", "status":"preflight-only", "platforms":["desktop","mobile","xr","console"], "formats":["fbx","glb","gltf"], "editor_min":[5,0], "transport":{"preferred":"reviewed editor automation or commandlets","optional":"Unreal MCP","mcp_editor_min":[5,8],"mcp_plugin":"ModelContextProtocol","mcp_maturity":"experimental"}, "asset_plugins":{"glb":"Interchange","gltf":"Interchange"}, "techniques":["mesh_processing","asset_import","uv","lod","pbr","nanite","lumen","world_streaming","rigging","vehicle","navigation","ui","build","test","capture"], "feature_packages":{"mesh_processing":"GeometryScripting","world_streaming":"PCG","vehicle":"ChaosVehiclesPlugin","rigging":"ControlRig"}},
+    "native-cpp": {"role":"standalone-runtime-contracts", "status":"existing-reference", "platforms":["desktop"], "formats":["json"], "techniques":["vehicle","runtime_contracts"]},
+    "third-party": {"role":"opt-in-specialist", "status":"dependency-only", "platforms":["any"], "formats":["ktx2"], "techniques":["texture_compression"], "tool":"toktx", "registry_ops":{"texture_compression":"material.texture_compress"}}
+  },
+  "specialist_tracks": {
+    "unity": {
+      "geometry_assets":["Mesh API","ProBuilder","mesh optimization","AssetPostprocessor","ModelImporter","Prefabs","colliders","LODGroups"],
+      "graphics":["HDRP","URP","Shader Graph","custom shaders","PBR","lighting","reflection probes","volumetrics","post-processing","quality profiles"],
+      "world":["Terrain","vegetation","Splines","roads","modular architecture","Addressables","scene streaming","environmental placement"],
+      "characters_motion":["humanoid and generic avatars","Animator","blend trees","Animation Rigging","IK","root motion","customization","Cinemachine"],
+      "gameplay":["Rigidbody","character controllers","vehicles","navigation","NPC state machines","Input System","ECS","Jobs","Burst","interactions","progression"],
+      "presentation_production":["UI Toolkit","uGUI","VFX Graph","particles","audio","Timeline","Editor scripting","Test Framework","Profiler","build automation"]
+    },
+    "unreal": {
+      "geometry_assets":["Geometry Scripting","DynamicMesh","StaticMesh","mesh processing","Modeling Mode","UVs","collision","Interchange and FBX","LODs","Nanite preparation"],
+      "graphics":["material graphs","material instances and parameter collections","Nanite","Lumen","Virtual Shadow Maps","texture streaming","environment lighting","reflections","post-processing","quality profiles"],
+      "world":["PCG","Landscape","Foliage","modular architecture","World Partition","HLOD","streaming","navigation","environmental placement"],
+      "characters_motion":["skeletal meshes","Control Rig","IK Retargeter","Animation Blueprints","montages","motion matching","root motion","physical animation","customization"],
+      "gameplay":["Chaos","Chaos Vehicles","character movement","Gameplay Ability System","Enhanced Input","Behavior Trees","StateTree","navigation","interactions","save and progression"],
+      "presentation_production":["Niagara","Sequencer","MetaSounds","UMG","Slate","C++ modules","Blueprints","Editor automation","Automation Framework","profiling","packaging"]
+    }
+  }
+}

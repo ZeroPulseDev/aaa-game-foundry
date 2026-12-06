@@ -1,0 +1,71 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/native-project/1",
+ "title": "native-project",
+ "description": "Observed Unity or Unreal project metadata, separate from a runtime receipt.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/native-project/1"
+  },
+  "engine": {
+   "enum": [
+    "unity",
+    "unreal"
+   ]
+  },
+  "version": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "packages": {
+   "type": "object",
+   "additionalProperties": {
+    "type": [
+     "string",
+     "null"
+    ]
+   }
+  },
+  "plugins": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0
+  },
+  "disabled_plugins": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0
+  },
+  "observed": {
+   "const": "project-metadata-only"
+  },
+  "editor_association": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ },
+ "required": [
+  "schema",
+  "engine",
+  "version",
+  "packages",
+  "plugins",
+  "disabled_plugins",
+  "observed",
+  "editor_association"
+ ],
+ "additionalProperties": false
+}

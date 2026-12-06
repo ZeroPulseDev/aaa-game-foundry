@@ -3262,6 +3262,167 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_PARAM
 {"op": "gltf.validate", "setup": [{"id": "skin", "op": "rig.to_gltf_skin", "args": {"skeleton": {"name": "humanoid", "up": "z", "joints": [{"name": "root", "parent": null, "head": [0, 0, 0], "tail": [0, 0, 0.1]}, {"name": "hips", "parent": "root", "head": [0, 0, 0.95], "tail": [0, 0, 1.05]}, {"name": "spine", "parent": "hips", "head": [0, 0, 1.05], "tail": [0, 0, 1.25]}, {"name": "chest", "parent": "spine", "head": [0, 0, 1.25], "tail": [0, 0, 1.45]}, {"name": "neck", "parent": "chest", "head": [0, 0, 1.45], "tail": [0, 0, 1.55]}, {"name": "head", "parent": "neck", "head": [0, 0, 1.55], "tail": [0, 0, 1.75]}, {"name": "upperarm_L", "parent": "chest", "head": [0.18, 0, 1.42], "tail": [0.45, 0, 1.42]}, {"name": "forearm_L", "parent": "upperarm_L", "head": [0.45, 0, 1.42], "tail": [0.7, 0, 1.42]}, {"name": "hand_L", "parent": "forearm_L", "head": [0.7, 0, 1.42], "tail": [0.8, 0, 1.42]}, {"name": "thigh_L", "parent": "hips", "head": [0.1, 0, 0.95], "tail": [0.1, 0, 0.52]}, {"name": "shin_L", "parent": "thigh_L", "head": [0.1, 0, 0.52], "tail": [0.1, 0, 0.09]}, {"name": "foot_L", "parent": "shin_L", "head": [0.1, 0, 0.09], "tail": [0.1, 0.14, 0.02]}, {"name": "toe_L", "parent": "foot_L", "head": [0.1, 0.14, 0.02], "tail": [0.1, 0.2, 0.02]}, {"name": "upperarm_R", "parent": "chest", "head": [-0.18, 0, 1.42], "tail": [-0.45, 0, 1.42]}, {"name": "forearm_R", "parent": "upperarm_R", "head": [-0.45, 0, 1.42], "tail": [-0.7, 0, 1.42]}, {"name": "hand_R", "parent": "forearm_R", "head": [-0.7, 0, 1.42], "tail": [-0.8, 0, 1.42]}, {"name": "thigh_R", "parent": "hips", "head": [-0.1, 0, 0.95], "tail": [-0.1, 0, 0.52]}, {"name": "shin_R", "parent": "thigh_R", "head": [-0.1, 0, 0.52], "tail": [-0.1, 0, 0.09]}, {"name": "foot_R", "parent": "shin_R", "head": [-0.1, 0, 0.09], "tail": [-0.1, 0.14, 0.02]}, {"name": "toe_R", "parent": "foot_R", "head": [-0.1, 0.14, 0.02], "tail": [-0.1, 0.2, 0.02]}]}}}], "args": {"gltf": "$skin.gltf"}}
 ```
 
+### `native.acceptance`
+
+Evaluate technical and artistic evidence records and limit repair to affected components.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,technical,artistic,ready_for_owner,repair_components,attempts_left}
+
+Validation: artistic and technical gates stay independent; prototype assets cannot qualify as production
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.acceptance", "args": {"spec": {"quality": "production", "attempt": 0}}}
+```
+
+### `native.adapter`
+
+Execute discovery or read-only inspection through the shared native adapter interface.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {engine,action,status,result?,failure?}
+
+Validation: native mutations require a later verified driver
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.adapter", "args": {"spec": {"engine": "unreal", "action": "discover"}}}
+```
+
+### `native.asset_plan`
+
+Validate a canonical asset and derive engine coordinate and import contracts for selected outputs.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,asset,source,channels,targets}
+
+Validation: one metric source; component transforms and winding conversion are explicit
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.asset_plan", "args": {"spec": {"id": "station_module", "provenance": {"source": "Foundry native preflight fixture", "rights": "approved", "license": "repository license"}, "channels": ["mesh_hierarchy", "uv_channels", "material_slots", "collision", "sockets"], "targets": [{"engine": "unity", "format": "glb"}, {"engine": "unreal", "format": "fbx"}]}}}
+```
+
+### `native.asset_transform`
+
+Convert flat transforms, directions, tangent signs and triangle winding between supported bases.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {target,transforms,vertices,normals,tangents,triangles}
+
+Validation: unit conversion applies to lengths only; reflection also reverses winding
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.asset_transform", "args": {"spec": {"target": "unreal", "vertices": [[0, 0, 0], [1, 0, 0], [0, 1, 0]], "triangles": [[0, 1, 2]]}}}
+```
+
+### `native.catalog`
+
+Discover provider roles, specialist work tracks, and documented engine compatibility bounds.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+
+Returns: object: {schema,providers,specialist_tracks}
+
+Validation: vendor availability and Foundry maturity have separate states
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.catalog", "args": {}}
+```
+
+### `native.detect`
+
+Detect local editors, CLI binaries and hardware evidence without launching tools.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+
+Returns: object: {schema,tools,versions,hardware}
+
+Validation: missing or unprobed facts remain unknown; never attach to active projects
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.detect", "args": {}}
+```
+
+### `native.inspect`
+
+Inspect metadata for one explicitly named Unity or Unreal project.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,engine,version,packages,plugins,observed}
+
+Validation: bounded metadata reads; no engine startup or project mutation
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.inspect", "args": {"spec": {"engine": "unity", "project": "tests/fixtures/native/unity"}}}
+```
+
+### `native.reference_spec`
+
+Compile a cold or warm reference brief with classified observations and explicit uncertainty.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,prompt,brief_kind,pillars,references}
+
+Validation: only documented technical dimensions become measurements
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.reference_spec", "args": {"spec": {"prompt": "Explore a compact rain-soaked transit station.", "brief_kind": "cold", "pillars": {"environment": "credible wet weather"}, "references": [{"id": "station-light", "kind": "appearance", "observation": "Warm windows against cool pavement", "pillars": ["materials", "environment"], "provenance": {"source": "example observation", "rights": "reference_only"}}]}}}
+```
+
+### `native.route`
+
+Rank engine and specialist routes against declared constraints and report qualification gaps.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `request` | object | required |  |  |
+| `environment` | object | required |  |  |
+
+Returns: object: {schema,target,requested_engine,selected_engine,ready,candidates,production_tools}
+
+Validation: configured engines are not implicitly replaced; documented native features never imply verified execution
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.route", "args": {"request": {"engine": "unity", "platform": "desktop", "genre": "exploration", "quality": "production", "required_techniques": ["asset_import", "pbr"], "asset_formats": ["glb"], "asset_rights": "approved", "licenses": {"unity": "approved"}, "budget": {"max_seconds": 120, "min_free_gb": 4, "min_cpu_threads": 4}}, "environment": {"tools": {"unity_cli": true, "blender": true}, "versions": {"unity": ["6000.0.25f1"]}, "project": {"engine": "unity", "version": "6000.0.25f1", "packages": {"com.unity.pipeline": "0.8.2", "com.unity.cloud.gltfast": "6.11.0"}}, "hardware": {"cpu_threads": 8, "free_memory_gb": 11, "vram_gb": 8, "gpu_features": ["hdrp"]}}}}
+```
+
 ### `schema.catalog`
 
 List the versioned department schemas with ids, versions, defs and the generated file paths (and whether the files are in sync with the source definitions).

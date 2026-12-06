@@ -1,0 +1,155 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/native-asset/1",
+ "title": "native-asset",
+ "description": "Approved provenance and explicit engine import conventions for a shared asset.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/native-asset/1"
+  },
+  "asset": {
+   "type": "string",
+   "minLength": 1
+  },
+  "source": {
+   "type": "object",
+   "properties": {
+    "source": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rights": {
+     "enum": [
+      "approved",
+      "reference_only",
+      "restricted",
+      "unknown"
+     ]
+    },
+    "license": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "source",
+    "rights"
+   ],
+   "additionalProperties": false
+  },
+  "coordinates": {
+   "type": "string",
+   "minLength": 1
+  },
+  "channels": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0
+  },
+  "targets": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "engine": {
+      "type": "string",
+      "minLength": 1
+     },
+     "format": {
+      "type": "string",
+      "minLength": 1
+     },
+     "basis": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 3,
+       "maxItems": 3
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "length_scale": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "reverse_winding": {
+      "type": "boolean"
+     },
+     "sidecar_channels": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 0
+     },
+     "payload_channels": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 0
+     },
+     "basis_scope": {
+      "type": "string",
+      "minLength": 1
+     },
+     "payload_coordinates": {
+      "type": "string",
+      "minLength": 1
+     },
+     "import_conversion_owner": {
+      "type": "string",
+      "minLength": 1
+     },
+     "import_status": {
+      "const": "unverified"
+     },
+     "required_checks": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 1
+     }
+    },
+    "required": [
+     "engine",
+     "format",
+     "basis",
+     "length_scale",
+     "reverse_winding",
+     "sidecar_channels",
+     "payload_channels",
+     "basis_scope",
+     "payload_coordinates",
+     "import_conversion_owner",
+     "import_status",
+     "required_checks"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "schema",
+  "asset",
+  "source",
+  "coordinates",
+  "channels",
+  "targets"
+ ],
+ "additionalProperties": false
+}

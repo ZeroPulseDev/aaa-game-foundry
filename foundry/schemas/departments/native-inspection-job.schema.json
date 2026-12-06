@@ -1,0 +1,26 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/native-inspection-job/1",
+ "title": "native-inspection-job",
+ "description": "Read-only inspection job for an explicitly selected project.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "engine": {
+   "enum": [
+    "unity",
+    "unreal"
+   ]
+  },
+  "project": {
+   "type": "string",
+   "minLength": 1
+  }
+ },
+ "required": [
+  "engine",
+  "project"
+ ],
+ "additionalProperties": false
+}

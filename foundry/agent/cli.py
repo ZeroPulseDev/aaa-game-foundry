@@ -12,8 +12,8 @@ from . import discovery as D
 # test files per validation tier (unlisted files are 'unclassified': run them with --all or by path)
 TIER_FILES = {
     1: ["tests/test_production_layer.py", "tests/test_seam_metrics.py", "tests/test_v3_ops.py", "tests/test_phase2b3.py", "tests/test_modeling_core.py",
-        "tests/test_runtime_foundations.py", "tests/test_character_animation.py", "tests/test_world_engineering.py", "tests/test_graphics_engineering.py"],
-    2: ["tests/test_trim_conform.py", "tests/test_runtime_integration.py", "tests/test_character_integration.py", "tests/test_world_integration.py", "tests/test_graphics_integration.py"],
+        "tests/test_runtime_foundations.py", "tests/test_character_animation.py", "tests/test_world_engineering.py", "tests/test_graphics_engineering.py", "tests/test_native_engines.py"],
+    2: ["tests/test_trim_conform.py", "tests/test_runtime_integration.py", "tests/test_character_integration.py", "tests/test_world_integration.py", "tests/test_graphics_integration.py", "tests/test_native_integration.py"],
     3: ["tests/test_runtime_browser.py", "tests/test_character_browser.py", "tests/test_graphics_browser.py"],
     4: [],
 }
@@ -91,11 +91,16 @@ def plan() -> int:
     ap.add_argument("brief")
     ap.add_argument("--quality", choices=["prototype", "production"], default="prototype")
     ap.add_argument("--compact", action="store_true", help="only order, readiness and missing capabilities")
+    ap.add_argument("--native-context", type=Path, help="JSON project, hardware and tool evidence for native routing")
     a = ap.parse_args()
-    p = planner.plan(a.brief, a.quality)
+    try:
+        context=json.loads(a.native_context.read_text(encoding='utf-8-sig')) if a.native_context else None
+    except (OSError, ValueError):
+        return _emit({'error':{'code':'E_NATIVE_INPUT','message':'could not read the native context JSON','hint':'supply a valid evidence file'}})
+    p = planner.plan(a.brief, a.quality, context)
     if a.compact and "nodes" in p:
         p = {k: p[k] for k in ("quality", "engine", "order", "executable", "missing", "prototype_substitutions", "placeholder_policy")} | {
-            "ready": [n["node"] for n in p["nodes"] if n["ready"]]}
+            "ready": [n["node"] for n in p["nodes"] if n["ready"]], **({'native_route':p['native_route']} if 'native_route' in p else {})}
     return _emit(p)
 
 

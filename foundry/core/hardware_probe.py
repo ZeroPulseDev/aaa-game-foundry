@@ -95,7 +95,7 @@ def _probe_memory() -> dict[str, float]:
     return {"total_gb": 0.0, "available_gb": 0.0}
 
 
-def _probe_gpus() -> list[dict[str, Any]]:
+def _probe_gpus(*, allow_exec: bool = True) -> list[dict[str, Any]]:
     gpus: list[dict[str, Any]] = []
     if sys.platform == "win32":
         try:
@@ -131,7 +131,7 @@ def _probe_gpus() -> list[dict[str, Any]]:
                         continue
         except Exception:
             pass
-    if not gpus:
+    if not gpus and allow_exec:
         smi = shutil.which("nvidia-smi")
         if smi:
             raw = _run_text([smi, "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader,nounits"])

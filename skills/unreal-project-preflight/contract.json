@@ -1,0 +1,38 @@
+{
+  "skill_id": "unreal-project-preflight",
+  "version": "1.0.0",
+  "domain": "native_engine_preflight",
+  "phase_introduced": 6,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Read bounded Unreal project metadata and report declared dependencies with no editor execution.",
+    "deterministic_outputs": [
+      "aaa-foundry/native-project/1 metadata"
+    ],
+    "max_runtime_s": 15
+  },
+  "dependencies": {
+    "engines": [
+      "Foundry metadata parser"
+    ],
+    "tools": [
+      "Python 3.11+"
+    ],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": [
+    "skills/unreal-project-preflight/scripts/run.py"
+  ],
+  "input_schema": "foundry/schemas/departments/native-inspection-job.schema.json",
+  "output_schema": "foundry/schemas/departments/native-project.schema.json",
+  "examples": [
+    "python skills/unreal-project-preflight/scripts/run.py --project tests/fixtures/native/unreal/FoundryAudit.uproject"
+  ],
+  "rejection_criteria": [
+    "Missing or malformed project descriptors return structured failures",
+    "Native execution qualifies via a later editor fixture"
+  ],
+  "automated_tests": [
+    "tests/test_native_integration.py::test_native_skill_entrypoints"
+  ]
+}
