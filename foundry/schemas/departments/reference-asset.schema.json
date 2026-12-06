@@ -1,0 +1,145 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/reference-asset/1",
+ "title": "reference-asset",
+ "description": "Normalized brief, component requirements, uncertainties and production routing.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/reference-asset/1"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "category": {
+   "enum": [
+    "vehicle",
+    "character",
+    "building",
+    "mechanical",
+    "environment",
+    "prop",
+    "modular_geometry"
+   ]
+  },
+  "target": {
+   "enum": [
+    "unity",
+    "unreal",
+    "threejs"
+   ]
+  },
+  "brief": {
+   "type": "object"
+  },
+  "components": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "parent": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "requirements": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      },
+      "minItems": 0
+     },
+     "unresolved": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      },
+      "minItems": 0
+     },
+     "authoring": {
+      "type": "object",
+      "properties": {
+       "method": {
+        "type": "string",
+        "minLength": 1
+       },
+       "dependency": {
+        "type": "string",
+        "minLength": 1
+       },
+       "reason": {
+        "type": "string",
+        "minLength": 1
+       },
+       "status": {
+        "enum": [
+         "blocked",
+         "planned"
+        ]
+       },
+       "blockers": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "minItems": 0
+       }
+      },
+      "required": [
+       "method",
+       "dependency",
+       "reason",
+       "status",
+       "blockers"
+      ],
+      "additionalProperties": false
+     },
+     "native_finalization": {
+      "type": [
+       "object",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "parent",
+     "requirements",
+     "unresolved",
+     "authoring",
+     "native_finalization"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 1,
+   "maxItems": 64
+  },
+  "limitations": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0
+  }
+ },
+ "required": [
+  "schema",
+  "id",
+  "category",
+  "target",
+  "brief",
+  "components",
+  "limitations"
+ ],
+ "additionalProperties": false
+}

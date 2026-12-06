@@ -6,9 +6,9 @@ Open and resolved items carried across phases. Machine-readable copy: `benchmark
 
 | ID | Status | Future acceptance |
 | --- | --- | --- |
-| `NATIVE_UNITY_IMPORT` | open | Confirm editor identity and Pipeline/package compatibility, import the reference asset, inspect the resulting Prefab, run a build and Play Mode smoke test, and archive native captures. |
-| `NATIVE_UNREAL_IMPORT` | open | Qualify the editor automation or commandlet path, import and inspect a StaticMesh, verify collision, material, LOD and socket behavior, and record a packaged playtest. |
-| `NATIVE_TOOL_AUTHORITY` | open | Verify isolated project binding, explicit scoped commands, cancellation and receipts before enabling native tool dispatch or experimental Unreal MCP. |
+| `NATIVE_UNITY_IMPORT` | open | The isolated Unity 6 fixture prepares offline. Qualify the Editor and pipeline, verify assets and Prefab, run a build and Play Mode smoke test, and archive native captures. |
+| `NATIVE_UNREAL_IMPORT` | open | The Unreal 5.8 commandlet and opt-in playtest plugin are implemented. Run the guarded import, verify collision/material/LOD/socket behavior and collect PIE and packaged playtest evidence. |
+| `NATIVE_TOOL_AUTHORITY` | open | Scoped fixture validation and guard deferral pass offline. Qualify native execution, process timeout and receipts before broader tool dispatch or experimental Unreal MCP. |
 | `NATIVE_SPECIALIST_EVIDENCE` | open | Add executable integrations and native receipts one track at a time. Preserve the authoring, hardware graphics, motion, gameplay, interface and packaging gates. |
 | `NATIVE_REFERENCE_SLICE` | open | Demonstrate a photo-led brief through a native playable scene with retained provenance, uncertainty, technical validation and independent artistic review. |
 

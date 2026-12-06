@@ -1,0 +1,39 @@
+{
+  "skill_id": "unreal-native-production",
+  "version": "1.0.0",
+  "domain": "native_asset_production",
+  "phase_introduced": 7,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Prepare or explicitly launch a scoped Unreal editor fixture.",
+    "deterministic_outputs": [
+      "native-stage2-preparation"
+    ],
+    "max_runtime_s": 360
+  },
+  "dependencies": {
+    "engines": [
+      "Unreal 5.8 for guarded native execution"
+    ],
+    "tools": [
+      "Python 3.11+",
+      "NumPy"
+    ],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": [
+    "skills/unreal-native-production/scripts/run.py"
+  ],
+  "input_schema": "foundry/schemas/departments/native-stage2-request.schema.json",
+  "output_schema": "foundry/schemas/departments/native-stage2-preparation.schema.json",
+  "examples": [
+    "python skills/unreal-native-production/scripts/run.py"
+  ],
+  "rejection_criteria": [
+    "Unreal, required plugins, experimental consent, or resource capacity is unavailable.",
+    "The project is not a fresh, integrity-checked Foundry fixture."
+  ],
+  "automated_tests": [
+    "tests/test_native_stage2_integration.py::test_specialists_use_shared_operations"
+  ]
+}

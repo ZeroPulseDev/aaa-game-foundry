@@ -1,0 +1,490 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/native-package/1",
+ "title": "native-package",
+ "description": "Validated source geometry, provenance, component data and portable references.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/native-package/1"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "package": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "coordinates": {
+     "const": "foundry"
+    },
+    "unit_scale_m": {
+     "const": 1
+    },
+    "provenance": {
+     "type": "object",
+     "properties": {
+      "source": {
+       "type": "string",
+       "minLength": 1
+      },
+      "rights": {
+       "enum": [
+        "approved",
+        "reference_only",
+        "restricted",
+        "unknown"
+       ]
+      },
+      "license": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "source",
+      "rights"
+     ],
+     "additionalProperties": false
+    },
+    "components": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "mesh": {
+        "type": "string",
+        "minLength": 1
+       },
+       "parent": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "transform": {
+        "type": "object",
+        "properties": {
+         "position": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+         },
+         "rotation": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+         },
+         "scale": {
+          "type": "array",
+          "items": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "minItems": 3,
+          "maxItems": 3
+         }
+        },
+        "required": [],
+        "additionalProperties": false
+       },
+       "pivot_m": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "collision": {
+        "enum": [
+         "none",
+         "box",
+         "convex"
+        ]
+       },
+       "lod_meshes": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "minItems": 0
+       },
+       "sockets": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "object",
+         "properties": {
+          "position": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           },
+           "minItems": 3,
+           "maxItems": 3
+          },
+          "rotation": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           },
+           "minItems": 4,
+           "maxItems": 4
+          },
+          "scale": {
+           "type": "array",
+           "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+           },
+           "minItems": 3,
+           "maxItems": 3
+          }
+         },
+         "required": [],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "id",
+       "mesh"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 1,
+     "maxItems": 64
+    },
+    "meshes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "vertices": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "minItems": 3,
+        "maxItems": 20000
+       },
+       "triangles": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 19999
+         },
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "minItems": 1,
+        "maxItems": 20000
+       },
+       "triangle_slots": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 63
+        },
+        "minItems": 0
+       },
+       "material_slots": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "minItems": 1,
+        "maxItems": 64
+       },
+       "uv_channels": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+         },
+         "minItems": 0
+        },
+        "minItems": 0,
+        "maxItems": 8
+       },
+       "files": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "minItems": 0
+       },
+       "dimensions_m": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "open_edges": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60000
+       }
+      },
+      "required": [
+       "id",
+       "vertices",
+       "triangles",
+       "material_slots"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 1,
+     "maxItems": 32
+    },
+    "materials": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "minItems": 1,
+     "maxItems": 64
+    },
+    "textures": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "space": {
+        "enum": [
+         "srgb",
+         "data"
+        ]
+       },
+       "path": {
+        "type": "string",
+        "minLength": 1
+       },
+       "sha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+       },
+       "provenance": {
+        "type": "object",
+        "properties": {
+         "source": {
+          "type": "string",
+          "minLength": 1
+         },
+         "rights": {
+          "enum": [
+           "approved",
+           "reference_only",
+           "restricted",
+           "unknown"
+          ]
+         },
+         "license": {
+          "type": "string",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "source",
+         "rights"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "required": [
+       "id",
+       "space",
+       "path",
+       "sha256",
+       "provenance"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 0,
+     "maxItems": 64
+    },
+    "editable_sources": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 0
+    },
+    "reference_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 0
+    },
+    "skeleton": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "animation_clips": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 0
+    },
+    "interaction": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "toggle_translation"
+        },
+        "component": {
+         "type": "string",
+         "minLength": 1
+        },
+        "delta_m": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 3,
+         "maxItems": 3
+        }
+       },
+       "required": [
+        "kind",
+        "component",
+        "delta_m"
+       ],
+       "additionalProperties": false
+      }
+     ]
+    },
+    "limitations": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 0
+    },
+    "evidence": {
+     "type": "object"
+    }
+   },
+   "required": [
+    "id",
+    "provenance",
+    "components",
+    "meshes",
+    "materials"
+   ],
+   "additionalProperties": false
+  },
+  "metrics": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "triangles": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20000
+     },
+     "uv_channels": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8
+     },
+     "material_slots": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64
+     },
+     "dimensions_m": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "open_edges": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 60000
+     }
+    },
+    "required": [
+     "triangles",
+     "uv_channels",
+     "material_slots",
+     "dimensions_m",
+     "open_edges"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "native_acceptance": {
+   "const": "pending"
+  }
+ },
+ "required": [
+  "schema",
+  "id",
+  "package",
+  "metrics",
+  "native_acceptance"
+ ],
+ "additionalProperties": false
+}

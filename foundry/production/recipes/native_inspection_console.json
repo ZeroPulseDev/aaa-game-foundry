@@ -1,0 +1,16 @@
+{
+  "schema": "aaa-foundry/modeling-recipe/1",
+  "recipe": "native_inspection_console",
+  "description": "Compile original console observations, check portable geometry and preview an isolated editor project.",
+  "tier": 2,
+  "params": {"engine": "unreal", "preview": true},
+  "steps": [
+    {"id": "fixture", "op": "native.fixture_package", "args": {"spec": {}}},
+    {"id": "reference", "op": "native.compile_asset", "args": {"spec": "$fixture.reference"}},
+    {"id": "package", "op": "native.package_validate", "args": {"spec": "$fixture.spec"}},
+    {"id": "material", "op": "native.material_bindings", "args": {"spec": {"engine": "${engine}", "material": {"id": "inspection_paint", "base_color": "#315e63", "roughness": 0.52}}}},
+    {"id": "quality", "op": "native.inspect_quality", "args": {"spec": {"prototype": true, "package": "$fixture.spec", "criteria": "$fixture.criteria"}}},
+    {"id": "project", "op": "native.prepare_project", "args": {"spec": {"engine": "${engine}", "preview": "${preview}", "package": "$fixture.spec"}}}
+  ],
+  "outputs": {"reference": "$reference", "package": "$package", "material": "$material", "quality": "$quality", "project": "$project"}
+}

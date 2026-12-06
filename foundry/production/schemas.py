@@ -23,6 +23,7 @@ from ..modeling.registry import OpError, op
 from .pbr import COLORS as PBR_COLORS, SCALARS as PBR_SCALARS, SLOTS as PBR_SLOTS
 from .graphics import BUDGET_KEYS
 from .native_assets import PILLARS, REFERENCE_KINDS
+from .reference_compiler import CLASSES, METHODS, OBSERVATIONS, SHAPES
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_DIR = ROOT / "foundry" / "schemas" / "departments"
@@ -184,9 +185,69 @@ NATIVE_REFERENCE = _obj({"id":ID,"kind":{"enum":list(REFERENCE_KINDS)},"observat
                          "provenance":NATIVE_PROVENANCE,"uncertainty":ID,"dimensions":_list(_required({"feature":ID,
                              "metres":{"type":"number","exclusiveMinimum":0},"basis":{"enum":["measured","manufacturer_drawing","user_dimensioned"]},
                              "evidence":ID}))},["id","kind","observation","pillars","provenance","dimensions"])
+NATIVE_SHA={"type":"string","pattern":"^[a-f0-9]{64}$"}
+NATIVE_TARGET={"enum":["unreal","unity"]}
+NATIVE_POSE=_obj({"position":VEC3,"rotation":_list(NUM,4,4),"scale":_list({"type":"number","exclusiveMinimum":0},3,3)})
+NATIVE_PACKAGE_COMPONENT=_obj({"id":ID,"mesh":ID,"parent":{"type":["string","null"]},"transform":NATIVE_POSE,
+                                "pivot_m":VEC3,"collision":{"enum":["none","box","convex"]},
+                                "lod_meshes":_list(ID),"sockets":_map(NATIVE_POSE)},["id","mesh"])
+NATIVE_PACKAGE_MESH=_obj({"id":ID,"vertices":_list(VEC3,3,20000),"triangles":_list(_list(_int(0,19999),3,3),1,20000),
+                           "triangle_slots":_list(_int(0,63)),"material_slots":_list(ID,1,64),"uv_channels":_list(_list(VEC2),0,8),
+                           "files":_list(ID),"dimensions_m":VEC3,"open_edges":_int(0,60000)},["id","vertices","triangles","material_slots"])
+NATIVE_PACKAGE_INPUT=_obj({"id":ID,"coordinates":{"const":"foundry"},"unit_scale_m":{"const":1},"provenance":NATIVE_PROVENANCE,
+    "components":_list(NATIVE_PACKAGE_COMPONENT,1,64),"meshes":_list(NATIVE_PACKAGE_MESH,1,32),"materials":_list({"type":"object"},1,64),
+    "textures":_list(_required({"id":ID,"space":{"enum":["srgb","data"]},"path":ID,"sha256":NATIVE_SHA,"provenance":NATIVE_PROVENANCE}),0,64),
+    "editable_sources":_list(ID),"reference_ids":_list(ID),"skeleton":{"type":["string","null"]},"animation_clips":_list(ID),
+    "interaction":{"anyOf":[{"type":"null"},_required({"kind":{"const":"toggle_translation"},"component":ID,"delta_m":VEC3})]},
+    "limitations":_list(ID),"evidence":{"type":"object"}},["id","provenance","components","meshes","materials"])
+NATIVE_OBSERVATION=_obj({"kind":{"enum":list(OBSERVATIONS)},"statement":ID,"reference":ID,"value":NUM},["kind","statement","reference"])
+NATIVE_CONSTRAINTS=_obj({"engine":{"enum":["unity","unreal","threejs"]},"available_methods":_list({"enum":list(METHODS)}),
+                         "allow_local_reconstruction":{"type":"boolean"}})
+NATIVE_CHECK=_required({"requirement":ID,"status":ID})
 
 
 SCHEMAS = {
+    "reference-asset-input":_s("reference-asset-input","Attributed, model-supplied observations and permitted construction methods.",_obj({
+        "id":ID,"category":{"enum":list(CLASSES)},"brief":_obj({"prompt":ID,"brief_kind":{"enum":["warm","cold"]},
+            "pillars":_map(ID),"references":_list(_obj({"id":ID,"kind":{"enum":list(REFERENCE_KINDS)},"observation":ID,"pillars":_list(ID),
+            "provenance":NATIVE_PROVENANCE,"uncertainty":ID,"dimensions":NATIVE_REFERENCE["properties"]["dimensions"]},
+            ["id","kind","observation","provenance"]))},["prompt"]),
+        "constraints":NATIVE_CONSTRAINTS,"components":_list(_obj({"id":ID,"parent":{"type":["string","null"]},"shape":{"enum":list(SHAPES)},
+            "source_asset":NATIVE_PROVENANCE,"observations":_list(NATIVE_OBSERVATION,1,96)},["id","shape","observations"]),1,64)},
+        ["id","category","brief","components"])),
+    "reference-asset":_s("reference-asset","Normalized brief, component requirements, uncertainties and production routing.",_required({
+        "schema":{"const":"aaa-foundry/reference-asset/1"},"id":ID,"category":{"enum":list(CLASSES)},"target":{"enum":["unity","unreal","threejs"]},
+        "brief":{"type":"object"},"components":_list(_required({"id":ID,"parent":{"type":["string","null"]},"requirements":_list({"type":"object"}),
+            "unresolved":_list({"type":"object"}),"authoring":_required({"method":ID,"dependency":ID,"reason":ID,
+            "status":{"enum":["blocked","planned"]},"blockers":_list(ID)}),"native_finalization":{"type":["object","null"]}}),1,64),
+        "limitations":_list(ID)})),
+    "native-package":_s("native-package","Validated source geometry, provenance, component data and portable references.",_required({
+        "schema":{"const":"aaa-foundry/native-package/1"},"id":ID,"package":NATIVE_PACKAGE_INPUT,"metrics":_map(_required({
+            "triangles":_int(1,20000),"uv_channels":_int(0,8),"material_slots":_int(1,64),"dimensions_m":VEC3,"open_edges":_int(0,60000)})),
+        "native_acceptance":{"const":"pending"}})),
+    "native-material":_s("native-material","Engine parameter names, linear colors and explicit unsupported material features.",_required({
+        "schema":{"const":"aaa-foundry/native-material/1"},"engine":NATIVE_TARGET,"id":ID,"profile":{"enum":["opaque","urp","hdrp"]},
+        "parameters":_map({"anyOf":[NUM,VEC3]}),"textures":_list(_obj({"role":ID,"parameter":ID,"id":ID,"space":{"enum":["srgb","data"]},
+        "channels":_map(ID)},["role","parameter","id","space"])),"uv_scale":VEC2,"unsupported":_list(ID),"binding_status":ID})),
+    "native-quality":_s("native-quality","Independent per-pillar technical, visual and functional requirements.",_required({
+        "schema":{"const":"aaa-foundry/native-quality/1"},"asset":ID,"geometry_measurement":ID,
+        "pillars":_required({p:_obj({"applicable":{"type":"boolean"},"technical":NATIVE_CHECK,"visual":NATIVE_CHECK,
+                                  "functional":NATIVE_CHECK},["applicable"]) for p in PILLARS}),
+        "issues":_list(_required({"pillar":{"enum":list(PILLARS)},"code":ID,"component":ID})),"production_acceptance":ID})),
+    "native-maturity":_s("native-maturity","Cumulative evidence level supplementing capability state and test tier.",_required({
+        "schema":{"const":"aaa-foundry/native-maturity/1"},"subject":ID,"level":{"enum":[f"L{i}" for i in range(8)]},
+        "label":ID,"evidence":_list(ID,0,7),"blockers":_list(ID,0,1)})),
+    "native-stage2-request":_s("native-stage2-request","Preview or prepare a generated project outside existing native projects.",_obj({
+        "engine":NATIVE_TARGET,"preview":{"type":"boolean"},"package":NATIVE_PACKAGE_INPUT,"profile":{"enum":["urp","hdrp"]},"asset_root":ID},["engine"])),
+    "native-stage2-preparation":_s("native-stage2-preparation","Scoped preparation receipt and pinned dependencies.",_obj({
+        "schema":{"const":"aaa-foundry/native-prepare/1"},"engine":NATIVE_TARGET,"status":{"enum":["preview","prepared"]},
+        "job":ID,"required_dependencies":{"type":"object"},"files":_list(ID),"editor_executed":{"const":False},"bytes":_int(0,2**40)},
+        ["schema","engine","status","required_dependencies","files"])),
+    "native-editor-payload":_s("native-editor-payload","Backend-specific static mesh and material data with explicit units.",_obj({
+        "schema":{"const":"aaa-foundry/native-editor-payload/1"},"engine":NATIVE_TARGET,"id":ID,"units":{"enum":["metres","centimetres"]},
+        "materials":_list({"type":"object"}),"meshes":_list({"type":"object"},1),"components":_list({"type":"object"},1),
+        "textures":_list({"type":"object"}),"interaction":{"type":["object","null"]}},
+        ["schema","engine","id","units","materials","meshes","components","textures","interaction"])),
     "native-compatibility":_s("native-compatibility","Engine provider, capability maturity and specialist track inventory.",_required({
         "schema":{"const":"aaa-foundry/native-compatibility/1"},"providers":_map(_obj({"role":ID,"status":ID,"platforms":_list(ID),
              "formats":_list(ID),"techniques":_list(ID)},["role","status","platforms","formats","techniques"],True)),

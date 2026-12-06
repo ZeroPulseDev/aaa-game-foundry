@@ -1,0 +1,76 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/native-editor-payload/1",
+ "title": "native-editor-payload",
+ "description": "Backend-specific static mesh and material data with explicit units.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/native-editor-payload/1"
+  },
+  "engine": {
+   "enum": [
+    "unreal",
+    "unity"
+   ]
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "units": {
+   "enum": [
+    "metres",
+    "centimetres"
+   ]
+  },
+  "materials": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "meshes": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 1
+  },
+  "components": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 1
+  },
+  "textures": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "interaction": {
+   "type": [
+    "object",
+    "null"
+   ]
+  }
+ },
+ "required": [
+  "schema",
+  "engine",
+  "id",
+  "units",
+  "materials",
+  "meshes",
+  "components",
+  "textures",
+  "interaction"
+ ],
+ "additionalProperties": false
+}

@@ -14265,7 +14265,7 @@
       "name": "native.adapter",
       "lane": "X",
       "lane_description": "interchange (glTF export validation, versioned department data schemas)",
-      "summary": "Execute discovery or read-only inspection through the shared native adapter interface.",
+      "summary": "Dispatch discovery, inspection and explicitly requested isolated fixtures through the shared adapter.",
       "params": {
         "spec": {
           "type": "object"
@@ -14276,7 +14276,8 @@
         "doc": "{engine,action,status,result?,failure?}"
       },
       "validation": [
-        "native mutations require a later verified driver"
+        "arbitrary native mutations remain gated",
+        "fixture execution requires scoped opt-in"
       ],
       "failure_modes": [
         {
@@ -14483,6 +14484,59 @@
       ]
     },
     {
+      "name": "native.compile_asset",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Compile model-supplied visual observations and choose an authoring method per component.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,id,category,brief,components,limitations}"
+      },
+      "validation": [
+        "trace observations to references",
+        "unknown geometry stays unresolved"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.compile_asset",
+          "setup": [
+            {
+              "id": "fixture",
+              "op": "native.fixture_package",
+              "args": {
+                "spec": {}
+              }
+            }
+          ],
+          "args": {
+            "spec": "$fixture.reference"
+          }
+        }
+      ]
+    },
+    {
       "name": "native.detect",
       "lane": "X",
       "lane_description": "interchange (glTF export validation, versioned department data schemas)",
@@ -14517,6 +14571,50 @@
         {
           "op": "native.detect",
           "args": {}
+        }
+      ]
+    },
+    {
+      "name": "native.fixture_package",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Build the lightweight inspection console package and its offline acceptance criteria.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,reference,spec,criteria}"
+      },
+      "validation": [
+        "original portable geometry",
+        "source dimensions and interaction stable"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.fixture_package",
+          "args": {
+            "spec": {}
+          }
         }
       ]
     },
@@ -14562,6 +14660,319 @@
             "spec": {
               "engine": "unity",
               "project": "tests/fixtures/native/unity"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native.inspect_quality",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Check package criteria and report objective, native-functional, and visual evidence independently for each pillar.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,asset,pillars,issues,production_acceptance}"
+      },
+      "validation": [
+        "no inferred artistic score",
+        "no native proof from source geometry"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.inspect_quality",
+          "setup": [
+            {
+              "id": "fixture",
+              "op": "native.fixture_package",
+              "args": {
+                "spec": {}
+              }
+            }
+          ],
+          "args": {
+            "spec": {
+              "package": "$fixture.spec",
+              "criteria": "$fixture.criteria",
+              "prototype": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native.material_bindings",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Map a common PBR specification to native binding names and explicit engine gaps.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,engine,profile,parameters,textures,unsupported}"
+      },
+      "validation": [
+        "linear color at the native boundary",
+        "unsupported fields never disappear"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.material_bindings",
+          "setup": [
+            {
+              "id": "fixture",
+              "op": "native.fixture_package",
+              "args": {
+                "spec": {}
+              }
+            }
+          ],
+          "args": {
+            "spec": {
+              "engine": "unreal",
+              "material": "$fixture.spec.materials.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native.maturity",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Evaluate independent, content-addressed evidence gates from L0 to L7.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,subject,level,label,evidence,blockers}"
+      },
+      "validation": [
+        "later gates cannot bypass missing earlier receipts",
+        "report ignored or invalid evidence"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.maturity",
+          "args": {
+            "spec": {
+              "subject": "inspection_console"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native.package_convert",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Derive direct native construction data and qualified material bindings from one package.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,id,engine,units,materials,meshes,components,textures,interaction}"
+      },
+      "validation": [
+        "axis and winding match the shared conversion",
+        "no editor execution"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.package_convert",
+          "setup": [
+            {
+              "id": "fixture",
+              "op": "native.fixture_package",
+              "args": {
+                "spec": {}
+              }
+            }
+          ],
+          "args": {
+            "spec": {
+              "engine": "unity",
+              "package": "$fixture.spec"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native.package_validate",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Validate a bounded asset package including hierarchy, meshes, material slots and evidence fields.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,id,package,metrics,native_acceptance}"
+      },
+      "validation": [
+        "invalid mesh, references and hierarchy fail before writing"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.package_validate",
+          "setup": [
+            {
+              "id": "fixture",
+              "op": "native.fixture_package",
+              "args": {
+                "spec": {}
+              }
+            }
+          ],
+          "args": {
+            "spec": "$fixture.spec"
+          }
+        }
+      ]
+    },
+    {
+      "name": "native.prepare_project",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Prepare an isolated, versioned native fixture or preview its dependencies.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,status,engine,job,required_dependencies,files}"
+      },
+      "validation": [
+        "never writes to an existing native project"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.prepare_project",
+          "args": {
+            "spec": {
+              "engine": "unreal",
+              "preview": true
             }
           }
         }
@@ -14721,6 +15132,52 @@
                   "hdrp"
                 ]
               }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native.unreal_execute",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Run the generated Unreal 5.8 editor fixture with scoped authorization and a memory guard.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{schema,status,engine_version,guard,checks,evidence}"
+      },
+      "validation": [
+        "generated project only",
+        "preview never starts the editor"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_NATIVE_INPUT",
+          "when": "an input is invalid",
+          "hint": "correct the named value"
+        },
+        {
+          "code": "E_NATIVE_PROJECT",
+          "when": "project metadata is untrusted, missing or invalid",
+          "hint": "select an explicit project root and descriptor"
+        }
+      ],
+      "examples": [
+        {
+          "op": "native.unreal_execute",
+          "args": {
+            "spec": {
+              "execute": false
             }
           }
         }

@@ -84,6 +84,11 @@
   "version": "1.0.0",
   "file": "native-compatibility.schema.json"
  },
+ "native-editor-payload": {
+  "id": "aaa-foundry/native-editor-payload/1",
+  "version": "1.0.0",
+  "file": "native-editor-payload.schema.json"
+ },
  "native-environment": {
   "id": "aaa-foundry/native-environment/1",
   "version": "1.0.0",
@@ -94,15 +99,45 @@
   "version": "1.0.0",
   "file": "native-inspection-job.schema.json"
  },
+ "native-material": {
+  "id": "aaa-foundry/native-material/1",
+  "version": "1.0.0",
+  "file": "native-material.schema.json"
+ },
+ "native-maturity": {
+  "id": "aaa-foundry/native-maturity/1",
+  "version": "1.0.0",
+  "file": "native-maturity.schema.json"
+ },
+ "native-package": {
+  "id": "aaa-foundry/native-package/1",
+  "version": "1.0.0",
+  "file": "native-package.schema.json"
+ },
  "native-project": {
   "id": "aaa-foundry/native-project/1",
   "version": "1.0.0",
   "file": "native-project.schema.json"
  },
+ "native-quality": {
+  "id": "aaa-foundry/native-quality/1",
+  "version": "1.0.0",
+  "file": "native-quality.schema.json"
+ },
  "native-route": {
   "id": "aaa-foundry/native-route/1",
   "version": "1.0.0",
   "file": "native-route.schema.json"
+ },
+ "native-stage2-preparation": {
+  "id": "aaa-foundry/native-stage2-preparation/1",
+  "version": "1.0.0",
+  "file": "native-stage2-preparation.schema.json"
+ },
+ "native-stage2-request": {
+  "id": "aaa-foundry/native-stage2-request/1",
+  "version": "1.0.0",
+  "file": "native-stage2-request.schema.json"
  },
  "navigation": {
   "id": "aaa-foundry/navigation/1",
@@ -113,6 +148,16 @@
   "id": "aaa-foundry/pbr-surface/1",
   "version": "1.0.0",
   "file": "pbr-surface.schema.json"
+ },
+ "reference-asset": {
+  "id": "aaa-foundry/reference-asset/1",
+  "version": "1.0.0",
+  "file": "reference-asset.schema.json"
+ },
+ "reference-asset-input": {
+  "id": "aaa-foundry/reference-asset-input/1",
+  "version": "1.0.0",
+  "file": "reference-asset-input.schema.json"
  },
  "reference-production": {
   "id": "aaa-foundry/reference-production/1",

@@ -1,0 +1,478 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/native-quality/1",
+ "title": "native-quality",
+ "description": "Independent per-pillar technical, visual and functional requirements.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/native-quality/1"
+  },
+  "asset": {
+   "type": "string",
+   "minLength": 1
+  },
+  "geometry_measurement": {
+   "type": "string",
+   "minLength": 1
+  },
+  "pillars": {
+   "type": "object",
+   "properties": {
+    "geometry": {
+     "type": "object",
+     "properties": {
+      "applicable": {
+       "type": "boolean"
+      },
+      "technical": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      },
+      "visual": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      },
+      "functional": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "applicable"
+     ],
+     "additionalProperties": false
+    },
+    "materials": {
+     "type": "object",
+     "properties": {
+      "applicable": {
+       "type": "boolean"
+      },
+      "technical": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      },
+      "visual": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      },
+      "functional": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "applicable"
+     ],
+     "additionalProperties": false
+    },
+    "motion": {
+     "type": "object",
+     "properties": {
+      "applicable": {
+       "type": "boolean"
+      },
+      "technical": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      },
+      "visual": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      },
+      "functional": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "applicable"
+     ],
+     "additionalProperties": false
+    },
+    "environment": {
+     "type": "object",
+     "properties": {
+      "applicable": {
+       "type": "boolean"
+      },
+      "technical": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      },
+      "visual": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      },
+      "functional": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "applicable"
+     ],
+     "additionalProperties": false
+    },
+    "gameplay": {
+     "type": "object",
+     "properties": {
+      "applicable": {
+       "type": "boolean"
+      },
+      "technical": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      },
+      "visual": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      },
+      "functional": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "applicable"
+     ],
+     "additionalProperties": false
+    },
+    "interface": {
+     "type": "object",
+     "properties": {
+      "applicable": {
+       "type": "boolean"
+      },
+      "technical": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      },
+      "visual": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      },
+      "functional": {
+       "type": "object",
+       "properties": {
+        "requirement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "requirement",
+        "status"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "applicable"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "geometry",
+    "materials",
+    "motion",
+    "environment",
+    "gameplay",
+    "interface"
+   ],
+   "additionalProperties": false
+  },
+  "issues": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "pillar": {
+      "enum": [
+       "geometry",
+       "materials",
+       "motion",
+       "environment",
+       "gameplay",
+       "interface"
+      ]
+     },
+     "code": {
+      "type": "string",
+      "minLength": 1
+     },
+     "component": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "required": [
+     "pillar",
+     "code",
+     "component"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0
+  },
+  "production_acceptance": {
+   "type": "string",
+   "minLength": 1
+  }
+ },
+ "required": [
+  "schema",
+  "asset",
+  "geometry_measurement",
+  "pillars",
+  "issues",
+  "production_acceptance"
+ ],
+ "additionalProperties": false
+}

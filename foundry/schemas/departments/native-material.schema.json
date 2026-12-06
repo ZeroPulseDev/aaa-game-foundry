@@ -1,0 +1,122 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/native-material/1",
+ "title": "native-material",
+ "description": "Engine parameter names, linear colors and explicit unsupported material features.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/native-material/1"
+  },
+  "engine": {
+   "enum": [
+    "unreal",
+    "unity"
+   ]
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "profile": {
+   "enum": [
+    "opaque",
+    "urp",
+    "hdrp"
+   ]
+  },
+  "parameters": {
+   "type": "object",
+   "additionalProperties": {
+    "anyOf": [
+     {
+      "type": "number"
+     },
+     {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     }
+    ]
+   }
+  },
+  "textures": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "role": {
+      "type": "string",
+      "minLength": 1
+     },
+     "parameter": {
+      "type": "string",
+      "minLength": 1
+     },
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "space": {
+      "enum": [
+       "srgb",
+       "data"
+      ]
+     },
+     "channels": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "required": [
+     "role",
+     "parameter",
+     "id",
+     "space"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0
+  },
+  "uv_scale": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "unsupported": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0
+  },
+  "binding_status": {
+   "type": "string",
+   "minLength": 1
+  }
+ },
+ "required": [
+  "schema",
+  "engine",
+  "id",
+  "profile",
+  "parameters",
+  "textures",
+  "uv_scale",
+  "unsupported",
+  "binding_status"
+ ],
+ "additionalProperties": false
+}

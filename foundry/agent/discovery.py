@@ -355,11 +355,16 @@ def inventory_markdown() -> str:
                 continue
             refs = "; ".join(f"{a}: {', '.join(v)}" for a, v in (c.get("refs") or {}).items() if v)
             note = c.get("blocker") or c.get("note", "")
+            if c.get("evidence_maturity"):
+                note = f"Evidence {c['evidence_maturity']}. {note}"
             out.append(f"| `{c['id']}` | {c['state']} | {c['kind']} | {c.get('tier') or ''} | {refs} | {note} |")
         out.append("")
     out += ["## Infrastructure", "", "| capability | state | tier | refs | note |", "|---|---|---|---|---|"]
     for c in D.CAPABILITIES:
         if c["kind"] == "infrastructure":
             refs = "; ".join(f"{a}: {', '.join(v)}" for a, v in (c.get("refs") or {}).items() if v)
-            out.append(f"| `{c['id']}` | {c['state']} | {c.get('tier') or ''} | {refs} | {c.get('note', '')} |")
+            note = c.get("note", "")
+            if c.get("evidence_maturity"):
+                note = f"Evidence {c['evidence_maturity']}. {note}"
+            out.append(f"| `{c['id']}` | {c['state']} | {c.get('tier') or ''} | {refs} | {note} |")
     return "\n".join(out) + "\n"

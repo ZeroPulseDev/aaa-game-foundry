@@ -20,3 +20,16 @@ EXAMPLES={f'native.{k}':{'args':v} for k,v in {
     'asset_transform':{'spec':{'target':'unreal','vertices':[[0,0,0],[1,0,0],[0,1,0]],'triangles':[[0,1,2]]}},
     'acceptance':{'spec':{'quality':'production','attempt':0}},
 }.items()}
+EXAMPLES.update({f'native.{k}':{'args':{'spec':v}} for k,v in {
+    'fixture_package':{},
+    'maturity':{'subject':'inspection_console'},
+    'prepare_project':{'engine':'unreal','preview':True},
+    'unreal_execute':{'execute':False},
+}.items()})
+EXAMPLES.update({f'native.{k}':{'setup':[{'id':'fixture','op':'native.fixture_package','args':{'spec':{}}}],'args':{'spec':v}} for k,v in {
+    'compile_asset':'$fixture.reference',
+    'material_bindings':{'engine':'unreal','material':'$fixture.spec.materials.0'},
+    'package_validate':'$fixture.spec',
+    'package_convert':{'engine':'unity','package':'$fixture.spec'},
+    'inspect_quality':{'package':'$fixture.spec','criteria':'$fixture.criteria','prototype':True},
+}.items()})

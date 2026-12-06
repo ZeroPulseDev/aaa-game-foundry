@@ -17,7 +17,8 @@ from ..core.hardware_probe import _probe_gpus, _probe_memory
 
 COMPATIBILITY = Path(__file__).with_name('native_compatibility.json')
 OBJ = {'type':'object'}
-ACTIONS = ('discover','inspect','asset_construct','asset_import','scene_construct','gameplay_integrate','build','test','capture')
+ACTIONS = ('discover','inspect','asset_construct','asset_import','scene_construct','gameplay_integrate','build','test','capture',
+           'prepare_fixture','run_fixture')
 
 
 def fail(code, message, hint):
@@ -226,12 +227,20 @@ class PreflightAdapter:
             return {'status':'completed','result':self.discover()}
         if action=='inspect':
             return {'status':'completed','result':self.inspect(job.get('project'))}
+        if action in ('prepare_fixture','run_fixture'):
+            from .native_jobs import prepare_project, unreal_execute
+            if action=='prepare_fixture':
+                result=prepare_project(job)
+                return {'status':result['status'],'result':result}
+            if self.engine=='unreal':
+                result=unreal_execute(job)
+                return {'status':result['status'],'result':result}
         return {'status':'deferred','failure':{'code':'E_NATIVE_GATE','message':f'{action} has no verified Foundry editor driver',
                 'hint':'qualify a reviewed adapter in an isolated project and attach target-editor evidence'}}
 
 
-@native_op('adapter','Execute discovery or read-only inspection through the shared native adapter interface.',{'spec':OBJ},
-           '{engine,action,status,result?,failure?}',['native mutations require a later verified driver'])
+@native_op('adapter','Dispatch discovery, inspection and explicitly requested isolated fixtures through the shared adapter.',{'spec':OBJ},
+           '{engine,action,status,result?,failure?}',['arbitrary native mutations remain gated','fixture execution requires scoped opt-in'])
 def adapter(spec):
     spec=object_value(spec,'spec')
     engine,action=spec.get('engine'),spec.get('action')

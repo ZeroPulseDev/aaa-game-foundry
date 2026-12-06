@@ -3282,7 +3282,7 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIV
 
 ### `native.adapter`
 
-Execute discovery or read-only inspection through the shared native adapter interface.
+Dispatch discovery, inspection and explicitly requested isolated fixtures through the shared adapter.
 
 | param | type | default | range / values | description |
 |---|---|---|---|---|
@@ -3290,7 +3290,7 @@ Execute discovery or read-only inspection through the shared native adapter inte
 
 Returns: object: {engine,action,status,result?,failure?}
 
-Validation: native mutations require a later verified driver
+Validation: arbitrary native mutations remain gated; fixture execution requires scoped opt-in
 
 Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
 
@@ -3351,6 +3351,24 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIV
 {"op": "native.catalog", "args": {}}
 ```
 
+### `native.compile_asset`
+
+Compile model-supplied visual observations and choose an authoring method per component.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,id,category,brief,components,limitations}
+
+Validation: trace observations to references; unknown geometry stays unresolved
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.compile_asset", "setup": [{"id": "fixture", "op": "native.fixture_package", "args": {"spec": {}}}], "args": {"spec": "$fixture.reference"}}
+```
+
 ### `native.detect`
 
 Detect local editors, CLI binaries and hardware evidence without launching tools.
@@ -3366,6 +3384,24 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIV
 
 ```json
 {"op": "native.detect", "args": {}}
+```
+
+### `native.fixture_package`
+
+Build the lightweight inspection console package and its offline acceptance criteria.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,reference,spec,criteria}
+
+Validation: original portable geometry; source dimensions and interaction stable
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.fixture_package", "args": {"spec": {}}}
 ```
 
 ### `native.inspect`
@@ -3384,6 +3420,114 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIV
 
 ```json
 {"op": "native.inspect", "args": {"spec": {"engine": "unity", "project": "tests/fixtures/native/unity"}}}
+```
+
+### `native.inspect_quality`
+
+Check package criteria and report objective, native-functional, and visual evidence independently for each pillar.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,asset,pillars,issues,production_acceptance}
+
+Validation: no inferred artistic score; no native proof from source geometry
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.inspect_quality", "setup": [{"id": "fixture", "op": "native.fixture_package", "args": {"spec": {}}}], "args": {"spec": {"package": "$fixture.spec", "criteria": "$fixture.criteria", "prototype": true}}}
+```
+
+### `native.material_bindings`
+
+Map a common PBR specification to native binding names and explicit engine gaps.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,engine,profile,parameters,textures,unsupported}
+
+Validation: linear color at the native boundary; unsupported fields never disappear
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.material_bindings", "setup": [{"id": "fixture", "op": "native.fixture_package", "args": {"spec": {}}}], "args": {"spec": {"engine": "unreal", "material": "$fixture.spec.materials.0"}}}
+```
+
+### `native.maturity`
+
+Evaluate independent, content-addressed evidence gates from L0 to L7.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,subject,level,label,evidence,blockers}
+
+Validation: later gates cannot bypass missing earlier receipts; report ignored or invalid evidence
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.maturity", "args": {"spec": {"subject": "inspection_console"}}}
+```
+
+### `native.package_convert`
+
+Derive direct native construction data and qualified material bindings from one package.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,id,engine,units,materials,meshes,components,textures,interaction}
+
+Validation: axis and winding match the shared conversion; no editor execution
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.package_convert", "setup": [{"id": "fixture", "op": "native.fixture_package", "args": {"spec": {}}}], "args": {"spec": {"engine": "unity", "package": "$fixture.spec"}}}
+```
+
+### `native.package_validate`
+
+Validate a bounded asset package including hierarchy, meshes, material slots and evidence fields.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,id,package,metrics,native_acceptance}
+
+Validation: invalid mesh, references and hierarchy fail before writing
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.package_validate", "setup": [{"id": "fixture", "op": "native.fixture_package", "args": {"spec": {}}}], "args": {"spec": "$fixture.spec"}}
+```
+
+### `native.prepare_project`
+
+Prepare an isolated, versioned native fixture or preview its dependencies.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,status,engine,job,required_dependencies,files}
+
+Validation: never writes to an existing native project
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.prepare_project", "args": {"spec": {"engine": "unreal", "preview": true}}}
 ```
 
 ### `native.reference_spec`
@@ -3421,6 +3565,24 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIV
 
 ```json
 {"op": "native.route", "args": {"request": {"engine": "unity", "platform": "desktop", "genre": "exploration", "quality": "production", "required_techniques": ["asset_import", "pbr"], "asset_formats": ["glb"], "asset_rights": "approved", "licenses": {"unity": "approved"}, "budget": {"max_seconds": 120, "min_free_gb": 4, "min_cpu_threads": 4}}, "environment": {"tools": {"unity_cli": true, "blender": true}, "versions": {"unity": ["6000.0.25f1"]}, "project": {"engine": "unity", "version": "6000.0.25f1", "packages": {"com.unity.pipeline": "0.8.2", "com.unity.cloud.gltfast": "6.11.0"}}, "hardware": {"cpu_threads": 8, "free_memory_gb": 11, "vram_gb": 8, "gpu_features": ["hdrp"]}}}}
+```
+
+### `native.unreal_execute`
+
+Run the generated Unreal 5.8 editor fixture with scoped authorization and a memory guard.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {schema,status,engine_version,guard,checks,evidence}
+
+Validation: generated project only; preview never starts the editor
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIVE_INPUT` (an input is invalid); `E_NATIVE_PROJECT` (project metadata is untrusted, missing or invalid)
+
+```json
+{"op": "native.unreal_execute", "args": {"spec": {"execute": false}}}
 ```
 
 ### `schema.catalog`

@@ -19,6 +19,8 @@ Boundary: produces meshes / surfaces / assemblies with provenance; materials are
 | `geometry.assembly_interfaces` | verified | operation | 1 | lanes: E |  |
 | `geometry.validation` | verified | operation | 1 | lanes: V |  |
 | `geometry.vehicle_exterior_benchmark` | blocked | benchmark | 4 | modules: foundry.automotive.phase2b3 | Kestrel GT V3: latest complete evaluation 3/9 contracts; repairs at 5d7231d unverified (rebuild blocked on memory). Paused by owner. |
+| `engine.unreal_isolated_editor_fixture` | implemented | operation |  | ops: native.prepare_project, native.unreal_execute; skills: unreal-native-production; files: runtime/unreal/native_stage2/editor_step.py | Evidence L1. Unreal 5.8 editor-commandlet receipt and runtime playtest pending |
+| `engine.unity_isolated_editor_fixture` | implemented | operation |  | skills: unity-native-preparation; files: runtime/unity/native_stage2/Assets/FoundryFixture/Editor/Stage2Editor.cs | Evidence L1. Unity 6 Editor and required render pipeline unavailable for native compilation |
 
 ## Material Foundry (`material`)
 
@@ -172,7 +174,7 @@ Responsibilities: HUD layout and safe areas; HUD data binding; menus and UI flow
 
 Engines: engine-neutral layout JSON, Three.js DOM overlay (runtime fixture), Unreal UMG (planned). Dependencies: required python>=3.11.
 
-Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 15. Recipes: foundry/production/recipes/gameplay_core.json, foundry/production/recipes/character_animation.json.
+Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 24. Recipes: foundry/production/recipes/gameplay_core.json, foundry/production/recipes/character_animation.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
@@ -194,6 +196,10 @@ Boundary: layout contracts only; widget rendering is engine-side. Validation tie
 | `infra.native_reference_acceptance` | verified | 1 | ops: native.reference_spec, native.acceptance | reference observations and independent technical and artistic acceptance records |
 | `infra.unity_project_preflight_skill` | verified | 2 | skills: unity-project-preflight |  |
 | `infra.unreal_project_preflight_skill` | verified | 2 | skills: unreal-project-preflight |  |
+| `infra.reference_asset_compilation` | verified | 2 | ops: native.compile_asset, native.inspect_quality, native.maturity; skills: reference-asset-compilation | Evidence L2. attributed observations and measurable offline package checks |
+| `infra.native_package_conversion` | verified | 2 | ops: native.package_validate, native.package_convert, native.fixture_package | Evidence L2. tested basis, winding, hierarchy, collision intent and portable exchange |
+| `material.native_material_binding` | verified | 1 | ops: native.material_bindings | Evidence L2. common linear PBR mapping; engine shader and appearance gates pending |
+| `infra.native_fixture_preparation` | verified | 2 | ops: native.prepare_project, native.unreal_execute; skills: unreal-native-production, unity-native-preparation | Evidence L2. isolated project preparation, opt-in and guard behavior tested offline |
 | `infra.capability_discovery_cli` | verified | 1 | modules: foundry.agent.discovery, foundry.agent.cli |  |
 | `infra.mcp_adapter` | verified | 2 | modules: foundry.agent.mcp_server | protocol-level test launches the server process; external MCP client acceptance unverified |
 | `infra.department_schemas` | verified | 1 | ops: schema.validate, schema.catalog | 20 versioned schemas; same verdicts in Python and JS (Tier 2) |

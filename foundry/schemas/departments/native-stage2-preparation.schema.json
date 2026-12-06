@@ -1,0 +1,57 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/native-stage2-preparation/1",
+ "title": "native-stage2-preparation",
+ "description": "Scoped preparation receipt and pinned dependencies.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/native-prepare/1"
+  },
+  "engine": {
+   "enum": [
+    "unreal",
+    "unity"
+   ]
+  },
+  "status": {
+   "enum": [
+    "preview",
+    "prepared"
+   ]
+  },
+  "job": {
+   "type": "string",
+   "minLength": 1
+  },
+  "required_dependencies": {
+   "type": "object"
+  },
+  "files": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0
+  },
+  "editor_executed": {
+   "const": false
+  },
+  "bytes": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 1099511627776
+  }
+ },
+ "required": [
+  "schema",
+  "engine",
+  "status",
+  "required_dependencies",
+  "files"
+ ],
+ "additionalProperties": false
+}

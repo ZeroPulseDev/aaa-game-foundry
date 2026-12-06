@@ -71,6 +71,9 @@ NODES = {
     "engine_unreal": {"caps": ["engine.cpp_contracts", "engine.unreal_adapter", "engine.unreal_runtime"], "deps": ["gameplay_core"]},
     "engine_unity": {"caps": ["engine.unity_native_runtime"], "deps": ["gameplay_core"]},
     "engine_native_cpp": {"caps": ["engine.cpp_contracts", "engine.native_cpp_runtime"], "deps": ["gameplay_core"]},
+    "reference_asset_preflight": {"caps": ["infra.reference_asset_compilation", "infra.native_package_conversion"], "deps": [], "planning_only": True},
+    "engine_unreal_editor_preflight": {"caps": ["infra.native_fixture_preparation", "material.native_material_binding"], "deps": ["reference_asset_preflight"], "planning_only": True},
+    "engine_unity_editor_preflight": {"caps": ["infra.native_fixture_preparation", "material.native_material_binding"], "deps": ["reference_asset_preflight"], "planning_only": True},
     "packaging": {"caps": ["engine.packaging_playtest"], "deps": []},
     "playtesting": {"caps": ["engine.packaging_playtest"], "deps": ["packaging"]},
 }
@@ -176,6 +179,10 @@ def plan(brief: str, quality: str = "prototype", native_context: dict | None = N
         except OpError as exc:
             return {'error':exc.as_dict()}
     want = list(CORE) + [selected]
+    if selected in ('engine_unreal','engine_unity'):
+        want.append(selected+'_editor_preflight')
+    elif re.search(r'\b(reference|image[- ]led)\b',b):
+        want.append('reference_asset_preflight')
     matched = []
     for pat, ns in FEATURES:
         if re.search(pat, b):
@@ -190,8 +197,9 @@ def plan(brief: str, quality: str = "prototype", native_context: dict | None = N
         caps = []
         for cid in NODES[n]["caps"]:
             c = capability(cid)
-            ok, why = _cap_ok(c, quality)
-            caps.append({"id": cid, "available": ok, "state": why, **({"blocker": c["blocker"]} if c and c.get("blocker") else {})})
+            ok, why = _cap_ok(c, 'prototype' if NODES[n].get('planning_only') else quality)
+            caps.append({"id": cid, "available": ok, "state": why, **({"blocker": c["blocker"]} if c and c.get("blocker") else {}),
+                         **({"evidence_maturity":c["evidence_maturity"]} if c and c.get("evidence_maturity") else {})})
         ready = all(c["available"] for c in caps)
         sub = None
         if not ready and quality == "prototype" and NODES[n].get("prototype_substitute"):
@@ -203,7 +211,8 @@ def plan(brief: str, quality: str = "prototype", native_context: dict | None = N
         if not ready and sub is None:
             missing += [{"node": n, "capability": c["id"], "state": c["state"]} for c in caps if not c["available"]]
         out.append({"node": n, "depends_on": [d for d in NODES[n]["deps"] if d in nodes], "ready": ready or sub is not None,
-                    **({"prototype_substitute": sub["substitute"]} if sub else {}), "capabilities": caps})
+                    **({"prototype_substitute": sub["substitute"]} if sub else {}), "capabilities": caps,
+                    **({"scope":"preflight-only"} if NODES[n].get("planning_only") else {})})
     profile = {"prototype": {"accepts": "implemented, verified or accepted capabilities (any tier)", "substitutions": "explicit and labelled only",
                              "label_required": True},
                "production": {"accepts": "accepted, or verified at tier >= 3 and not reference_only / prototype", "substitutions": "none",

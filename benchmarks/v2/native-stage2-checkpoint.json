@@ -1,0 +1,24 @@
+{
+  "schema": "aaa-foundry/native-stage2-checkpoint/1",
+  "accepted_base": {
+    "implementation": "1cd495ef98f9ee3a1bceacc2549e9168b27aa888",
+    "handoff": "2a863027c3e8ac4041afd16ed68c216ea6c14658"
+  },
+  "registry": {"operations": 191, "new_operations": 9, "capability_entries": 113, "department_schemas": 48, "new_skills": 3},
+  "checks": {
+    "tier1": {"passed": 421, "pytest_seconds": 48.53},
+    "native_targeted": {"passed": 48, "tier2_passed": 10, "pytest_seconds": 3.74},
+    "asset_package": {"meshes": 4, "components": 3, "materials": 3, "uv_channels_per_mesh": 2, "housing_lod_triangles": [28, 16]},
+    "maturity": {"offline": "L2", "native_bridges": "L1"}
+  },
+  "resources": {
+    "hardware": {"memory_total_gib": 15.93, "cpu_threads": 12},
+    "preparation": {"elapsed_s": 0.193, "process_working_set_mib_after_preparation": 35.56, "unreal_files": 11,
+      "unreal_bytes": 56840, "unity_files": 13, "unity_bytes": 49288},
+    "unreal": {"version": "5.8.1", "editor_launches": 0, "result": "deferred-by-guard", "available_gib": 4.44,
+      "estimated_commandlet_need_gib": 4.0, "reserve_gib": 1.5,
+      "plugins_detected": ["GeometryScripting", "PythonScriptPlugin", "Interchange", "InterchangeEditor"]},
+    "unity": {"editor_launches": 0, "result": "blocked-editor-unavailable"},
+    "native_captures": "pending"
+  }
+}

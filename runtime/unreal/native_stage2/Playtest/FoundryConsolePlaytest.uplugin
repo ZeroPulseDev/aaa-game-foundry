@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "1.0.0",
+  "FriendlyName": "Foundry Console Playtest",
+  "Description": "Opt-in native input fixture for the isolated Foundry inspection console map.",
+  "Category": "Testing",
+  "EnabledByDefault": false,
+  "CanContainContent": false,
+  "Modules": [
+    {"Name": "FoundryConsolePlaytest", "Type": "Runtime", "LoadingPhase": "Default"}
+  ]
+}

@@ -1,0 +1,302 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/reference-asset-input/1",
+ "title": "reference-asset-input",
+ "description": "Attributed, model-supplied observations and permitted construction methods.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "category": {
+   "enum": [
+    "vehicle",
+    "character",
+    "building",
+    "mechanical",
+    "environment",
+    "prop",
+    "modular_geometry"
+   ]
+  },
+  "brief": {
+   "type": "object",
+   "properties": {
+    "prompt": {
+     "type": "string",
+     "minLength": 1
+    },
+    "brief_kind": {
+     "enum": [
+      "warm",
+      "cold"
+     ]
+    },
+    "pillars": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "references": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "kind": {
+        "enum": [
+         "technical",
+         "appearance",
+         "gameplay",
+         "interface",
+         "quality_standard"
+        ]
+       },
+       "observation": {
+        "type": "string",
+        "minLength": 1
+       },
+       "pillars": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "minItems": 0
+       },
+       "provenance": {
+        "type": "object",
+        "properties": {
+         "source": {
+          "type": "string",
+          "minLength": 1
+         },
+         "rights": {
+          "enum": [
+           "approved",
+           "reference_only",
+           "restricted",
+           "unknown"
+          ]
+         },
+         "license": {
+          "type": "string",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "source",
+         "rights"
+        ],
+        "additionalProperties": false
+       },
+       "uncertainty": {
+        "type": "string",
+        "minLength": 1
+       },
+       "dimensions": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "feature": {
+           "type": "string",
+           "minLength": 1
+          },
+          "metres": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "basis": {
+           "enum": [
+            "measured",
+            "manufacturer_drawing",
+            "user_dimensioned"
+           ]
+          },
+          "evidence": {
+           "type": "string",
+           "minLength": 1
+          }
+         },
+         "required": [
+          "feature",
+          "metres",
+          "basis",
+          "evidence"
+         ],
+         "additionalProperties": false
+        },
+        "minItems": 0
+       }
+      },
+      "required": [
+       "id",
+       "kind",
+       "observation",
+       "provenance"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 0
+    }
+   },
+   "required": [
+    "prompt"
+   ],
+   "additionalProperties": false
+  },
+  "constraints": {
+   "type": "object",
+   "properties": {
+    "engine": {
+     "enum": [
+      "unity",
+      "unreal",
+      "threejs"
+     ]
+    },
+    "available_methods": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "precision_surface",
+       "subdivision",
+       "procedural",
+       "blender_mesh",
+       "unreal_geometry",
+       "unity_mesh",
+       "licensed_asset",
+       "local_reconstruction"
+      ]
+     },
+     "minItems": 0
+    },
+    "allow_local_reconstruction": {
+     "type": "boolean"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "components": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "parent": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "shape": {
+      "enum": [
+       "designed_skin",
+       "organic",
+       "repeatable",
+       "irregular",
+       "supplied",
+       "reconstructed"
+      ]
+     },
+     "source_asset": {
+      "type": "object",
+      "properties": {
+       "source": {
+        "type": "string",
+        "minLength": 1
+       },
+       "rights": {
+        "enum": [
+         "approved",
+         "reference_only",
+         "restricted",
+         "unknown"
+        ]
+       },
+       "license": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "required": [
+       "source",
+       "rights"
+      ],
+      "additionalProperties": false
+     },
+     "observations": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "enum": [
+          "visible_geometry",
+          "silhouette",
+          "relative_proportion",
+          "landmark",
+          "material_region",
+          "surface_detail",
+          "function",
+          "artistic_constraint",
+          "technical_constraint",
+          "unknown_dimension",
+          "unseen_geometry"
+         ]
+        },
+        "statement": {
+         "type": "string",
+         "minLength": 1
+        },
+        "reference": {
+         "type": "string",
+         "minLength": 1
+        },
+        "value": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "kind",
+        "statement",
+        "reference"
+       ],
+       "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 96
+     }
+    },
+    "required": [
+     "id",
+     "shape",
+     "observations"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 1,
+   "maxItems": 64
+  }
+ },
+ "required": [
+  "id",
+  "category",
+  "brief",
+  "components"
+ ],
+ "additionalProperties": false
+}

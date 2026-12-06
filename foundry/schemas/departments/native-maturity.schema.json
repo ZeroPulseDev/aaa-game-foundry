@@ -1,0 +1,61 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/native-maturity/1",
+ "title": "native-maturity",
+ "description": "Cumulative evidence level supplementing capability state and test tier.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/native-maturity/1"
+  },
+  "subject": {
+   "type": "string",
+   "minLength": 1
+  },
+  "level": {
+   "enum": [
+    "L0",
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6",
+    "L7"
+   ]
+  },
+  "label": {
+   "type": "string",
+   "minLength": 1
+  },
+  "evidence": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0,
+   "maxItems": 7
+  },
+  "blockers": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0,
+   "maxItems": 1
+  }
+ },
+ "required": [
+  "schema",
+  "subject",
+  "level",
+  "label",
+  "evidence",
+  "blockers"
+ ],
+ "additionalProperties": false
+}

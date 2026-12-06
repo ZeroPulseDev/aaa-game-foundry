@@ -1,0 +1,62 @@
+{
+  "id": "service_entrance",
+  "category": "building",
+  "brief": {
+    "brief_kind": "cold",
+    "prompt": "Create a recessed industrial service entrance with a contrasting glass inspection panel.",
+    "pillars": {
+      "geometry": "Recessed door and visible canopy brackets",
+      "materials": "Painted metal door, clear glass and weathered masonry",
+      "gameplay": "Clear, reachable entrance"
+    },
+    "references": [
+      {
+        "id": "author_view_notes",
+        "kind": "appearance",
+        "observation": "Original authoring example with a stepped outer frame. The view shows the front face and left jamb.",
+        "pillars": ["geometry", "materials"],
+        "provenance": {"source": "Foundry original example notes", "rights": "approved", "license": "repository license"},
+        "uncertainty": "Exact width, depth and interior construction require a plan or site measurement."
+      },
+      {
+        "id": "project_access_brief",
+        "kind": "gameplay",
+        "observation": "The player approaches from ground level and opens the service entrance.",
+        "pillars": ["gameplay"],
+        "provenance": {"source": "Foundry original example brief", "rights": "approved", "license": "repository license"}
+      }
+    ]
+  },
+  "constraints": {
+    "engine": "unity",
+    "available_methods": ["procedural", "blender_mesh", "unity_mesh"]
+  },
+  "components": [
+    {
+      "id": "portal",
+      "shape": "repeatable",
+      "observations": [
+        {"kind": "silhouette", "reference": "author_view_notes", "statement": "Stepped outer frame with recessed inner door plane."},
+        {"kind": "unknown_dimension", "reference": "author_view_notes", "statement": "No measured overall width or recess depth is available."}
+      ]
+    },
+    {
+      "id": "leaf",
+      "parent": "portal",
+      "shape": "repeatable",
+      "observations": [
+        {"kind": "material_region", "reference": "author_view_notes", "statement": "A narrow glass inspection panel sits above the painted lower panel."},
+        {"kind": "unseen_geometry", "reference": "author_view_notes", "statement": "Rear frame, glazing retainers and hinge reinforcement are occluded."},
+        {"kind": "function", "reference": "project_access_brief", "statement": "Provide a reachable interaction and traversable clearance after opening."}
+      ]
+    },
+    {
+      "id": "canopy",
+      "parent": "portal",
+      "shape": "irregular",
+      "observations": [
+        {"kind": "landmark", "reference": "author_view_notes", "statement": "Two visible brackets support a sloped metal canopy."}
+      ]
+    }
+  ]
+}

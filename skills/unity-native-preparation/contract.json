@@ -1,0 +1,39 @@
+{
+  "skill_id": "unity-native-preparation",
+  "version": "1.0.0",
+  "domain": "native_asset_production",
+  "phase_introduced": 7,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Prepare a scoped Unity 6 project and a native Editor job.",
+    "deterministic_outputs": [
+      "native-stage2-preparation"
+    ],
+    "max_runtime_s": 15
+  },
+  "dependencies": {
+    "engines": [
+      "Unity 6000.0.25f1 with URP or HDRP 17.0.3 for native testing"
+    ],
+    "tools": [
+      "Python 3.11+",
+      "NumPy"
+    ],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": [
+    "skills/unity-native-preparation/scripts/run.py"
+  ],
+  "input_schema": "foundry/schemas/departments/native-stage2-request.schema.json",
+  "output_schema": "foundry/schemas/departments/native-stage2-preparation.schema.json",
+  "examples": [
+    "python skills/unity-native-preparation/scripts/run.py"
+  ],
+  "rejection_criteria": [
+    "The requested pipeline or required shader property is unavailable.",
+    "Source geometry or texture references violate the portable package contract."
+  ],
+  "automated_tests": [
+    "tests/test_native_stage2_integration.py::test_specialists_use_shared_operations"
+  ]
+}
