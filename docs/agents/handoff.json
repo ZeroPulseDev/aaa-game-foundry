@@ -129,21 +129,34 @@
     "Previous C++, Tier-3 browser, Unreal compilation, external MCP and Kestrel GT V3 gates remain open."
    ],
    "commit": "46e776baa4f16bfc30e84b073396c8c31e5d5e1c"
+  },
+  {
+   "time": "2026-12-06T12:02:54",
+   "agent": "codex",
+   "summary": "Stage 3 Reference-to-Game Intelligence implemented and validated offline. Seven registry operations and ten schemas bring Foundry to 198 operations, 117 capabilities and 58 department schemas. Four synthetic fixtures use the same compiler, creative direction, component router and quality contracts. The Checkpoint Hall spec passes five offline checks. Its execution recipe repairs a blocked route in one attempt, preserves the HUD and retains the browser interaction evidence gate. Guarded Tier 1 had 451 passes. The final focused run had 36 passes including 13 Tier 2 tests. See docs/agents/reference-intelligence-stage3.md and benchmarks/v2/reference-intelligence-stage3.json.",
+   "next_steps": [
+    "Owner review of Stage 3, then qualify the smallest live browser slice with real input, objective update and reset, and capture an independently referenced visual comparison.",
+    "Run the existing isolated Unreal and Unity acceptance fixtures when tools, resources and authorization permit."
+   ],
+   "blockers": [
+    "No completed native or browser playtest, production visual acceptance or automatic image reconstruction. Unreal and Unity bridges remain L1.",
+    "Prior browser, C++, Unreal compilation, external MCP and Kestrel GT V3 gates remain open. No editor launch was attempted in this stage."
+   ],
+   "commit": "7d47fe82d6337f1fd3bc628e86d4265f880dca28"
   }
  ],
  "current": {
-  "time": "2026-12-06T08:24:12",
+  "time": "2026-12-06T12:02:54",
   "agent": "codex",
-  "summary": "Native Engine Intelligence Stage 2 implemented. Nine operations, nine schemas and three executable skills cover attributed reference compilation, native asset package validation and conversion, common PBR bindings, six-pillar inspection, evidence maturity and scoped editor fixture preparation. Inventory 113 entries, registry 191 operations, 48 schemas. Tier 1 421 passed, focused native 48 passed with 10 Tier 2 tests, 21 Python files compiled. Both isolated project bundles passed offline validation. See docs/agents/native-stage2-handoff.md and benchmarks/v2/native-stage2-checkpoint.json.",
+  "summary": "Stage 3 Reference-to-Game Intelligence implemented and validated offline. Seven registry operations and ten schemas bring Foundry to 198 operations, 117 capabilities and 58 department schemas. Four synthetic fixtures use the same compiler, creative direction, component router and quality contracts. The Checkpoint Hall spec passes five offline checks. Its execution recipe repairs a blocked route in one attempt, preserves the HUD and retains the browser interaction evidence gate. Guarded Tier 1 had 451 passes. The final focused run had 36 passes including 13 Tier 2 tests. See docs/agents/reference-intelligence-stage3.md and benchmarks/v2/reference-intelligence-stage3.json.",
   "next_steps": [
-   "Owner review of Stage 2.",
-   "Qualify Unreal 5.8.1 through the guarded commandlet, then compile and play the isolated console fixture with capture. Proceed to the Unity fixture once Unity and its pipeline are available.",
-   "After static import acceptance, add one skinned animation import fixture."
+   "Owner review of Stage 3, then qualify the smallest live browser slice with real input, objective update and reset, and capture an independently referenced visual comparison.",
+   "Run the existing isolated Unreal and Unity acceptance fixtures when tools, resources and authorization permit."
   ],
   "blockers": [
-   "Unreal editor launch deferred at 4.44 GiB free against the 5.5 GiB guard requirement. Unity unavailable. Native editor, runtime, shader, capture and build gates remain pending.",
-   "Previous C++, Tier-3 browser, Unreal compilation, external MCP and Kestrel GT V3 gates remain open."
+   "No completed native or browser playtest, production visual acceptance or automatic image reconstruction. Unreal and Unity bridges remain L1.",
+   "Prior browser, C++, Unreal compilation, external MCP and Kestrel GT V3 gates remain open. No editor launch was attempted in this stage."
   ],
-  "commit": "46e776baa4f16bfc30e84b073396c8c31e5d5e1c"
+  "commit": "7d47fe82d6337f1fd3bc628e86d4265f880dca28"
  }
 }
