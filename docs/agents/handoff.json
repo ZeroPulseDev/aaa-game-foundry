@@ -227,19 +227,32 @@
     "The stage7.materials discovery assertion fails at the same preserved baseline. Capability expansion and all other deferred gates remain held."
    ],
    "commit": "83c16e65f2b04889179e2a80c689bb9b5c64bc1b"
+  },
+  {
+   "time": "2026-12-07T09:39:28",
+   "agent": "codex",
+   "summary": "Isolation recovery identified CRLF-only differences in all 18 director and kitbash files. The current control candidate still exposed both host skill entries and could read protected candidates. Pinned the exact treatment archive from the audit commit and captured one guarded host-only Vulkan Blender render.",
+   "next_steps": [
+    "Owner review: authorize two standard local benchmark accounts and targeted permissions for private inputs, outputs, profiles and shared native tools. Sign in through supported agent login in each profile, then verify effective canaries, model/config parity and equivalent Blender and rendered Unreal admission before the four frozen runs."
+   ],
+   "blockers": [
+    "No benchmark accounts exist. Broad inherited ACLs and host skill exposure prevent control qualification. Windows Sandbox is unavailable on the installed Windows Home edition.",
+    "Zero of four production runs started. Rendered Unreal, per-account GPU evidence, fresh model sessions, independent review and an effectiveness verdict remain pending. Frozen inputs and the known stage7.materials regression were preserved."
+   ],
+   "commit": "ed950da6a8f03c626f4d73df09d56fcd745726b3"
   }
  ],
  "current": {
-  "time": "2026-12-07T09:10:26",
+  "time": "2026-12-07T09:39:28",
   "agent": "codex",
-  "summary": "Verified four frozen inputs, native tool versions, resource snapshot and skill/operation hashes for the paired benchmark. The Windows filesystem isolation probes could not qualify the control. All four production runs remain not started and no effectiveness conclusion is supported.",
+  "summary": "Isolation recovery identified CRLF-only differences in all 18 director and kitbash files. The current control candidate still exposed both host skill entries and could read protected candidates. Pinned the exact treatment archive from the audit commit and captured one guarded host-only Vulkan Blender render.",
   "next_steps": [
-   "Qualify isolated Windows runner control and treatment canaries, effective prompt and MCP differences, and the same model and rendered Unreal workload. Execute in the frozen order and obtain independent blind review after both outputs in a pair are sealed."
+   "Owner review: authorize two standard local benchmark accounts and targeted permissions for private inputs, outputs, profiles and shared native tools. Sign in through supported agent login in each profile, then verify effective canaries, model/config parity and equivalent Blender and rendered Unreal admission before the four frozen runs."
   ],
   "blockers": [
-   "Restricted reads are unsupported in the observed unelevated profile. Elevated setup failed or stalled without canary evidence. Rendered workload, effective model configuration and external model session are unverified.",
-   "The stage7.materials discovery assertion fails at the same preserved baseline. Capability expansion and all other deferred gates remain held."
+   "No benchmark accounts exist. Broad inherited ACLs and host skill exposure prevent control qualification. Windows Sandbox is unavailable on the installed Windows Home edition.",
+   "Zero of four production runs started. Rendered Unreal, per-account GPU evidence, fresh model sessions, independent review and an effectiveness verdict remain pending. Frozen inputs and the known stage7.materials regression were preserved."
   ],
-  "commit": "83c16e65f2b04889179e2a80c689bb9b5c64bc1b"
+  "commit": "ed950da6a8f03c626f4d73df09d56fcd745726b3"
  }
 }
