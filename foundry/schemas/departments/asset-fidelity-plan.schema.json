@@ -1,0 +1,79 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/asset-fidelity-plan/1",
+ "title": "asset-fidelity-plan",
+ "description": "Routed detail plan with integrity references to the source brief, parameters and calibration.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/asset-fidelity-plan/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "profile": {
+   "type": "object"
+  },
+  "requirements": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0,
+   "maxItems": 96
+  },
+  "components": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0,
+   "maxItems": 32
+  },
+  "blockers": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0
+  },
+  "brief_sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "reference_sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "parts_sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "scope": {
+   "type": "string",
+   "minLength": 1
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "id",
+  "profile",
+  "requirements",
+  "components",
+  "blockers",
+  "brief_sha256",
+  "reference_sha256",
+  "parts_sha256",
+  "scope"
+ ],
+ "additionalProperties": false
+}

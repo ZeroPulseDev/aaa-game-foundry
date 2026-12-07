@@ -19,6 +19,26 @@
   "version": "1.0.0",
   "file": "asset-execution-request.schema.json"
  },
+ "asset-fidelity-build": {
+  "id": "aaa-foundry/asset-fidelity-build/1",
+  "version": "1.0.0",
+  "file": "asset-fidelity-build.schema.json"
+ },
+ "asset-fidelity-inspection": {
+  "id": "aaa-foundry/asset-fidelity-inspection/1",
+  "version": "1.0.0",
+  "file": "asset-fidelity-inspection.schema.json"
+ },
+ "asset-fidelity-plan": {
+  "id": "aaa-foundry/asset-fidelity-plan/1",
+  "version": "1.0.0",
+  "file": "asset-fidelity-plan.schema.json"
+ },
+ "asset-fidelity-profile": {
+  "id": "aaa-foundry/asset-fidelity-profile/1",
+  "version": "1.0.0",
+  "file": "asset-fidelity-profile.schema.json"
+ },
  "asset-streaming": {
   "id": "aaa-foundry/asset-streaming/1",
   "version": "1.0.0",
@@ -63,6 +83,21 @@
   "id": "aaa-foundry/entities/1",
   "version": "1.0.0",
   "file": "entities.schema.json"
+ },
+ "fidelity-detail-requirement": {
+  "id": "aaa-foundry/fidelity-detail-requirement/1",
+  "version": "1.0.0",
+  "file": "fidelity-detail-requirement.schema.json"
+ },
+ "fidelity-part-request": {
+  "id": "aaa-foundry/fidelity-part-request/1",
+  "version": "1.0.0",
+  "file": "fidelity-part-request.schema.json"
+ },
+ "fidelity-surface-job": {
+  "id": "aaa-foundry/fidelity-surface-job/1",
+  "version": "1.0.0",
+  "file": "fidelity-surface-job.schema.json"
  },
  "first-person-reference-job": {
   "id": "aaa-foundry/first-person-reference-job/1",

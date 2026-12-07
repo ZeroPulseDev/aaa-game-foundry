@@ -1,0 +1,87 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/asset-fidelity-inspection/1",
+ "title": "asset-fidelity-inspection",
+ "description": "Separate measured fidelity and pending artistic review.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/asset-fidelity-inspection/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "status": {
+   "enum": [
+    "blocked",
+    "technical-review-ready"
+   ]
+  },
+  "asset_sha256": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "geometry": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "materials": {
+   "type": "object"
+  },
+  "runtime": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "measurements": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "pillars": {
+   "type": "object"
+  },
+  "artistic": {
+   "type": "object"
+  },
+  "issues": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "id",
+  "status",
+  "asset_sha256",
+  "geometry",
+  "materials",
+  "runtime",
+  "measurements",
+  "pillars",
+  "artistic",
+  "issues"
+ ],
+ "additionalProperties": false
+}

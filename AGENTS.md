@@ -27,6 +27,7 @@ Run from the repository root with `PYTHONPATH=.` (Python 3.11+, numpy). Every co
 | plan a game | `python -m foundry plan "<brief>" --quality frontier --compact` · also supports `prototype` and `production` |
 | reference-led brief | `python -m foundry op intel.compile` · `python -m foundry recipe run foundry/production/recipes/reference_intelligence.json --params examples/reference-intelligence/game.json` |
 | quality and repair | `python -m foundry op intel.quality_contract` · `python -m foundry op intel.inspect` · `python -m foundry op intel.repair` |
+| asset fidelity | `python -m foundry ops --query fidelity.` · `python -m foundry recipe run foundry/production/recipes/asset_fidelity.json --params examples/stage5-fidelity/louver.json` |
 | construct and export a reference asset | `python -m foundry op production.build_asset` · `python -m foundry recipe run foundry/production/recipes/reference_asset_execution.json --params examples/stage4-service/sluice07.json` |
 | workflows | `python -m foundry workflow run|resume|status <workflow.json>` |
 | results | `python -m foundry summary <report.json>` |

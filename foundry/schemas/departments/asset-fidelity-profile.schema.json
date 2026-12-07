@@ -1,0 +1,63 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/asset-fidelity-profile/1",
+ "title": "asset-fidelity-profile",
+ "description": "Viewing distances, profile budgets, material and runtime review gates.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/asset-fidelity-profile/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "profile": {
+   "enum": [
+    "engineering",
+    "background",
+    "standard",
+    "hero",
+    "frontier"
+   ]
+  },
+  "viewing": {
+   "type": "object"
+  },
+  "layers": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 2,
+   "maxItems": 5
+  },
+  "geometry": {
+   "type": "object"
+  },
+  "materials": {
+   "type": "object"
+  },
+  "runtime": {
+   "type": "object"
+  },
+  "review": {
+   "type": "object"
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "profile",
+  "viewing",
+  "layers",
+  "geometry",
+  "materials",
+  "runtime",
+  "review"
+ ],
+ "additionalProperties": false
+}

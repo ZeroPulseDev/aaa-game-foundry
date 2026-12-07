@@ -34,11 +34,13 @@ GENRE_PATTERNS = (
 ASSET_ROOTS = {
     'vehicle':('vehicle_assets','materials','reference_asset_preflight'),
     'architecture':('modular_architecture','materials','reference_asset_preflight'),
+    'mechanical':('materials','reference_asset_preflight'),
     'character':('character_assets','character_animation','reference_asset_preflight'),
 }
 PROPOSED_COMPONENTS = {
     'vehicle':(('body','designed_skin'),('rolling_assembly','repeatable')),
     'architecture':(('structural_module','repeatable'),('hero_detail','irregular')),
+    'mechanical':(('housing','repeatable'),('retention_hardware','repeatable')),
     'character':(('character_body','organic'),('wearable_kit','repeatable')),
     'game':(('navigation_space','repeatable'),('interaction_prop','repeatable')),
 }

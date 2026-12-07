@@ -1,0 +1,106 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/fidelity-detail-requirement/1",
+ "title": "fidelity-detail-requirement",
+ "description": "Component detail and evidence trace for multiscale production.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "tier": {
+   "enum": [
+    "primary",
+    "secondary",
+    "tertiary",
+    "microdetail",
+    "runtime"
+   ]
+  },
+  "component": {
+   "type": "string",
+   "minLength": 1
+  },
+  "feature": {
+   "type": "string",
+   "minLength": 1
+  },
+  "size_m": {
+   "type": "number",
+   "exclusiveMinimum": 0
+  },
+  "view_distance_m": {
+   "type": "number",
+   "exclusiveMinimum": 0
+  },
+  "min_projected_px": {
+   "type": "number"
+  },
+  "required": {
+   "type": "boolean"
+  },
+  "trace": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "enum": [
+      "reference",
+      "owner",
+      "functional"
+     ]
+    },
+    "reference": {
+     "type": "string",
+     "minLength": 1
+    },
+    "feature": {
+     "type": "string",
+     "minLength": 1
+    },
+    "component": {
+     "type": "string",
+     "minLength": 1
+    },
+    "basis": {
+     "type": "string",
+     "minLength": 1
+    },
+    "authority": {
+     "const": "owner"
+    },
+    "decision": {
+     "type": "string",
+     "minLength": 1
+    },
+    "interface": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "role": {
+   "enum": [
+    "silhouette",
+    "structural",
+    "interaction",
+    "surface"
+   ]
+  }
+ },
+ "required": [
+  "id",
+  "tier",
+  "component",
+  "feature",
+  "size_m",
+  "trace"
+ ],
+ "additionalProperties": false
+}

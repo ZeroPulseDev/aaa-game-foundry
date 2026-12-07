@@ -197,6 +197,11 @@ def interaction_check(package, clearance):
        ['unsupported routes are returned as blockers','mesh, source and cache receipts are checked'],
        namespace='production')
 def build_asset(spec):
+    return build_with(spec)
+
+
+def build_with(spec, constructor=manufacture, material_bundle=None, methods=CONSTRUCTION, cache_revision=None):
+    """Internal extension point. The Stage 4 operation keeps its original defaults."""
     brief=checked_receipt(spec.get('brief'),'compiled-brief')
     ref=checked_receipt(spec.get('reference'),'reference-reconciliation')
     require(brief['id']==ref['id'] and brief['reference_sha256']==ref['sha256'],'build needs the reconciliation that produced its brief')
@@ -205,7 +210,7 @@ def build_asset(spec):
     require(origin['rights']=='approved' and origin.get('license'),'package needs approved use rights and a license')
     routes={c['id']:c for c in brief['components']}
     params=ordered(spec.get('parts',[]),routes)
-    materials, manifest=materials_for(spec.get('materials',[]))
+    materials, manifest=material_bundle if material_bundle is not None else materials_for(spec.get('materials',[]))
     claims={x['feature']:x['claim'] for x in ref['resolutions']}
     built={}; components=[]; execution=[]; cache={}
     previous=mapping(spec.get('cache',{}),'component cache')
@@ -214,18 +219,20 @@ def build_asset(spec):
         name=row['id']; route=routes[name]
         dependencies=set(row.get('depends_on',[]))
         if row.get('parent'): dependencies.add(row['parent'])
-        if route['method'] not in CONSTRUCTION or not dependencies<=built.keys() or not route['reference_ids']:
+        if route['method'] not in methods or not dependencies<=built.keys() or not route['reference_ids']:
             execution.append({'component':name,'status':'blocked','method':route['method'],
                               'reason':'no attributed executable method or dependency did not build'}); continue
         if any(c['status']=='open' and c['feature'].startswith(name+'/') for c in ref['conflicts']):
             execution.append({'component':name,'status':'blocked','reason':'unresolved attributed reference conflict'}); continue
         part_spec=resolved_params(row,claims); fingerprint=part_digest(part_spec,route)
+        if cache_revision is not None:
+            fingerprint=digest({'original':fingerprint,'construction_revision':cache_revision})
         cached=previous.get(name)
         if cached and cached.get('fingerprint')==fingerprint:
             data=checked_receipt(cached,'manufactured-cache')['part']
             status='reused'
         else:
-            data=manufacture(part_spec); status='built'
+            data=constructor(part_spec); status='built'
         require(set(data['mesh']['material_slots'])<=materials.keys(),'component uses an undefined material')
         cache[name]=receipt('manufactured-cache',{'fingerprint':fingerprint,'part':data})
         built[name]=data

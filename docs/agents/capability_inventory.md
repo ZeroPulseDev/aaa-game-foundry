@@ -22,6 +22,8 @@ Boundary: produces meshes / surfaces / assemblies with provenance; materials are
 | `engine.unreal_isolated_editor_fixture` | implemented | operation |  | ops: native.prepare_project, native.unreal_execute; skills: unreal-native-production; files: runtime/unreal/native_stage2/editor_step.py | Evidence L1. Unreal 5.8 editor-commandlet receipt and runtime playtest pending |
 | `engine.unity_isolated_editor_fixture` | implemented | operation |  | skills: unity-native-preparation; files: runtime/unity/native_stage2/Assets/FoundryFixture/Editor/Stage2Editor.cs | Evidence L1. Unity 6 Editor and required render pipeline unavailable for native compilation |
 | `geometry.manufactured_parts` | verified | operation | 1 | ops: production.part, production.aperture_check | Evidence L2. closed chamfers, recesses, aperture clearance, routed tubes, fasteners and continuous stair geometry |
+| `geometry.variable_roll_hardware` | verified | operation | 1 | ops: fidelity.part, fidelity.lods | Evidence L2. actual rolled and recessed stock, parametric mechanical parts, supplied feature cages and analytically rebuilt LODs |
+| `engine.native_fidelity_preflight` | implemented | operation |  | ops: fidelity.native_preflight | Evidence L1. offline version, package and mapping checks only; native editors must verify assignments and import |
 
 ## Material Foundry (`material`)
 
@@ -42,6 +44,7 @@ Boundary: authors reference PBR surfaces and texture maps; high-poly projection 
 | `material.uv_atlas_and_provenance` | verified | operation | 1 | ops: material.texture_atlas, material.texel_density, material.texture_manifest | pixel atlas baking; physical high-poly and ray AO bakes remain open |
 | `material.optional_ktx2` | implemented | operation |  | ops: material.texture_compress | optional local toktx entrypoint; real encoding requires an installed compressor |
 | `material.geometry_dependent_baking` | planned | operation |  |  | high-poly projection and geometry ray-based AO remain open |
+| `material.reference_surface_layers` | verified | operation | 1 | ops: fidelity.material_region, fidelity.layer_surface, fidelity.surfaces, fidelity.project | Evidence L2. offline metric layers, packed textures, bounded planar geometry bake; no live layered shader or general UV transfer |
 
 ## Character Foundry (`character`)
 
@@ -180,7 +183,7 @@ Responsibilities: HUD layout and safe areas; HUD data binding; menus and UI flow
 
 Engines: engine-neutral layout JSON, Three.js DOM overlay (runtime fixture), Unreal UMG (planned). Dependencies: required python>=3.11.
 
-Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 42. Recipes: foundry/production/recipes/gameplay_core.json, foundry/production/recipes/character_animation.json.
+Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 53. Recipes: foundry/production/recipes/gameplay_core.json, foundry/production/recipes/character_animation.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
@@ -211,6 +214,7 @@ Boundary: layout contracts only; widget rendering is engine-side. Validation tie
 | `infra.intelligence_component_repair` | verified | 2 | ops: intel.repair; files: foundry/production/recipes/reference_intelligence_repair.json | Evidence L2. bounded dependency-cone repair verified in the offline route fixture |
 | `infra.intelligence_production_memory` | verified | 1 | ops: intel.memory | Evidence L2. project-scoped revision checks, approved direction, continuity pointers and repair digests |
 | `infra.reference_asset_execution` | verified | 2 | ops: production.build_asset, production.export_asset, production.repair_asset; files: foundry/production/recipes/reference_asset_execution.json | Evidence L2. constructed mesh, texture and glTF evidence; target import and artistry pending |
+| `infra.asset_fidelity_execution` | verified | 2 | ops: fidelity.profile, fidelity.plan, fidelity.build, fidelity.inspect; files: foundry/production/recipes/asset_fidelity.json | Evidence L2. attributed multiscale construction, regional textures and technical review; artistic acceptance open |
 | `infra.capability_discovery_cli` | verified | 1 | modules: foundry.agent.discovery, foundry.agent.cli |  |
 | `infra.mcp_adapter` | verified | 2 | modules: foundry.agent.mcp_server | protocol-level test launches the server process; external MCP client acceptance unverified |
 | `infra.department_schemas` | verified | 1 | ops: schema.validate, schema.catalog | 20 versioned schemas; same verdicts in Python and JS (Tier 2) |

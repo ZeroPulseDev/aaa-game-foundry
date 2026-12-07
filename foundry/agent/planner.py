@@ -75,6 +75,7 @@ NODES = {
     "engine_native_cpp": {"caps": ["engine.cpp_contracts", "engine.native_cpp_runtime"], "deps": ["gameplay_core"]},
     "reference_asset_preflight": {"caps": ["infra.reference_asset_compilation", "infra.native_package_conversion"], "deps": [], "planning_only": True},
     "production_asset_execution": {"caps": ["infra.reference_asset_execution"], "deps": ["reference_asset_preflight"], "offline_tool": True},
+    "asset_fidelity": {"caps": ["infra.asset_fidelity_execution"], "deps": ["production_asset_execution"], "offline_tool": True},
     "engine_unreal_editor_preflight": {"caps": ["infra.native_fixture_preparation", "material.native_material_binding"], "deps": ["reference_asset_preflight"], "planning_only": True},
     "engine_unity_editor_preflight": {"caps": ["infra.native_fixture_preparation", "material.native_material_binding"], "deps": ["reference_asset_preflight"], "planning_only": True},
     "packaging": {"caps": ["engine.packaging_playtest"], "deps": []},

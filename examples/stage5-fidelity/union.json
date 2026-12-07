@@ -1,0 +1,868 @@
+{
+  "id": "tideway_union",
+  "scope": "mechanical",
+  "profile": "hero",
+  "prompt": "Build a compact axial service union with a painted flange, accessible fasteners and one detachable actuator.",
+  "provenance": {
+    "source": "Original Foundry annotated design brief",
+    "rights": "approved",
+    "license": "repository license"
+  },
+  "references": [
+    {
+      "id": "drawing",
+      "purpose": "technical",
+      "category": "mechanical",
+      "provenance": {
+        "source": "Original Foundry annotated design brief",
+        "rights": "approved",
+        "license": "repository license"
+      },
+      "observations": [
+        {
+          "component": "housing",
+          "feature": "footprint",
+          "kind": "fact",
+          "value": "volume",
+          "confidence": 1,
+          "statement": "Original authored design brief explicitly calls for volume."
+        },
+        {
+          "component": "housing",
+          "feature": "shoulder",
+          "kind": "fact",
+          "value": "flange-shoulder",
+          "confidence": 1,
+          "statement": "Original authored design brief explicitly calls for flange-shoulder."
+        },
+        {
+          "component": "packing",
+          "feature": "seal",
+          "kind": "fact",
+          "value": "compressible-gasket-profile",
+          "confidence": 1,
+          "statement": "Original authored design brief explicitly calls for compressible-gasket-profile."
+        },
+        {
+          "component": "housing",
+          "feature": "finish",
+          "kind": "fact",
+          "value": "normal",
+          "confidence": 1,
+          "statement": "Original authored design brief explicitly calls for normal."
+        },
+        {
+          "component": "housing",
+          "feature": "coating",
+          "kind": "fact",
+          "value": "painted-metal",
+          "confidence": 1,
+          "statement": "Original authored design specifies this process finish."
+        },
+        {
+          "component": "thread",
+          "feature": "steel",
+          "kind": "fact",
+          "value": "bare-metal",
+          "confidence": 1,
+          "statement": "Original authored design specifies this process finish."
+        },
+        {
+          "component": "packing",
+          "feature": "seal_material",
+          "kind": "fact",
+          "value": "rubber",
+          "confidence": 1,
+          "statement": "Original authored design specifies this process finish."
+        }
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "housing",
+      "geometry": {
+        "kind": "flange",
+        "size_m": [
+          0.44,
+          0.115
+        ],
+        "segments": 48,
+        "regions": {
+          "body": "coating",
+          "roll": "coating",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "bore_m": 0.19,
+        "roll_m": 0.007,
+        "neck_ratio": 0.81
+      },
+      "sockets": {
+        "pipe_interface": {
+          "position": [
+            0,
+            0,
+            0.078
+          ]
+        }
+      }
+    },
+    {
+      "id": "packing",
+      "geometry": {
+        "kind": "gasket",
+        "size_m": [
+          0.335,
+          0.017
+        ],
+        "segments": 48,
+        "regions": {
+          "body": "seal",
+          "roll": "seal",
+          "seat": "seal",
+          "bore": "seal",
+          "substrate": "seal",
+          "lip": "seal",
+          "reveal": "seal"
+        },
+        "bore_m": 0.193,
+        "roll_m": 0.0025
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0.066
+        ]
+      },
+      "parent": "housing"
+    },
+    {
+      "id": "thread",
+      "geometry": {
+        "kind": "threaded_fitting",
+        "size_m": [
+          0.296,
+          0.076
+        ],
+        "segments": 36,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "bore_m": 0.186,
+        "roll_m": 0.0038,
+        "pitch_m": 0.014,
+        "thread_height_m": 0.0058
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0.1125
+        ]
+      },
+      "parent": "housing"
+    },
+    {
+      "id": "seal_lip",
+      "geometry": {
+        "kind": "washer",
+        "size_m": [
+          0.257,
+          0.026
+        ],
+        "segments": 48,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "bore_m": 0.183,
+        "roll_m": 0.0028
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0.1635
+        ]
+      },
+      "parent": "housing"
+    },
+    {
+      "id": "bolt_1",
+      "geometry": {
+        "kind": "socket_screw",
+        "size_m": [
+          0.033,
+          0.033
+        ],
+        "segments": 24,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.0017
+      },
+      "transform": {
+        "position": [
+          0.196,
+          0.0,
+          0.005
+        ]
+      },
+      "parent": "housing"
+    },
+    {
+      "id": "bolt_2",
+      "geometry": {
+        "kind": "hex_bolt",
+        "size_m": [
+          0.033,
+          0.033
+        ],
+        "segments": 24,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.0017
+      },
+      "transform": {
+        "position": [
+          0.098,
+          0.169741,
+          0.005
+        ]
+      },
+      "parent": "housing"
+    },
+    {
+      "id": "bolt_3",
+      "geometry": {
+        "kind": "socket_screw",
+        "size_m": [
+          0.033,
+          0.033
+        ],
+        "segments": 24,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.0017
+      },
+      "transform": {
+        "position": [
+          -0.098,
+          0.169741,
+          0.005
+        ]
+      },
+      "parent": "housing"
+    },
+    {
+      "id": "bolt_4",
+      "geometry": {
+        "kind": "hex_bolt",
+        "size_m": [
+          0.033,
+          0.033
+        ],
+        "segments": 24,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.0017
+      },
+      "transform": {
+        "position": [
+          -0.196,
+          0.0,
+          0.005
+        ]
+      },
+      "parent": "housing"
+    },
+    {
+      "id": "bolt_5",
+      "geometry": {
+        "kind": "socket_screw",
+        "size_m": [
+          0.033,
+          0.033
+        ],
+        "segments": 24,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.0017
+      },
+      "transform": {
+        "position": [
+          -0.098,
+          -0.169741,
+          0.005
+        ]
+      },
+      "parent": "housing"
+    },
+    {
+      "id": "bolt_6",
+      "geometry": {
+        "kind": "hex_bolt",
+        "size_m": [
+          0.033,
+          0.033
+        ],
+        "segments": 24,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.0017
+      },
+      "transform": {
+        "position": [
+          0.098,
+          -0.169741,
+          0.005
+        ]
+      },
+      "parent": "housing"
+    },
+    {
+      "id": "release_pin",
+      "geometry": {
+        "kind": "hex_bolt",
+        "size_m": [
+          0.044,
+          0.045
+        ],
+        "segments": 24,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.002
+      },
+      "transform": {
+        "position": [
+          0.245,
+          0,
+          0.004
+        ]
+      },
+      "parent": "housing",
+      "collision": "convex"
+    }
+  ],
+  "brief_components": [
+    {
+      "id": "housing",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ]
+    },
+    {
+      "id": "packing",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "housing"
+    },
+    {
+      "id": "thread",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "housing"
+    },
+    {
+      "id": "seal_lip",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "housing"
+    },
+    {
+      "id": "bolt_1",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "housing"
+    },
+    {
+      "id": "bolt_2",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "housing"
+    },
+    {
+      "id": "bolt_3",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "housing"
+    },
+    {
+      "id": "bolt_4",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "housing"
+    },
+    {
+      "id": "bolt_5",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "housing"
+    },
+    {
+      "id": "bolt_6",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "housing"
+    },
+    {
+      "id": "release_pin",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "housing"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "body",
+      "component": "housing",
+      "tier": "primary",
+      "feature": "volume",
+      "size_m": 0.44,
+      "role": "silhouette",
+      "trace": {
+        "kind": "reference",
+        "reference": "drawing",
+        "component": "housing",
+        "feature": "footprint"
+      }
+    },
+    {
+      "id": "shoulder",
+      "component": "housing",
+      "tier": "secondary",
+      "feature": "flange-shoulder",
+      "size_m": 0.055,
+      "role": "structural",
+      "trace": {
+        "kind": "reference",
+        "reference": "drawing",
+        "component": "housing",
+        "feature": "shoulder"
+      }
+    },
+    {
+      "id": "gasket",
+      "component": "packing",
+      "tier": "secondary",
+      "feature": "compressible-gasket-profile",
+      "size_m": 0.017,
+      "role": "structural",
+      "trace": {
+        "kind": "reference",
+        "reference": "drawing",
+        "component": "packing",
+        "feature": "seal"
+      }
+    },
+    {
+      "id": "threading",
+      "component": "thread",
+      "tier": "tertiary",
+      "feature": "helical-thread",
+      "size_m": 0.014,
+      "role": "structural",
+      "trace": {
+        "kind": "functional",
+        "basis": "Service cap is retained by a helical pipe union.",
+        "interface": "union_thread"
+      }
+    },
+    {
+      "id": "drive",
+      "component": "bolt_1",
+      "tier": "tertiary",
+      "feature": "recessed-drive",
+      "size_m": 0.013,
+      "role": "structural",
+      "trace": {
+        "kind": "functional",
+        "basis": "Recess accepts a hex service tool.",
+        "interface": "hex_tool"
+      }
+    },
+    {
+      "id": "finish",
+      "component": "housing",
+      "tier": "microdetail",
+      "feature": "normal",
+      "size_m": 0.0009,
+      "role": "surface",
+      "trace": {
+        "kind": "reference",
+        "reference": "drawing",
+        "component": "housing",
+        "feature": "finish"
+      }
+    },
+    {
+      "id": "socket",
+      "component": "housing",
+      "tier": "runtime",
+      "feature": "socket",
+      "size_m": 0.19,
+      "role": "structural",
+      "trace": {
+        "kind": "functional",
+        "basis": "Pipe assembly attaches on the axial interface.",
+        "interface": "pipe_interface"
+      }
+    },
+    {
+      "id": "release",
+      "component": "release_pin",
+      "tier": "runtime",
+      "feature": "interaction",
+      "size_m": 0.018,
+      "role": "interaction",
+      "trace": {
+        "kind": "functional",
+        "basis": "Pin lifts along its guide without hitting union stock.",
+        "interface": "release_pin"
+      }
+    },
+    {
+      "id": "release_collision",
+      "component": "release_pin",
+      "tier": "runtime",
+      "feature": "collision",
+      "size_m": 0.044,
+      "role": "structural",
+      "trace": {
+        "kind": "functional",
+        "basis": "Solid release pin is selectable.",
+        "interface": "release_pin"
+      }
+    }
+  ],
+  "surface_jobs": [
+    {
+      "region": {
+        "id": "coating",
+        "category": "painted-metal",
+        "trace": {
+          "reference": "drawing",
+          "component": "housing",
+          "feature": "coating"
+        },
+        "physical_repeat_m": 0.17,
+        "finish": "fine directional stock finish",
+        "patterns": [
+          "closely spaced tool direction marks"
+        ],
+        "wear": "localized at contact edges",
+        "uncertainties": [
+          "Reflectance is an authored starting value without a measured sample."
+        ],
+        "pbr": {
+          "base_color": "#a65e32",
+          "metallic": 0,
+          "roughness": 0.52
+        }
+      },
+      "size": 48,
+      "layers": [
+        {
+          "id": "tooling",
+          "kind": "manufacturing",
+          "basis": "Repeatable tool feed lines follow the stock direction.",
+          "mask": {
+            "kind": "pattern",
+            "axis": "u",
+            "count": 9,
+            "contrast": 0.54
+          },
+          "strength": 0.45,
+          "roughness": 0.68,
+          "height_m": 0.00032
+        },
+        {
+          "id": "recess_accumulation",
+          "kind": "cavity",
+          "basis": "Contact recess stock retains slight grime near the lower authored edge.",
+          "mask": {
+            "kind": "pool",
+            "lower_fraction": 0.23
+          },
+          "strength": 0.3,
+          "roughness": 0.82,
+          "height_m": -0.00026,
+          "occlusion": 0.52
+        },
+        {
+          "id": "edge_contact",
+          "kind": "paint-loss",
+          "basis": "Exposed substrate at the authored chart seam, approximate at repeats.",
+          "mask": {
+            "kind": "edge",
+            "chart_boundary": "authored-rectangle",
+            "width": 0.085
+          },
+          "strength": 0.5,
+          "color": "#797975",
+          "metallic": 1,
+          "roughness": 0.36
+        },
+        {
+          "id": "tool_drag",
+          "kind": "scratch",
+          "basis": "Short service-tool scuff with a specified direction and finish.",
+          "mask": {
+            "kind": "strip",
+            "start": [
+              0.18,
+              0.68
+            ],
+            "end": [
+              0.77,
+              0.64
+            ],
+            "width": 0.025
+          },
+          "strength": 0.35,
+          "color": "#805945",
+          "roughness": 0.77,
+          "height_m": -0.00032
+        }
+      ]
+    },
+    {
+      "region": {
+        "id": "steel",
+        "category": "bare-metal",
+        "trace": {
+          "reference": "drawing",
+          "component": "thread",
+          "feature": "steel"
+        },
+        "physical_repeat_m": 0.086,
+        "finish": "fine directional stock finish",
+        "patterns": [
+          "closely spaced tool direction marks"
+        ],
+        "wear": "localized at contact edges",
+        "uncertainties": [
+          "Reflectance is an authored starting value without a measured sample."
+        ],
+        "pbr": {
+          "base_color": "#a5aeb3",
+          "metallic": 1,
+          "roughness": 0.43
+        }
+      },
+      "size": 48,
+      "layers": [
+        {
+          "id": "tooling",
+          "kind": "manufacturing",
+          "basis": "Repeatable tool feed lines follow the stock direction.",
+          "mask": {
+            "kind": "pattern",
+            "axis": "u",
+            "count": 9,
+            "contrast": 0.54
+          },
+          "strength": 0.45,
+          "roughness": 0.68,
+          "height_m": 0.00032
+        },
+        {
+          "id": "recess_accumulation",
+          "kind": "cavity",
+          "basis": "Contact recess stock retains slight grime near the lower authored edge.",
+          "mask": {
+            "kind": "pool",
+            "lower_fraction": 0.23
+          },
+          "strength": 0.3,
+          "roughness": 0.82,
+          "height_m": -0.00026,
+          "occlusion": 0.52
+        }
+      ]
+    },
+    {
+      "region": {
+        "id": "seal",
+        "category": "rubber",
+        "trace": {
+          "reference": "drawing",
+          "component": "packing",
+          "feature": "seal_material"
+        },
+        "physical_repeat_m": 0.105,
+        "finish": "fine directional stock finish",
+        "patterns": [
+          "closely spaced tool direction marks"
+        ],
+        "wear": "localized at contact edges",
+        "uncertainties": [
+          "Reflectance is an authored starting value without a measured sample."
+        ],
+        "pbr": {
+          "base_color": "#252d29",
+          "metallic": 0,
+          "roughness": 0.52
+        }
+      },
+      "size": 48,
+      "layers": [
+        {
+          "id": "tooling",
+          "kind": "manufacturing",
+          "basis": "Repeatable tool feed lines follow the stock direction.",
+          "mask": {
+            "kind": "pattern",
+            "axis": "u",
+            "count": 9,
+            "contrast": 0.54
+          },
+          "strength": 0.45,
+          "roughness": 0.68,
+          "height_m": 0.00032
+        },
+        {
+          "id": "recess_accumulation",
+          "kind": "cavity",
+          "basis": "Contact recess stock retains slight grime near the lower authored edge.",
+          "mask": {
+            "kind": "pool",
+            "lower_fraction": 0.23
+          },
+          "strength": 0.3,
+          "roughness": 0.82,
+          "height_m": -0.00026,
+          "occlusion": 0.52
+        }
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "kind": "dimensions",
+      "component": "housing",
+      "dimensions_m": [
+        0.44,
+        0.44,
+        0.115
+      ],
+      "tolerance_m": 0.001,
+      "basis": "Metric envelope from original fixture drawing."
+    }
+  ],
+  "surface_checks": [
+    {
+      "region": "coating",
+      "min_roughness_span": 0.05,
+      "min_normal_xy": 0.015
+    },
+    {
+      "region": "steel",
+      "min_roughness_span": 0.05,
+      "min_normal_xy": 0.015
+    },
+    {
+      "region": "seal",
+      "min_roughness_span": 0.05,
+      "min_normal_xy": 0.015
+    }
+  ],
+  "interaction": {
+    "kind": "toggle_translation",
+    "component": "release_pin",
+    "delta_m": [
+      0,
+      0,
+      0.018
+    ]
+  },
+  "clearance": [
+    "housing",
+    "seal_lip"
+  ]
+}

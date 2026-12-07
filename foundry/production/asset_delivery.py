@@ -20,10 +20,33 @@ from .pbr import pbr_contract, pbr_gltf
 
 ROOT=Path(__file__).resolve().parents[2]
 DELIVERY=ROOT/'workspace'/'stage4-assets'
+FIDELITY_DELIVERY=ROOT/'workspace'/'stage5-assets'
 
 
 def unit(vector):
     return vector/np.linalg.norm(vector)
+
+
+def period_for(periods, component, material):
+    authored=periods[component]
+    return authored[material] if isinstance(authored,dict) else authored
+
+
+def smooth_corner_normals(coords, triangles, curved):
+    faces=coords[triangles]
+    vectors=np.cross(faces[:,1]-faces[:,0],faces[:,2]-faces[:,0])
+    vectors/=np.linalg.norm(vectors,axis=1)[:,None]
+    corners=np.repeat(vectors[:,None,:],3,axis=1)
+    adjacent=[[] for _ in coords]
+    for index,triangle in enumerate(triangles):
+        for vertex in triangle:
+            adjacent[vertex].append(index)
+    for face in curved:
+        for corner,vertex in enumerate(triangles[face]):
+            nearby=vectors[adjacent[vertex]]
+            matched=nearby@vectors[face]>.65
+            corners[face,corner]=unit(nearby[matched].sum(axis=0))
+    return corners
 
 
 def gltf_assembly(package, manifest, periods):
@@ -51,6 +74,8 @@ def gltf_assembly(package, manifest, periods):
         transformed=asset_transform({'target':'threejs','vertices':actual,'triangles':source['triangles'],
                                      'transforms':[component['transform']]})
         coords=np.asarray(transformed['vertices']); triangles=np.asarray(transformed['triangles'])
+        curved=package.get('evidence',{}).get('smooth_faces',{}).get(source['id'],[])
+        normals=smooth_corner_normals(coords,triangles,curved) if curved else None
         slots=np.asarray(source['triangle_slots'])
         primitives=[]
         for i,material in enumerate(source['material_slots']):
@@ -62,9 +87,10 @@ def gltf_assembly(package, manifest, periods):
             for face, normal in zip(faces,norm):
                 axes=tuple(axis for axis in range(3) if axis!=int(np.argmax(abs(normal))))
                 # Face-corner UVs preserve hard normals and a physical material repeat without welded seams.
-                uv.extend(face[:,axes]/periods[component['id']])
+                uv.extend(face[:,axes]/period_for(periods,component['id'],material))
             pos=faces.reshape(-1,3)
-            primitive={'attributes':{'POSITION':access(pos,'VEC3',34962),'NORMAL':access(np.repeat(norm,3,axis=0),'VEC3',34962),
+            shading=normals[slots==i].reshape(-1,3) if normals is not None else np.repeat(norm,3,axis=0)
+            primitive={'attributes':{'POSITION':access(pos,'VEC3',34962),'NORMAL':access(shading,'VEC3',34962),
                                      'TEXCOORD_0':access(uv,'VEC2',34962)},'indices':access(np.arange(len(pos)),'SCALAR',34963)}
             bindings.setdefault(material,[]).append([len(doc['meshes']),len(primitives)])
             primitives.append(primitive)
@@ -131,7 +157,9 @@ def preview(package,manifest,path,periods,width=840,height=620):
     for mesh,v in assembly:
         plano=v@projection-centre
         screen=np.array([width/2+plano[:,0]*scale,height/2-plano[:,1]*scale,plano[:,2]]).T
-        for tri,index in zip(mesh['triangles'],mesh['triangle_slots']):
+        curved=package.get('evidence',{}).get('smooth_faces',{}).get(mesh['id'],[])
+        corners=smooth_corner_normals(v,np.asarray(mesh['triangles']),curved) if curved else None
+        for face,(tri,index) in enumerate(zip(mesh['triangles'],mesh['triangle_slots'])):
             world=v[tri]; normal=unit(np.cross(world[1]-world[0],world[2]-world[0]))
             if normal@facing<=1e-8: continue
             points=screen[tri]; a,b,c=points
@@ -151,12 +179,18 @@ def preview(package,manifest,path,periods,width=840,height=620):
             material=mats[mesh['material_slots'][index]]
             color=np.asarray(material['base_color'])[None,:]
             rough=np.array([material['roughness']])
+            metal=material['metallic']
+            shade=normal
+            if corners is not None:
+                shade=np.column_stack([w0[draw],w1[draw],w2[draw]])@corners[face]
+                shade/=np.linalg.norm(shade,axis=1)[:,None]
             if material['textures']:
                 local=np.asarray(mesh['vertices'])[tri][:,[0,2,1]].copy()
                 local[:,2]*=-1
                 local_normal=np.cross(local[1]-local[0],local[2]-local[0])
                 axes=tuple(i for i in range(3) if i!=int(np.argmax(abs(local_normal))))
-                uv=np.column_stack([w0[draw],w1[draw],w2[draw]])@local[:,axes]/periods[mesh['id']]
+                mat_id=mesh['material_slots'][index]
+                uv=np.column_stack([w0[draw],w1[draw],w2[draw]])@local[:,axes]/period_for(periods,mesh['id'],mat_id)
                 def sample(role):
                     texture=maps[material['textures'][role]]
                     h,w=texture.shape[:2]
@@ -166,11 +200,13 @@ def preview(package,manifest,path,periods,width=840,height=620):
                     srgb=sample('base_color')
                     color=color*np.where(srgb<=.04045,srgb/12.92,((srgb+.055)/1.055)**2.4)
                 if 'orm' in material['textures']:
-                    rough=rough*sample('orm')[:,1]
-            light=np.full(len(rough),.25)
+                    orm=sample('orm')
+                    rough=rough*orm[:,1]
+                    if corners is not None: metal=metal*orm[:,2]
+            light=np.full(len(shade) if corners is not None else len(rough),.25)
             for direction,intensity in directions:
-                spec=max(0.,normal@unit(direction+facing))**(8+24*(1-rough))
-                light+=intensity*(max(0.,normal@direction)+spec*(.12+.35*material['metallic']))
+                spec=np.maximum(0.,shade@unit(direction+facing))**(8+24*(1-rough))
+                light+=intensity*(np.maximum(0.,shade@direction)+spec*(.12+.35*metal))
             rgb=np.clip(color*light[:,None]+np.asarray(material['emissive'])*material['emissive_strength'],0,1)**(1/2.2)*255
             output[ly:hy,lx:hx][draw]=rgb
     Image.fromarray(output.clip(0,255).astype(np.uint8)).save(path,optimize=True)
@@ -189,14 +225,20 @@ def export_asset(spec):
     write=spec.get('write',False)
     require(type(write) is bool,'write must be boolean')
     pkg=build['package']; manifest=build['material_manifest']
-    doc,stats=gltf_assembly(pkg,manifest,build['texture_repeat_m'])
+    if 'material_periods_m' in pkg.get('evidence',{}):
+        quality=checked_receipt(spec.get('quality'),'asset-fidelity-inspection')
+        require(quality['status']=='technical-review-ready' and quality.get('asset_sha256')==build['sha256'],
+                'delivery requires the matching passing technical inspection')
+    periods=pkg.get('evidence',{}).get('material_periods_m',build['texture_repeat_m'])
+    doc,stats=gltf_assembly(pkg,manifest,periods)
     native={engine:{m['id']:material_bindings({'engine':engine,'material':m})['unsupported'] for m in pkg['materials']}
             for engine in ('unreal','unity')}
     result={'id':build['id'],'status':'validated-preview','stats':stats,'native':{'bindings':native,'status':'pending'},
             'visual_scope':'CPU preview with base-color and roughness maps; native rendering and artistic acceptance pending'}
     if not write: return receipt('asset-delivery',result)
-    root=DELIVERY.resolve()
-    require(root==DELIVERY.absolute(),'delivery directory cannot redirect outside the workspace')
+    destination=FIDELITY_DELIVERY if 'material_periods_m' in pkg.get('evidence',{}) else DELIVERY
+    root=destination.resolve()
+    require(root==destination.absolute(),'delivery directory cannot redirect outside the workspace')
     root.mkdir(parents=True,exist_ok=True)
     target=root/f'{build["id"]}-{build["sha256"][:12]}'
     tmp=Path(tempfile.mkdtemp(prefix='asset-',dir=root))
@@ -206,7 +248,7 @@ def export_asset(spec):
         (tmp/'textures').mkdir()
         for name,entry in manifest['textures'].items():
             (tmp/'textures'/f'{name}.png').write_bytes(base64.b64decode(entry['uri'].partition(',')[2],validate=True))
-        preview(pkg,manifest,tmp/'review.png',build['texture_repeat_m'])
+        preview(pkg,manifest,tmp/'review.png',periods)
         files={p.relative_to(tmp).as_posix():byte_hash(p) for p in sorted(tmp.rglob('*')) if p.is_file()}
         if target.exists():
             require(target.resolve()==target and all((target/p).resolve()==target/p and (target/p).is_file() and

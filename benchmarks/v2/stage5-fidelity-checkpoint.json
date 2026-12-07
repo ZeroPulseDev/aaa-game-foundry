@@ -1,0 +1,390 @@
+{
+  "schema": "aaa-foundry/stage5-fidelity-checkpoint/1",
+  "stage4_baseline": {
+    "implementation": "8920a450c4e1e81da13c03be21a98d60e4b63ada",
+    "handoff": "d3a696a5ec058821a12d8e768184ad44d224717b",
+    "sluice_png_sha256": "e5f75f7a237f8624dd7f1097a5a6cfd7a7c15a4d7291f03eac8e0165bc675416",
+    "acceptance": "offline functional only"
+  },
+  "inventory": {
+    "operations": 220,
+    "new_operations": 11,
+    "capabilities": 128,
+    "new_capabilities": 4,
+    "versioned_schemas": 70,
+    "new_schemas": 7,
+    "stage4_operation_contracts_unchanged": 209,
+    "stage4_schema_contents_unchanged": 63
+  },
+  "validation": {
+    "tier1_passes": 512,
+    "targeted_tier2_passes": 22,
+    "stage5_targeted_passes": 25,
+    "py_compile_files": 19,
+    "schema_sync": true,
+    "capability_inventory_sync": true,
+    "timing": {
+      "tier1_wall_s": 56.22,
+      "tier2_wall_s": 11.82,
+      "tier1_exit_code": 0,
+      "tier2_exit_code": 0,
+      "resource_guard": {
+        "ok": true,
+        "job": "Stage 5 Tier 1 and targeted Tier 2",
+        "reason": "resources available",
+        "snapshot": {
+          "free_gb": 4.95,
+          "total_gb": 15.93,
+          "cpu_percent": 0.8,
+          "cpu_count": 12
+        }
+      }
+    }
+  },
+  "artistic_acceptance": "pending",
+  "scope": [
+    "Offline constructed and exported glTF packages with embedded PBR maps.",
+    "Controlled CPU preview and aligned planar +Z silhouette measurements.",
+    "No frame-rate, GPU memory, Blender or native engine execution measurements."
+  ],
+  "fixtures": {
+    "union": {
+      "status": "constructed-offline",
+      "fixture": "tideway_union",
+      "source_sha256": "11082d0a3ffad333baf60fe0b501bf934a1617ad379b5ac758bcedbcfc10d82d",
+      "asset_dir": "workspace/stage5-assets/tideway_union-716b26e11677",
+      "stats": {
+        "triangles": 9048,
+        "budget_triangles": 20000,
+        "texture_decoded_bytes_estimate": 82944
+      },
+      "interaction": {
+        "status": "offline-pass",
+        "component": "release_pin",
+        "travel_m": 0.018,
+        "rest_bounds_m": [
+          [
+            0.22594744111674234,
+            -0.021999999999999992,
+            -0.018500000000000006
+          ],
+          [
+            0.2640525588832576,
+            0.022,
+            0.026500000000000006
+          ]
+        ],
+        "end_bounds_m": [
+          [
+            0.22594744111674234,
+            -0.021999999999999992,
+            -0.0005000000000000074
+          ],
+          [
+            0.2640525588832576,
+            0.022,
+            0.044500000000000005
+          ]
+        ],
+        "tested_colliders": [
+          "housing",
+          "seal_lip"
+        ],
+        "collisions": [],
+        "scope": "swept AABB; local translation and return contract"
+      },
+      "artistic": {
+        "status": "pending",
+        "required_review": "reference-led-turntable-and-runtime-review"
+      },
+      "projection_coverage": 0.5989583333333334,
+      "uv_projected_texels_per_m": 103.42884431492205,
+      "lod_levels": [
+        {
+          "segments": 48,
+          "triangles": 1056,
+          "mesh_sha256": "ed439a782e6745b3759d825825e375ae3860d6050233840ef8dddcd84dccc952",
+          "silhouette_iou": 1.0,
+          "dimension_error_m": 0.0
+        },
+        {
+          "segments": 36,
+          "triangles": 792,
+          "mesh_sha256": "6e8c0c3f8c457473fc546d585490fe990cc9c5550a5c31e31a65c05ddf5c17a0",
+          "silhouette_iou": 1.0,
+          "dimension_error_m": 0.0
+        },
+        {
+          "segments": 24,
+          "triangles": 528,
+          "mesh_sha256": "84d747d99215f071dae0ebe745b26bffd1a251d34c5f3fe647bdd7a85a41939c",
+          "silhouette_iou": 0.9942028985507246,
+          "dimension_error_m": 0.0
+        }
+      ],
+      "file_evidence": {
+        "workspace/stage5-assets/tideway_union-716b26e11677/asset.gltf": {
+          "sha256": "58b95eeccff9f8ad038c1ef2a1c18be51281db149b19f56487991b00305e5aad",
+          "bytes": 1323785
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677/package.json": {
+          "sha256": "bf44cfa6386075a9c99a5dc4b5226072ec079afc89f6dc758c63e0f374dc3383",
+          "bytes": 604678
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677/review.png": {
+          "sha256": "5075393b52821a92483cc432aa563cd06f13a3f794cd0965c5528773678a2ec6",
+          "bytes": 54889
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677/textures/coating_base_color.png": {
+          "sha256": "8c34146136c25db577b602ce4702782e714cfb5d3a4681ac69f8a65861f1b7cc",
+          "bytes": 270
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677/textures/coating_normal.png": {
+          "sha256": "940451ebf831aaac3654bc1a3b3316fd7e4b63e47439028ecee819f133b17d7d",
+          "bytes": 260
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677/textures/coating_orm.png": {
+          "sha256": "c5f6ad89d62dc68f7056f09dfdc4d92e97108d90b083b10f9c704dd43753173e",
+          "bytes": 822
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677/textures/seal_base_color.png": {
+          "sha256": "6740708f25c28e541f148a17053a5f309964365213282a924626ded07a96c279",
+          "bytes": 125
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677/textures/seal_normal.png": {
+          "sha256": "0bae1ff2719e9f06b4a2c4cee26b90594378389bc488f51c6532dccfce3c8e2f",
+          "bytes": 181
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677/textures/seal_orm.png": {
+          "sha256": "1210c65155469348a5e1b129344e87121396952b517a5ddb9fefd89a59aff0eb",
+          "bytes": 443
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677/textures/steel_base_color.png": {
+          "sha256": "90ad1cfaf4161ec455968242f444cd441a7c50fd1d6f9e4a64ec077e790f3f74",
+          "bytes": 125
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677/textures/steel_normal.png": {
+          "sha256": "6366f3b5eec7cdc318527c1180b013eae3f2e4f246f93ecd77d5e5be7d71f36b",
+          "bytes": 168
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677/textures/steel_orm.png": {
+          "sha256": "7d739a7b694d9ea699f48c7fb5d905a8d3abc81aa626ee3a704f3f9934298128",
+          "bytes": 462
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677-diagnostics/coverage.png": {
+          "sha256": "b40521ba55ca0c2a060e6c8db11b63ce1f85512e9b4ea578dd57b8a385259bb9",
+          "bytes": 230
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677-diagnostics/height.png": {
+          "sha256": "ee025dee8c27e89a99a446a66f9f2cd2c0c50d1c1c4a4650d13bed0ca3603d46",
+          "bytes": 530
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677-diagnostics/material_ids.png": {
+          "sha256": "7f3d3f85cd9174843f4d491527fae3af673dcbd7c65f98d1fe9a6c0e7aa6966b",
+          "bytes": 308
+        },
+        "workspace/stage5-assets/tideway_union-716b26e11677-diagnostics/normal.png": {
+          "sha256": "56e634bd0ec826bed1b59bddff88b827df4cacbcde3fa263be93b6252f4123b7",
+          "bytes": 923
+        }
+      },
+      "wall_s": 4.109,
+      "process_rss_mib_at_end": 52.3,
+      "process_peak_working_set_mib": 70.7,
+      "resource_guard": {
+        "ok": true,
+        "job": "Stage 5 CPU fixture",
+        "reason": "resources available",
+        "snapshot": {
+          "free_gb": 4.86,
+          "total_gb": 15.93,
+          "cpu_percent": 14.5,
+          "cpu_count": 12
+        }
+      },
+      "asset_bundle_bytes": 1986208
+    },
+    "louver": {
+      "status": "constructed-offline",
+      "fixture": "vane_service_insert",
+      "source_sha256": "88f8cd6ee02373968b8ae91b15df039338534587a3024c70028ab99bb9ce8ea3",
+      "asset_dir": "workspace/stage5-assets/vane_service_insert-24dd87aab96e",
+      "stats": {
+        "triangles": 4848,
+        "budget_triangles": 20000,
+        "texture_decoded_bytes_estimate": 82944
+      },
+      "interaction": {
+        "status": "offline-pass",
+        "component": "latch",
+        "travel_m": 0.018,
+        "rest_bounds_m": [
+          [
+            0.27678237760728125,
+            -0.02449999999999999,
+            0.041999999999999996
+          ],
+          [
+            0.3192176223927187,
+            0.0245,
+            0.09000000000000001
+          ]
+        ],
+        "end_bounds_m": [
+          [
+            0.27678237760728125,
+            -0.02449999999999999,
+            0.06
+          ],
+          [
+            0.3192176223927187,
+            0.0245,
+            0.10800000000000001
+          ]
+        ],
+        "tested_colliders": [
+          "frame",
+          "vane_1"
+        ],
+        "collisions": [],
+        "scope": "swept AABB; local translation and return contract"
+      },
+      "artistic": {
+        "status": "pending",
+        "required_review": "gameplay-view-and-closeup-review"
+      },
+      "projection_coverage": 0.4670138888888889,
+      "uv_projected_texels_per_m": 75.31420778966,
+      "lod_levels": [
+        {
+          "segments": 6,
+          "triangles": 1568,
+          "mesh_sha256": "9ba669afd3fe904f3690194c3d5455ed54bfcad6d9e42cf812ad973347c187dc",
+          "silhouette_iou": 1.0,
+          "dimension_error_m": 0.0
+        },
+        {
+          "segments": 4,
+          "triangles": 800,
+          "mesh_sha256": "ca6e01d8bbce28b81605ba1cd97047a8e876eb971933ab06e838019cdfacf9d0",
+          "silhouette_iou": 1.0,
+          "dimension_error_m": 0.0
+        },
+        {
+          "segments": 2,
+          "triangles": 288,
+          "mesh_sha256": "39dc399b72709f549b95897a3f680f972115fc01e169fed3b2a59c47f7af51f8",
+          "silhouette_iou": 0.9962962962962963,
+          "dimension_error_m": 0.0
+        }
+      ],
+      "file_evidence": {
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e/asset.gltf": {
+          "sha256": "e009365d60aec3a2f6d7560a1d0ad486113f8a4828f03ca773568598fa484c33",
+          "bytes": 718637
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e/package.json": {
+          "sha256": "b831f193d7b4665ca6a91def8f9b4e3a5e85466020edf14926f909f6e47aae28",
+          "bytes": 326943
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e/review.png": {
+          "sha256": "a0e6bb5d4c60ca76c560507cb46ca38d60243097a93d45f96c0521a3f435baeb",
+          "bytes": 43446
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e/textures/coating_base_color.png": {
+          "sha256": "e6d3c2513854bb496638564440c4c1108d3a782145fd0e878dc10872a31b23dd",
+          "bytes": 347
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e/textures/coating_normal.png": {
+          "sha256": "f9cff5cf469739606df15b93e4405fec50a62e35bb8f4576113bd8e7e203df8d",
+          "bytes": 260
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e/textures/coating_orm.png": {
+          "sha256": "c5f6ad89d62dc68f7056f09dfdc4d92e97108d90b083b10f9c704dd43753173e",
+          "bytes": 822
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e/textures/seal_base_color.png": {
+          "sha256": "ac74a7748cde499a16bfd1b077d9d3ca54e63ef86a15e1933f7b91923cd223dc",
+          "bytes": 125
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e/textures/seal_normal.png": {
+          "sha256": "63f2fccbaa8784d9259b818f08f03c237ecc84c3820d1fa71f3ca4200634fe2d",
+          "bytes": 168
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e/textures/seal_orm.png": {
+          "sha256": "1210c65155469348a5e1b129344e87121396952b517a5ddb9fefd89a59aff0eb",
+          "bytes": 443
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e/textures/steel_base_color.png": {
+          "sha256": "26a2f338c6d2ec4b57e50b802cc18f19c63995e22a656467fd8eed080c1edb0b",
+          "bytes": 124
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e/textures/steel_normal.png": {
+          "sha256": "6366f3b5eec7cdc318527c1180b013eae3f2e4f246f93ecd77d5e5be7d71f36b",
+          "bytes": 168
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e/textures/steel_orm.png": {
+          "sha256": "7d739a7b694d9ea699f48c7fb5d905a8d3abc81aa626ee3a704f3f9934298128",
+          "bytes": 462
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e-diagnostics/coverage.png": {
+          "sha256": "d3c1ae60dcc2dbf7892cebbaf0298acb73b7d082121495bb4f8f241e1c77e60b",
+          "bytes": 159
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e-diagnostics/edge-comparison.png": {
+          "sha256": "20ec384849e2fe96e1646c98d6eda2cdac814a15ffcb11d2f8cb5f96d8351e26",
+          "bytes": 21103
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e-diagnostics/height.png": {
+          "sha256": "1e56577b5e5c9477303ba6206c1168d24fe0d69bab7bfc648f670c8a4bade4f2",
+          "bytes": 346
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e-diagnostics/material_ids.png": {
+          "sha256": "4487a928243003925c89aaa9a269541bfe0ed700bf780e9fed157a689c92326d",
+          "bytes": 196
+        },
+        "workspace/stage5-assets/vane_service_insert-24dd87aab96e-diagnostics/normal.png": {
+          "sha256": "772adc52e0e438e32c2b5b9dfc5e4d7560b8c8abd78915ead2fcdd7934b44c0d",
+          "bytes": 289
+        }
+      },
+      "wall_s": 3.052,
+      "process_rss_mib_at_end": 48.6,
+      "process_peak_working_set_mib": 65.8,
+      "resource_guard": {
+        "ok": true,
+        "job": "Stage 5 CPU fixture",
+        "reason": "resources available",
+        "snapshot": {
+          "free_gb": 4.79,
+          "total_gb": 15.93,
+          "cpu_percent": 11.2,
+          "cpu_count": 12
+        }
+      },
+      "asset_bundle_bytes": 1091945
+    }
+  },
+  "published_previews": {
+    "benchmarks/v2/stage5-assemblies.png": {
+      "sha256": "d1f700be183b7807dc597c26e4fe3ecf118db1f77334a178b145034f64b80922",
+      "bytes": 148379
+    },
+    "benchmarks/v2/stage5-edge-comparison.png": {
+      "sha256": "20ec384849e2fe96e1646c98d6eda2cdac814a15ffcb11d2f8cb5f96d8351e26",
+      "bytes": 21103
+    }
+  },
+  "deferred": {
+    "checkpoint_hall": "Prior Chromium control transport timed out before input and capture.",
+    "unreal": "L1, previous resource guard required 5.50 GiB free and measured 5.10 GiB.",
+    "unity": "L1, no compatible Editor available.",
+    "retained": [
+      "Kestrel GT V3 paused",
+      "C++ conformance",
+      "Tier-3 browser acceptance",
+      "Native editor compilation and capture",
+      "External MCP client"
+    ]
+  }
+}

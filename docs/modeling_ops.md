@@ -3245,6 +3245,204 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_ANIM`
 {"op": "character.to_gltf", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}, {"id": "w", "op": "anim.procedural_clips", "args": {"character": "$c", "which": ["walk"], "fps": 15}}], "args": {"character": "$c", "clips": "$w"}}
 ```
 
+### `fidelity.build`
+
+Execute a routed fidelity asset with per-region PBR textures and reusable geometry cache.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {status,asset,profile,regions,plan_sha256,sha256}
+
+Validation: detect stale plan inputs and unsupported detail; reuse canonical package and export contracts
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "fidelity.build", "setup": [{"id": "ref", "op": "intel.reconcile", "args": {"spec": {"id": "frame_example", "references": [{"id": "drawing", "purpose": "technical", "category": "mechanical", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "observations": [{"component": "frame", "feature": "finish", "kind": "fact", "value": "enamel", "confidence": 1, "statement": "The authored drawing specifies enamel on the main frame."}]}]}}}, {"id": "target", "op": "fidelity.profile", "args": {"spec": {"profile": "engineering"}}}, {"id": "brief", "op": "intel.compile", "args": {"spec": {"id": "frame_example", "scope": "mechanical", "prompt": "Build a frame for an instrument pod.", "reference": "$ref", "components": [{"id": "frame", "shape": "repeatable", "references": ["drawing"]}]}}}, {"id": "plan", "op": "fidelity.plan", "args": {"spec": {"brief": "$brief", "reference": "$ref", "profile": "$target", "parts": [{"id": "frame", "geometry": {"id": "frame", "kind": "rolled_panel", "size_m": [0.42, 0.34, 0.055], "roll_m": 0.007, "corner_radii_m": [0.034, 0.02, 0.03, 0.022], "opening_m": [0.25, 0.19], "opening": "through", "regions": {"body": "coat", "roll": "coat", "lip": "coat", "reveal": "coat"}}}], "requirements": [{"id": "form", "component": "frame", "tier": "primary", "feature": "volume", "size_m": 0.42, "trace": {"kind": "reference", "reference": "drawing", "component": "frame", "feature": "finish"}}, {"id": "pivot", "component": "frame", "tier": "runtime", "feature": "pivot", "size_m": 0.025, "trace": {"kind": "functional", "basis": "Mount from the center fixture datum.", "interface": "mount"}}]}}}, {"id": "maps", "op": "fidelity.surfaces", "args": {"spec": {"reference": "$ref", "jobs": [{"region": {"id": "coat", "category": "painted-metal", "finish": "machined enamel", "physical_repeat_m": 0.12, "trace": {"reference": "drawing", "component": "frame", "feature": "finish"}, "pbr": {"base_color": "#3b7779", "metallic": 0, "roughness": 0.42}}, "layers": [{"id": "cutter_lines", "kind": "manufacturing", "basis": "Directional tooling specified in the fixture.", "mask": {"kind": "pattern", "axis": "u", "count": 3, "contrast": 0.6}, "height_m": 0.0003, "roughness": 0.61}], "size": 8}]}}}], "args": {"spec": {"plan": "$plan", "surfaces": "$maps.surfaces", "asset": {"brief": "$brief", "reference": "$ref", "parts": [{"id": "frame", "geometry": {"id": "frame", "kind": "rolled_panel", "size_m": [0.42, 0.34, 0.055], "roll_m": 0.007, "corner_radii_m": [0.034, 0.02, 0.03, 0.022], "opening_m": [0.25, 0.19], "opening": "through", "regions": {"body": "coat", "roll": "coat", "lip": "coat", "reveal": "coat"}}}], "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}}}}}
+```
+
+### `fidelity.inspect`
+
+Compare declared fidelity requirements with construction and surface evidence and keep artistic acceptance independent.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {status,geometry,materials,pillars,artistic,issues,sha256}
+
+Validation: measured feature receipts and map evidence are distinct from visual review
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "fidelity.inspect", "setup": [{"id": "ref", "op": "intel.reconcile", "args": {"spec": {"id": "frame_example", "references": [{"id": "drawing", "purpose": "technical", "category": "mechanical", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "observations": [{"component": "frame", "feature": "finish", "kind": "fact", "value": "enamel", "confidence": 1, "statement": "The authored drawing specifies enamel on the main frame."}]}]}}}, {"id": "target", "op": "fidelity.profile", "args": {"spec": {"profile": "engineering"}}}, {"id": "brief", "op": "intel.compile", "args": {"spec": {"id": "frame_example", "scope": "mechanical", "prompt": "Build a frame for an instrument pod.", "reference": "$ref", "components": [{"id": "frame", "shape": "repeatable", "references": ["drawing"]}]}}}, {"id": "plan", "op": "fidelity.plan", "args": {"spec": {"brief": "$brief", "reference": "$ref", "profile": "$target", "parts": [{"id": "frame", "geometry": {"id": "frame", "kind": "rolled_panel", "size_m": [0.42, 0.34, 0.055], "roll_m": 0.007, "corner_radii_m": [0.034, 0.02, 0.03, 0.022], "opening_m": [0.25, 0.19], "opening": "through", "regions": {"body": "coat", "roll": "coat", "lip": "coat", "reveal": "coat"}}}], "requirements": [{"id": "form", "component": "frame", "tier": "primary", "feature": "volume", "size_m": 0.42, "trace": {"kind": "reference", "reference": "drawing", "component": "frame", "feature": "finish"}}, {"id": "pivot", "component": "frame", "tier": "runtime", "feature": "pivot", "size_m": 0.025, "trace": {"kind": "functional", "basis": "Mount from the center fixture datum.", "interface": "mount"}}]}}}, {"id": "maps", "op": "fidelity.surfaces", "args": {"spec": {"reference": "$ref", "jobs": [{"region": {"id": "coat", "category": "painted-metal", "finish": "machined enamel", "physical_repeat_m": 0.12, "trace": {"reference": "drawing", "component": "frame", "feature": "finish"}, "pbr": {"base_color": "#3b7779", "metallic": 0, "roughness": 0.42}}, "layers": [{"id": "cutter_lines", "kind": "manufacturing", "basis": "Directional tooling specified in the fixture.", "mask": {"kind": "pattern", "axis": "u", "count": 3, "contrast": 0.6}, "height_m": 0.0003, "roughness": 0.61}], "size": 8}]}}}, {"id": "build", "op": "fidelity.build", "args": {"spec": {"plan": "$plan", "surfaces": "$maps.surfaces", "asset": {"brief": "$brief", "reference": "$ref", "parts": [{"id": "frame", "geometry": {"id": "frame", "kind": "rolled_panel", "size_m": [0.42, 0.34, 0.055], "roll_m": 0.007, "corner_radii_m": [0.034, 0.02, 0.03, 0.022], "opening_m": [0.25, 0.19], "opening": "through", "regions": {"body": "coat", "roll": "coat", "lip": "coat", "reveal": "coat"}}}], "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}}}}}], "args": {"spec": {"plan": "$plan", "build": "$build"}}}
+```
+
+### `fidelity.layer_surface`
+
+Bake ordered reference-informed coating, wear, grime and microdetail to PBR maps.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {region,definition,textures,layers,stats,scope,sha256}
+
+Validation: linear color compositing, physical repeat and normalized tangent normals; records explicit mask sources and treatment scope
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "fidelity.layer_surface", "setup": [{"id": "ref", "op": "intel.reconcile", "args": {"spec": {"id": "frame_example", "references": [{"id": "drawing", "purpose": "technical", "category": "mechanical", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "observations": [{"component": "frame", "feature": "finish", "kind": "fact", "value": "enamel", "confidence": 1, "statement": "The authored drawing specifies enamel on the main frame."}]}]}}}, {"id": "region", "op": "fidelity.material_region", "args": {"spec": {"id": "coat", "category": "painted-metal", "finish": "machined enamel", "physical_repeat_m": 0.12, "trace": {"reference": "drawing", "component": "frame", "feature": "finish"}, "pbr": {"base_color": "#3b7779", "metallic": 0, "roughness": 0.42}, "reference": "$ref"}}}], "args": {"spec": {"region": "$region", "layers": [{"id": "cutter_lines", "kind": "manufacturing", "basis": "Directional tooling specified in the fixture.", "mask": {"kind": "pattern", "axis": "u", "count": 3, "contrast": 0.6}, "height_m": 0.0003, "roughness": 0.61}], "size": 8}}}
+```
+
+### `fidelity.lods`
+
+Rebuild coarser analytic parts with feature, material, envelope and silhouette gates.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {levels,scope,sha256}
+
+Validation: for supported parametric parts; no arbitrary mesh retopology or native LOD registration
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "fidelity.lods", "args": {"spec": {"part": {"id": "frame", "kind": "rolled_panel", "size_m": [0.42, 0.34, 0.055], "roll_m": 0.007, "corner_radii_m": [0.034, 0.02, 0.03, 0.022], "opening_m": [0.25, 0.19], "opening": "through", "regions": {"body": "coat", "roll": "coat", "lip": "coat", "reveal": "coat"}}, "segments": [4, 2]}}}
+```
+
+### `fidelity.material_region`
+
+Qualify a material region independently of a component from an approved or attributed reference decision.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {id,category,pbr,physical_repeat_m,required_channels,patterns,uncertainties,trace,sha256}
+
+Validation: physical scale and interpretation remain explicit; no unobserved reflectance is promoted to a measured fact
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "fidelity.material_region", "setup": [{"id": "ref", "op": "intel.reconcile", "args": {"spec": {"id": "frame_example", "references": [{"id": "drawing", "purpose": "technical", "category": "mechanical", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "observations": [{"component": "frame", "feature": "finish", "kind": "fact", "value": "enamel", "confidence": 1, "statement": "The authored drawing specifies enamel on the main frame."}]}]}}}], "args": {"spec": {"id": "coat", "category": "painted-metal", "finish": "machined enamel", "physical_repeat_m": 0.12, "trace": {"reference": "drawing", "component": "frame", "feature": "finish"}, "pbr": {"base_color": "#3b7779", "metallic": 0, "roughness": 0.42}, "reference": "$ref"}}}
+```
+
+### `fidelity.native_preflight`
+
+Resolve native import prerequisites and preserve authored surface and mesh constraints.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {engine,status,maturity,requirements,components,bindings,unsupported,sha256}
+
+Validation: source package and target axes validated offline; native integrations retain L1
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "fidelity.native_preflight", "setup": [{"id": "ref", "op": "intel.reconcile", "args": {"spec": {"id": "frame_example", "references": [{"id": "drawing", "purpose": "technical", "category": "mechanical", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "observations": [{"component": "frame", "feature": "finish", "kind": "fact", "value": "enamel", "confidence": 1, "statement": "The authored drawing specifies enamel on the main frame."}]}]}}}, {"id": "target", "op": "fidelity.profile", "args": {"spec": {"profile": "engineering"}}}, {"id": "brief", "op": "intel.compile", "args": {"spec": {"id": "frame_example", "scope": "mechanical", "prompt": "Build a frame for an instrument pod.", "reference": "$ref", "components": [{"id": "frame", "shape": "repeatable", "references": ["drawing"]}]}}}, {"id": "plan", "op": "fidelity.plan", "args": {"spec": {"brief": "$brief", "reference": "$ref", "profile": "$target", "parts": [{"id": "frame", "geometry": {"id": "frame", "kind": "rolled_panel", "size_m": [0.42, 0.34, 0.055], "roll_m": 0.007, "corner_radii_m": [0.034, 0.02, 0.03, 0.022], "opening_m": [0.25, 0.19], "opening": "through", "regions": {"body": "coat", "roll": "coat", "lip": "coat", "reveal": "coat"}}}], "requirements": [{"id": "form", "component": "frame", "tier": "primary", "feature": "volume", "size_m": 0.42, "trace": {"kind": "reference", "reference": "drawing", "component": "frame", "feature": "finish"}}, {"id": "pivot", "component": "frame", "tier": "runtime", "feature": "pivot", "size_m": 0.025, "trace": {"kind": "functional", "basis": "Mount from the center fixture datum.", "interface": "mount"}}]}}}, {"id": "maps", "op": "fidelity.surfaces", "args": {"spec": {"reference": "$ref", "jobs": [{"region": {"id": "coat", "category": "painted-metal", "finish": "machined enamel", "physical_repeat_m": 0.12, "trace": {"reference": "drawing", "component": "frame", "feature": "finish"}, "pbr": {"base_color": "#3b7779", "metallic": 0, "roughness": 0.42}}, "layers": [{"id": "cutter_lines", "kind": "manufacturing", "basis": "Directional tooling specified in the fixture.", "mask": {"kind": "pattern", "axis": "u", "count": 3, "contrast": 0.6}, "height_m": 0.0003, "roughness": 0.61}], "size": 8}]}}}, {"id": "build", "op": "fidelity.build", "args": {"spec": {"plan": "$plan", "surfaces": "$maps.surfaces", "asset": {"brief": "$brief", "reference": "$ref", "parts": [{"id": "frame", "geometry": {"id": "frame", "kind": "rolled_panel", "size_m": [0.42, 0.34, 0.055], "roll_m": 0.007, "corner_radii_m": [0.034, 0.02, 0.03, 0.022], "opening_m": [0.25, 0.19], "opening": "through", "regions": {"body": "coat", "roll": "coat", "lip": "coat", "reveal": "coat"}}}], "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}}}}}], "args": {"spec": {"build": "$build", "engine": "unreal", "editor_version": "5.8.1", "packages": ["Interchange"]}}}
+```
+
+### `fidelity.part`
+
+Construct rounded panels, threaded fittings and hardware or execute an attributed subdivision cage.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {mesh,kind,features,landmarks,dimensions_m,triangles}
+
+Validation: real openings and refinable curved transition geometry; closed manifold and declared region bindings
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "fidelity.part", "args": {"spec": {"id": "frame", "kind": "rolled_panel", "size_m": [0.42, 0.34, 0.055], "roll_m": 0.007, "corner_radii_m": [0.034, 0.02, 0.03, 0.022], "opening_m": [0.25, 0.19], "opening": "through", "regions": {"body": "coat", "roll": "coat", "lip": "coat", "reveal": "coat"}}}}
+```
+
+### `fidelity.plan`
+
+Attach multiscale requirements to Stage 3 component routes and identify executable, material-only or blocked work.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {id,profile,requirements,components,blockers,brief_sha256,reference_sha256,sha256}
+
+Validation: trace each layer and preserve selected method constraints; hero and frontier do not authorize stand-ins
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "fidelity.plan", "setup": [{"id": "ref", "op": "intel.reconcile", "args": {"spec": {"id": "frame_example", "references": [{"id": "drawing", "purpose": "technical", "category": "mechanical", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "observations": [{"component": "frame", "feature": "finish", "kind": "fact", "value": "enamel", "confidence": 1, "statement": "The authored drawing specifies enamel on the main frame."}]}]}}}, {"id": "target", "op": "fidelity.profile", "args": {"spec": {"profile": "engineering"}}}, {"id": "brief", "op": "intel.compile", "args": {"spec": {"id": "frame_example", "scope": "mechanical", "prompt": "Build a frame for an instrument pod.", "reference": "$ref", "components": [{"id": "frame", "shape": "repeatable", "references": ["drawing"]}]}}}], "args": {"spec": {"brief": "$brief", "reference": "$ref", "profile": "$target", "parts": [{"id": "frame", "geometry": {"id": "frame", "kind": "rolled_panel", "size_m": [0.42, 0.34, 0.055], "roll_m": 0.007, "corner_radii_m": [0.034, 0.02, 0.03, 0.022], "opening_m": [0.25, 0.19], "opening": "through", "regions": {"body": "coat", "roll": "coat", "lip": "coat", "reveal": "coat"}}}], "requirements": [{"id": "form", "component": "frame", "tier": "primary", "feature": "volume", "size_m": 0.42, "trace": {"kind": "reference", "reference": "drawing", "component": "frame", "feature": "finish"}}, {"id": "pivot", "component": "frame", "tier": "runtime", "feature": "pivot", "size_m": 0.025, "trace": {"kind": "functional", "basis": "Mount from the center fixture datum.", "interface": "mount"}}]}}}
+```
+
+### `fidelity.profile`
+
+Resolve a reusable production-detail target with measurable budgets and explicit review gates.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {profile,viewing,geometry,materials,runtime,review,sha256}
+
+Validation: profiles are targets, not acceptance decisions
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "fidelity.profile", "args": {"spec": {"profile": "hero"}}}
+```
+
+### `fidelity.project`
+
+Bake a real bounded local XY projection from the highest visible +Z surface.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {maps,coverage,regions,depth_range_m,texel_density,scope,sha256}
+
+Validation: orthographic chart only; vertical surfaces, occlusion bakes and general UV transfer are unsupported
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "fidelity.project", "setup": [{"id": "mesh", "op": "fidelity.part", "args": {"spec": {"id": "frame", "kind": "rolled_panel", "size_m": [0.42, 0.34, 0.055], "roll_m": 0.007, "corner_radii_m": [0.034, 0.02, 0.03, 0.022], "opening_m": [0.25, 0.19], "opening": "through", "regions": {"body": "coat", "roll": "coat", "lip": "coat", "reveal": "coat"}}}}], "args": {"spec": {"mesh": "$mesh.mesh", "size": 16}}}
+```
+
+### `fidelity.surfaces`
+
+Qualify and bake an ordered collection of reference region jobs with optional per-region cache receipts.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {regions,surfaces,reused}
+
+Validation: unaffected textures reuse verified receipts
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "fidelity.surfaces", "setup": [{"id": "ref", "op": "intel.reconcile", "args": {"spec": {"id": "frame_example", "references": [{"id": "drawing", "purpose": "technical", "category": "mechanical", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "observations": [{"component": "frame", "feature": "finish", "kind": "fact", "value": "enamel", "confidence": 1, "statement": "The authored drawing specifies enamel on the main frame."}]}]}}}], "args": {"spec": {"reference": "$ref", "jobs": [{"region": {"id": "coat", "category": "painted-metal", "finish": "machined enamel", "physical_repeat_m": 0.12, "trace": {"reference": "drawing", "component": "frame", "feature": "finish"}, "pbr": {"base_color": "#3b7779", "metallic": 0, "roughness": 0.42}}, "layers": [{"id": "cutter_lines", "kind": "manufacturing", "basis": "Directional tooling specified in the fixture.", "mask": {"kind": "pattern", "axis": "u", "count": 3, "contrast": 0.6}, "height_m": 0.0003, "roughness": 0.61}], "size": 8}]}}}
+```
+
 ### `gltf.validate`
 
 Structural glTF 2.0 validation for the features Foundry exports: asset version, buffers / views / accessors in range and aligned, node hierarchy (single parent, no cycles, scene roots), mesh attributes and indices, normalised WEIGHTS_0 and in-range JOINTS_0, inverse bind matrices that invert the joint rest pose, animation sampler / channel consistency, PBR factor ranges, alpha modes and declared extensions.

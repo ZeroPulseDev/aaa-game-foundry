@@ -15,6 +15,7 @@ from ..production.graphics_examples import EXAMPLES as GRAPHICS_EXAMPLES
 from ..production.native_examples import EXAMPLES as NATIVE_EXAMPLES
 from ..production.intelligence_examples import EXAMPLES as INTEL_EXAMPLES
 from ..production.production_examples import EXAMPLES as PRODUCTION_EXAMPLES
+from ..production.fidelity_examples import EXAMPLES as FIDELITY_EXAMPLES
 from .recipe import run as run_recipe
 
 
@@ -90,6 +91,7 @@ CLIPS = {"id": "clips", "op": "anim.procedural_clips", "args": {"character": "$c
 
 EXAMPLES = {
     **PRODUCTION_EXAMPLES,
+    **FIDELITY_EXAMPLES,
     **INTEL_EXAMPLES,
     **NATIVE_EXAMPLES,
     **GRAPHICS_EXAMPLES,

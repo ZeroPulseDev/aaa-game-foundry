@@ -1,0 +1,873 @@
+{
+  "id": "vane_service_insert",
+  "scope": "architecture",
+  "profile": "standard",
+  "prompt": "Build a rolled asymmetric vent insert with a real throat, adjustable-looking vanes, and a service latch.",
+  "provenance": {
+    "source": "Original Foundry annotated design brief",
+    "rights": "approved",
+    "license": "repository license"
+  },
+  "references": [
+    {
+      "id": "drawing",
+      "purpose": "technical",
+      "category": "architecture",
+      "provenance": {
+        "source": "Original Foundry annotated design brief",
+        "rights": "approved",
+        "license": "repository license"
+      },
+      "observations": [
+        {
+          "component": "frame",
+          "feature": "outline",
+          "kind": "fact",
+          "value": "volume",
+          "confidence": 1,
+          "statement": "Original authored design brief explicitly calls for volume."
+        },
+        {
+          "component": "frame",
+          "feature": "aperture",
+          "kind": "fact",
+          "value": "through-opening",
+          "confidence": 1,
+          "statement": "Original authored design brief explicitly calls for through-opening."
+        },
+        {
+          "component": "frame",
+          "feature": "roll",
+          "kind": "fact",
+          "value": "variable-edge-radius",
+          "confidence": 1,
+          "statement": "Original authored design brief explicitly calls for rolled-edge."
+        },
+        {
+          "component": "frame",
+          "feature": "finish",
+          "kind": "fact",
+          "value": "normal",
+          "confidence": 1,
+          "statement": "Original authored design brief explicitly calls for normal."
+        },
+        {
+          "component": "frame",
+          "feature": "coating",
+          "kind": "fact",
+          "value": "painted-metal",
+          "confidence": 1,
+          "statement": "Original authored design specifies this process finish."
+        },
+        {
+          "component": "vane_1",
+          "feature": "steel",
+          "kind": "fact",
+          "value": "bare-metal",
+          "confidence": 1,
+          "statement": "Original authored design specifies this process finish."
+        },
+        {
+          "component": "frame",
+          "feature": "seal",
+          "kind": "fact",
+          "value": "rubber",
+          "confidence": 1,
+          "statement": "Original authored design specifies this process finish."
+        }
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "frame",
+      "geometry": {
+        "kind": "rolled_panel",
+        "size_m": [
+          0.66,
+          0.52,
+          0.076
+        ],
+        "segments": 6,
+        "regions": {
+          "body": "coating",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "seal"
+        },
+        "roll_m": 0.011,
+        "corner_radii_m": [
+          0.042,
+          0.027,
+          0.044,
+          0.028
+        ],
+        "opening_m": [
+          0.49,
+          0.345
+        ],
+        "offset_m": [
+          -0.023,
+          0
+        ],
+        "opening": "through",
+        "lip_m": 0.008,
+        "corner_rolls_m": [
+          0.011,
+          0.008,
+          0.012,
+          0.009
+        ]
+      },
+      "sockets": {
+        "wall_mount": {
+          "position": [
+            0,
+            0,
+            -0.039
+          ]
+        }
+      }
+    },
+    {
+      "id": "vane_1",
+      "geometry": {
+        "kind": "rolled_panel",
+        "size_m": [
+          0.464,
+          0.067,
+          0.036
+        ],
+        "segments": 3,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.004,
+        "corner_radii_m": [
+          0.022,
+          0.022,
+          0.021,
+          0.021
+        ]
+      },
+      "transform": {
+        "position": [
+          -0.023,
+          0.117,
+          0.005
+        ],
+        "rotation": [
+          0.25,
+          0,
+          0,
+          0.9682458365518543
+        ]
+      },
+      "parent": "frame"
+    },
+    {
+      "id": "vane_2",
+      "geometry": {
+        "kind": "rolled_panel",
+        "size_m": [
+          0.464,
+          0.067,
+          0.036
+        ],
+        "segments": 3,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.004,
+        "corner_radii_m": [
+          0.022,
+          0.022,
+          0.021,
+          0.021
+        ]
+      },
+      "transform": {
+        "position": [
+          -0.023,
+          0.03900000000000001,
+          0.005
+        ],
+        "rotation": [
+          0.25,
+          0,
+          0,
+          0.9682458365518543
+        ]
+      },
+      "parent": "frame"
+    },
+    {
+      "id": "vane_3",
+      "geometry": {
+        "kind": "rolled_panel",
+        "size_m": [
+          0.464,
+          0.067,
+          0.036
+        ],
+        "segments": 3,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.004,
+        "corner_radii_m": [
+          0.022,
+          0.022,
+          0.021,
+          0.021
+        ]
+      },
+      "transform": {
+        "position": [
+          -0.023,
+          -0.03899999999999999,
+          0.005
+        ],
+        "rotation": [
+          0.25,
+          0,
+          0,
+          0.9682458365518543
+        ]
+      },
+      "parent": "frame"
+    },
+    {
+      "id": "vane_4",
+      "geometry": {
+        "kind": "rolled_panel",
+        "size_m": [
+          0.464,
+          0.067,
+          0.036
+        ],
+        "segments": 3,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.004,
+        "corner_radii_m": [
+          0.022,
+          0.022,
+          0.021,
+          0.021
+        ]
+      },
+      "transform": {
+        "position": [
+          -0.023,
+          -0.11699999999999998,
+          0.005
+        ],
+        "rotation": [
+          0.25,
+          0,
+          0,
+          0.9682458365518543
+        ]
+      },
+      "parent": "frame"
+    },
+    {
+      "id": "screw_11",
+      "geometry": {
+        "kind": "socket_screw",
+        "size_m": [
+          0.034,
+          0.026
+        ],
+        "segments": 24,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.0015
+      },
+      "transform": {
+        "position": [
+          -0.296,
+          -0.211,
+          0.039
+        ]
+      },
+      "parent": "frame"
+    },
+    {
+      "id": "screw_13",
+      "geometry": {
+        "kind": "socket_screw",
+        "size_m": [
+          0.034,
+          0.026
+        ],
+        "segments": 24,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.0015
+      },
+      "transform": {
+        "position": [
+          -0.296,
+          0.211,
+          0.039
+        ]
+      },
+      "parent": "frame"
+    },
+    {
+      "id": "screw_31",
+      "geometry": {
+        "kind": "socket_screw",
+        "size_m": [
+          0.034,
+          0.026
+        ],
+        "segments": 24,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.0015
+      },
+      "transform": {
+        "position": [
+          0.296,
+          -0.211,
+          0.039
+        ]
+      },
+      "parent": "frame"
+    },
+    {
+      "id": "screw_33",
+      "geometry": {
+        "kind": "socket_screw",
+        "size_m": [
+          0.034,
+          0.026
+        ],
+        "segments": 24,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.0015
+      },
+      "transform": {
+        "position": [
+          0.296,
+          0.211,
+          0.039
+        ]
+      },
+      "parent": "frame"
+    },
+    {
+      "id": "latch",
+      "geometry": {
+        "kind": "hex_bolt",
+        "size_m": [
+          0.049,
+          0.048
+        ],
+        "segments": 24,
+        "regions": {
+          "body": "steel",
+          "roll": "steel",
+          "seat": "steel",
+          "bore": "steel",
+          "substrate": "steel",
+          "lip": "steel",
+          "reveal": "steel"
+        },
+        "roll_m": 0.0025
+      },
+      "transform": {
+        "position": [
+          0.298,
+          0,
+          0.066
+        ]
+      },
+      "parent": "frame",
+      "collision": "box"
+    }
+  ],
+  "brief_components": [
+    {
+      "id": "frame",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ]
+    },
+    {
+      "id": "vane_1",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "frame"
+    },
+    {
+      "id": "vane_2",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "frame"
+    },
+    {
+      "id": "vane_3",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "frame"
+    },
+    {
+      "id": "vane_4",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "frame"
+    },
+    {
+      "id": "screw_11",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "frame"
+    },
+    {
+      "id": "screw_13",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "frame"
+    },
+    {
+      "id": "screw_31",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "frame"
+    },
+    {
+      "id": "screw_33",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "frame"
+    },
+    {
+      "id": "latch",
+      "shape": "repeatable",
+      "references": [
+        "drawing"
+      ],
+      "parent": "frame"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "outline",
+      "component": "frame",
+      "tier": "primary",
+      "feature": "volume",
+      "size_m": 0.66,
+      "role": "silhouette",
+      "trace": {
+        "kind": "reference",
+        "reference": "drawing",
+        "component": "frame",
+        "feature": "outline"
+      }
+    },
+    {
+      "id": "air_open",
+      "component": "frame",
+      "tier": "secondary",
+      "feature": "through-opening",
+      "size_m": 0.345,
+      "role": "structural",
+      "trace": {
+        "kind": "reference",
+        "reference": "drawing",
+        "component": "frame",
+        "feature": "aperture"
+      }
+    },
+    {
+      "id": "edge_roll",
+      "component": "frame",
+      "tier": "tertiary",
+      "feature": "variable-edge-radius",
+      "size_m": 0.011,
+      "role": "structural",
+      "trace": {
+        "kind": "reference",
+        "reference": "drawing",
+        "component": "frame",
+        "feature": "roll"
+      }
+    },
+    {
+      "id": "blade_edges",
+      "component": "vane_1",
+      "tier": "tertiary",
+      "feature": "rolled-edge",
+      "size_m": 0.004,
+      "role": "structural",
+      "trace": {
+        "kind": "functional",
+        "basis": "Rounded impingement edges are left exposed at service distance.",
+        "interface": "air_path"
+      }
+    },
+    {
+      "id": "trim_normals",
+      "component": "frame",
+      "tier": "microdetail",
+      "feature": "normal",
+      "size_m": 0.001,
+      "role": "surface",
+      "trace": {
+        "kind": "reference",
+        "reference": "drawing",
+        "component": "frame",
+        "feature": "finish"
+      }
+    },
+    {
+      "id": "release",
+      "component": "latch",
+      "tier": "runtime",
+      "feature": "interaction",
+      "size_m": 0.018,
+      "role": "interaction",
+      "trace": {
+        "kind": "functional",
+        "basis": "Straight service travel clears the face frame.",
+        "interface": "frame_lock"
+      }
+    },
+    {
+      "id": "latch_collision",
+      "component": "latch",
+      "tier": "runtime",
+      "feature": "collision",
+      "size_m": 0.049,
+      "role": "structural",
+      "trace": {
+        "kind": "functional",
+        "basis": "A pickable bolt head anchors the latch.",
+        "interface": "frame_lock"
+      }
+    }
+  ],
+  "surface_jobs": [
+    {
+      "region": {
+        "id": "coating",
+        "category": "painted-metal",
+        "trace": {
+          "reference": "drawing",
+          "component": "frame",
+          "feature": "coating"
+        },
+        "physical_repeat_m": 0.168,
+        "finish": "fine directional stock finish",
+        "patterns": [
+          "closely spaced tool direction marks"
+        ],
+        "wear": "localized at contact edges",
+        "uncertainties": [
+          "Reflectance is an authored starting value without a measured sample."
+        ],
+        "pbr": {
+          "base_color": "#266b6c",
+          "metallic": 0,
+          "roughness": 0.52
+        }
+      },
+      "size": 48,
+      "layers": [
+        {
+          "id": "tooling",
+          "kind": "manufacturing",
+          "basis": "Repeatable tool feed lines follow the stock direction.",
+          "mask": {
+            "kind": "pattern",
+            "axis": "u",
+            "count": 9,
+            "contrast": 0.54
+          },
+          "strength": 0.45,
+          "roughness": 0.68,
+          "height_m": 0.00032
+        },
+        {
+          "id": "recess_accumulation",
+          "kind": "cavity",
+          "basis": "Contact recess stock retains slight grime near the lower authored edge.",
+          "mask": {
+            "kind": "pool",
+            "lower_fraction": 0.23
+          },
+          "strength": 0.3,
+          "roughness": 0.82,
+          "height_m": -0.00026,
+          "occlusion": 0.52
+        },
+        {
+          "id": "edge_contact",
+          "kind": "paint-loss",
+          "basis": "Exposed substrate at the authored chart seam, approximate at repeats.",
+          "mask": {
+            "kind": "edge",
+            "chart_boundary": "authored-rectangle",
+            "width": 0.085
+          },
+          "strength": 0.5,
+          "color": "#797975",
+          "metallic": 1,
+          "roughness": 0.36
+        },
+        {
+          "id": "tool_drag",
+          "kind": "scratch",
+          "basis": "Short service-tool scuff with a specified direction and finish.",
+          "mask": {
+            "kind": "strip",
+            "start": [
+              0.18,
+              0.68
+            ],
+            "end": [
+              0.77,
+              0.64
+            ],
+            "width": 0.025
+          },
+          "strength": 0.35,
+          "color": "#805945",
+          "roughness": 0.77,
+          "height_m": -0.00032
+        }
+      ]
+    },
+    {
+      "region": {
+        "id": "steel",
+        "category": "bare-metal",
+        "trace": {
+          "reference": "drawing",
+          "component": "vane_1",
+          "feature": "steel"
+        },
+        "physical_repeat_m": 0.085,
+        "finish": "fine directional stock finish",
+        "patterns": [
+          "closely spaced tool direction marks"
+        ],
+        "wear": "localized at contact edges",
+        "uncertainties": [
+          "Reflectance is an authored starting value without a measured sample."
+        ],
+        "pbr": {
+          "base_color": "#8399a1",
+          "metallic": 1,
+          "roughness": 0.43
+        }
+      },
+      "size": 48,
+      "layers": [
+        {
+          "id": "tooling",
+          "kind": "manufacturing",
+          "basis": "Repeatable tool feed lines follow the stock direction.",
+          "mask": {
+            "kind": "pattern",
+            "axis": "u",
+            "count": 9,
+            "contrast": 0.54
+          },
+          "strength": 0.45,
+          "roughness": 0.68,
+          "height_m": 0.00032
+        },
+        {
+          "id": "recess_accumulation",
+          "kind": "cavity",
+          "basis": "Contact recess stock retains slight grime near the lower authored edge.",
+          "mask": {
+            "kind": "pool",
+            "lower_fraction": 0.23
+          },
+          "strength": 0.3,
+          "roughness": 0.82,
+          "height_m": -0.00026,
+          "occlusion": 0.52
+        }
+      ]
+    },
+    {
+      "region": {
+        "id": "seal",
+        "category": "rubber",
+        "trace": {
+          "reference": "drawing",
+          "component": "frame",
+          "feature": "seal"
+        },
+        "physical_repeat_m": 0.098,
+        "finish": "fine directional stock finish",
+        "patterns": [
+          "closely spaced tool direction marks"
+        ],
+        "wear": "localized at contact edges",
+        "uncertainties": [
+          "Reflectance is an authored starting value without a measured sample."
+        ],
+        "pbr": {
+          "base_color": "#2c3239",
+          "metallic": 0,
+          "roughness": 0.52
+        }
+      },
+      "size": 48,
+      "layers": [
+        {
+          "id": "tooling",
+          "kind": "manufacturing",
+          "basis": "Repeatable tool feed lines follow the stock direction.",
+          "mask": {
+            "kind": "pattern",
+            "axis": "u",
+            "count": 9,
+            "contrast": 0.54
+          },
+          "strength": 0.45,
+          "roughness": 0.68,
+          "height_m": 0.00032
+        },
+        {
+          "id": "recess_accumulation",
+          "kind": "cavity",
+          "basis": "Contact recess stock retains slight grime near the lower authored edge.",
+          "mask": {
+            "kind": "pool",
+            "lower_fraction": 0.23
+          },
+          "strength": 0.3,
+          "roughness": 0.82,
+          "height_m": -0.00026,
+          "occlusion": 0.52
+        }
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "kind": "dimensions",
+      "component": "frame",
+      "dimensions_m": [
+        0.66,
+        0.52,
+        0.076
+      ],
+      "tolerance_m": 0.001,
+      "basis": "Metric envelope from original fixture drawing."
+    }
+  ],
+  "surface_checks": [
+    {
+      "region": "coating",
+      "min_roughness_span": 0.05,
+      "min_normal_xy": 0.015
+    },
+    {
+      "region": "steel",
+      "min_roughness_span": 0.05,
+      "min_normal_xy": 0.015
+    },
+    {
+      "region": "seal",
+      "min_roughness_span": 0.05,
+      "min_normal_xy": 0.015
+    }
+  ],
+  "interaction": {
+    "kind": "toggle_translation",
+    "component": "latch",
+    "delta_m": [
+      0,
+      0,
+      0.018
+    ]
+  },
+  "clearance": [
+    "frame",
+    "vane_1"
+  ]
+}

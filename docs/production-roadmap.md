@@ -60,3 +60,9 @@ The next gameplay milestone is a small independently referenced slice with real 
 The Stage 4 execution bridge builds reference-derived manufactured parts and assembles a metric, material-bound glTF package. The Sluice 07 fixture exercises a true recess, surface variation, a mounted slider and localized repair. Its offline construction receipt and CPU render are available for review. The Python and JavaScript Checkpoint Hall references agree on movement, interaction and reset. Browser and native acceptance remain open. [Stage 4 handoff](agents/stage4-production-handoff.md)
 
 The next milestone is a captured Checkpoint Hall run through trusted keyboard input, followed by a guarded native import of an authored asset. Use capture evidence to judge material appearance, interaction readability and geometric detail independently.
+
+### Stage 5 · Asset fidelity engineering
+
+Stage 5 adds production-detail targets, attributed mechanical and architectural geometry, baked PBR surface layers, independent material regions and aligned planar projection. A pipe union and wall louver use the same recipe and produce inspectable glTF packages. The evidence includes a controlled chamfer/roll comparison, parametric LOD checks and a localized rebuild. The hero target still requires artistic and intended-engine evidence. [Stage 5 checkpoint](agents/stage5-fidelity-handoff.md)
+
+The next implementation stage should qualify chart-aware wear and surface-normal transfer on one assembly in a renderer with neutral reference lighting. Continue the isolated Unreal import and Checkpoint Hall input gates when their blockers clear. Keep general retopology, native live layers, full clip and deformation acceptance, and broader gameplay work tracked independently. [Open backlog](regression_backlog.md)

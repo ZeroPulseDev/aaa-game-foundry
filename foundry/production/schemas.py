@@ -28,6 +28,8 @@ from .creative_intelligence import DIRECTION, ENGINES, GENRES, PLATFORMS, SLICE_
 from .intelligence_common import PROFILES
 from .reference_intelligence import CATEGORIES, CLAIMS, PROJECTIONS
 from .manufactured_geometry import PARTS
+from .fidelity_geometry import KINDS as FIDELITY_KINDS
+from .fidelity_material import CHANNELS as FIDELITY_CHANNELS, MATERIAL_KINDS, LAYER_KINDS
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_DIR = ROOT / "foundry" / "schemas" / "departments"
@@ -607,6 +609,51 @@ SCHEMAS.update({
         "dt":{"type":"number","minimum":1/240,"maximum":1/30},"timeline":_list(_obj({
         "frames":_int(1,600),"forward":NUM,"strafe":NUM,"look_x":NUM,"look_y":NUM,"interact":{"type":"boolean"},"reset":{"type":"boolean"}}),0,64)},
         ["layout"])),
+})
+
+
+FIDELITY_PART=_obj({
+    "id":ID,"kind":{"enum":list(FIDELITY_KINDS)},"regions":_map(ID),"size_m":_list(NUM,2,3),
+    "roll_m":NUM,"corner_rolls_m":_list(NUM,4,4),"corner_radii_m":_list(NUM,4,4),"segments":_int(2,96),
+    "opening_m":VEC2,"offset_m":VEC2,"opening":{"enum":["through","recess"]},
+    "lip_m":NUM,"recess_m":NUM,"opening_radius_m":NUM,"bore_m":NUM,"head_m":NUM,"neck_ratio":NUM,
+    "shank_ratio":NUM,"pitch_m":NUM,"thread_height_m":NUM,"texture_repeat_m":NUM,
+    "positions":_list(VEC3,8,512),"quads":_list(_list(_int(0,511),4,4),1,512),"landmarks":_map(_int(0,511)),
+    "face_regions":_list(ID,1,512),"creases":_list(_list(NUM,3,3),0,256),"fixed_vertices":_list(_int(0,511),0,64),
+    "levels":_int(1,3)},["kind","regions"])
+FIDELITY_TRACE=_obj({"kind":{"enum":["reference","owner","functional"]},"reference":ID,"feature":ID,"component":ID,
+                     "basis":ID,"authority":{"const":"owner"},"decision":ID,"interface":ID},["kind"])
+FIDELITY_LAYER=_obj({"id":ID,"kind":{"enum":list(LAYER_KINDS)},"basis":ID,"mask":ENGINEERING_OBJECT,
+                     "color":{"type":["array","string"]},"strength":NUM,"roughness":NUM,"metallic":NUM,
+                     "height_m":NUM,"occlusion":NUM,"darken":NUM},["id","kind","basis","mask"])
+SCHEMAS.update({
+    "fidelity-part-request":_s("fidelity-part-request","Analytic manufacturing stock or supplied subdivision cage.",FIDELITY_PART),
+    "fidelity-detail-requirement":_s("fidelity-detail-requirement","Component detail and evidence trace for multiscale production.",_obj({
+        **DETAIL_REQUEST["properties"],"trace":FIDELITY_TRACE,"role":{"enum":["silhouette","structural","interaction","surface"]}},
+        ["id","tier","component","feature","size_m","trace"])),
+    "fidelity-surface-job":_s("fidelity-surface-job","Reference-linked authored material region and ordered offline surface layers.",_obj({
+        "region":_obj({"id":ID,"trace":_required({"reference":ID,"feature":ID,"component":ID}),
+             "category":{"enum":list(MATERIAL_KINDS)},"finish":ID,
+             "physical_repeat_m":NUM,"pbr":ENGINEERING_OBJECT,"confidence":NUM,"wear":ID,"patterns":_list(ID),
+             "uncertainties":_list(ID),"required_channels":_list({"enum":list(FIDELITY_CHANNELS)},0,3)},
+             ["id","trace","category","finish","physical_repeat_m","pbr"]),
+        "size":_int(8,128),"layers":_list(FIDELITY_LAYER,0,12)},["region"])),
+    "asset-fidelity-profile":_intel_schema("asset-fidelity-profile","Viewing distances, profile budgets, material and runtime review gates.",{
+        "sha256":NATIVE_SHA,"profile":{"enum":["engineering","background","standard","hero","frontier"]},
+        "viewing":ENGINEERING_OBJECT,"layers":_list(ID,2,5),"geometry":ENGINEERING_OBJECT,"materials":ENGINEERING_OBJECT,
+        "runtime":ENGINEERING_OBJECT,"review":ENGINEERING_OBJECT}),
+    "asset-fidelity-plan":_intel_schema("asset-fidelity-plan","Routed detail plan with integrity references to the source brief, parameters and calibration.",{
+        "sha256":NATIVE_SHA,"id":ID,"profile":ENGINEERING_OBJECT,"requirements":_list(ENGINEERING_OBJECT,0,96),
+        "components":_list(ENGINEERING_OBJECT,0,32),"blockers":_list(ID),"brief_sha256":NATIVE_SHA,
+        "reference_sha256":NATIVE_SHA,"parts_sha256":NATIVE_SHA,"scope":ID}),
+    "asset-fidelity-build":_intel_schema("asset-fidelity-build","Offline assembly and physical region-map receipts.",{
+        "sha256":NATIVE_SHA,"id":ID,"profile":ENGINEERING_OBJECT,"plan_sha256":NATIVE_SHA,"regions":_map(ENGINEERING_OBJECT),
+        "asset":{"type":["object","null"]},"status":{"enum":["blocked","needs-repair","constructed-offline"]},"blockers":_list(ID)}),
+    "asset-fidelity-inspection":_intel_schema("asset-fidelity-inspection","Separate measured fidelity and pending artistic review.",{
+        "sha256":NATIVE_SHA,"id":ID,"status":{"enum":["blocked","technical-review-ready"]},
+        "asset_sha256":{"type":["string","null"]},"geometry":_list(ENGINEERING_OBJECT),"materials":ENGINEERING_OBJECT,
+        "runtime":_list(ENGINEERING_OBJECT),"measurements":_list(ENGINEERING_OBJECT),"pillars":ENGINEERING_OBJECT,
+        "artistic":ENGINEERING_OBJECT,"issues":_list(ID)}),
 })
 
 

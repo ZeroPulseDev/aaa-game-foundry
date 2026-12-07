@@ -1,0 +1,31 @@
+{
+  "schema": "aaa-foundry/modeling-recipe/1",
+  "recipe": "asset_fidelity",
+  "description": "Build attributed multilayer mechanical or architectural assets with region PBR maps and auditable technical gates.",
+  "tier": 2,
+  "params": {
+    "id": null, "scope": "mechanical", "prompt": null, "references": [], "profile": "standard",
+    "direction": {}, "brief_components": [], "provenance": null, "parts": [], "requirements": [],
+    "surface_jobs": [], "measurements": [], "surface_checks": [], "interaction": null, "clearance": [],
+    "cache": {}, "previous_surfaces": {}, "write": false
+  },
+  "steps": [
+    {"id":"reference","op":"intel.reconcile","args":{"spec":{"id":"${id}","references":"${references}"}}},
+    {"id":"direction","op":"intel.direct","args":{"spec":{"id":"${id}","decisions":"${direction}"}}},
+    {"id":"brief","op":"intel.compile","args":{"spec":{"id":"${id}","kind":"warm","scope":"${scope}","profile":"production",
+      "prompt":"${prompt}","reference":"$reference","creative":"$direction","requirements":{"engine":"threejs","features":["asset_fidelity"]},
+      "components":"${brief_components}"}}},
+    {"id":"profile","op":"fidelity.profile","args":{"spec":{"profile":"${profile}"}}},
+    {"id":"plan","op":"fidelity.plan","args":{"spec":{"brief":"$brief","reference":"$reference","profile":"$profile",
+      "parts":"${parts}","requirements":"${requirements}"}}},
+    {"id":"surfaces","op":"fidelity.surfaces","args":{"spec":{"reference":"$reference","jobs":"${surface_jobs}","previous":"${previous_surfaces}"}}},
+    {"id":"build","op":"fidelity.build","args":{"spec":{"plan":"$plan","surfaces":"$surfaces.surfaces",
+      "asset":{"brief":"$brief","reference":"$reference","provenance":"${provenance}","parts":"${parts}",
+        "interaction":"${interaction}","interaction_clearance":"${clearance}","cache":"${cache}"}}}},
+    {"id":"inspection","op":"fidelity.inspect","args":{"spec":{"plan":"$plan","build":"$build",
+      "measurements":"${measurements}","surface_checks":"${surface_checks}"}}},
+    {"id":"delivery","op":"production.export_asset","args":{"spec":{"build":"$build.asset","quality":"$inspection","write":"${write}"}}}
+  ],
+  "outputs":{"id":"$build.id","status":"$build.status","parts":"$build.asset.execution","stats":"$build.asset.stats",
+    "inspection":"$inspection","interaction":"$build.asset.interaction","delivery":"$delivery"}
+}

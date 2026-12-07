@@ -1,0 +1,182 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/fidelity-surface-job/1",
+ "title": "fidelity-surface-job",
+ "description": "Reference-linked authored material region and ordered offline surface layers.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "region": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "trace": {
+     "type": "object",
+     "properties": {
+      "reference": {
+       "type": "string",
+       "minLength": 1
+      },
+      "feature": {
+       "type": "string",
+       "minLength": 1
+      },
+      "component": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "reference",
+      "feature",
+      "component"
+     ],
+     "additionalProperties": false
+    },
+    "category": {
+     "enum": [
+      "painted-metal",
+      "bare-metal",
+      "oxidized-metal",
+      "rubber",
+      "polymer",
+      "masonry",
+      "glass",
+      "organic"
+     ]
+    },
+    "finish": {
+     "type": "string",
+     "minLength": 1
+    },
+    "physical_repeat_m": {
+     "type": "number"
+    },
+    "pbr": {
+     "type": "object"
+    },
+    "confidence": {
+     "type": "number"
+    },
+    "wear": {
+     "type": "string",
+     "minLength": 1
+    },
+    "patterns": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 0
+    },
+    "uncertainties": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 0
+    },
+    "required_channels": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "base_color",
+       "normal",
+       "orm"
+      ]
+     },
+     "minItems": 0,
+     "maxItems": 3
+    }
+   },
+   "required": [
+    "id",
+    "trace",
+    "category",
+    "finish",
+    "physical_repeat_m",
+    "pbr"
+   ],
+   "additionalProperties": false
+  },
+  "size": {
+   "type": "integer",
+   "minimum": 8,
+   "maximum": 128
+  },
+  "layers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "kind": {
+      "enum": [
+       "paint-loss",
+       "oxidation",
+       "dirt",
+       "cavity",
+       "scratch",
+       "decal",
+       "wetness",
+       "manufacturing"
+      ]
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1
+     },
+     "mask": {
+      "type": "object"
+     },
+     "color": {
+      "type": [
+       "array",
+       "string"
+      ]
+     },
+     "strength": {
+      "type": "number"
+     },
+     "roughness": {
+      "type": "number"
+     },
+     "metallic": {
+      "type": "number"
+     },
+     "height_m": {
+      "type": "number"
+     },
+     "occlusion": {
+      "type": "number"
+     },
+     "darken": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "basis",
+     "mask"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0,
+   "maxItems": 12
+  }
+ },
+ "required": [
+  "region"
+ ],
+ "additionalProperties": false
+}
