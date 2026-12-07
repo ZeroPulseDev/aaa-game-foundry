@@ -185,20 +185,36 @@
     "Unreal and Unity remain L1. Earlier native C++, engine, artistic asset, general baking and external MCP gates stay open. Kestrel GT V3 remains paused."
    ],
    "commit": "63c982125aa0205f9a849fd737d9308e23bdc5f8"
+  },
+  {
+   "time": "2026-12-07T00:26:45",
+   "agent": "codex",
+   "summary": "Stage 7 checkpoint adds 16 organic geometry, reference, skinning, materials, motion and delivery operations. Two original engineering prototypes export validated skinned glTF, match the Node reference, and pass one guarded Blender interchange check. Authored glTF clip retargeting drives a Stage 6 objective. Artistic acceptance is pending.",
+   "next_steps": [
+    "Use the Stage 7 checkpoint and CPU comparison to fit one rights-cleared authored mesh and clip. Repair local shoulder intersections and contact easing, then qualify layered clothing, renderer appearance and trusted input in an isolated fixture.",
+    "Resume native skeletal import and the existing browser and C++ gates under their resource guards."
+   ],
+   "blockers": [
+    "Production anatomy, artwork, facial controls, corrected interchange, clothing dynamics and whole-window contact transitions remain open.",
+    "Unreal and Unity are L1. Service Bay and Checkpoint Hall browsers, full registered Tier 1, C++ conformance, external MCP client and Kestrel GT V3 remain open.",
+    "Stage 5 artistic acceptance, chart-aware wear, tangent-space qualification and renderer-verified normal transfer remain open."
+   ],
+   "commit": "4dce9aa7db17c6850e335cd9b4c58611178915ea"
   }
  ],
  "current": {
-  "time": "2026-12-06T18:41:57",
+  "time": "2026-12-07T00:26:45",
   "agent": "codex",
-  "summary": "Stage 6 adds functional asset binding, a shared gameplay scene and checkpoint, Service Bay, moving AABB mechanisms, inventory, scheduled NPC patrol, animation actions, fictional combat, axle dynamics and route intentions. Nine operations and five schemas, one executable specialist skill. Python and Node match 674 numeric samples with max error 2.22e-16, completing three objectives. Stage 5 cached stock was inspected without rebuilding. Targeted results are 77 passes with one skip plus 63 other passes. See docs/agents/stage6-gameplay-handoff.md and benchmarks/v2/stage6-gameplay-checkpoint.json.",
+  "summary": "Stage 7 checkpoint adds 16 organic geometry, reference, skinning, materials, motion and delivery operations. Two original engineering prototypes export validated skinned glTF, match the Node reference, and pass one guarded Blender interchange check. Authored glTF clip retargeting drives a Stage 6 objective. Artistic acceptance is pending.",
   "next_steps": [
-   "Stop for owner review.",
-   "When admitted, capture a trusted-input browser run and verify one isolated native mechanism. Qualify UV chart wear and normal transfer under neutral renderer lighting."
+   "Use the Stage 7 checkpoint and CPU comparison to fit one rights-cleared authored mesh and clip. Repair local shoulder intersections and contact easing, then qualify layered clothing, renderer appearance and trusted input in an isolated fixture.",
+   "Resume native skeletal import and the existing browser and C++ gates under their resource guards."
   ],
   "blockers": [
-   "Service Bay browser deferred at 1.66 GiB free versus 3.0 GiB and registered Tier 1 deferred at 2.38 GiB versus 2.5 GiB. Checkpoint Hall retains its earlier DevTools timeout.",
-   "Unreal and Unity remain L1. Earlier native C++, engine, artistic asset, general baking and external MCP gates stay open. Kestrel GT V3 remains paused."
+   "Production anatomy, artwork, facial controls, corrected interchange, clothing dynamics and whole-window contact transitions remain open.",
+   "Unreal and Unity are L1. Service Bay and Checkpoint Hall browsers, full registered Tier 1, C++ conformance, external MCP client and Kestrel GT V3 remain open.",
+   "Stage 5 artistic acceptance, chart-aware wear, tangent-space qualification and renderer-verified normal transfer remain open."
   ],
-  "commit": "63c982125aa0205f9a849fd737d9308e23bdc5f8"
+  "commit": "4dce9aa7db17c6850e335cd9b4c58611178915ea"
  }
 }
