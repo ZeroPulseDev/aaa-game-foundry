@@ -1,0 +1,515 @@
+{
+  "status": "inventory measured; execution profile not admitted",
+  "frozen_audit_commit": "a6add1b93c661a4ac6a545144fd14801eba39434",
+  "frozen_handoff_commit": "d663b472195120a503efbd79285d54b74bd4dc34",
+  "repository_skills": [
+    {
+      "id": "aaa-game-director",
+      "definition_sha256": "ba5c70c8ccef6b1b089eda14ad36f6a0ccc72f50f33844a43452204da73e8464",
+      "resources": {
+        "files": 17,
+        "sha256": "cd8f6918460c44f14b7710a497ba569d68317d27cc3ef778a12bc99fd3643532"
+      }
+    },
+    {
+      "id": "aaa-vfx-foundry",
+      "definition_sha256": "859c3f7e179fa057cb9b93da933bf89e115f3ffc68be76ab871004621b7ca022",
+      "resources": {
+        "files": 4,
+        "sha256": "d7855596c6fa40760a8afb4ba9a986cbe5c4674a5672dd9adfca88108bb5a51b"
+      }
+    },
+    {
+      "id": "animation-retargeting-ik",
+      "definition_sha256": "a11ca7c243afad93d9d5c2f5db286a3196d9bcd06e4d294ed4fedb84691468aa",
+      "resources": {
+        "files": 4,
+        "sha256": "fac1f0549087b93581d80589ddecf1968d00b367c114a0e025f0ff5f3c2151dd"
+      }
+    },
+    {
+      "id": "character-engineering",
+      "definition_sha256": "cab53dcc410c563d4d5eeee7e14ccaea89b5859a35b49e021368ea969821053a",
+      "resources": {
+        "files": 4,
+        "sha256": "38ff9c82b74b124d42fdd6a09d1fee8c4c958f4c689561d67c505cf4726e1357"
+      }
+    },
+    {
+      "id": "cinematic-atmosphere-and-fx",
+      "definition_sha256": "f73410f93f7d8db3d17129b914b7739d5750bad7554c1dfa87173d93ab3bd100",
+      "resources": {
+        "files": 1,
+        "sha256": "b75705a4f86f8cf33f4cc07d8be4ccf7f47428d8b36518aa75099d7627f207df"
+      }
+    },
+    {
+      "id": "gameplay-physics-and-audio",
+      "definition_sha256": "9ba8de10ed3a828ddc7e2275602528457148faaf579a65e632cce7188c111e28",
+      "resources": {
+        "files": 5,
+        "sha256": "fd13b5bc29ef1647811899062bcc53d02f46b841eec85e498bc58b484fcbb0c2"
+      }
+    },
+    {
+      "id": "gameplay-simulation-engineering",
+      "definition_sha256": "6a8a59fe675eb73d5dc373c3188177efc850b7945dabf2a83ab5bb9d9da59ea6",
+      "resources": {
+        "files": 3,
+        "sha256": "294f791bbd7818e923b09a4f6bb106060137b9009d4d1f7becfbcc680b7045b5"
+      }
+    },
+    {
+      "id": "graphics-engineering",
+      "definition_sha256": "fd5fe5fc0ab1c126200c94d842e1d57b0fed21592aad5fc5aa07b857235ca6a4",
+      "resources": {
+        "files": 5,
+        "sha256": "3f8f10f563f54a21fc64763419657eaa21571902ce6e23e45cfc8786aca6d2ac"
+      }
+    },
+    {
+      "id": "hard-surface-modeling-master",
+      "definition_sha256": "346af836be8d18175204e97c8ba8b463c486aace69d79ac790821ece990a58c3",
+      "resources": {
+        "files": 3,
+        "sha256": "8bc5a4f439e9586e5854847c6d0ecb2a1d42fc090c0ff4c34c6f8ed912e31394"
+      }
+    },
+    {
+      "id": "hybrid-surface-modeling",
+      "definition_sha256": "e9e808566b03049ab258f5f924693af92862b63175552be59e4195f15a974cd7",
+      "resources": {
+        "files": 3,
+        "sha256": "3c090d2aa02ee555c28d24d5bc41816b7f08af1660a84ad07d9be381d9336ea5"
+      }
+    },
+    {
+      "id": "multi-engine-benchmark-harness",
+      "definition_sha256": "9179512c04434a8bd35594b946c18639bd539e461f2fff05571b844a463357cc",
+      "resources": {
+        "files": 3,
+        "sha256": "9c7cd982d629f6e24635857882732971d7058535cbcad5c40649b65449f32d09"
+      }
+    },
+    {
+      "id": "organic-character-production",
+      "definition_sha256": "a4d8fb387cd90397cafc281ce9e6e802a5675084582ac85d6dd95fe1143a219b",
+      "resources": {
+        "files": 4,
+        "sha256": "bc79fdac78b91bb07dd9ee871529488857cf37be2620595d5079390f5ae330ad"
+      }
+    },
+    {
+      "id": "parallax-interior-baker",
+      "definition_sha256": "c8ead8745b5c9368755f595b9455a70d372988da33d7e0658a7589b2a5388978",
+      "resources": {
+        "files": 3,
+        "sha256": "7287debd5526dc2b9240f779c11aec60722f955ea2d5a7b8a64b93cfdbc3fe97"
+      }
+    },
+    {
+      "id": "photoreal-kitbash-director",
+      "definition_sha256": "d552a71d6d083a4b002b519f76a044f3f8c8c02d9197c643adbf54d484a3d57d",
+      "resources": {
+        "files": 1,
+        "sha256": "7c0aafe59841a8649883e179dfe034f42ac76d3baef677f0bab4592cf962d146"
+      }
+    },
+    {
+      "id": "reference-asset-compilation",
+      "definition_sha256": "c3464fe68badf2b222eb41d0af30ac84230b62e2384ac7eca15cb845667b1b66",
+      "resources": {
+        "files": 3,
+        "sha256": "76f2003c141c1ffaa777b594513e2af37e5dbeeebaf295101e7f963b42a851f0"
+      }
+    },
+    {
+      "id": "reference-fidelity-qa-gate",
+      "definition_sha256": "269ef1dabb25aae42f8aec640084c90939402c143cf1ac14d90ae85a9bb32a4c",
+      "resources": {
+        "files": 3,
+        "sha256": "ce4ce97c54c7c324e1b0147f11eee7f7903c7d3cf8d07027d6d4df89ffe5c89d"
+      }
+    },
+    {
+      "id": "reference-to-3d-engineer",
+      "definition_sha256": "4bd06048108f98fdf198da45fb884fda37ab5da72082c370e376dd0f6179c4ea",
+      "resources": {
+        "files": 3,
+        "sha256": "9911a03e20d9af70e2aba6d9022c32d384555c55136217ee30ef8a27177a6f9b"
+      }
+    },
+    {
+      "id": "reference-to-game-decomposer",
+      "definition_sha256": "fe56e4e426d8f48d21b37793b74464f1a35e541f7c439b452e533e1bd6ef91a8",
+      "resources": {
+        "files": 3,
+        "sha256": "d05e91d29d68b36dbeaf58df14ad428f195ddc696170194406ca6a2f2a91874c"
+      }
+    },
+    {
+      "id": "retopology-and-uv-engineer",
+      "definition_sha256": "b31618255b78b7583b45db5bf2c05ea0032237bc355956a4e7c364fb69653738",
+      "resources": {
+        "files": 4,
+        "sha256": "a056ca584cf469341189d87ef2303961f46208ff2bf58d323dab4d6450ad4536"
+      }
+    },
+    {
+      "id": "third-person-locomotion",
+      "definition_sha256": "c741b0304abba5654b7da11ebc49c4b01650d29c24435d14630da7534e9e40d4",
+      "resources": {
+        "files": 4,
+        "sha256": "fb7d4c854c7080d1bef64c9837847838834648034c1dbc1ad307e53c00a7d2bd"
+      }
+    },
+    {
+      "id": "trim-sheet-and-orm-baker",
+      "definition_sha256": "7842acf4a6d57fe1936578439eb221cb06d242ea93de04f97e983de19f6502c1",
+      "resources": {
+        "files": 4,
+        "sha256": "3e4e3f7250d89aec7de485c7a21cc7ac80ef7bd987cd52fd6feac5a5044fc770"
+      }
+    },
+    {
+      "id": "unity-native-preparation",
+      "definition_sha256": "4d91637923b46d971dd1fa4b6bfb865c1cc224e6bd4f02b9fc64d3a68dca1fb4",
+      "resources": {
+        "files": 3,
+        "sha256": "06f4cf93fad9ba8cd1e95ea209b33518a2fa9c545c3a159d56616e3ad2c2c8ff"
+      }
+    },
+    {
+      "id": "unity-project-preflight",
+      "definition_sha256": "2f8781c2feda3d1cc0fa700a3f5bf39c36d54d73506a857efc22a9b4b9937d9c",
+      "resources": {
+        "files": 3,
+        "sha256": "0f02ac2dab279c7fddb5cf77922e6c54c30b8385d6630d239064e9a56c17cac2"
+      }
+    },
+    {
+      "id": "unreal-native-production",
+      "definition_sha256": "ca46952a4191f0899c52298a81063603c62646195aae362057b08e21ebd09626",
+      "resources": {
+        "files": 3,
+        "sha256": "a5c24d34b1c38784848dc630fbcfe6575016bb12f3b4e6de786a0f9e15ed4554"
+      }
+    },
+    {
+      "id": "unreal-project-preflight",
+      "definition_sha256": "5135e4831b641f8f9d681d7cbcb3a7fcc66caaff6843479fd1efbe3d5420d8d9",
+      "resources": {
+        "files": 3,
+        "sha256": "3d335535a5468a72c47508e4c6c5f8bcfe6d5947de2d169563df1ccdeb0e421e"
+      }
+    },
+    {
+      "id": "urban-connector-and-dress",
+      "definition_sha256": "9d9ebab8bee129f21e764e93c0249c7aef4be5d6727f3f440f30f3203872c092",
+      "resources": {
+        "files": 2,
+        "sha256": "4798d1f88ee1f2595dd11b2f9588c91547b2837bfe84638c815c6a40d495430a"
+      }
+    },
+    {
+      "id": "world-ground-and-road-architect",
+      "definition_sha256": "72835d66eec76b3ee923936b4ebb2ebc829befcfa2bdc3ef90270988a0da768f",
+      "resources": {
+        "files": 2,
+        "sha256": "c91b39abd87fddf85b2705707df2510f2c091494221b638b3873ef24559ee1e8"
+      }
+    }
+  ],
+  "host_skill_copies": {
+    "agents": [
+      {
+        "id": "aaa-game-director",
+        "definition_sha256": "7488b950baa4feb256a7b0c4a0e7b83d61b094439e619525225fc6d198a9dafc",
+        "resources": {
+          "files": 17,
+          "sha256": "09fcb5920acab5f0c985171e510c4dcb70aaca3dac58466dda0ece554ec57920"
+        }
+      },
+      {
+        "id": "aaa-vfx-foundry",
+        "definition_sha256": "fcb25a733f41ccb41e4c772d13c2c374110439f547c0e2b9827da1ac1fed1796",
+        "resources": {
+          "files": 4,
+          "sha256": "0fd4e19affa3803388efcac268c311c049a295084483064338df5003c9738235"
+        }
+      },
+      {
+        "id": "cinematic-atmosphere-and-fx",
+        "definition_sha256": "c22e8d66ba162c4e96ccef6ef94af5d18e0b41e125b0c422b2dded0169a7e313",
+        "resources": {
+          "files": 1,
+          "sha256": "6de241352e2abe686bfd2e0809ca5df487ed7fdf094379f55696615548599e80"
+        }
+      },
+      {
+        "id": "find-skills",
+        "definition_sha256": "c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f",
+        "resources": {
+          "files": 1,
+          "sha256": "d4abe1b2572d64a1a3769d1cddc82f32e74ef6ce4e99afc9bce2e03cb1eb274d"
+        }
+      },
+      {
+        "id": "gameplay-physics-and-audio",
+        "definition_sha256": "840d17d60f06914d812be2f65f2509078ec94e71114f492c8998a9ef69d4b022",
+        "resources": {
+          "files": 5,
+          "sha256": "8ff7a410f6c3688172d6a2faa82b73494da1a52531f75d6230fb87987fcfb14e"
+        }
+      },
+      {
+        "id": "parallax-interior-baker",
+        "definition_sha256": "bcb7e7e3277999f7f3f0bc7ddacd3914591d9f5bb7daa6e1588d3ef7c2dd805a",
+        "resources": {
+          "files": 3,
+          "sha256": "e2027cbc70b91cc7099e7450c06bc15eea7783bfaa6ba290e729837aba5d9c7b"
+        }
+      },
+      {
+        "id": "photoreal-kitbash-director",
+        "definition_sha256": "6ff3a75668961088f8590a553c9c86bda9efc933acde4b4a841d8f1c5c66c35e",
+        "resources": {
+          "files": 1,
+          "sha256": "018caa2a84bb3fabe65d3b9a35752efe52c1107bec415f3f3a4fcfc6cd4e2dd5"
+        }
+      },
+      {
+        "id": "trim-sheet-and-orm-baker",
+        "definition_sha256": "7f2a945ccb9b0de1f4af111cc4a8929fd8b4b3be720a7da55d5a617ce9adad1f",
+        "resources": {
+          "files": 4,
+          "sha256": "40a605a4a628f647df79e165ed944aa96e011cc209981d79218cb2a27037571f"
+        }
+      },
+      {
+        "id": "urban-connector-and-dress",
+        "definition_sha256": "03bd0fd7b87c6baf87dad38b973f8ed6cdd3bf7cf9efa6c2d953dc01f41518bc",
+        "resources": {
+          "files": 2,
+          "sha256": "0ab34951b226b410cedb939bd63c9692a994deb34fc763a5e9a345f52ad98a63"
+        }
+      },
+      {
+        "id": "world-ground-and-road-architect",
+        "definition_sha256": "4c0287d9931c04f6385d5b8a6bfa64df42a5d6c87f49bb882cc1390be1035a27",
+        "resources": {
+          "files": 2,
+          "sha256": "804d9a05e01bcc235991f7d4c310af8ba0ea9d31dfd166cbd984aedcae6ab294"
+        }
+      }
+    ],
+    "claude": [
+      {
+        "id": "aaa-game-director",
+        "definition_sha256": "7488b950baa4feb256a7b0c4a0e7b83d61b094439e619525225fc6d198a9dafc",
+        "resources": {
+          "files": 17,
+          "sha256": "09fcb5920acab5f0c985171e510c4dcb70aaca3dac58466dda0ece554ec57920"
+        }
+      },
+      {
+        "id": "aaa-vfx-foundry",
+        "definition_sha256": "fcb25a733f41ccb41e4c772d13c2c374110439f547c0e2b9827da1ac1fed1796",
+        "resources": {
+          "files": 4,
+          "sha256": "0fd4e19affa3803388efcac268c311c049a295084483064338df5003c9738235"
+        }
+      },
+      {
+        "id": "cinematic-atmosphere-and-fx",
+        "definition_sha256": "c22e8d66ba162c4e96ccef6ef94af5d18e0b41e125b0c422b2dded0169a7e313",
+        "resources": {
+          "files": 1,
+          "sha256": "6de241352e2abe686bfd2e0809ca5df487ed7fdf094379f55696615548599e80"
+        }
+      },
+      {
+        "id": "gameplay-physics-and-audio",
+        "definition_sha256": "840d17d60f06914d812be2f65f2509078ec94e71114f492c8998a9ef69d4b022",
+        "resources": {
+          "files": 5,
+          "sha256": "8ff7a410f6c3688172d6a2faa82b73494da1a52531f75d6230fb87987fcfb14e"
+        }
+      },
+      {
+        "id": "parallax-interior-baker",
+        "definition_sha256": "bcb7e7e3277999f7f3f0bc7ddacd3914591d9f5bb7daa6e1588d3ef7c2dd805a",
+        "resources": {
+          "files": 3,
+          "sha256": "e2027cbc70b91cc7099e7450c06bc15eea7783bfaa6ba290e729837aba5d9c7b"
+        }
+      },
+      {
+        "id": "photoreal-kitbash-director",
+        "definition_sha256": "6ff3a75668961088f8590a553c9c86bda9efc933acde4b4a841d8f1c5c66c35e",
+        "resources": {
+          "files": 1,
+          "sha256": "018caa2a84bb3fabe65d3b9a35752efe52c1107bec415f3f3a4fcfc6cd4e2dd5"
+        }
+      },
+      {
+        "id": "trim-sheet-and-orm-baker",
+        "definition_sha256": "7f2a945ccb9b0de1f4af111cc4a8929fd8b4b3be720a7da55d5a617ce9adad1f",
+        "resources": {
+          "files": 4,
+          "sha256": "40a605a4a628f647df79e165ed944aa96e011cc209981d79218cb2a27037571f"
+        }
+      },
+      {
+        "id": "urban-connector-and-dress",
+        "definition_sha256": "03bd0fd7b87c6baf87dad38b973f8ed6cdd3bf7cf9efa6c2d953dc01f41518bc",
+        "resources": {
+          "files": 2,
+          "sha256": "0ab34951b226b410cedb939bd63c9692a994deb34fc763a5e9a345f52ad98a63"
+        }
+      },
+      {
+        "id": "world-ground-and-road-architect",
+        "definition_sha256": "4c0287d9931c04f6385d5b8a6bfa64df42a5d6c87f49bb882cc1390be1035a27",
+        "resources": {
+          "files": 2,
+          "sha256": "804d9a05e01bcc235991f7d4c310af8ba0ea9d31dfd166cbd984aedcae6ab294"
+        }
+      }
+    ],
+    "claude_synced": [],
+    "codex": [],
+    "codex_builtin": [
+      {
+        "id": "create-statusline",
+        "definition_sha256": "5fd8c685666fe64182b5531f26bebbab3722cae3acbbba93e4ff140af365d88f",
+        "resources": {
+          "files": 4,
+          "sha256": "4ec41557073373090b301244b3075b8400ceea0320d1f566ecdde4e3ce9ecf78"
+        }
+      },
+      {
+        "id": "imagegen",
+        "definition_sha256": "706d4d96e1d5c9e6023fe3ccabba1bb34b364024d344fd25b8515ec7d28fe3c4",
+        "resources": {
+          "files": 12,
+          "sha256": "a19896c0aa371ad82f12e2b8fa572cbf05d27e2b9e9ff29427c40ba1b2d9cd92"
+        }
+      },
+      {
+        "id": "openai-docs",
+        "definition_sha256": "d80a1ef9a4e38c0ec62f6294ef5be57670905413508a6f20b860e136d1ccbb82",
+        "resources": {
+          "files": 17,
+          "sha256": "d0305b1a48b76ce09f394c35e2d77bfcdcdc512b7cf9b4e8a19178bb101adf70"
+        }
+      },
+      {
+        "id": "review-agent",
+        "definition_sha256": "bb46315f6bc4b7051c05f807d19b1689b20418ac6c42590406d805c10fa2fd1a",
+        "resources": {
+          "files": 2,
+          "sha256": "6e8a19c16fd40ba7a3e1756460671cc1a7669e2a7e740b8f3eaac237b0e909ce"
+        }
+      },
+      {
+        "id": "skill-creator",
+        "definition_sha256": "cccd291077ec57c6f50ca6529f0f3fb93212da09473effb2fcec808e81b21288",
+        "resources": {
+          "files": 9,
+          "sha256": "203b13f40e49cbdc6fa834095b8bf893a6f0a11560d469c06b5603c6ac65fc04"
+        }
+      },
+      {
+        "id": "skill-installer",
+        "definition_sha256": "2892d8b2fb11631132118f340aed80ae17e59d5a571fc2c4f4a4a7e73f139d52",
+        "resources": {
+          "files": 8,
+          "sha256": "dff5c63c4b4b708656763578fd118caa62c3e3398aea7193b27197e961c81417"
+        }
+      }
+    ]
+  },
+  "instruction_hashes": {
+    "AGENTS.md": "929b9495a99752efaf22d083c99b8c76be917f7e3551733bdd9cda1bed801def",
+    "CLAUDE.md": "7d6d62777666097a305879913c6a92aa370909a271d3bf864503f542564c9740",
+    "GEMINI.md": "b1bc2df0b3bb98fe42d053ff4a609ab6637d222f80d0ab3dd767887a455c8232",
+    ".cursor/rules/foundry.mdc": "ea2924cb0ad095abad0713f7d6c1e7481e06ad6c8bfb88abe6bccfdddeafd2e3",
+    "docs/agents/production-workflows.md": "8c5a3e03c4a67686a6c78de61bd908c85fde149146cd68635cd8fac49510e5d8",
+    "benchmarks/effectiveness/README.md": "1ecab06e251482b5eadfdca6a842d4fc3cbc5b3337faec8b04e8a2151172e2d2"
+  },
+  "user_codex_instruction_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "operation_implementation_set": {
+    "files": 190,
+    "sha256": "72ec7c50748e3038aa96fe2a676d324ad69f6aeb8fb8b97b464201d1f3b652b4"
+  },
+  "workflow_and_recipe_set": {
+    "files": 38,
+    "sha256": "14ed2fcbbd338ef7bd68ef747ebcf159c897dd699a143076f31866eb9bb22ff2"
+  },
+  "local_mcp_definition_sha256": "271bd3e68d6f5b1546bd7105dd260cef7cd2aa35b3c345fe12eccb1b473e82fc",
+  "frozen_input_manifest_sha256": "ce971d8412e3bc6829f16d5acdb51095bbddce86309b887b22d2d782002ca1cd",
+  "codex_cli": {
+    "version": "0.163.0",
+    "binary_sha256": "2692c8c7bb2cf8b0aefe638741fc90236f4b824c59578ce84994f9de58200993",
+    "proposed_model": "gpt-6.2-sol",
+    "proposed_reasoning_effort": "xhigh",
+    "catalog_context_tokens": 500000,
+    "input_modalities": [
+      "text",
+      "image"
+    ],
+    "provider_build": null,
+    "generation_completed": false,
+    "shell_network_disabled": true
+  },
+  "native_tools": {
+    "blender_version": "Blender 5.3.0",
+    "unreal_build_info": {
+      "MajorVersion": 5,
+      "MinorVersion": 8,
+      "PatchVersion": 1,
+      "Changelist": 56057345,
+      "CompatibleChangelist": 55116800,
+      "IsLicenseeVersion": 0,
+      "IsPromotedBuild": 1,
+      "BranchName": "++UE5+Release-5.8"
+    },
+    "unreal_editor_present": true,
+    "node_version": "v26.8.2",
+    "python_version": "3.12.9",
+    "template_candidate": "TP_BlankBP",
+    "template_candidate_digest": {
+      "files": 8,
+      "sha256": "6ed907df099de4fc11b0c7b05c1ab2c8bc3c3ecc1fe076595247bb67e9a4f040"
+    }
+  },
+  "content_access_policy": "Same original frozen drawings and same reviewed engine template, with no additional asset folder for either arm.",
+  "candidate_runtime_configuration": {
+    "selected": {
+      "client": "Codex CLI 0.163.0",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "xhigh",
+      "catalog_context_tokens": 500000,
+      "selection_origin": "local installed catalog",
+      "system_prompt_sha256": null,
+      "provider_model_build": null,
+      "seed": null,
+      "permission_profile_effective": false,
+      "control_foundry_access_verified_absent": false,
+      "render_capture_profile_frozen": false
+    },
+    "sha256": "86c0e5ca3fec807b4ec1c57791a7982f30c6020aafeda524be3ba500b8f16088",
+    "status": "draft pins only; isolation and model-visible configuration unverified"
+  },
+  "cached_skill_scope": {
+    "matching_foundry_skill_definitions_in_inspected_codex_plugin_and_cache_roots": 0,
+    "checked_ids": [
+      "aaa-game-director",
+      "photoreal-kitbash-director",
+      "organic-character-production",
+      "gameplay-simulation-engineering"
+    ],
+    "host_published_skill_resource_hashes": "host_skill_copies"
+  }
+}

@@ -1,0 +1,24 @@
+# Paired benchmark execution checkpoint
+
+**Blocked at isolation preflight. Zero of four production runs started.** This checkpoint records measured readiness and preserves the planned execution order. No production or review budget was consumed. There is no effectiveness conclusion from the pilot.
+
+## Experimental conditions
+
+- The runner verified all four input hashes against the [frozen manifest](../manifest.json). The same reference rights, common rubric, 120-minute ceiling and two repair passes per run remain in effect. Both arms are scoped to the frozen original concept images and the same reviewed native starter template. No third-party project, purchase or asset library was used. [Frozen protocol](../README.md)
+- Local Codex CLI 0.163.0 had an existing ChatGPT sign-in. The candidate model is `gpt-6.2-sol` with `xhigh` reasoning and a 500,000-token context listed in the local catalog. The provider build, seed support and model-visible system prompt are unverified. The provider was not sent the production inputs. Tool-shell network access was disabled. A provider session has to be verified from the isolated runner before the first timed run.
+- The inventory hashes all 27 repository skill definitions and their resources, both overlapping host-installed collections, project instructions, the existing MCP definition, implementation and recipe sets, the CLI binary and a candidate engine template. The host director and kitbash copies differ from the repository copies. The treatment must receive the audited repository snapshot. No benchmark agent received either set. [Environment inventory](environment-inventory.json)
+- Blender 5.3.0 and Unreal 5.8.1 build 56057345 were verified. The built-in `TP_BlankBP` candidate was hashed in place. No editor, shader compile or rendering job was launched. The volume had **116.14 GiB free**, above the planned 20 GiB reserve. A system-wide process check reported no matching Unreal, shader compiler or Blender process at sampling time. The host had **5.89 of 15.93 GiB RAM free** and **7,085 of 8,192 MiB GPU memory unallocated** in separate snapshots. The **5.50 GiB** cold-commandlet threshold passed. Rendered workload admission remains pending.
+
+## Isolation prerequisite
+
+The ordinary working directory and workspace-write mode are insufficient for the control. The installed Windows sandbox rejected restrictive filesystem access in unelevated mode and required effective root read access in elevated mode. The elevated profile with specific protected-path denials failed to initialize inside the current session. A scoped retry outside that session stalled without a canary result. The two process launchers verified as belonging to that probe were stopped. The local prompt-inspection command also returned access denied. The probes never established that the control could read its own project and native tools while failing reads from the Foundry source, installed skills, cache and other-arm output.
+
+An isolated runner must pass both positive and negative canaries. Test reads and writes inside the active project and native tool access. Test denial across Foundry source, host skills, agent history and cache, other-arm project roots and prior output. Verify effective discovery and MCP tool lists, including omission of Foundry metadata in the control. Inspect the exact model-visible instructions and record their hashes without publishing credentials or raw host configuration. Then verify a neutral model session and record the actual model parameters on both sides. A separate working folder or a promise to avoid those files does not satisfy the control.
+
+## Benchmark outputs and interpretation
+
+The [four run records](runs.json) are marked **not started** and retain null production measurements. The [preflight trace](preflight.jsonl) records observations made before production. Output inventories, footage, timings, functional results, reviewer scores, blinded packages and the blind identity key are pending. An identity key will be generated only after comparable outputs are sealed. The outcome is **insufficient evidence**, with no finding about whether Foundry helps or hurts.
+
+The existing material discovery test failure was reproduced at the accepted audit handoff tree. At `tests/test_production_layer.py:201`, the assertion `assert o["count"] == len(expected) and {x["name"] for x in o["ops"]} == expected` sees 18 actual and 17 expected entries. The extra entry is `stage7.materials`. This fixture and the implementation retain their baseline identity.
+
+**Priority for resuming:** qualify one administrator-managed Windows runner or equivalent isolation boundary with a GPU and the same native environment for both arms. Then recheck process contention and rendered-workload admission, freeze the effective model/tool settings, and execute in the frozen order. Preserve the hold on capability expansion pending the owner’s review of results.
