@@ -143,20 +143,34 @@
     "Prior browser, C++, Unreal compilation, external MCP and Kestrel GT V3 gates remain open. No editor launch was attempted in this stage."
    ],
    "commit": "7d47fe82d6337f1fd3bc628e86d4265f880dca28"
+  },
+  {
+   "time": "2026-12-06T16:05:27",
+   "agent": "codex",
+   "summary": "Stage 4 implements reference-derived manufactured asset execution, multiscale detail requirements, selective repair, textured glTF and a rendered service console. The fixture builds 15 closed meshes, 1,032 triangles, nine PBR materials and nine embedded textures. Its bounded repair added one missing fastener and preserved 14 components. Stage 4 also adds sampled glTF animation import, reference skin weighting, contact checks, first-person Python/JavaScript parity and lightweight gameplay event and perception contracts. Inventory 209 operations, 124 capabilities, 63 schemas. Final Tier 1 479 passes and focused 64 passes. See docs/agents/stage4-production-handoff.md and benchmarks/v2/stage4-production-checkpoint.json.",
+   "next_steps": [
+    "Owner review of the Stage 4 asset and evidence.",
+    "Qualify Checkpoint Hall browser input and capture after the local DevTools transport is available. Qualify an isolated native import and playtest when the existing resource guard and engine installations permit."
+   ],
+   "blockers": [
+    "One guarded Chromium launch started; the Node control client timed out at the local DevTools endpoint before input or capture. Browser acceptance remains open.",
+    "Unreal 5.8.1 guard deferred at 5.10 GiB free against 5.50 GiB required. Unity remains unavailable. Both native bridges stay L1. Artistic/native acceptance, previous C++ and browser gates, and Kestrel GT V3 remain open."
+   ],
+   "commit": "8920a450c4e1e81da13c03be21a98d60e4b63ada"
   }
  ],
  "current": {
-  "time": "2026-12-06T12:02:54",
+  "time": "2026-12-06T16:05:27",
   "agent": "codex",
-  "summary": "Stage 3 Reference-to-Game Intelligence implemented and validated offline. Seven registry operations and ten schemas bring Foundry to 198 operations, 117 capabilities and 58 department schemas. Four synthetic fixtures use the same compiler, creative direction, component router and quality contracts. The Checkpoint Hall spec passes five offline checks. Its execution recipe repairs a blocked route in one attempt, preserves the HUD and retains the browser interaction evidence gate. Guarded Tier 1 had 451 passes. The final focused run had 36 passes including 13 Tier 2 tests. See docs/agents/reference-intelligence-stage3.md and benchmarks/v2/reference-intelligence-stage3.json.",
+  "summary": "Stage 4 implements reference-derived manufactured asset execution, multiscale detail requirements, selective repair, textured glTF and a rendered service console. The fixture builds 15 closed meshes, 1,032 triangles, nine PBR materials and nine embedded textures. Its bounded repair added one missing fastener and preserved 14 components. Stage 4 also adds sampled glTF animation import, reference skin weighting, contact checks, first-person Python/JavaScript parity and lightweight gameplay event and perception contracts. Inventory 209 operations, 124 capabilities, 63 schemas. Final Tier 1 479 passes and focused 64 passes. See docs/agents/stage4-production-handoff.md and benchmarks/v2/stage4-production-checkpoint.json.",
   "next_steps": [
-   "Owner review of Stage 3, then qualify the smallest live browser slice with real input, objective update and reset, and capture an independently referenced visual comparison.",
-   "Run the existing isolated Unreal and Unity acceptance fixtures when tools, resources and authorization permit."
+   "Owner review of the Stage 4 asset and evidence.",
+   "Qualify Checkpoint Hall browser input and capture after the local DevTools transport is available. Qualify an isolated native import and playtest when the existing resource guard and engine installations permit."
   ],
   "blockers": [
-   "No completed native or browser playtest, production visual acceptance or automatic image reconstruction. Unreal and Unity bridges remain L1.",
-   "Prior browser, C++, Unreal compilation, external MCP and Kestrel GT V3 gates remain open. No editor launch was attempted in this stage."
+   "One guarded Chromium launch started; the Node control client timed out at the local DevTools endpoint before input or capture. Browser acceptance remains open.",
+   "Unreal 5.8.1 guard deferred at 5.10 GiB free against 5.50 GiB required. Unity remains unavailable. Both native bridges stay L1. Artistic/native acceptance, previous C++ and browser gates, and Kestrel GT V3 remain open."
   ],
-  "commit": "7d47fe82d6337f1fd3bc628e86d4265f880dca28"
+  "commit": "8920a450c4e1e81da13c03be21a98d60e4b63ada"
  }
 }
