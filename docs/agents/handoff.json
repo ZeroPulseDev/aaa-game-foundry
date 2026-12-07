@@ -171,20 +171,34 @@
     "Checkpoint Hall previous DevTools timeout retained without rerunning. Unreal and Unity remain L1. Kestrel GT V3 stays paused. Earlier C++, Tier-3 browser, native and external MCP gates remain open."
    ],
    "commit": "b39f587b51e6fd8a1b7d5f48a8efff937f54acd6"
+  },
+  {
+   "time": "2026-12-06T18:41:57",
+   "agent": "codex",
+   "summary": "Stage 6 adds functional asset binding, a shared gameplay scene and checkpoint, Service Bay, moving AABB mechanisms, inventory, scheduled NPC patrol, animation actions, fictional combat, axle dynamics and route intentions. Nine operations and five schemas, one executable specialist skill. Python and Node match 674 numeric samples with max error 2.22e-16, completing three objectives. Stage 5 cached stock was inspected without rebuilding. Targeted results are 77 passes with one skip plus 63 other passes. See docs/agents/stage6-gameplay-handoff.md and benchmarks/v2/stage6-gameplay-checkpoint.json.",
+   "next_steps": [
+    "Stop for owner review.",
+    "When admitted, capture a trusted-input browser run and verify one isolated native mechanism. Qualify UV chart wear and normal transfer under neutral renderer lighting."
+   ],
+   "blockers": [
+    "Service Bay browser deferred at 1.66 GiB free versus 3.0 GiB and registered Tier 1 deferred at 2.38 GiB versus 2.5 GiB. Checkpoint Hall retains its earlier DevTools timeout.",
+    "Unreal and Unity remain L1. Earlier native C++, engine, artistic asset, general baking and external MCP gates stay open. Kestrel GT V3 remains paused."
+   ],
+   "commit": "63c982125aa0205f9a849fd737d9308e23bdc5f8"
   }
  ],
  "current": {
-  "time": "2026-12-06T17:15:41",
+  "time": "2026-12-06T18:41:57",
   "agent": "codex",
-  "summary": "Stage 5 built and exported the Tideway Union and Vane Service Insert with one recipe. Eleven fidelity operations add five detail profiles, variable rolls and openings, parametric hardware, attributed per-face PBR regions, deterministic compositing, analytic LODs and technical inspection. Rebuilt one vane and reused the other nine components and three surface receipts. Inventory 220 operations, 128 capability entries, 70 schemas. Guarded Tier 1 passed 512 tests and targeted Tier 2 passed 22. See docs/agents/stage5-fidelity-handoff.md and benchmarks/v2/stage5-fidelity-checkpoint.json.",
+  "summary": "Stage 6 adds functional asset binding, a shared gameplay scene and checkpoint, Service Bay, moving AABB mechanisms, inventory, scheduled NPC patrol, animation actions, fictional combat, axle dynamics and route intentions. Nine operations and five schemas, one executable specialist skill. Python and Node match 674 numeric samples with max error 2.22e-16, completing three objectives. Stage 5 cached stock was inspected without rebuilding. Targeted results are 77 passes with one skip plus 63 other passes. See docs/agents/stage6-gameplay-handoff.md and benchmarks/v2/stage6-gameplay-checkpoint.json.",
   "next_steps": [
    "Stop for owner review.",
-   "Qualify chart-aware wear and normal transfer under renderer reference lighting, then verify one scoped native import and Checkpoint Hall trusted input after blockers clear."
+   "When admitted, capture a trusted-input browser run and verify one isolated native mechanism. Qualify UV chart wear and normal transfer under neutral renderer lighting."
   ],
   "blockers": [
-   "CPU previews show repeating wear and simplified illumination. Artistic acceptance, general UV high-to-low transfer, native live layers and native LOD adoption remain open.",
-   "Checkpoint Hall previous DevTools timeout retained without rerunning. Unreal and Unity remain L1. Kestrel GT V3 stays paused. Earlier C++, Tier-3 browser, native and external MCP gates remain open."
+   "Service Bay browser deferred at 1.66 GiB free versus 3.0 GiB and registered Tier 1 deferred at 2.38 GiB versus 2.5 GiB. Checkpoint Hall retains its earlier DevTools timeout.",
+   "Unreal and Unity remain L1. Earlier native C++, engine, artistic asset, general baking and external MCP gates stay open. Kestrel GT V3 remains paused."
   ],
-  "commit": "b39f587b51e6fd8a1b7d5f48a8efff937f54acd6"
+  "commit": "63c982125aa0205f9a849fd737d9308e23bdc5f8"
  }
 }
