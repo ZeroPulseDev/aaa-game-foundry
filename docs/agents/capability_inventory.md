@@ -31,7 +31,7 @@ Responsibilities: PBR material definitions and parameter schemas; physical plaus
 
 Engines: Three.js (MeshPhysicalMaterial), Unreal (material instances), glTF 2.0 (+ KHR clearcoat / emissive_strength / specular). Dependencies: required python>=3.11; optional blender (baking).
 
-Boundary: authors reference PBR surfaces and texture maps; high-poly projection and advanced ray-based baking remain separate. Validation tiers: [1, 2, 3]. Registry ops: 17. Recipes: foundry/production/recipes/material_library.json, foundry/production/recipes/graphics_surface_library.json.
+Boundary: authors reference PBR surfaces and texture maps; high-poly projection and advanced ray-based baking remain separate. Validation tiers: [1, 2, 3]. Registry ops: 18. Recipes: foundry/production/recipes/material_library.json, foundry/production/recipes/graphics_surface_library.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
@@ -52,7 +52,7 @@ Responsibilities: parametric humanoid construction (proportions, landmarks, skel
 
 Engines: engine-neutral skeleton / character JSON, glTF 2.0 skins + animations (three.js GLTFLoader / SkinnedMesh), Unreal skeletal import (planned). Dependencies: required python>=3.11; optional blender (skinning, export).
 
-Boundary: provides validated skeletons to Animation; character meshes come from Geometry. Validation tiers: [1, 2, 3]. Registry ops: 12. Recipes: foundry/production/recipes/character_locomotion.json, foundry/production/recipes/character_animation.json.
+Boundary: provides validated skeletons to Animation; character meshes come from Geometry. Validation tiers: [1, 2, 3]. Registry ops: 24. Recipes: foundry/production/recipes/character_locomotion.json, foundry/production/recipes/character_animation.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
@@ -67,6 +67,12 @@ Boundary: provides validated skeletons to Animation; character meshes come from 
 | `character.automatic_skin_weighting` | planned | operation |  |  | weights for arbitrary production meshes are not computed |
 | `engine.native_cpp_character_runtime` | planned | operation |  |  | standalone character animation and runtime integration |
 | `character.stage4_skin_reference` | verified | operation | 1 | ops: production.bind_weights | Evidence L2. bounded Euclidean reference weighting for supplied body or clothing meshes |
+| `character.stage7_reference` | verified | operation | 1 | ops: stage7.reference, stage7.route | Evidence L2. visible measurements, licensed inputs and explicit character construction routing |
+| `character.stage7_organic` | verified | operation | 1 | ops: stage7.body, stage7.surface | Evidence L2. joined sectional cages and authored organic subdivision for engineering fixtures |
+| `character.stage7_skinning` | verified | operation | 1 | ops: stage7.weights, stage7.transfer, stage7.deform | Evidence L2. topology diffusion, barycentric transfer, and measured LBS and dual-quaternion deformation |
+| `character.stage7_assembly` | verified | operation | 1 | ops: stage7.face, stage7.garment, stage7.materials | Evidence L2. landmark facial deformation, fitted modular garment, sockets and character PBR controls |
+| `character.stage7_delivery` | verified | operation | 2 | ops: stage7.asset, stage7.inspect; skills: organic-character-production; files: foundry/production/recipes/character_organic.json | Evidence L2. validated skinned glTF evidence, separate visual review and local Blender import utility |
+| `engine.stage7_native_character` | implemented | operation |  | ops: stage7.native_character | Evidence L1. version and package preflight only; native compilation, asset import and playtest pending |
 
 ## Animation Foundry (`animation`)
 
@@ -74,7 +80,7 @@ Responsibilities: animation / behaviour state machines; blend spaces; clip sampl
 
 Engines: engine-neutral clip / graph JSON (Python reference + JS runtime, conformance-tested), glTF animation channels (three.js AnimationMixer), Unreal AnimBP (planned exporter). Dependencies: required python>=3.11.
 
-Boundary: consumes skeletons (Character); drives NPC behaviour (Gameplay) through the same state-machine contract. Validation tiers: [1, 2, 3]. Registry ops: 15. Recipes: foundry/production/recipes/character_locomotion.json, foundry/production/recipes/character_animation.json.
+Boundary: consumes skeletons (Character); drives NPC behaviour (Gameplay) through the same state-machine contract. Validation tiers: [1, 2, 3]. Registry ops: 17. Recipes: foundry/production/recipes/character_locomotion.json, foundry/production/recipes/character_animation.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
@@ -87,6 +93,7 @@ Boundary: consumes skeletons (Character); drives NPC behaviour (Gameplay) throug
 | `animation.clip_import` | planned | operation |  |  | FBX / BVH / glTF motion-capture clip import and cleanup |
 | `animation.gltf_channel_export` | verified | operation | 2 | ops: rig.to_gltf_skin | translation / rotation / scale channels are exported and structurally validated; playback correctness in an engine is not verified |
 | `animation.stage4_sampled_import` | verified | operation | 1 | ops: production.import_clip, production.retarget_contacts | Evidence L2. glTF sampled translations and rotations; offline contact drift and joint limits |
+| `animation.stage7_contact_motion` | verified | operation | 2 | ops: stage7.motion, stage7.secondary, stage7.gameplay | Evidence L2. source clip import, retargeting, contact metrics and an authored event driving an existing gameplay system |
 
 ## World Foundry (`world`)
 
@@ -141,7 +148,7 @@ Responsibilities: entity-component architecture; input mapping; cameras; mission
 
 Engines: Python reference simulator (oracle), Three.js runtime adapter (runtime/threejs, verified Tier 2; browser Tier 3 deferred), standalone C++ (runtime/cpp, vehicle model implemented; compile check deferred by resource guard), Unreal adapter (runtime/unreal, not compiled). Dependencies: required python>=3.11, numpy; optional node>=18 (JS conformance, browser fixture), C++17 compiler (MSVC / GCC / Clang), Unreal Engine 5 (adapter, unverified).
 
-Boundary: engine-neutral contracts + deterministic reference implementations; engine code must reproduce the oracle checksums. Validation tiers: [1, 2, 3]. Registry ops: 30. Recipes: foundry/production/recipes/gameplay_core.json.
+Boundary: engine-neutral contracts + deterministic reference implementations; engine code must reproduce the oracle checksums. Validation tiers: [1, 2, 3]. Registry ops: 31. Recipes: foundry/production/recipes/gameplay_core.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|

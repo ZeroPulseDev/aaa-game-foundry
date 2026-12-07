@@ -1,0 +1,7 @@
+{
+  "character":{"name":"sectional_operator","height_m":1.78,"build":1.05,"rest_pose":"A","a_pose_deg":38},
+  "companion":{"name":"sectional_operator_variant","height_m":1.91,"build":0.87,"rest_pose":"A","a_pose_deg":43,
+    "proportions":{"shoulder_width":0.213,"upper_arm":0.164,"forearm":0.152,"hip_width":0.118,"head":0.125}},
+  "materials":{"regions":[{"id":"skin","kind":"skin","texture_period_m":0.081},
+    {"id":"vest","kind":"fabric","texture_period_m":0.15,"parameters":{"base_color":"#335b61","roughness":0.76}}]}
+}

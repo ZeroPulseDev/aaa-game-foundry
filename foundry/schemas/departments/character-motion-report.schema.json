@@ -1,0 +1,53 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/character-motion-report/1",
+ "title": "character-motion-report",
+ "description": "Retargeted clip, contact evidence and separate provenance.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "clip": {
+   "type": "object"
+  },
+  "baseline_root_delta_m": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "contacts": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0,
+   "maxItems": 12
+  },
+  "metrics": {
+   "type": "object"
+  },
+  "origin": {
+   "enum": [
+    "procedural",
+    "authored",
+    "reconstructed"
+   ]
+  },
+  "scope": {
+   "type": "string",
+   "minLength": 1
+  }
+ },
+ "required": [
+  "clip",
+  "baseline_root_delta_m",
+  "contacts",
+  "metrics",
+  "origin",
+  "scope"
+ ],
+ "additionalProperties": false
+}

@@ -10,6 +10,7 @@ from ..production import creative_intelligence, intelligence_quality, intelligen
 from ..production import asset_delivery, asset_execution, character_production, playable_foundation  # noqa: F401,E402
 from ..production import fidelity, fidelity_native, fidelity_projection  # noqa: F401,E402
 from ..production import driving_reference, functional_assets, gameplay_acceptance, gameplay_actions, gameplay_simulation  # noqa: F401,E402
+from ..production import character_assembly, character_delivery, character_motion, character_skin, organic_character  # noqa: F401,E402
 from .examples import attach as _attach_examples  # noqa: E402
 from .registry import REGISTRY as _REGISTRY  # noqa: E402
 

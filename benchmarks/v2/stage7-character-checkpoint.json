@@ -1,0 +1,719 @@
+{
+  "stage": 7,
+  "label": "engineering prototypes with artistic review pending",
+  "baseline": {
+    "implementation": "63c982125aa0205f9a849fd737d9308e23bdc5f8",
+    "handoff": "000bb9f9b82aea4ff471d091aa11a4945fcfb19f"
+  },
+  "inventory": {
+    "operations": 245,
+    "capabilities": 140,
+    "schemas": 80,
+    "executable_skills": 18
+  },
+  "offline_fixture": {
+    "status": "passed",
+    "prototype": true,
+    "characters": [
+      {
+        "geometry": {
+          "vertices": 3302,
+          "triangles": 6600,
+          "watertight": true,
+          "components": 1,
+          "cage_volume_m3": 0.12216426388518925,
+          "surface_volume_m3": 0.11835586043936279,
+          "smoothing_volume_ratio": 0.9688255523775298,
+          "regions": [
+            "foot_L",
+            "foot_R",
+            "forearm_L",
+            "forearm_R",
+            "hand_L",
+            "hand_R",
+            "head",
+            "neck",
+            "shin_L",
+            "shin_R",
+            "shoulder",
+            "thigh_L",
+            "thigh_R",
+            "torso",
+            "upperarm_L",
+            "upperarm_R"
+          ],
+          "landmark_paths": {}
+        },
+        "weights": {
+          "valid": true,
+          "errors": [],
+          "warnings": [],
+          "vertices": 3302,
+          "unused_joints": [],
+          "max_influences_found": 4
+        },
+        "garment": [
+          {
+            "id": "rest",
+            "min_clearance_m": 0.008408151308927664,
+            "penetrating_vertices": 0
+          },
+          {
+            "id": "shoulder-elbow-wrist",
+            "min_clearance_m": 0.008343567017585764,
+            "penetrating_vertices": 0
+          },
+          {
+            "id": "hip-knee",
+            "min_clearance_m": 0.008408151308927664,
+            "penetrating_vertices": 0
+          },
+          {
+            "id": "combined",
+            "min_clearance_m": 0.008343567017585764,
+            "penetrating_vertices": 0
+          }
+        ],
+        "deformation": [
+          {
+            "id": "shoulder-elbow-wrist",
+            "linear": {
+              "edge_ratio_p05": 0.9406219195068158,
+              "edge_ratio_p95": 1.0400079129197746,
+              "volume_ratio": 0.9921832908529499,
+              "collapsed_triangles": 0,
+              "opposing_face_normals": 2,
+              "probe_edge_ratios": {},
+              "self_intersections": null
+            },
+            "corrected": {
+              "edge_ratio_p05": 0.9716960265803554,
+              "edge_ratio_p95": 1.0421731192551087,
+              "volume_ratio": 0.9988562338055045,
+              "collapsed_triangles": 0,
+              "opposing_face_normals": 2,
+              "probe_edge_ratios": {},
+              "self_intersections": null
+            },
+            "joint_violations_deg": {},
+            "corrected_positions": null
+          },
+          {
+            "id": "hip-knee",
+            "linear": {
+              "edge_ratio_p05": 0.9250194456481385,
+              "edge_ratio_p95": 1.0790460004121774,
+              "volume_ratio": 0.9901634494969422,
+              "collapsed_triangles": 0,
+              "opposing_face_normals": 3,
+              "probe_edge_ratios": {},
+              "self_intersections": null
+            },
+            "corrected": {
+              "edge_ratio_p05": 0.9524146977395571,
+              "edge_ratio_p95": 1.085055683751518,
+              "volume_ratio": 1.0036878978211896,
+              "collapsed_triangles": 0,
+              "opposing_face_normals": 3,
+              "probe_edge_ratios": {},
+              "self_intersections": null
+            },
+            "joint_violations_deg": {},
+            "corrected_positions": null
+          },
+          {
+            "id": "combined",
+            "linear": {
+              "edge_ratio_p05": 0.8227196525982075,
+              "edge_ratio_p95": 1.1421606792848136,
+              "volume_ratio": 0.9823655309458229,
+              "collapsed_triangles": 0,
+              "opposing_face_normals": 3,
+              "probe_edge_ratios": {},
+              "self_intersections": null
+            },
+            "corrected": {
+              "edge_ratio_p05": 0.8982480411001749,
+              "edge_ratio_p95": 1.1657770218756034,
+              "volume_ratio": 1.002568295246467,
+              "collapsed_triangles": 0,
+              "opposing_face_normals": 3,
+              "probe_edge_ratios": {},
+              "self_intersections": null
+            },
+            "joint_violations_deg": {},
+            "corrected_positions": null
+          }
+        ],
+        "asset": {
+          "vertices": 3654,
+          "triangles": 7240,
+          "joints": 22,
+          "animation_names": [
+            "authored-service-step"
+          ],
+          "material_slots": 2,
+          "max_skin_error_m": 1.6790613455925772e-07
+        }
+      },
+      {
+        "geometry": {
+          "vertices": 3302,
+          "triangles": 6600,
+          "watertight": true,
+          "components": 1,
+          "cage_volume_m3": 0.12104600223136007,
+          "surface_volume_m3": 0.11713925119499928,
+          "smoothing_volume_ratio": 0.9677250717550039,
+          "regions": [
+            "foot_L",
+            "foot_R",
+            "forearm_L",
+            "forearm_R",
+            "hand_L",
+            "hand_R",
+            "head",
+            "neck",
+            "shin_L",
+            "shin_R",
+            "shoulder",
+            "thigh_L",
+            "thigh_R",
+            "torso",
+            "upperarm_L",
+            "upperarm_R"
+          ],
+          "landmark_paths": {}
+        },
+        "weights": {
+          "valid": true,
+          "errors": [],
+          "warnings": [],
+          "vertices": 3302,
+          "unused_joints": [],
+          "max_influences_found": 4
+        },
+        "garment": [
+          {
+            "id": "rest",
+            "min_clearance_m": 0.008868841583077687,
+            "penetrating_vertices": 0
+          },
+          {
+            "id": "shoulder-elbow-wrist",
+            "min_clearance_m": 0.008806587799090966,
+            "penetrating_vertices": 0
+          },
+          {
+            "id": "hip-knee",
+            "min_clearance_m": 0.008868841583077687,
+            "penetrating_vertices": 0
+          },
+          {
+            "id": "combined",
+            "min_clearance_m": 0.008806587799090966,
+            "penetrating_vertices": 0
+          }
+        ],
+        "deformation": [
+          {
+            "id": "shoulder-elbow-wrist",
+            "linear": {
+              "edge_ratio_p05": 0.9484186049904643,
+              "edge_ratio_p95": 1.0379176593035349,
+              "volume_ratio": 0.9937483418582248,
+              "collapsed_triangles": 0,
+              "opposing_face_normals": 8,
+              "probe_edge_ratios": {},
+              "self_intersections": null
+            },
+            "corrected": {
+              "edge_ratio_p05": 0.9754917301700269,
+              "edge_ratio_p95": 1.0341829017469995,
+              "volume_ratio": 0.9986625916362366,
+              "collapsed_triangles": 0,
+              "opposing_face_normals": 8,
+              "probe_edge_ratios": {},
+              "self_intersections": null
+            },
+            "joint_violations_deg": {},
+            "corrected_positions": null
+          },
+          {
+            "id": "hip-knee",
+            "linear": {
+              "edge_ratio_p05": 0.9484553780420782,
+              "edge_ratio_p95": 1.0604823353652386,
+              "volume_ratio": 0.9922681710958635,
+              "collapsed_triangles": 0,
+              "opposing_face_normals": 9,
+              "probe_edge_ratios": {},
+              "self_intersections": null
+            },
+            "corrected": {
+              "edge_ratio_p05": 0.9707957259016228,
+              "edge_ratio_p95": 1.0630882848568324,
+              "volume_ratio": 1.0048813220320112,
+              "collapsed_triangles": 0,
+              "opposing_face_normals": 8,
+              "probe_edge_ratios": {},
+              "self_intersections": null
+            },
+            "joint_violations_deg": {},
+            "corrected_positions": null
+          },
+          {
+            "id": "combined",
+            "linear": {
+              "edge_ratio_p05": 0.8551580136430773,
+              "edge_ratio_p95": 1.1136212484836643,
+              "volume_ratio": 0.9860278052764863,
+              "collapsed_triangles": 0,
+              "opposing_face_normals": 9,
+              "probe_edge_ratios": {},
+              "self_intersections": null
+            },
+            "corrected": {
+              "edge_ratio_p05": 0.9213749924860348,
+              "edge_ratio_p95": 1.1330279759463275,
+              "volume_ratio": 1.0035566203015838,
+              "collapsed_triangles": 0,
+              "opposing_face_normals": 8,
+              "probe_edge_ratios": {},
+              "self_intersections": null
+            },
+            "joint_violations_deg": {},
+            "corrected_positions": null
+          }
+        ],
+        "asset": {
+          "vertices": 3654,
+          "triangles": 7240,
+          "joints": 22,
+          "animation_names": [
+            "authored-service-step"
+          ],
+          "material_slots": 2,
+          "max_skin_error_m": 1.8411565503259976e-07
+        }
+      }
+    ],
+    "deformation": {
+      "poses": [
+        {
+          "id": "shoulder-elbow-wrist",
+          "linear": {
+            "edge_ratio_p05": 0.9406219195068158,
+            "edge_ratio_p95": 1.0400079129197746,
+            "volume_ratio": 0.9921832908529499,
+            "collapsed_triangles": 0,
+            "opposing_face_normals": 2,
+            "probe_edge_ratios": {
+              "upperarm_L": {
+                "edges": 260,
+                "p05": 0.9317191308728023,
+                "p95": 1.2053896387119725
+              },
+              "forearm_L": {
+                "edges": 504,
+                "p05": 0.4660770653034779,
+                "p95": 1.2120121295797837
+              },
+              "hand_L": {
+                "edges": 368,
+                "p05": 0.9238051647152226,
+                "p95": 1.0645501760953493
+              },
+              "thigh_L": {
+                "edges": 274,
+                "p05": 0.9999999999999963,
+                "p95": 1.0000000000000033
+              },
+              "shin_L": {
+                "edges": 607,
+                "p05": 0.9999999999999968,
+                "p95": 1.000000000000004
+              }
+            },
+            "self_intersections": 28
+          },
+          "corrected": {
+            "edge_ratio_p05": 0.9716960265803554,
+            "edge_ratio_p95": 1.0421731192551087,
+            "volume_ratio": 0.9988562338055045,
+            "collapsed_triangles": 0,
+            "opposing_face_normals": 2,
+            "probe_edge_ratios": {
+              "upperarm_L": {
+                "edges": 260,
+                "p05": 0.9125062872729945,
+                "p95": 1.116215423605261
+              },
+              "forearm_L": {
+                "edges": 504,
+                "p05": 0.7021800550996565,
+                "p95": 1.4527122630038478
+              },
+              "hand_L": {
+                "edges": 368,
+                "p05": 0.9347900206350939,
+                "p95": 1.0712573126744993
+              },
+              "thigh_L": {
+                "edges": 274,
+                "p05": 1.0,
+                "p95": 1.0
+              },
+              "shin_L": {
+                "edges": 607,
+                "p05": 1.0,
+                "p95": 1.0
+              }
+            },
+            "self_intersections": 30
+          },
+          "joint_violations_deg": {},
+          "corrected_positions": null
+        },
+        {
+          "id": "hip-knee",
+          "linear": {
+            "edge_ratio_p05": 0.9250194456481385,
+            "edge_ratio_p95": 1.0790460004121774,
+            "volume_ratio": 0.9901634494969422,
+            "collapsed_triangles": 0,
+            "opposing_face_normals": 3,
+            "probe_edge_ratios": {
+              "upperarm_L": {
+                "edges": 260,
+                "p05": 0.9999999999999934,
+                "p95": 1.0000000000000078
+              },
+              "forearm_L": {
+                "edges": 504,
+                "p05": 0.9999999999999899,
+                "p95": 1.000000000000011
+              },
+              "hand_L": {
+                "edges": 368,
+                "p05": 0.9999999999999886,
+                "p95": 1.0000000000000118
+              },
+              "thigh_L": {
+                "edges": 274,
+                "p05": 0.7971138356149884,
+                "p95": 1.1680687889180252
+              },
+              "shin_L": {
+                "edges": 607,
+                "p05": 0.7168794570447907,
+                "p95": 1.211625257756945
+              }
+            },
+            "self_intersections": 36
+          },
+          "corrected": {
+            "edge_ratio_p05": 0.9524146977395571,
+            "edge_ratio_p95": 1.085055683751518,
+            "volume_ratio": 1.0036878978211896,
+            "collapsed_triangles": 0,
+            "opposing_face_normals": 3,
+            "probe_edge_ratios": {
+              "upperarm_L": {
+                "edges": 260,
+                "p05": 1.0,
+                "p95": 1.0
+              },
+              "forearm_L": {
+                "edges": 504,
+                "p05": 1.0,
+                "p95": 1.0
+              },
+              "hand_L": {
+                "edges": 368,
+                "p05": 1.0,
+                "p95": 1.0
+              },
+              "thigh_L": {
+                "edges": 274,
+                "p05": 0.8214052514109151,
+                "p95": 1.1919742588628153
+              },
+              "shin_L": {
+                "edges": 607,
+                "p05": 0.8334327503684223,
+                "p95": 1.3210290377979248
+              }
+            },
+            "self_intersections": 32
+          },
+          "joint_violations_deg": {},
+          "corrected_positions": null
+        },
+        {
+          "id": "combined",
+          "linear": {
+            "edge_ratio_p05": 0.8227196525982075,
+            "edge_ratio_p95": 1.1421606792848136,
+            "volume_ratio": 0.9823655309458229,
+            "collapsed_triangles": 0,
+            "opposing_face_normals": 3,
+            "probe_edge_ratios": {
+              "upperarm_L": {
+                "edges": 260,
+                "p05": 0.9317191308728023,
+                "p95": 1.2053896387119725
+              },
+              "forearm_L": {
+                "edges": 504,
+                "p05": 0.4660770653034779,
+                "p95": 1.2120121295797837
+              },
+              "hand_L": {
+                "edges": 368,
+                "p05": 0.9238051647152226,
+                "p95": 1.0645501760953493
+              },
+              "thigh_L": {
+                "edges": 274,
+                "p05": 0.7971138356149884,
+                "p95": 1.1680687889180252
+              },
+              "shin_L": {
+                "edges": 607,
+                "p05": 0.7168794570447907,
+                "p95": 1.211625257756945
+              }
+            },
+            "self_intersections": 35
+          },
+          "corrected": {
+            "edge_ratio_p05": 0.8982480411001749,
+            "edge_ratio_p95": 1.1657770218756034,
+            "volume_ratio": 1.002568295246467,
+            "collapsed_triangles": 0,
+            "opposing_face_normals": 3,
+            "probe_edge_ratios": {
+              "upperarm_L": {
+                "edges": 260,
+                "p05": 0.9125062872729945,
+                "p95": 1.116215423605261
+              },
+              "forearm_L": {
+                "edges": 504,
+                "p05": 0.7021800550996565,
+                "p95": 1.4527122630038478
+              },
+              "hand_L": {
+                "edges": 368,
+                "p05": 0.9347900206350939,
+                "p95": 1.0712573126744993
+              },
+              "thigh_L": {
+                "edges": 274,
+                "p05": 0.8214052514109151,
+                "p95": 1.1919742588628153
+              },
+              "shin_L": {
+                "edges": 607,
+                "p05": 0.8334327503684223,
+                "p95": 1.3210290377979248
+              }
+            },
+            "self_intersections": 31
+          },
+          "joint_violations_deg": {},
+          "corrected_positions": null
+        }
+      ],
+      "scope": "dual quaternion reference correction; may bulge; glTF skin uses LBS, optional crossings exclude coplanar overlaps"
+    },
+    "motion": {
+      "baseline_root_delta_m": [
+        0.0,
+        -0.1504822518701634,
+        0.0
+      ],
+      "contacts": [
+        {
+          "end": "foot_L",
+          "window_s": [
+            0.14,
+            0.52
+          ],
+          "sample_count": 11,
+          "hold_sample_count": 7,
+          "before": {
+            "drift_m": 0.07988248284034603,
+            "anchor_error_m": 0.07988248284034603,
+            "hold_anchor_error_m": 0.03207219707781321,
+            "penetration_m": 0.0
+          },
+          "after": {
+            "drift_m": 0.07988248284034603,
+            "anchor_error_m": 0.07988248284034603,
+            "hold_anchor_error_m": 0.0013004601493701003,
+            "penetration_m": 1.1102230246251565e-16
+          }
+        }
+      ],
+      "metrics": {
+        "largest_input_joint_limit_deg": 0.0,
+        "max_joint_velocity_deg_s": 417.8668517484575,
+        "max_velocity_step_deg_s": 417.8668517484575,
+        "loop_max_angle_deg": 9.039997997054275,
+        "loop_max_translation_m": 0.15048225195394588,
+        "root_delta_error_m": 0.0,
+        "event_count": 2
+      },
+      "origin": "authored",
+      "scope": "offline retarget with planted end-effector targets; authored contacts and ground reference required"
+    },
+    "gameplay": {
+      "changed_objectives": [
+        "authorize"
+      ],
+      "trace": {
+        "cue_events": [
+          "press"
+        ],
+        "dispatched": true,
+        "gameplay_events": [
+          {
+            "tick": 2,
+            "kind": "mission",
+            "object": "console",
+            "name": "authorize"
+          },
+          {
+            "tick": 2,
+            "kind": "activated",
+            "object": "console",
+            "name": "button"
+          },
+          {
+            "tick": 2,
+            "kind": "animation",
+            "object": "console",
+            "name": "press"
+          }
+        ]
+      }
+    },
+    "quality": {
+      "schema": "aaa-foundry/character-inspection/1",
+      "status": "technical-review-ready",
+      "pillars": {
+        "anatomy": "review",
+        "organic_geometry": "verified",
+        "skinning": "review",
+        "clothing": "verified",
+        "motion": "review",
+        "material": "review",
+        "gameplay": "verified"
+      },
+      "six_pillar_summary": {
+        "geometry": "verified",
+        "materials": "review",
+        "motion": "review",
+        "environment": "not-evaluated",
+        "gameplay": "verified",
+        "interface": "not-evaluated"
+      },
+      "blocking": [],
+      "artistic_acceptance": "pending",
+      "scope": "bounded engineering evidence with review still required wherever indicated",
+      "sha256": "428db1da0c7c68077572836453ddae7b53693a5af67cf05e6bdb59489c89da8a"
+    },
+    "parity": {
+      "status": "passed",
+      "vertices": 3302,
+      "max_difference_m": 0.0,
+      "scope": "Python/Node LBS; DQS and native renderer verification separate"
+    },
+    "output": "workspace/stage7-character",
+    "artifacts": [
+      {
+        "file": "sectional-operator.gltf",
+        "sha256": "7a8a027520044668ed145514c8b99e38de17c805c1199ad1442a03fdfc166985",
+        "bytes": 377316
+      },
+      {
+        "file": "sectional-variant.gltf",
+        "sha256": "09265381240165efd7eb26b054cccc535252b189ed66ba1500ecb4939280e1a2",
+        "bytes": 418292
+      },
+      {
+        "file": "sectional-operator.png",
+        "sha256": "8fe85599c253de00414f505c205c25c7e724b371dfda678c593608af30487d5b",
+        "bytes": 72220
+      }
+    ],
+    "wall_s": 10.71,
+    "memory_mib": 66.38,
+    "peak_working_set_mib": 153.51
+  },
+  "blender_interchange": {
+    "status": "passed",
+    "guard": {
+      "ok": true,
+      "job": "Stage 7 isolated Blender import",
+      "reason": "resources available",
+      "snapshot": {
+        "free_gb": 3.03,
+        "total_gb": 15.93,
+        "cpu_percent": 7.3,
+        "cpu_count": 12
+      }
+    },
+    "launches": 1,
+    "data": {
+      "version": "5.3.0",
+      "armatures": 1,
+      "meshes": 2,
+      "actions": 1,
+      "editable_project": "sectional-variant.blend"
+    },
+    "artifact": "workspace/stage7-character/sectional-variant.blend",
+    "sha256": "98297b43bf3223908d94375c7662e1775a7d3757b951c88875b8b676ed763db2",
+    "scope": "editable Blender import only",
+    "source_sha256": "09265381240165efd7eb26b054cccc535252b189ed66ba1500ecb4939280e1a2"
+  },
+  "cpu_preview": "stage7-character-preview.png",
+  "checks": {
+    "targeted_suite": {
+      "passed": 142,
+      "wall_s": 31.26,
+      "tier_scope": "selected Tier 1 and 2 modules"
+    },
+    "planner_and_MCP_followup": {
+      "passed": 30,
+      "wall_s": 0.63,
+      "includes_previous_tests": true
+    },
+    "unique_tests_passed": 143,
+    "schema_inventory_skill_audits": "passed",
+    "CLI_recipe": "passed",
+    "previous_operations_capabilities_and_schema_ids_preserved": "passed",
+    "full_registered_tier1": "deferred"
+  },
+  "native": {
+    "unreal": {
+      "maturity": "L1",
+      "launches": 0
+    },
+    "unity": {
+      "maturity": "L1",
+      "launches": 0
+    },
+    "browser_trusted_input": "pending",
+    "cpp": "pending",
+    "external_mcp_client": "pending"
+  },
+  "other_remaining_gates": [
+    "artistic acceptance",
+    "Kestrel GT V3",
+    "chart-aware wear",
+    "tangent and renderer-verified normal transfer"
+  ]
+}

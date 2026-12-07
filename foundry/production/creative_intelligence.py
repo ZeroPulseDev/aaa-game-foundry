@@ -17,11 +17,11 @@ DIRECTION = ('art_style','realism','geometry_complexity','material_language','pa
              'character_design','lighting','animation','interface','camera','audio','prohibited_substitutions')
 GENRES = {
     'open-world-racing':('racing',('vehicle_assets','road_network','traffic','world_streaming','vehicle_dynamics','opponent_route_reference')),
-    'third-person-action':('action',('character_animation','third_person_camera','targeting','npc_behaviour','combat','integrated_gameplay','animation_actions')),
-    'first-person-exploration':('exploration',('first_person_camera','modular_architecture','navigation','targeting','integrated_gameplay')),
-    'fighting':('action',('character_animation','targeting','combat','progression','animation_actions')),
-    'role-playing':('rpg',('character_animation','npc_behaviour','combat','progression','world_backend','integrated_gameplay','animation_actions')),
-    'survival':('survival',('terrain','modular_architecture','npc_behaviour','progression','world_backend','integrated_gameplay')),
+    'third-person-action':('action',('character_animation','third_person_camera','targeting','npc_behaviour','combat','integrated_gameplay','animation_actions','character_lookdev','contact_motion')),
+    'first-person-exploration':('exploration',('first_person_camera','modular_architecture','navigation','targeting','integrated_gameplay','character_lookdev','contact_motion')),
+    'fighting':('action',('character_animation','targeting','combat','progression','animation_actions','character_lookdev','contact_motion')),
+    'role-playing':('rpg',('character_animation','npc_behaviour','combat','progression','world_backend','integrated_gameplay','animation_actions','character_lookdev','contact_motion')),
+    'survival':('survival',('terrain','modular_architecture','npc_behaviour','progression','world_backend','integrated_gameplay','character_lookdev','contact_motion')),
 }
 GENRE_PATTERNS = (
     ('open-world-racing',r'\brace\b|racing|racer|driv'),
@@ -35,7 +35,7 @@ ASSET_ROOTS = {
     'vehicle':('vehicle_assets','materials','reference_asset_preflight'),
     'architecture':('modular_architecture','materials','reference_asset_preflight'),
     'mechanical':('materials','reference_asset_preflight'),
-    'character':('character_assets','character_animation','reference_asset_preflight'),
+    'character':('character_assets','character_animation','reference_asset_preflight','character_lookdev','contact_motion'),
 }
 PROPOSED_COMPONENTS = {
     'vehicle':(('body','designed_skin'),('rolling_assembly','repeatable')),

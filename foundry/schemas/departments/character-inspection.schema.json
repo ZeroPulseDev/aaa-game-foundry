@@ -1,0 +1,67 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/character-inspection/1",
+ "title": "character-inspection",
+ "description": "Character quality evidence separated from artistic acceptance.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/character-inspection/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "status": {
+   "enum": [
+    "repair-required",
+    "technical-review-ready"
+   ]
+  },
+  "pillars": {
+   "type": "object",
+   "additionalProperties": {
+    "enum": [
+     "missing",
+     "review",
+     "verified"
+    ]
+   }
+  },
+  "six_pillar_summary": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "blocking": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0
+  },
+  "artistic_acceptance": {
+   "const": "pending"
+  },
+  "scope": {
+   "type": "string",
+   "minLength": 1
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "status",
+  "pillars",
+  "six_pillar_summary",
+  "blocking",
+  "artistic_acceptance",
+  "scope"
+ ],
+ "additionalProperties": false
+}

@@ -62,7 +62,7 @@ def png_info(data):
     return {"width": w, "height": h}
 
 
-def export_character(character, mesh, clips=(), material=None, texture="embedded", path=None):
+def export_character(character, mesh, clips=(), material=None, texture="embedded", path=None, *, groups=None):
     rig = Rig(character["skeleton"])
     J = rig.names
     nodes = []
@@ -112,12 +112,23 @@ def export_character(character, mesh, clips=(), material=None, texture="embedded
     elif texture not in (None, "none"):
         raise OpError("E_PARAM", f"texture {texture!r}", "use embedded, referenced or none")
     doc["materials"] = [g]
+    prim["material"] = 0
+    primitives = [prim]
+    if groups:
+        if texture not in (None, "none"):
+            raise OpError("E_PARAM", "named character groups require explicit material maps", "use texture='none'")
+        primitives = []
+        doc["materials"] = []
+        for indices, mat in groups:
+            item, _ = material_to_gltf(mat, textures, images, ext)
+            primitives.append({"attributes":attrs,"indices":buf.add(indices,USHORT if len(P)<65536 else UINT,
+                "SCALAR",ELEMENT_ARRAY_BUFFER),"mode":4,"material":len(doc["materials"])})
+            doc["materials"].append(item)
     if ext:
         doc["extensionsUsed"] = sorted(ext)
-    prim["material"] = 0
     mesh_node = len(nodes)
     nodes.append({"name": character.get("name", "character") + "_mesh", "mesh": 0, "skin": 0})
-    doc.update({"nodes": nodes, "meshes": [{"name": character.get("name", "character") + "_mesh", "primitives": [prim]}],
+    doc.update({"nodes": nodes, "meshes": [{"name": character.get("name", "character") + "_mesh", "primitives": primitives}],
                 "skins": [{"name": character.get("name", "character"), "joints": list(range(len(J))), "inverseBindMatrices": ibm_acc, "skeleton": rig.root}],
                 "scenes": [{"nodes": [rig.root, mesh_node]}]})
     anims = []

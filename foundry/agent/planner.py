@@ -79,6 +79,12 @@ NODES = {
     "functional_assets": {"caps": ["gameplay.functional_asset_contract"], "deps": ["gameplay_core", "state_persistence"]},
     "integrated_gameplay": {"caps": ["gameplay.stage6_reference_runtime"], "deps": ["functional_assets","input","hud"]},
     "animation_actions": {"caps": ["gameplay.stage6_actions"], "deps": ["character_animation","targeting"]},
+    "organic_character": {"caps": ["character.stage7_organic","character.stage7_skinning"],
+                          "deps": ["character_construction","materials"]},
+    "character_reference": {"caps": ["character.stage7_reference"], "deps": [], "planning_only": True},
+    "character_lookdev": {"caps": ["character.stage7_assembly","character.stage7_delivery"],
+                         "deps": ["organic_character","character_reference"]},
+    "contact_motion": {"caps": ["animation.stage7_contact_motion"], "deps": ["character_animation","organic_character"]},
     "vehicle_physics_reference": {"caps": ["gameplay.stage6_driving"], "deps": ["vehicle_dynamics"]},
     "opponent_route_reference": {"caps": ["gameplay.stage6_driving"], "deps": ["vehicle_physics_reference","road_network","navigation"]},
     "engine_unreal_editor_preflight": {"caps": ["infra.native_fixture_preparation", "material.native_material_binding"], "deps": ["reference_asset_preflight"], "planning_only": True},
@@ -88,6 +94,8 @@ NODES = {
 }
 CORE = ["materials", "gameplay_core", "input", "cameras", "audio", "hud", "menus", "state_persistence", "rendering", "packaging", "playtesting"]
 FEATURES = [  # (pattern, nodes)
+    (r"first[- ]person|third[- ]person|fighting|brawler|\brpg\b|role[- ]playing|survival|\bcharacters?\b|pit crew|driver avatar", ["character_lookdev"]),
+    (r"first[- ]person|third[- ]person|fighting|brawler|\brpg\b|role[- ]playing|survival|foot lock|retarget|driver animation", ["contact_motion"]),
     (r"\brac(e|er|ing)\b|\bdriv(e|ing)\b", ["vehicle_physics_reference","opponent_route_reference"]),
     (r"first[- ]person|third[- ]person|\brpg\b|survival|interactive (door|machinery)|inventory", ["integrated_gameplay"]),
     (r"third[- ]person action|fighting|brawler|melee|\brpg\b", ["animation_actions"]),

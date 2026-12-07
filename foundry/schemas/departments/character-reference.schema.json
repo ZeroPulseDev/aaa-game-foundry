@@ -1,0 +1,127 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/character-reference/1",
+ "title": "character-reference",
+ "description": "Character observations reconciled with view and rights metadata.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/character-reference/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "observations": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "reference": {
+      "type": "string",
+      "minLength": 1
+     },
+     "view": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "category": {
+      "type": "string",
+      "minLength": 1
+     },
+     "basis": {
+      "enum": [
+       "image_measurement",
+       "model_observation",
+       "design_assumption",
+       "unknown"
+      ]
+     },
+     "visibility": {
+      "enum": [
+       "visible",
+       "partial",
+       "occluded"
+      ]
+     },
+     "feature": {
+      "type": "string",
+      "minLength": 1
+     },
+     "description": {
+      "type": "string",
+      "minLength": 1
+     },
+     "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "length_px": {
+      "type": "number",
+      "minimum": 0
+     },
+     "length_m": {
+      "type": "number",
+      "minimum": 0
+     },
+     "assumed_length_m": {
+      "type": "number",
+      "minimum": 0
+     },
+     "calibration_source": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "required": [
+     "reference",
+     "view",
+     "category",
+     "basis",
+     "visibility",
+     "feature",
+     "description",
+     "confidence"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0,
+   "maxItems": 128
+  },
+  "multiview": {
+   "type": "object"
+  },
+  "uncertainties": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0,
+   "maxItems": 80
+  },
+  "scope": {
+   "type": "string",
+   "minLength": 1
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "id",
+  "observations",
+  "multiview",
+  "uncertainties",
+  "scope"
+ ],
+ "additionalProperties": false
+}

@@ -17,6 +17,7 @@ from ..production.intelligence_examples import EXAMPLES as INTEL_EXAMPLES
 from ..production.production_examples import EXAMPLES as PRODUCTION_EXAMPLES
 from ..production.fidelity_examples import EXAMPLES as FIDELITY_EXAMPLES
 from ..production.gameplay_examples import EXAMPLES as GAMEPLAY_EXAMPLES
+from ..production.character_stage7_examples import EXAMPLES as CHARACTER_STAGE7_EXAMPLES
 from .recipe import run as run_recipe
 
 
@@ -94,6 +95,7 @@ EXAMPLES = {
     **PRODUCTION_EXAMPLES,
     **FIDELITY_EXAMPLES,
     **GAMEPLAY_EXAMPLES,
+    **CHARACTER_STAGE7_EXAMPLES,
     **INTEL_EXAMPLES,
     **NATIVE_EXAMPLES,
     **GRAPHICS_EXAMPLES,

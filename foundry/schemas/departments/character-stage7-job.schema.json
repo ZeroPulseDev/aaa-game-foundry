@@ -1,0 +1,40 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/character-stage7-job/1",
+ "title": "character-stage7-job",
+ "description": "Two ordered character builds and their shared material definitions.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "character": {
+   "type": "object"
+  },
+  "companion": {
+   "type": "object"
+  },
+  "materials": {
+   "type": "object",
+   "properties": {
+    "regions": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "minItems": 2,
+     "maxItems": 16
+    }
+   },
+   "required": [
+    "regions"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "character",
+  "companion",
+  "materials"
+ ],
+ "additionalProperties": false
+}

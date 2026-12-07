@@ -695,6 +695,40 @@ SCHEMAS.update({
 })
 
 
+CHARACTER_OBSERVATION=_obj({
+    "reference":ID,"view":{"type":["string","null"]},"category":ID,
+    "basis":{"enum":["image_measurement","model_observation","design_assumption","unknown"]},
+    "visibility":{"enum":["visible","partial","occluded"]},"feature":ID,"description":ID,
+    "confidence":{"type":"number","minimum":0,"maximum":1},
+    "length_px":{"type":"number","minimum":0},"length_m":{"type":"number","minimum":0},
+    "assumed_length_m":{"type":"number","minimum":0},"calibration_source":ID,
+},["reference","view","category","basis","visibility","feature","description","confidence"])
+
+SCHEMAS.update({
+    "organic-cage":_s("organic-cage","Authored or parameterized closed organic polygon cage.",_obj({
+        "positions":_list(VEC3,4,4096),"faces":_list(_list(_int(0,4095),3,8),4,4096),
+        "face_regions":_list(ID,4,4096),"landmark_paths":_map(_list(_int(0,4095),2,128)),
+    },["positions","faces"])),
+    "character-reference":_intel_schema("character-reference","Character observations reconciled with view and rights metadata.",{
+        **INTEL_SIGNATURE,"observations":_list(CHARACTER_OBSERVATION,0,128),
+        "multiview":ENGINEERING_OBJECT,"uncertainties":_list(ID,0,80),"scope":ID,
+    }),
+    "character-inspection":_intel_schema("character-inspection","Character quality evidence separated from artistic acceptance.",{
+        "sha256":NATIVE_SHA,"status":{"enum":["repair-required","technical-review-ready"]},
+        "pillars":_map({"enum":["missing","review","verified"]}),"six_pillar_summary":_map(ID),
+        "blocking":_list(ID),"artistic_acceptance":{"const":"pending"},"scope":ID,
+    }),
+    "character-stage7-job":_s("character-stage7-job","Two ordered character builds and their shared material definitions.",_required({
+        "character":ENGINEERING_OBJECT,"companion":ENGINEERING_OBJECT,
+        "materials":_required({"regions":_list(ENGINEERING_OBJECT,2,16)}),
+    })),
+    "character-motion-report":_s("character-motion-report","Retargeted clip, contact evidence and separate provenance.",_required({
+        "clip":ENGINEERING_OBJECT,"baseline_root_delta_m":VEC3,"contacts":_list(ENGINEERING_OBJECT,0,12),
+        "metrics":ENGINEERING_OBJECT,"origin":{"enum":["procedural","authored","reconstructed"]},"scope":ID,
+    })),
+})
+
+
 def get_schema(name):
     base, _, frag = name.partition("#")
     if base not in SCHEMAS:

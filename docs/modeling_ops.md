@@ -1836,6 +1836,24 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEM
 {"op": "material.validate", "args": {"material": {"name": "car_paint_red", "base_color": "#8c0a08", "metallic": 0.0, "roughness": 0.35, "clearcoat": 1.0, "clearcoat_roughness": 0.03, "category": "paint"}}}
 ```
 
+### `stage7.materials`
+
+Validate character-specific PBR regions and physical detail scale.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {regions,scope}
+
+Validation: renderer limitations carried from the shared material contract
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.materials", "args": {"spec": {"regions": [{"id": "skin", "kind": "skin", "texture_period_m": 0.081}, {"id": "vest", "kind": "fabric", "texture_period_m": 0.15, "parameters": {"base_color": "#335b61"}}]}}}
+```
+
 ## Lane Q
 
 ### `graphics.backend_mapping`
@@ -2198,6 +2216,222 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEM
 {"op": "rig.validate_skeleton", "args": {"skeleton": {"name": "humanoid", "up": "z", "joints": [{"name": "root", "parent": null, "head": [0, 0, 0], "tail": [0, 0, 0.1]}, {"name": "hips", "parent": "root", "head": [0, 0, 0.95], "tail": [0, 0, 1.05]}, {"name": "spine", "parent": "hips", "head": [0, 0, 1.05], "tail": [0, 0, 1.25]}, {"name": "chest", "parent": "spine", "head": [0, 0, 1.25], "tail": [0, 0, 1.45]}, {"name": "neck", "parent": "chest", "head": [0, 0, 1.45], "tail": [0, 0, 1.55]}, {"name": "head", "parent": "neck", "head": [0, 0, 1.55], "tail": [0, 0, 1.75]}, {"name": "upperarm_L", "parent": "chest", "head": [0.18, 0, 1.42], "tail": [0.45, 0, 1.42]}, {"name": "forearm_L", "parent": "upperarm_L", "head": [0.45, 0, 1.42], "tail": [0.7, 0, 1.42]}, {"name": "hand_L", "parent": "forearm_L", "head": [0.7, 0, 1.42], "tail": [0.8, 0, 1.42]}, {"name": "thigh_L", "parent": "hips", "head": [0.1, 0, 0.95], "tail": [0.1, 0, 0.52]}, {"name": "shin_L", "parent": "thigh_L", "head": [0.1, 0, 0.52], "tail": [0.1, 0, 0.09]}, {"name": "foot_L", "parent": "shin_L", "head": [0.1, 0, 0.09], "tail": [0.1, 0.14, 0.02]}, {"name": "toe_L", "parent": "foot_L", "head": [0.1, 0.14, 0.02], "tail": [0.1, 0.2, 0.02]}, {"name": "upperarm_R", "parent": "chest", "head": [-0.18, 0, 1.42], "tail": [-0.45, 0, 1.42]}, {"name": "forearm_R", "parent": "upperarm_R", "head": [-0.45, 0, 1.42], "tail": [-0.7, 0, 1.42]}, {"name": "hand_R", "parent": "forearm_R", "head": [-0.7, 0, 1.42], "tail": [-0.8, 0, 1.42]}, {"name": "thigh_R", "parent": "hips", "head": [-0.1, 0, 0.95], "tail": [-0.1, 0, 0.52]}, {"name": "shin_R", "parent": "thigh_R", "head": [-0.1, 0, 0.52], "tail": [-0.1, 0, 0.09]}, {"name": "foot_R", "parent": "shin_R", "head": [-0.1, 0, 0.09], "tail": [-0.1, 0.14, 0.02]}, {"name": "toe_R", "parent": "foot_R", "head": [-0.1, 0.14, 0.02], "tail": [-0.1, 0.2, 0.02]}]}}}
 ```
 
+### `stage7.asset`
+
+Export and independently validate a skinned modular prototype with qualified material slots.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {gltf,metrics,validation,scope}
+
+Validation: existing glTF independent skin evaluator; named material and garment slots
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.asset", "setup": [{"id": "body", "op": "stage7.body", "args": {"spec": {"character": {"name": "sectional_prototype", "height_m": 1.78, "build": 1.0, "rest_pose": "A", "a_pose_deg": 38}}}}, {"id": "surf", "op": "stage7.surface", "args": {"spec": {"cage": "$body.cage", "levels": 1}}}, {"id": "skin", "op": "stage7.weights", "args": {"spec": {"mesh": "$surf.mesh", "skeleton": "$body.character.skeleton", "allowed_joints": ["hips", "spine", "chest", "neck", "head", "upperarm_L", "forearm_L", "hand_L", "thigh_L", "shin_L", "foot_L", "toe_L", "upperarm_R", "forearm_R", "hand_R", "thigh_R", "shin_R", "foot_R", "toe_R"], "mirror": true}}}, {"id": "garment", "op": "stage7.garment", "args": {"spec": {"body": "$skin.mesh", "skeleton": "$body.character.skeleton", "regions": ["torso"], "material_region": "vest"}}}, {"id": "material", "op": "stage7.materials", "args": {"spec": {"regions": [{"id": "skin", "kind": "skin", "texture_period_m": 0.081}, {"id": "vest", "kind": "fabric", "texture_period_m": 0.15, "parameters": {"base_color": "#335b61"}}]}}}], "args": {"spec": {"character": "$body.character", "body": "$skin.mesh", "materials": "$material", "parts": [{"mesh": "$garment.mesh", "slot": "vest"}]}}}
+```
+
+### `stage7.body`
+
+Generate a joined humanoid sectional control cage from rig proportions.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {character,cage,route,scope}
+
+Validation: branch loops share vertices with trunk and pelvis; no disconnected body primitives
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.body", "args": {"spec": {"character": {"name": "sectional_prototype", "height_m": 1.78, "build": 1.0, "rest_pose": "A", "a_pose_deg": 38}}}}
+```
+
+### `stage7.deform`
+
+Measure posed skin deformation and compare LBS with bounded dual quaternion correction.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {poses,scope}
+
+Validation: evaluate authored bend poses; positive-volume and edge metrics are separate from visual approval
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.deform", "setup": [{"id": "body", "op": "stage7.body", "args": {"spec": {"character": {"name": "sectional_prototype", "height_m": 1.78, "build": 1.0, "rest_pose": "A", "a_pose_deg": 38}}}}, {"id": "surf", "op": "stage7.surface", "args": {"spec": {"cage": "$body.cage", "levels": 1}}}, {"id": "skin", "op": "stage7.weights", "args": {"spec": {"mesh": "$surf.mesh", "skeleton": "$body.character.skeleton", "allowed_joints": ["hips", "spine", "chest", "neck", "head", "upperarm_L", "forearm_L", "hand_L", "thigh_L", "shin_L", "foot_L", "toe_L", "upperarm_R", "forearm_R", "hand_R", "thigh_R", "shin_R", "foot_R", "toe_R"], "mirror": true}}}], "args": {"spec": {"mesh": "$skin.mesh", "skeleton": "$body.character.skeleton", "poses": [{"id": "shoulder-elbow-wrist", "pose": {"upperarm_L": {"r": [-0.0, -0.0, -0.17364817766693033, 0.984807753012208]}, "forearm_L": {"r": [-0.49808059632040996, -0.0, -0.6375140914180475, 0.5877852522924731]}, "hand_L": {"r": [0.0, 0.224951054343865, 0.0, 0.9743700647852352]}}}]}}}
+```
+
+### `stage7.face`
+
+Map explicit facial landmarks and apply authored jaw and shape deltas on indexed geometry.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {positions,landmarks,controls,eyes,validation,scope}
+
+Validation: signed opening and retained face area checks
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.face", "args": {"spec": {"mesh": {"positions": [[0, 0, 0], [0.18, 0, 0], [0, 0.19, 0], [0, 0, 0.23]], "indices": [0, 2, 1, 0, 1, 3, 1, 2, 3, 2, 0, 3]}, "landmarks": {"chin": 0, "lip_top": 3, "lip_bottom": 0}, "lip_pair": ["lip_top", "lip_bottom"], "jaw": {"pivot_m": [0, 0.06, 0.04], "degrees": 10, "weights": {"0": 1}}}}}
+```
+
+### `stage7.garment`
+
+Fit a modular garment from selected regions or an independent supplied mesh and transfer its skin.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {mesh,clearance,component,sockets,scope}
+
+Validation: posed point-to-surface clearance and body penetration estimate
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.garment", "setup": [{"id": "body", "op": "stage7.body", "args": {"spec": {"character": {"name": "sectional_prototype", "height_m": 1.78, "build": 1.0, "rest_pose": "A", "a_pose_deg": 38}}}}, {"id": "surf", "op": "stage7.surface", "args": {"spec": {"cage": "$body.cage", "levels": 1}}}, {"id": "skin", "op": "stage7.weights", "args": {"spec": {"mesh": "$surf.mesh", "skeleton": "$body.character.skeleton", "allowed_joints": ["hips", "spine", "chest", "neck", "head", "upperarm_L", "forearm_L", "hand_L", "thigh_L", "shin_L", "foot_L", "toe_L", "upperarm_R", "forearm_R", "hand_R", "thigh_R", "shin_R", "foot_R", "toe_R"], "mirror": true}}}], "args": {"spec": {"body": "$skin.mesh", "skeleton": "$body.character.skeleton", "regions": ["torso"], "material_region": "vest"}}}
+```
+
+### `stage7.inspect`
+
+Collect six-pillar character evidence with distinct technical and artistic gates.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {status,pillars,blocking,scope}
+
+Validation: open measurements stay open; prototype cannot qualify production art
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.inspect", "setup": [{"id": "ref", "op": "stage7.reference", "args": {"spec": {"id": "sectional_character", "references": [{"id": "author_spec", "purpose": "technical", "category": "character", "provenance": {"source": "Original analytic engineering fixture", "rights": "approved", "license": "repository license"}, "views": [{"id": "front", "projection": "orthographic", "orientation": "front", "size_px": [100, 200]}, {"id": "side", "projection": "orthographic", "orientation": "side", "size_px": [100, 200]}]}], "observations": [{"reference": "author_spec", "view": "front", "category": "shoulder_hip", "basis": "image_measurement", "visibility": "visible", "feature": "shoulder_span", "points_px": [[27, 51], [73, 51]], "confidence": 1.0, "description": "Authored measurement endpoints in the synthetic frontal fixture."}, {"reference": "author_spec", "view": "side", "category": "silhouette", "basis": "model_observation", "visibility": "partial", "feature": "side_silhouette", "confidence": 0.7, "description": "Pelvis and knees are distinct in profile."}], "uncertainties": ["The drawing has no real-world scale and does not establish unseen anatomy."]}}}, {"id": "body", "op": "stage7.body", "args": {"spec": {"character": {"name": "sectional_prototype", "height_m": 1.78, "build": 1.0, "rest_pose": "A", "a_pose_deg": 38}}}}, {"id": "surf", "op": "stage7.surface", "args": {"spec": {"cage": "$body.cage", "levels": 1}}}, {"id": "material", "op": "stage7.materials", "args": {"spec": {"regions": [{"id": "skin", "kind": "skin", "texture_period_m": 0.081}, {"id": "vest", "kind": "fabric", "texture_period_m": 0.15, "parameters": {"base_color": "#335b61"}}]}}}], "args": {"spec": {"reference": "$ref", "geometry": "$surf.geometry", "materials": "$material"}}}
+```
+
+### `stage7.native_character`
+
+Resolve versioned character API routes and project dependencies.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {engine,status,routes,maturity,blockers}
+
+Validation: native compilation and playtest require isolated verification
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.native_character", "args": {"spec": {"engine": "unreal", "features": ["skeletal", "retarget"], "editor_version": "5.8.1", "packages": ["IKRig"]}}}
+```
+
+### `stage7.reference`
+
+Compile character observations with per-view visibility, evidence and provenance.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {observations,multiview,uncertainties,scope}
+
+Validation: occluded anatomy is never an observed measurement
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.reference", "args": {"spec": {"id": "sectional_character", "references": [{"id": "author_spec", "purpose": "technical", "category": "character", "provenance": {"source": "Original analytic engineering fixture", "rights": "approved", "license": "repository license"}, "views": [{"id": "front", "projection": "orthographic", "orientation": "front", "size_px": [100, 200]}, {"id": "side", "projection": "orthographic", "orientation": "side", "size_px": [100, 200]}]}], "observations": [{"reference": "author_spec", "view": "front", "category": "shoulder_hip", "basis": "image_measurement", "visibility": "visible", "feature": "shoulder_span", "points_px": [[27, 51], [73, 51]], "confidence": 1.0, "description": "Authored measurement endpoints in the synthetic frontal fixture."}, {"reference": "author_spec", "view": "side", "category": "silhouette", "basis": "model_observation", "visibility": "partial", "feature": "side_silhouette", "confidence": 0.7, "description": "Pelvis and knees are distinct in profile."}], "uncertainties": ["The drawing has no real-world scale and does not establish unseen anatomy."]}}}
+```
+
+### `stage7.route`
+
+Route authored character requirements among procedural, licensed, and reconstruction workflows.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {routes,blocked,scope}
+
+Validation: production requirements never use a prototype route silently
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.route", "setup": [{"id": "ref", "op": "stage7.reference", "args": {"spec": {"id": "sectional_character", "references": [{"id": "author_spec", "purpose": "technical", "category": "character", "provenance": {"source": "Original analytic engineering fixture", "rights": "approved", "license": "repository license"}, "views": [{"id": "front", "projection": "orthographic", "orientation": "front", "size_px": [100, 200]}, {"id": "side", "projection": "orthographic", "orientation": "side", "size_px": [100, 200]}]}], "observations": [{"reference": "author_spec", "view": "front", "category": "shoulder_hip", "basis": "image_measurement", "visibility": "visible", "feature": "shoulder_span", "points_px": [[27, 51], [73, 51]], "confidence": 1.0, "description": "Authored measurement endpoints in the synthetic frontal fixture."}, {"reference": "author_spec", "view": "side", "category": "silhouette", "basis": "model_observation", "visibility": "partial", "feature": "side_silhouette", "confidence": 0.7, "description": "Pelvis and knees are distinct in profile."}], "uncertainties": ["The drawing has no real-world scale and does not establish unseen anatomy."]}}}], "args": {"spec": {"reference": "$ref", "quality": "prototype", "engine": "threejs", "features": [{"id": "body", "method": "procedural"}]}}}
+```
+
+### `stage7.surface`
+
+Subdivide a closed authored organic cage with local section, edge-path and volume checks.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {mesh,geometry,scope}
+
+Validation: reuse Catmull–Clark; preserve one closed mesh; bounded local volume correction
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.surface", "args": {"spec": {"cage": {"positions": [[0, 0, 0], [0.18, 0, 0], [0, 0.19, 0], [0, 0, 0.23]], "faces": [[0, 2, 1], [0, 1, 3], [1, 2, 3], [2, 0, 3]]}, "levels": 1, "volume_preservation": 0.3}}}
+```
+
+### `stage7.transfer`
+
+Transfer validated weights to a compatible mesh using closest triangles and barycentric interpolation.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {mesh,diagnostics,validation,scope}
+
+Validation: strict distance cutoff; same rest coordinates and skeleton required
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.transfer", "setup": [{"id": "body", "op": "stage7.body", "args": {"spec": {"character": {"name": "sectional_prototype", "height_m": 1.78, "build": 1.0, "rest_pose": "A", "a_pose_deg": 38}}}}, {"id": "surf", "op": "stage7.surface", "args": {"spec": {"cage": "$body.cage", "levels": 1}}}, {"id": "skin", "op": "stage7.weights", "args": {"spec": {"mesh": "$surf.mesh", "skeleton": "$body.character.skeleton", "allowed_joints": ["hips", "spine", "chest", "neck", "head", "upperarm_L", "forearm_L", "hand_L", "thigh_L", "shin_L", "foot_L", "toe_L", "upperarm_R", "forearm_R", "hand_R", "thigh_R", "shin_R", "foot_R", "toe_R"], "mirror": true}}}], "args": {"spec": {"source": "$skin.mesh", "target": "$surf.mesh", "skeleton": "$body.character.skeleton"}}}
+```
+
+### `stage7.weights`
+
+Bind an indexed rest mesh with envelopes, graph diffusion and explicit barriers.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {mesh,validation,diagnostics,scope}
+
+Validation: bounded automatic influences; pinned weights and semantic side masks survive diffusion
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.weights", "setup": [{"id": "body", "op": "stage7.body", "args": {"spec": {"character": {"name": "sectional_prototype", "height_m": 1.78, "build": 1.0, "rest_pose": "A", "a_pose_deg": 38}}}}, {"id": "surf", "op": "stage7.surface", "args": {"spec": {"cage": "$body.cage", "levels": 1}}}], "args": {"spec": {"mesh": "$surf.mesh", "skeleton": "$body.character.skeleton", "allowed_joints": ["hips", "spine", "chest", "neck", "head", "upperarm_L", "forearm_L", "hand_L", "thigh_L", "shin_L", "foot_L", "toe_L", "upperarm_R", "forearm_R", "hand_R", "thigh_R", "shin_R", "foot_R", "toe_R"], "mirror": true}}}
+```
+
 ## Lane N
 
 ### `anim.animator_simulate`
@@ -2411,6 +2645,42 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL
 
 ```json
 {"op": "stage6.motion", "args": {"spec": {"skeleton": {"joints": [{"name": "root", "head": [0, 0, 0], "tail": [0, 0, 1]}, {"name": "tip", "parent": "root", "head": [0, 0, 1], "tail": [0, 0, 2]}]}, "import": {"gltf": {"asset": {"version": "2.0"}, "nodes": [{"name": "root", "children": [1]}, {"name": "tip"}], "scene": 0, "scenes": [{"nodes": [0]}], "buffers": [{"byteLength": 32, "uri": "data:application/octet-stream;base64,AAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAM3MzL4="}], "bufferViews": [{"buffer": 0, "byteLength": 8}, {"buffer": 0, "byteOffset": 8, "byteLength": 24}], "accessors": [{"type": "SCALAR", "componentType": 5126, "bufferView": 0, "count": 2, "min": [0], "max": [1]}, {"type": "VEC3", "componentType": 5126, "bufferView": 1, "count": 2}], "animations": [{"name": "advance", "samplers": [{"input": 0, "output": 1, "interpolation": "LINEAR"}], "channels": [{"sampler": 0, "target": {"node": 0, "path": "translation"}}]}]}, "events": [{"t": 0.2, "name": "contact"}]}, "time_s": 0.4, "sockets": [{"name": "tool", "joint": "tip"}]}}}
+```
+
+### `stage7.motion`
+
+Trim, retarget and sample a clip with foot-contact constraints and measured drift.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {clip,baseline_root_delta_m,contacts,metrics,origin,scope}
+
+Validation: preserve endpoints and authored events; measure corrected and uncorrected tracks
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.motion", "args": {"spec": {"source": {"name": "sectional_prototype", "up": "z", "handedness": "right", "joint_orientation": "world_aligned", "facing": "-y", "joints": [{"name": "root", "parent": null, "head": [0, 0, 0], "tail": [0, 0, 0.178]}, {"name": "hips", "parent": "root", "head": [0, 0, 0.9434], "tail": [0, 0, 1.0502], "constraint": {"type": "ball", "swing_deg": 60, "twist_deg": 60}}, {"name": "spine", "parent": "hips", "head": [0, 0, 1.0502], "tail": [0, 0, 1.24244], "constraint": {"type": "ball", "swing_deg": 35, "twist_deg": 35}}, {"name": "chest", "parent": "spine", "head": [0, 0, 1.24244], "tail": [0, 0, 1.4596], "constraint": {"type": "ball", "swing_deg": 30, "twist_deg": 30}}, {"name": "neck", "parent": "chest", "head": [0, 0, 1.4596], "tail": [0, 0, 1.5486], "constraint": {"type": "ball", "swing_deg": 45, "twist_deg": 60}}, {"name": "head", "parent": "neck", "head": [0, 0, 1.5486], "tail": [0, 0, 1.78], "constraint": {"type": "ball", "swing_deg": 40, "twist_deg": 70}}, {"name": "clavicle_L", "parent": "chest", "head": [0.0356, 0.0, 1.4418], "tail": [0.2047, 0.0, 1.4418], "constraint": {"type": "ball", "swing_deg": 20, "twist_deg": 10}}, {"name": "upperarm_L", "parent": "clavicle_L", "head": [0.2047, 0.0, 1.4418], "tail": [0.443152054041, 0.0, 1.255500837566], "constraint": {"type": "ball", "swing_deg": 110, "twist_deg": 90}}, {"name": "forearm_L", "parent": "upperarm_L", "head": [0.443152054041, 0.0, 1.255500837566], "tail": [0.653550925254, 0.0, 1.091119223655], "constraint": {"type": "hinge", "axis": [-0.6156614753256583, -0.0, -0.7880107536067219], "min_deg": 0, "max_deg": 150}}, {"name": "hand_L", "parent": "forearm_L", "head": [0.653550925254, 0.0, 1.091119223655], "tail": [0.793816839396, 0.0, 0.981531481047], "constraint": {"type": "ball", "swing_deg": 70, "twist_deg": 15}}, {"name": "thigh_L", "parent": "hips", "head": [0.0979, 0.0, 0.9434], "tail": [0.0979, 0.0, 0.5073], "constraint": {"type": "ball", "swing_deg": 110, "twist_deg": 45}}, {"name": "shin_L", "parent": "thigh_L", "head": [0.0979, 0.0, 0.5073], "tail": [0.0979, 0.0, 0.0712], "constraint": {"type": "hinge", "axis": [1.0, 0.0, 0.0], "min_deg": -5, "max_deg": 150}}, {"name": "foot_L", "parent": "shin_L", "head": [0.0979, 0.0, 0.0712], "tail": [0.0979, -0.19224, 0.0356], "constraint": {"type": "ball", "swing_deg": 45, "twist_deg": 20}}, {"name": "toe_L", "parent": "foot_L", "head": [0.0979, -0.19224, 0.0356], "tail": [0.0979, -0.25899, 0.0267], "constraint": {"type": "hinge", "axis": [1.0, 0.0, 0.0], "min_deg": -50, "max_deg": 40}}, {"name": "clavicle_R", "parent": "chest", "head": [-0.0356, 0.0, 1.4418], "tail": [-0.2047, 0.0, 1.4418], "constraint": {"type": "ball", "swing_deg": 20, "twist_deg": 10}}, {"name": "upperarm_R", "parent": "clavicle_R", "head": [-0.2047, 0.0, 1.4418], "tail": [-0.443152054041, 0.0, 1.255500837566], "constraint": {"type": "ball", "swing_deg": 110, "twist_deg": 90}}, {"name": "forearm_R", "parent": "upperarm_R", "head": [-0.443152054041, 0.0, 1.255500837566], "tail": [-0.653550925254, 0.0, 1.091119223655], "constraint": {"type": "hinge", "axis": [-0.6156614753256583, 0.0, 0.7880107536067219], "min_deg": 0, "max_deg": 150}}, {"name": "hand_R", "parent": "forearm_R", "head": [-0.653550925254, 0.0, 1.091119223655], "tail": [-0.793816839396, 0.0, 0.981531481047], "constraint": {"type": "ball", "swing_deg": 70, "twist_deg": 15}}, {"name": "thigh_R", "parent": "hips", "head": [-0.0979, 0.0, 0.9434], "tail": [-0.0979, 0.0, 0.5073], "constraint": {"type": "ball", "swing_deg": 110, "twist_deg": 45}}, {"name": "shin_R", "parent": "thigh_R", "head": [-0.0979, 0.0, 0.5073], "tail": [-0.0979, 0.0, 0.0712], "constraint": {"type": "hinge", "axis": [1.0, 0.0, 0.0], "min_deg": -5, "max_deg": 150}}, {"name": "foot_R", "parent": "shin_R", "head": [-0.0979, 0.0, 0.0712], "tail": [-0.0979, -0.19224, 0.0356], "constraint": {"type": "ball", "swing_deg": 45, "twist_deg": 20}}, {"name": "toe_R", "parent": "foot_R", "head": [-0.0979, -0.19224, 0.0356], "tail": [-0.0979, -0.25899, 0.0267], "constraint": {"type": "hinge", "axis": [1.0, 0.0, 0.0], "min_deg": -50, "max_deg": 40}}]}, "target": {"name": "sectional_prototype", "up": "z", "handedness": "right", "joint_orientation": "world_aligned", "facing": "-y", "joints": [{"name": "root", "parent": null, "head": [0, 0, 0], "tail": [0, 0, 0.191]}, {"name": "hips", "parent": "root", "head": [0, 0, 1.0123], "tail": [0, 0, 1.1269], "constraint": {"type": "ball", "swing_deg": 60, "twist_deg": 60}}, {"name": "spine", "parent": "hips", "head": [0, 0, 1.1269], "tail": [0, 0, 1.33318], "constraint": {"type": "ball", "swing_deg": 35, "twist_deg": 35}}, {"name": "chest", "parent": "spine", "head": [0, 0, 1.33318], "tail": [0, 0, 1.5662], "constraint": {"type": "ball", "swing_deg": 30, "twist_deg": 30}}, {"name": "neck", "parent": "chest", "head": [0, 0, 1.5662], "tail": [0, 0, 1.6617], "constraint": {"type": "ball", "swing_deg": 45, "twist_deg": 60}}, {"name": "head", "parent": "neck", "head": [0, 0, 1.6617], "tail": [0, 0, 1.91], "constraint": {"type": "ball", "swing_deg": 40, "twist_deg": 70}}, {"name": "clavicle_L", "parent": "chest", "head": [0.0382, 0.0, 1.5471], "tail": [0.21965, 0.0, 1.5471], "constraint": {"type": "ball", "swing_deg": 20, "twist_deg": 10}}, {"name": "upperarm_L", "parent": "clavicle_L", "head": [0.21965, 0.0, 1.5471], "tail": [0.475517091696, 0.0, 1.347194718962], "constraint": {"type": "ball", "swing_deg": 110, "twist_deg": 90}}, {"name": "forearm_L", "parent": "upperarm_L", "head": [0.475517091696, 0.0, 1.347194718962], "tail": [0.701282172604, 0.0, 1.170807706281], "constraint": {"type": "hinge", "axis": [-0.6156614753256583, -0.0, -0.7880107536067219], "min_deg": 0, "max_deg": 150}}, {"name": "hand_L", "parent": "forearm_L", "head": [0.701282172604, 0.0, 1.170807706281], "tail": [0.851792226543, 0.0, 1.053216364494], "constraint": {"type": "ball", "swing_deg": 70, "twist_deg": 15}}, {"name": "thigh_L", "parent": "hips", "head": [0.10505, 0.0, 1.0123], "tail": [0.10505, 0.0, 0.54435], "constraint": {"type": "ball", "swing_deg": 110, "twist_deg": 45}}, {"name": "shin_L", "parent": "thigh_L", "head": [0.10505, 0.0, 0.54435], "tail": [0.10505, 0.0, 0.0764], "constraint": {"type": "hinge", "axis": [1.0, 0.0, 0.0], "min_deg": -5, "max_deg": 150}}, {"name": "foot_L", "parent": "shin_L", "head": [0.10505, 0.0, 0.0764], "tail": [0.10505, -0.20628, 0.0382], "constraint": {"type": "ball", "swing_deg": 45, "twist_deg": 20}}, {"name": "toe_L", "parent": "foot_L", "head": [0.10505, -0.20628, 0.0382], "tail": [0.10505, -0.277905, 0.02865], "constraint": {"type": "hinge", "axis": [1.0, 0.0, 0.0], "min_deg": -50, "max_deg": 40}}, {"name": "clavicle_R", "parent": "chest", "head": [-0.0382, 0.0, 1.5471], "tail": [-0.21965, 0.0, 1.5471], "constraint": {"type": "ball", "swing_deg": 20, "twist_deg": 10}}, {"name": "upperarm_R", "parent": "clavicle_R", "head": [-0.21965, 0.0, 1.5471], "tail": [-0.475517091696, 0.0, 1.347194718962], "constraint": {"type": "ball", "swing_deg": 110, "twist_deg": 90}}, {"name": "forearm_R", "parent": "upperarm_R", "head": [-0.475517091696, 0.0, 1.347194718962], "tail": [-0.701282172604, 0.0, 1.170807706281], "constraint": {"type": "hinge", "axis": [-0.6156614753256583, 0.0, 0.7880107536067219], "min_deg": 0, "max_deg": 150}}, {"name": "hand_R", "parent": "forearm_R", "head": [-0.701282172604, 0.0, 1.170807706281], "tail": [-0.851792226543, 0.0, 1.053216364494], "constraint": {"type": "ball", "swing_deg": 70, "twist_deg": 15}}, {"name": "thigh_R", "parent": "hips", "head": [-0.10505, 0.0, 1.0123], "tail": [-0.10505, 0.0, 0.54435], "constraint": {"type": "ball", "swing_deg": 110, "twist_deg": 45}}, {"name": "shin_R", "parent": "thigh_R", "head": [-0.10505, 0.0, 0.54435], "tail": [-0.10505, 0.0, 0.0764], "constraint": {"type": "hinge", "axis": [1.0, 0.0, 0.0], "min_deg": -5, "max_deg": 150}}, {"name": "foot_R", "parent": "shin_R", "head": [-0.10505, 0.0, 0.0764], "tail": [-0.10505, -0.20628, 0.0382], "constraint": {"type": "ball", "swing_deg": 45, "twist_deg": 20}}, {"name": "toe_R", "parent": "foot_R", "head": [-0.10505, -0.20628, 0.0382], "tail": [-0.10505, -0.277905, 0.02865], "constraint": {"type": "hinge", "axis": [1.0, 0.0, 0.0], "min_deg": -50, "max_deg": 40}}]}, "clip": {"name": "authored-service-step", "duration_s": 1.0, "root_motion": true, "root_joint": "root", "loop": false, "events": [{"t": 0.25, "name": "foot_contact"}, {"t": 0.64, "name": "press"}], "tracks": {"root": {"t": {"times": [0, 0.25, 0.5, 0.75, 1.0], "values": [[0, 0, 0], [0, -0.027, 0], [0, -0.069, 0], [0, -0.116, 0], [0, -0.15, 0]]}}, "hips": {"t": {"times": [0, 0.25, 0.5, 0.75, 1.0], "values": [[0, 0, 0.9078], [0, 0, 0.9078], [0, 0, 0.9078], [0, 0, 0.9078], [0, 0, 0.9078]]}}, "thigh_L": {"r": {"times": [0, 0.25, 0.5, 0.75, 1.0], "values": [[-0.0697564737441253, -0.0, -0.0, 0.9975640502598242], [-0.03489949670250097, -0.0, -0.0, 0.9993908270190958], [-0.008726535498373935, -0.0, -0.0, 0.9999619230641713], [-0.0697564737441253, -0.0, -0.0, 0.9975640502598242], [-0.10452846326765347, -0.0, -0.0, 0.9945218953682733]]}}, "shin_L": {"r": {"times": [0, 0.25, 0.5, 0.75, 1.0], "values": [[0.13917310096006544, 0.0, 0.0, 0.9902680687415704], [0.13052619222005157, 0.0, 0.0, 0.9914448613738104], [0.13917310096006544, 0.0, 0.0, 0.9902680687415704], [0.16504760586067765, 0.0, 0.0, 0.9862856015372314], [0.224951054343865, 0.0, 0.0, 0.9743700647852352]]}}}}, "origin": "authored", "trim_s": [0.04, 0.96], "contacts": [{"chain": ["thigh_L", "shin_L", "foot_L"], "window_s": [0.14, 0.52], "blend_s": 0.05}]}}}
+```
+
+### `stage7.secondary`
+
+Integrate bounded accessory angular response under motion or impact.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {angles,velocities,scope}
+
+Validation: fixed step and stable spring stiffness budget
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.secondary", "args": {"spec": {"targets_deg": [0, 8, 15, 0, -14, 0, 0], "limit_deg": 24}}}
 ```
 
 ## Lane W
@@ -3090,6 +3360,24 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL
 
 ```json
 {"op": "stage6.simulate", "setup": [{"id": "level", "op": "stage6.compile", "args": {"spec": {"schema": "aaa-foundry/gameplay-scene/1", "id": "short_scene", "grid": ["#####", "#...#", "#####"], "spawn": [1.5, 1.5, 0], "camera_yaw": 1.55, "missions": [{"id": "authorize", "label": "Authorize power", "checkpoint": true}], "objects": [{"id": "console", "kind": "button", "position": [2.0, 1.5, 0.9], "mission": "authorize", "animation": "press"}], "input_map": {"actions": {"forward": {"type": "axis"}, "strafe": {"type": "axis"}, "turn": {"type": "axis"}, "jump": {"type": "button"}, "sprint": {"type": "button"}, "crouch": {"type": "button"}, "interact": {"type": "button"}, "reset": {"type": "button"}, "camera": {"type": "button"}}, "contexts": {"play": [{"action": "forward", "device": "keyboard", "key": "KeyW", "scale": 1}, {"action": "strafe", "device": "keyboard", "key": "KeyD", "scale": 1}, {"action": "turn", "device": "keyboard", "key": "ArrowRight", "scale": 1}, {"action": "jump", "device": "keyboard", "key": "Space"}, {"action": "sprint", "device": "keyboard", "key": "ShiftLeft"}, {"action": "crouch", "device": "keyboard", "key": "ControlLeft"}, {"action": "interact", "device": "keyboard", "key": "KeyE"}, {"action": "reset", "device": "keyboard", "key": "KeyR"}, {"action": "camera", "device": "keyboard", "key": "KeyV"}]}}, "hud": [{"id": "objective", "anchor": "top_left", "size": [480, 30], "bind": "objective"}]}}}], "args": {"spec": {"compiled": "$level", "timeline": [{"keys": {"keyboard:KeyE": 1}}]}}}
+```
+
+### `stage7.gameplay`
+
+Apply an authored animation cue to real Stage 6 interaction input.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {state,changed_objectives,trace,scope}
+
+Validation: only cues crossed on the playback interval dispatch interaction
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage7.gameplay", "setup": [{"id": "level", "op": "stage6.compile", "args": {"spec": {"schema": "aaa-foundry/gameplay-scene/1", "id": "short_scene", "grid": ["#####", "#...#", "#####"], "spawn": [1.5, 1.5, 0], "camera_yaw": 1.55, "missions": [{"id": "authorize", "label": "Authorize power", "checkpoint": true}], "objects": [{"id": "console", "kind": "button", "position": [2.0, 1.5, 0.9], "mission": "authorize", "animation": "press"}], "input_map": {"actions": {"forward": {"type": "axis"}, "strafe": {"type": "axis"}, "turn": {"type": "axis"}, "jump": {"type": "button"}, "sprint": {"type": "button"}, "crouch": {"type": "button"}, "interact": {"type": "button"}, "reset": {"type": "button"}, "camera": {"type": "button"}}, "contexts": {"play": [{"action": "forward", "device": "keyboard", "key": "KeyW", "scale": 1}, {"action": "strafe", "device": "keyboard", "key": "KeyD", "scale": 1}, {"action": "turn", "device": "keyboard", "key": "ArrowRight", "scale": 1}, {"action": "jump", "device": "keyboard", "key": "Space"}, {"action": "sprint", "device": "keyboard", "key": "ShiftLeft"}, {"action": "crouch", "device": "keyboard", "key": "ControlLeft"}, {"action": "interact", "device": "keyboard", "key": "KeyE"}, {"action": "reset", "device": "keyboard", "key": "KeyR"}, {"action": "camera", "device": "keyboard", "key": "KeyV"}]}}, "hud": [{"id": "objective", "anchor": "top_left", "size": [480, 30], "bind": "objective"}]}}}], "args": {"spec": {"compiled": "$level", "clip": {"name": "authored-service-step", "duration_s": 1.0, "root_motion": true, "root_joint": "root", "loop": false, "events": [{"t": 0.25, "name": "foot_contact"}, {"t": 0.64, "name": "press"}], "tracks": {"root": {"t": {"times": [0, 0.25, 0.5, 0.75, 1.0], "values": [[0, 0, 0], [0, -0.027, 0], [0, -0.069, 0], [0, -0.116, 0], [0, -0.15, 0]]}}, "hips": {"t": {"times": [0, 0.25, 0.5, 0.75, 1.0], "values": [[0, 0, 0.9078], [0, 0, 0.9078], [0, 0, 0.9078], [0, 0, 0.9078], [0, 0, 0.9078]]}}, "thigh_L": {"r": {"times": [0, 0.25, 0.5, 0.75, 1.0], "values": [[-0.0697564737441253, -0.0, -0.0, 0.9975640502598242], [-0.03489949670250097, -0.0, -0.0, 0.9993908270190958], [-0.008726535498373935, -0.0, -0.0, 0.9999619230641713], [-0.0697564737441253, -0.0, -0.0, 0.9975640502598242], [-0.10452846326765347, -0.0, -0.0, 0.9945218953682733]]}}, "shin_L": {"r": {"times": [0, 0.25, 0.5, 0.75, 1.0], "values": [[0.13917310096006544, 0.0, 0.0, 0.9902680687415704], [0.13052619222005157, 0.0, 0.0, 0.9914448613738104], [0.13917310096006544, 0.0, 0.0, 0.9902680687415704], [0.16504760586067765, 0.0, 0.0, 0.9862856015372314], [0.224951054343865, 0.0, 0.0, 0.9743700647852352]]}}}}, "interval_s": [0.6, 0.7], "cue": "press"}}}
 ```
 
 ## Lane U

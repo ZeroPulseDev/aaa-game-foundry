@@ -1,0 +1,19 @@
+{
+  "schema":"aaa-foundry/modeling-recipe/1",
+  "recipe":"character_organic",
+  "description":"Build a joined organic character prototype, bind the body and garment, and export a validated skin.",
+  "tier":2,
+  "params":{"character":{"rest_pose":"A","a_pose_deg":38},"levels":1,"materials":{"regions":[
+    {"id":"skin","kind":"skin","texture_period_m":0.081},{"id":"vest","kind":"fabric","texture_period_m":0.15}]},
+    "garment_regions":["torso"],"clips":[],"poses":[]},
+  "steps":[
+    {"id":"body","op":"stage7.body","args":{"spec":{"character":"${character}"}}},
+    {"id":"surface","op":"stage7.surface","args":{"spec":{"cage":"$body.cage","levels":"${levels}"}}},
+    {"id":"weights","op":"stage7.weights","args":{"spec":{"mesh":"$surface.mesh","skeleton":"$body.character.skeleton","mirror":true}}},
+    {"id":"garment","op":"stage7.garment","args":{"spec":{"body":"$weights.mesh","skeleton":"$body.character.skeleton","regions":"${garment_regions}","poses":"${poses}","material_region":"vest"}}},
+    {"id":"material","op":"stage7.materials","args":{"spec":"${materials}"}},
+    {"id":"deformation","op":"stage7.deform","args":{"spec":{"mesh":"$weights.mesh","skeleton":"$body.character.skeleton","poses":"${poses}"}}},
+    {"id":"asset","op":"stage7.asset","args":{"spec":{"character":"$body.character","body":"$weights.mesh","materials":"$material","clips":"${clips}","parts":[{"mesh":"$garment.mesh","slot":"vest"}]}}}
+  ],
+  "outputs":{"geometry":"$surface.geometry","weights":"$weights.validation","garment":"$garment.clearance","deformation":"$deformation.poses","asset":"$asset.metrics"}
+}

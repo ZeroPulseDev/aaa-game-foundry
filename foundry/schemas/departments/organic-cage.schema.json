@@ -1,0 +1,66 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/organic-cage/1",
+ "title": "organic-cage",
+ "description": "Authored or parameterized closed organic polygon cage.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "positions": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "number"
+    },
+    "minItems": 3,
+    "maxItems": 3
+   },
+   "minItems": 4,
+   "maxItems": 4096
+  },
+  "faces": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 4095
+    },
+    "minItems": 3,
+    "maxItems": 8
+   },
+   "minItems": 4,
+   "maxItems": 4096
+  },
+  "face_regions": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 4,
+   "maxItems": 4096
+  },
+  "landmark_paths": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 4095
+    },
+    "minItems": 2,
+    "maxItems": 128
+   }
+  }
+ },
+ "required": [
+  "positions",
+  "faces"
+ ],
+ "additionalProperties": false
+}

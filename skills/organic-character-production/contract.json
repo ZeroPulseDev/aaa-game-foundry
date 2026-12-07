@@ -1,0 +1,26 @@
+{
+  "skill_id": "organic-character-production",
+  "version": "1.0.0",
+  "domain": "organic_geometry_character_assembly_and_motion",
+  "phase_introduced": 7,
+  "implementation_mode": "executable_production",
+  "execution_contract": {
+    "summary": "Build and inspect two labelled organic engineering character prototypes from a parameterized job.",
+    "deterministic_outputs": ["skinned glTF per character with validation", "character-inspection receipt"],
+    "max_runtime_s": 45
+  },
+  "dependencies": {
+    "engines": ["Python reference", "optional Node LBS", "optional Blender 4.5 or 5.x"],
+    "tools": ["python>=3.11", "numpy", "Pillow", "psutil"],
+    "paid_cloud_apis_required": false
+  },
+  "entrypoints": ["skills/organic-character-production/scripts/run.py"],
+  "input_schema": "foundry/schemas/departments/character-stage7-job.schema.json",
+  "output_schema": "foundry/schemas/departments/character-inspection.schema.json",
+  "examples": ["python skills/organic-character-production/scripts/run.py"],
+  "rejection_criteria": [
+    "Exit 1 with a structured failure if an operation, interchange check or available runtime parity assertion fails.",
+    "Exit 2 with a structured failure if the authored job cannot be read or fails its schema."
+  ],
+  "automated_tests": ["tests/test_stage7_integration.py::test_skill_validates_authored_job"]
+}
