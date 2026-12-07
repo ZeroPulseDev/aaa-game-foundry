@@ -200,21 +200,34 @@
     "Stage 5 artistic acceptance, chart-aware wear, tangent-space qualification and renderer-verified normal transfer remain open."
    ],
    "commit": "4dce9aa7db17c6850e335cd9b4c58611178915ea"
+  },
+  {
+   "time": "2026-12-07T08:55:18",
+   "agent": "codex",
+   "summary": "Owner hold recorded. Audited skill registration, discovery, loading, invocation and output contribution. Eleven historical staged asset hashes matched. The implicit planner profile reproduced labelled substitutes for a production brief. Reframed operating rules around professional tool choice and actual visual/runtime evidence. Frozen paired Unreal scene and non-weapon asset inputs are ready for setup.",
+   "next_steps": [
+    "Pin the same model, isolated tool profiles, clean native template and resource limits for both arms. Run the two paired cases and blind review before considering further expansion."
+   ],
+   "blockers": [
+    "Stage 7 follow-up and horizontal capability expansion remain paused. The paired effectiveness benchmark has not run and no uplift verdict exists.",
+    "Existing Stage 7 baseline material discovery assertion omits stage7.materials. The audit recorded 72 passes and that one baseline failure. All previous acceptance gates remain open.",
+    "PulseStrike source and logs were unavailable. Owner media and the separate historical cold-prompt project were reviewed read-only."
+   ],
+   "commit": "a6add1b93c661a4ac6a545144fd14801eba39434"
   }
  ],
  "current": {
-  "time": "2026-12-07T00:26:45",
+  "time": "2026-12-07T08:55:18",
   "agent": "codex",
-  "summary": "Stage 7 checkpoint adds 16 organic geometry, reference, skinning, materials, motion and delivery operations. Two original engineering prototypes export validated skinned glTF, match the Node reference, and pass one guarded Blender interchange check. Authored glTF clip retargeting drives a Stage 6 objective. Artistic acceptance is pending.",
+  "summary": "Owner hold recorded. Audited skill registration, discovery, loading, invocation and output contribution. Eleven historical staged asset hashes matched. The implicit planner profile reproduced labelled substitutes for a production brief. Reframed operating rules around professional tool choice and actual visual/runtime evidence. Frozen paired Unreal scene and non-weapon asset inputs are ready for setup.",
   "next_steps": [
-   "Use the Stage 7 checkpoint and CPU comparison to fit one rights-cleared authored mesh and clip. Repair local shoulder intersections and contact easing, then qualify layered clothing, renderer appearance and trusted input in an isolated fixture.",
-   "Resume native skeletal import and the existing browser and C++ gates under their resource guards."
+   "Pin the same model, isolated tool profiles, clean native template and resource limits for both arms. Run the two paired cases and blind review before considering further expansion."
   ],
   "blockers": [
-   "Production anatomy, artwork, facial controls, corrected interchange, clothing dynamics and whole-window contact transitions remain open.",
-   "Unreal and Unity are L1. Service Bay and Checkpoint Hall browsers, full registered Tier 1, C++ conformance, external MCP client and Kestrel GT V3 remain open.",
-   "Stage 5 artistic acceptance, chart-aware wear, tangent-space qualification and renderer-verified normal transfer remain open."
+   "Stage 7 follow-up and horizontal capability expansion remain paused. The paired effectiveness benchmark has not run and no uplift verdict exists.",
+   "Existing Stage 7 baseline material discovery assertion omits stage7.materials. The audit recorded 72 passes and that one baseline failure. All previous acceptance gates remain open.",
+   "PulseStrike source and logs were unavailable. Owner media and the separate historical cold-prompt project were reviewed read-only."
   ],
-  "commit": "4dce9aa7db17c6850e335cd9b4c58611178915ea"
+  "commit": "a6add1b93c661a4ac6a545144fd14801eba39434"
  }
 }
