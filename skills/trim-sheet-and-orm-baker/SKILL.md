@@ -1,22 +1,22 @@
 ---
 name: trim-sheet-and-orm-baker
-description: Bake reusable 2m x 2m AAA architectural trim sheets with 45-degree beveled normal maps and channel-packed ORM textures (R=AO, G=Roughness, B=Metallic) in headless Blender Cycles, and map modular architecture UVs with locked texel density and vertex-color grime blending so dozens of buildings share 1 material and 1 draw call.
+description: Bake and inspect reusable architectural trim sheets and packed ORM in Blender for repeated profiles and material transitions with consistent physical scale.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Trim Sheet & ORM Baker
 
 Bake one reusable `2 m × 2 m` PBR trim sheet + channel-packed ORM texture set per architectural style, then UV-map every modular building facade, cornice, ledge, mullion, beam, louver vent, and curb onto that single shared material. Resolve `scripts/bake_trim_sheet.py` and `scripts/trim_uv_mapper.py` relative to this skill's directory. Requires Blender 4.5 or newer with Cycles and zero external Python `pip` dependencies.
 
-## Hard AAA Routing Rules
+## When a trim sheet fits
 
-Always check this gate before baking or UV-mapping an asset:
+Choose trims for physically repeatable surface profiles where strip direction, seams and texel scale hold up at the nearest view. Prototype one authored bay and inspect the neutral and intended views before committing the kit. For sculpted regions, hand-painted asymmetry or important silhouettes choose dedicated UVs, authored geometry or a hybrid. Material reuse can reduce permutations. Confirm actual draw counts in the renderer.
 
 | Asset Category | Examples | Route | Rationale |
 | --- | --- | --- | --- |
-| **Modular Architecture** | Exterior walls, spandrels, lintels, piers, cornices, concrete ledges, parapet copings, window frames & mullions, metal beams, louver vents, curbs, industrial panels | **USE Trim Sheets (`trim-sheet-and-orm-baker`)** | Dozens of modular buildings and trim pieces share **1 material** and **1 draw call** with locked texel density and zero redundant per-building bakes. |
-| **Unique Hero Props, Vehicles & Organic Meshes** | Sculpted statues, vehicles, characters, foliage, irregular rock/debris, bespoke mechanical heroes | **DO NOT USE Trim Sheets** → route to [`photoreal-kitbash-director`](../photoreal-kitbash-director/SKILL.md) (CC0 scans, 3D diffusion, or unique 0–1 bakes) | Non-repeating silhouettes and asymmetric wear require dedicated UV layouts or photoscanned unique maps. |
+| **Modular Architecture** | Spandrels, lintels, cornices, window frames and repeatable metal beams | Shared trims | Repeat profile and scale consistently and keep enough physical geometry for reveals and joints. |
+| **Hero and unique surfaces** | Vehicle body panels, unique weathering, sculpted parts | Dedicated UVs, licensed maps or hybrid | Use a repeatable trim for appropriate secondary parts while retaining unique hero surfaces. |
 
 ## Core AAA Technical Standards
 

@@ -10,6 +10,7 @@ import numpy as np
 from ..modeling.registry import OpError
 from .animation import anim_validate_clip
 from .departments import capability
+from .director_evidence import director_contract, inspect_director
 from .gameplay import hud_bind, hud_layout_validate
 from .intelligence_common import (PILLARS, PROFILES, checked_receipt, intel, key, mapping, receipt, require, rows, word)
 from .native_packages import package_validate
@@ -146,8 +147,12 @@ def quality_contract(spec):
                 req['uncertainties'].append('This world axis has no resolved metric reference claim.')
         pillars[pillar]['requirements'].append(req)
     require(all(pillars[p]['requirements'] for p in applicable),'each applicable pillar needs an acceptance requirement')
-    return receipt('quality-contract',{'id':identity,'profile':profile,'reference_sha256':refhash,
-        'creative_sha256':compiled['creative']['sha256'] if compiled else None,'pillars':pillars})
+    body={'id':identity,'profile':profile,'reference_sha256':refhash,
+        'creative_sha256':compiled['creative']['sha256'] if compiled else None,'pillars':pillars}
+    if 'director' in spec:
+        require(profile != 'prototype', 'Production Director gates require a production or frontier profile')
+        body['director'] = director_contract(spec['director'], pillars)
+    return receipt('quality-contract',body)
 
 
 class PackageEvidence:
@@ -324,9 +329,23 @@ def inspect_quality(spec):
                 for entry in entries:
                     if entry['status']!='pass':
                         deficiencies.append({'requirement':req['id'],'component':name,'pillar':pillar,'channel':channel,**entry})
+    director_gate = None
+    if 'director' in contract:
+        director_gate = inspect_director(contract, spec.get('director', {}), artifacts, hashes, deficiencies, root, evaluate)
+        deficiencies.extend(director_gate['issues'])
+    else:
+        require('director' not in spec, 'director evidence requires a versioned director contract')
     statuses={}
     for channel in ('technical','functional','artistic'):
         checks=[v['status'] for finding in findings for v in finding['channels'][channel]]
+        if director_gate:
+            checks.extend(issue['status'] for issue in director_gate['issues'] if issue['channel']==channel)
         statuses[channel]='fail' if 'fail' in checks else 'pending' if 'pending' in checks else 'pass' if checks else 'not-applicable'
-    return receipt('quality-inspection',{'id':contract['id'],'contract_sha256':contract['sha256'],'artifact_sha256':hashes,
-        'findings':findings,'deficiencies':deficiencies,**statuses,'acceptance':'owner-review-required' if not deficiencies else 'unresolved'})
+    body={'id':contract['id'],'contract_sha256':contract['sha256'],'artifact_sha256':hashes,
+        'findings':findings,'deficiencies':deficiencies,**statuses,
+        'acceptance':'owner-review-required' if not deficiencies else 'unresolved'}
+    if director_gate:
+        body['director_gate'] = director_gate
+        body['acceptance'] = ('owner-review-required' if director_gate['stage']=='delivery' and director_gate['ready']
+                              else 'unresolved')
+    return receipt('quality-inspection',body)

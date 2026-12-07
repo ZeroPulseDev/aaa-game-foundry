@@ -519,8 +519,9 @@ INTEL_SLICE=_obj({"level_grid":_list({"anyOf":[ID,{"type":"array"}]},1,128),"spa
                   "initial_state":INTEL_OBJECT},SLICE_FIELDS)
 
 
-def _intel_schema(name,description,body):
-    return _s(name,description,_required({"schema":{"const":f"aaa-foundry/{name}/1"},**body}))
+def _intel_schema(name,description,body,optional=None):
+    fields = {"schema":{"const":f"aaa-foundry/{name}/1"},**body}
+    return _s(name,description,_obj({**fields,**(optional or {})}, list(fields)))
 
 
 SCHEMAS.update({
@@ -551,10 +552,12 @@ SCHEMAS.update({
         "can_start_full_production":{"type":"boolean"},"evidence_scope":ID}),
     "quality-contract":_intel_schema("quality-contract","Independent technical, functional and artistic quality requirements for six fidelity pillars.",{
         **INTEL_SIGNATURE,"profile":{"enum":list(PROFILES)},"reference_sha256":INTEL_NULL_SHA,"creative_sha256":INTEL_NULL_SHA,
-        "pillars":_required({p:_required({"applicable":{"type":"boolean"},"requirements":_list(INTEL_REQUIREMENT)}) for p in PILLARS})}),
+        "pillars":_required({p:_required({"applicable":{"type":"boolean"},"requirements":_list(INTEL_REQUIREMENT)}) for p in PILLARS})},
+        {"director":INTEL_OBJECT}),
     "quality-inspection":_intel_schema("quality-inspection","Observed deficiencies and independent evidence-channel verdicts.",{
         **INTEL_SIGNATURE,"contract_sha256":NATIVE_SHA,"artifact_sha256":_map(NATIVE_SHA),"findings":_list(INTEL_OBJECT),
-        "deficiencies":_list(INTEL_OBJECT),**{c:INTEL_STATUS for c in INTEL_CHANNELS},"acceptance":ID}),
+        "deficiencies":_list(INTEL_OBJECT),**{c:INTEL_STATUS for c in INTEL_CHANNELS},"acceptance":ID},
+        {"director_gate":INTEL_OBJECT}),
     "repair-ledger":_intel_schema("repair-ledger","Bounded repair history bound to one contract and current inspection.",{
         "sha256":NATIVE_SHA,"contract_sha256":NATIVE_SHA,"limit":_int(0,8),"current_inspection_sha256":NATIVE_SHA,
         "history":_list(_required({"attempt":_int(1,8),"component":ID,"requirement":ID,"operation":ID,"before_sha256":NATIVE_SHA,

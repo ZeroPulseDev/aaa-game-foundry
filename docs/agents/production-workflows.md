@@ -2,6 +2,8 @@
 
 Start from the requested output, reference evidence, target engine and approved asset sources. Read only the next relevant workflow and inspect the exact skill file the session will use. Record its version or digest and the resulting choice. Use native tools or direct implementation when they fulfill the requirement with better evidence. Use the registry to discover reusable operations and checks.
 
+On new reference-led production, follow the [director evidence stops](../../skills/aaa-game-director/references/production-evidence.md) before construction, replication and delivery. Use the [construction and surfacing guidance](../../skills/aaa-game-director/references/production-craft.md) for foreground façades, roofs, infrastructure and material decisions.
+
 | Work | Production workflow and choices | Review the actual output |
 |---|---|---|
 | Reference to asset | Name silhouettes, landmarks, materials, visible joints and intended viewing distance. Preserve scale anchors and unknowns. Use Stage 3 reference intake and creative direction for attributed requirements. Use calibrated lofts for suitable multiview input, licensed geometry for established forms, or author the missing surfaces in Blender when the reference warrants it. | Overlay fixed views, check dimensions and silhouette landmarks, show the editable source and preserve unresolved hidden detail. |

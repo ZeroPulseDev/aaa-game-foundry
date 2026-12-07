@@ -32,7 +32,9 @@ Blender workflow, or agent-written project implementation. Check availability an
 Preserve the requested engine and quality when a route is blocked. Keep prototype evidence labelled.
 
 1. **Production intelligence.** Extract visible reference requirements, dimensional controls, uncertain details,
-   deliverables and acceptance views. Revisit the reference during the first visual review and after each repair.
+   deliverables and acceptance views. Use the [Production Director V2 evidence stops](skills/aaa-game-director/references/production-evidence.md)
+   for new reference-led production. Verify the brief before major construction and obtain representative clearance
+   before repeating the component. Revisit the reference during the first visual review and after each repair.
 2. **Specialist knowledge.** Open the workflow and skill sections relevant to the next production decision.
    Match tool choice to the asset, function and quality target. See [professional workflows](docs/agents/production-workflows.md).
 3. **Execution.** Use the most suitable available method for each component. Foundry operations, native tools,
@@ -41,7 +43,8 @@ Preserve the requested engine and quality when a route is blocked. Keep prototyp
    are distinct events.
 4. **Output inspection.** Record technical, functional and artistic verdicts separately. For applicable production
    requirements, capture neutral and intended lighting, close-ups, and a live runtime interaction. Keep missing
-   or failed visual requirements open. A passing test, export or offline simulation supports its own limited claim.
+   or failed visual requirements open. Check the final Director gate before presenting a covered delivery for owner review.
+   A passing test, export or offline simulation supports its own limited claim.
 
 ## Discover progressively (do not load the whole registry)
 

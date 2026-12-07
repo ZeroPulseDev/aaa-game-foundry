@@ -762,6 +762,9 @@
     "interface"
    ],
    "additionalProperties": false
+  },
+  "director": {
+   "type": "object"
   }
  },
  "required": [

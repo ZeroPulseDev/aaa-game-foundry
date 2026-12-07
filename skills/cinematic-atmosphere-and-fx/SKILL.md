@@ -1,15 +1,17 @@
 ---
 name: cinematic-atmosphere-and-fx
-description: Add AAA post-processing bloom, procedural dusk PMREM reflections, volumetric streetlamp light cones/spotlights, GPU instanced rain streaks, horizon-blending volumetric fog, and wet puddle roughness controls to WebGL (Three.js) and Unreal Engine 5 builds.
+description: Establish neutral and intended scene lighting, readable materials, controlled exposure and atmospheric depth, then choose and verify applicable WebGL or Unreal Engine effects.
 metadata:
-  version: "4.0.0"
+  version: "4.1.0"
 ---
 
 # Cinematic Atmosphere & FX
 
-Transform assembled assets into a cohesive, atmospheric AAA game level in both **WebGL (Three.js)** and **Unreal Engine 5**.
+Establish readable geometry and materials before adding atmosphere. Review a neutral key and fill with fixed exposure, a grazing light that exposes roughness and normals, and a fixed intended camera. Check silhouette, contact shadows, structural joints and reflection readability at play distance and close to prominent materials.
 
-This skill powers the Phase 4 atmosphere pass in `skills/aaa-game-director/scripts/webgl_scaffold.py` and `skills/aaa-game-director/scripts/ue5_headless_import.py`.
+Motivate scene lighting with ambient conditions and actual fixtures. Establish foreground, midground and background separation with contrast and exposure, then use practical color and fog to emphasize depth selectively. Compare the same framing and exposure when changing a light or effect. If the neutral pass exposes unfinished geometry, repair the asset before tuning fog or bloom. Record actual renderer, graphics settings and blockers.
+
+The presets below are available through `skills/aaa-game-director/scripts/webgl_scaffold.py` and `skills/aaa-game-director/scripts/ue5_headless_import.py`. Native lighting can fulfill the same review.
 
 ## WebGL Atmosphere Pipeline (`webgl_scaffold.py`)
 
@@ -50,5 +52,5 @@ Every assembled UE5 map automatically configures:
 
 ## Verification Checklist
 
-- Confirm WebGL holds smooth **~60 FPS** with **zero browser console errors**, visible bloom on streetlamps/neon/windows, reflective puddles, volumetric cones, and working **Rain: On/Off** HUD toggle.
-- Confirm UE5 `[UE5_ASSEMBLY_OK]` and `[UE5_CAPTURE_OK]` show volumetric fog, warm streetlamp light pools, wet puddle reflections, distant skyline framing, and crisp 4K facade weathering.
+- Review actual renders under neutral and intended lighting. Record whether shadowed features, glazing, pavement wetness and distant silhouettes remain readable. Match camera and exposure for comparisons.
+- Test applicable runtime controls and measure performance against the declared budget. Use captured frames to verify renderer settings and reflections. Keep an offline reference render and native evidence in their respective scopes.

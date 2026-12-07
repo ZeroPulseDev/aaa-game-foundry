@@ -2,14 +2,14 @@
 name: urban-connector-and-dress
 description: Read scene_manifest.json building bounds and streetlamp placements to procedurally generate catenary overhead cables, perpendicular emissive neon wall signage, flush manhole covers, and curb-to-wall damp grime strips that tie disconnected buildings into a believable urban level.
 metadata:
-  version: "4.0.0"
+  version: "4.1.0"
 ---
 
 # Urban Connector & Dress
 
 Standalone buildings and street props still read as isolated kit pieces until overhead infrastructure, projecting signage, and street-level utility decals visually tie them together.
 
-Resolve `scripts/build_urban_connectors.py` relative to this skill's directory. Always pass the validated `scene_manifest.json` so cable anchor points, sign wall brackets, and manhole placements align automatically to the manifest's actual building facades and streetlamp locations.
+Start from plausible service routes. Terminate cables at insulators or service heads, connect conduit to equipment, attach signage to structure and place access covers where services need inspection. Keep signage and service hardware clear of thresholds, headroom and important sightlines. Inspect one approach and one close view before repeating a pattern. When using `scripts/build_urban_connectors.py`, pass the validated `scene_manifest.json` to drive the generator's anchors. Use native placement or authored parts for more specific supports and clearances.
 
 ## What This Module Builds
 

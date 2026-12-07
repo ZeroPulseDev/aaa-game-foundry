@@ -70,6 +70,9 @@
   "acceptance": {
    "type": "string",
    "minLength": 1
+  },
+  "director_gate": {
+   "type": "object"
   }
  },
  "required": [

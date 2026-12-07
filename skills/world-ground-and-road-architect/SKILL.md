@@ -1,13 +1,13 @@
 ---
 name: world-ground-and-road-architect
-description: Build grounded, textured modular street decks, puddle-masked wet asphalt, raised beveled sidewalks with curbs and storm drains, and distant horizon skyline silhouettes so generated scenes never float on an empty gray void.
+description: Plan and build visible roads, curbs, drainage, pavement transitions and urban structure with believable grades, coordinated pedestrian clearance and surface weathering. Use the Blender generator when it fits the reference.
 metadata:
-  version: "4.0.0"
+  version: "4.1.0"
 ---
 
 # World Ground & Road Architect
 
-**Hard rule: NEVER ship a flat untextured floor plane or an empty horizon void.** Every outdoor or urban scene must include grounded PBR street/terrain geometry, raised sidewalks with beveled curbs and drainage hardware, and distant skyline silhouette framing.
+Establish the reference's section, pedestrian route, threshold heights, drainage paths and near-camera ground features. Inspect a representative transition from façade to pavement and gutter before repeating it. Keep a flush, raised or irregular curb where the reference and route support that choice. Treat generator offsets and material values below as presets. See the [construction guidance](../aaa-game-director/references/production-craft.md) for roads, viaducts and surface response.
 
 Resolve `scripts/build_street_ground.py` relative to this skill's directory. Use Blender 4.5 or newer with Cycles/EEVEE and cached Poly Haven PBR maps via `skills/aaa-game-director/scripts/pbr_fetcher.py`.
 

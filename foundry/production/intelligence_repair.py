@@ -72,6 +72,8 @@ def repair(spec):
     for value in cache.values(): hash_value(value,'cache fingerprint')
     args={'contract':contract,'artifacts':original,'evidence':evidence,
           **({'evidence_root':spec['evidence_root']} if 'evidence_root' in spec else {})}
+    if 'director' in spec:
+        args['director'] = spec['director']
     baseline=inspect_quality(args)
     limit=integer(spec.get('max_attempts',3),'repair attempt budget',0,8)
     history=[]
@@ -111,13 +113,20 @@ def repair(spec):
     after_evidence=mapping(spec.get('replacement_evidence',{}),'replacement evidence')
     require(after_evidence.keys()<=affected_requirements,'repair cannot replace evidence outside its dependency cone')
     new_evidence={**{k:v for k,v in evidence.items() if k not in affected_requirements},**after_evidence}
+    revised_director = mapping(spec.get('replacement_director_components', {}),'replacement director components')
+    require(not revised_director or ('director' in contract and revised_director.keys()<=impacted),
+            'repair cannot replace director evidence outside its dependency cone')
+    if revised_director:
+        director = mapping(args.get('director', {}),'director evidence')
+        args['director'] = {**director,'components':{**director.get('components',{}),**revised_director}}
     after=inspect_quality({**args,'artifacts':{**original,**replacement},'evidence':new_evidence})
     require(all(receipt_scope(n,after)==receipt_scope(n,baseline) for n in kept),'unaffected quality evidence changed',code='E_INTEL_CONFLICT')
     after_entries=[v for item in after['findings'] if item['requirement']==failure['requirement']
                    for v in item['channels'][failure['channel']] if v['check']==failure['check']]
     fixed=bool(after_entries and after_entries[0]['status']=='pass')
-    prior_failed={(v['requirement'],v['check']) for v in baseline['deficiencies'] if v['status']=='fail'}
-    new_failed=[v for v in after['deficiencies'] if v['status']=='fail' and (v['requirement'],v['check']) not in prior_failed]
+    prior_failed={(v['component'],v['requirement'],v['check'],v['code']) for v in baseline['deficiencies'] if v['status']=='fail'}
+    new_failed=[v for v in after['deficiencies'] if v['status']=='fail' and
+                (v['component'],v['requirement'],v['check'],v['code']) not in prior_failed]
     verdict='regressed' if new_failed else 'repaired' if fixed else 'unresolved'
     history=history+[{'attempt':len(history)+1,'component':target,'requirement':failure['requirement'],'operation':operation,
                       'before_sha256':baseline['sha256'],'after_sha256':after['sha256'],'verdict':verdict}]
