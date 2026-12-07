@@ -157,20 +157,34 @@
     "Unreal 5.8.1 guard deferred at 5.10 GiB free against 5.50 GiB required. Unity remains unavailable. Both native bridges stay L1. Artistic/native acceptance, previous C++ and browser gates, and Kestrel GT V3 remain open."
    ],
    "commit": "8920a450c4e1e81da13c03be21a98d60e4b63ada"
+  },
+  {
+   "time": "2026-12-06T17:15:41",
+   "agent": "codex",
+   "summary": "Stage 5 built and exported the Tideway Union and Vane Service Insert with one recipe. Eleven fidelity operations add five detail profiles, variable rolls and openings, parametric hardware, attributed per-face PBR regions, deterministic compositing, analytic LODs and technical inspection. Rebuilt one vane and reused the other nine components and three surface receipts. Inventory 220 operations, 128 capability entries, 70 schemas. Guarded Tier 1 passed 512 tests and targeted Tier 2 passed 22. See docs/agents/stage5-fidelity-handoff.md and benchmarks/v2/stage5-fidelity-checkpoint.json.",
+   "next_steps": [
+    "Stop for owner review.",
+    "Qualify chart-aware wear and normal transfer under renderer reference lighting, then verify one scoped native import and Checkpoint Hall trusted input after blockers clear."
+   ],
+   "blockers": [
+    "CPU previews show repeating wear and simplified illumination. Artistic acceptance, general UV high-to-low transfer, native live layers and native LOD adoption remain open.",
+    "Checkpoint Hall previous DevTools timeout retained without rerunning. Unreal and Unity remain L1. Kestrel GT V3 stays paused. Earlier C++, Tier-3 browser, native and external MCP gates remain open."
+   ],
+   "commit": "b39f587b51e6fd8a1b7d5f48a8efff937f54acd6"
   }
  ],
  "current": {
-  "time": "2026-12-06T16:05:27",
+  "time": "2026-12-06T17:15:41",
   "agent": "codex",
-  "summary": "Stage 4 implements reference-derived manufactured asset execution, multiscale detail requirements, selective repair, textured glTF and a rendered service console. The fixture builds 15 closed meshes, 1,032 triangles, nine PBR materials and nine embedded textures. Its bounded repair added one missing fastener and preserved 14 components. Stage 4 also adds sampled glTF animation import, reference skin weighting, contact checks, first-person Python/JavaScript parity and lightweight gameplay event and perception contracts. Inventory 209 operations, 124 capabilities, 63 schemas. Final Tier 1 479 passes and focused 64 passes. See docs/agents/stage4-production-handoff.md and benchmarks/v2/stage4-production-checkpoint.json.",
+  "summary": "Stage 5 built and exported the Tideway Union and Vane Service Insert with one recipe. Eleven fidelity operations add five detail profiles, variable rolls and openings, parametric hardware, attributed per-face PBR regions, deterministic compositing, analytic LODs and technical inspection. Rebuilt one vane and reused the other nine components and three surface receipts. Inventory 220 operations, 128 capability entries, 70 schemas. Guarded Tier 1 passed 512 tests and targeted Tier 2 passed 22. See docs/agents/stage5-fidelity-handoff.md and benchmarks/v2/stage5-fidelity-checkpoint.json.",
   "next_steps": [
-   "Owner review of the Stage 4 asset and evidence.",
-   "Qualify Checkpoint Hall browser input and capture after the local DevTools transport is available. Qualify an isolated native import and playtest when the existing resource guard and engine installations permit."
+   "Stop for owner review.",
+   "Qualify chart-aware wear and normal transfer under renderer reference lighting, then verify one scoped native import and Checkpoint Hall trusted input after blockers clear."
   ],
   "blockers": [
-   "One guarded Chromium launch started; the Node control client timed out at the local DevTools endpoint before input or capture. Browser acceptance remains open.",
-   "Unreal 5.8.1 guard deferred at 5.10 GiB free against 5.50 GiB required. Unity remains unavailable. Both native bridges stay L1. Artistic/native acceptance, previous C++ and browser gates, and Kestrel GT V3 remain open."
+   "CPU previews show repeating wear and simplified illumination. Artistic acceptance, general UV high-to-low transfer, native live layers and native LOD adoption remain open.",
+   "Checkpoint Hall previous DevTools timeout retained without rerunning. Unreal and Unity remain L1. Kestrel GT V3 stays paused. Earlier C++, Tier-3 browser, native and external MCP gates remain open."
   ],
-  "commit": "8920a450c4e1e81da13c03be21a98d60e4b63ada"
+  "commit": "b39f587b51e6fd8a1b7d5f48a8efff937f54acd6"
  }
 }
