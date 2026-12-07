@@ -266,18 +266,29 @@
     "Material discovery assertion still expects 17 entries and reports 18 including stage7.materials. Preserved the prior test and operation."
    ],
    "commit": "ce9070fc05c766fa492c5a703dbd5203a53e0293"
+  },
+  {
+   "time": "2026-12-07T15:11:39",
+   "agent": "codex",
+   "summary": "Installed the six authorized Production Director V2 definitions and two director references from the pinned Git blobs after backing up the six previous packages. Fresh Codex Desktop discovery from outside the checkout resolved the six host skills and the installed director links. Foundry listed repository-only QA 2.1.0 and exercised the production inspector from outside the checkout. Corrected the material discovery test expectation for existing lane M operation stage7.materials. 85 focused regressions passed.",
+   "next_steps": [
+    "Owner to perform the independent practical production test in a fresh session. From an external workspace, point the verification command at the Foundry checkout via PYTHONPATH. Retain the frozen benchmark and all held production gates."
+   ],
+   "blockers": [
+    "This verification sent no model turn and ran no render or native workload. It establishes discovery and gate availability, with the controlled effectiveness verdict still pending."
+   ],
+   "commit": "ce9070fc05c766fa492c5a703dbd5203a53e0293"
   }
  ],
  "current": {
-  "time": "2026-12-07T14:40:53",
+  "time": "2026-12-07T15:11:39",
   "agent": "codex",
-  "summary": "Production Director V2 adds component briefs, revision-bound representative clearance, attributed hero and material views, target renderer evidence, and live runtime receipts to the existing inspector. Strengthened seven skill definitions and added craft examples and a verified installation preflight. Focused tests passed 37 of 37. Tier 1 reported 581 passed and the known material discovery assertion failure.",
+  "summary": "Installed the six authorized Production Director V2 definitions and two director references from the pinned Git blobs after backing up the six previous packages. Fresh Codex Desktop discovery from outside the checkout resolved the six host skills and the installed director links. Foundry listed repository-only QA 2.1.0 and exercised the production inspector from outside the checkout. Corrected the material discovery test expectation for existing lane M operation stage7.materials. 85 focused regressions passed.",
   "next_steps": [
-   "Owner review before applying the six host skill updates. Use the documented preflight and installation commands. Maintain the separate benchmark hold and native gates."
+   "Owner to perform the independent practical production test in a fresh session. From an external workspace, point the verification command at the Foundry checkout via PYTHONPATH. Retain the frozen benchmark and all held production gates."
   ],
   "blockers": [
-   "No new production or native runs were in scope. The controlled effectiveness pilot remains blocked and has no verdict. The installed definitions remain at their previous versions.",
-   "Material discovery assertion still expects 17 entries and reports 18 including stage7.materials. Preserved the prior test and operation."
+   "This verification sent no model turn and ran no render or native workload. It establishes discovery and gate availability, with the controlled effectiveness verdict still pending."
   ],
   "commit": "ce9070fc05c766fa492c5a703dbd5203a53e0293"
  }
