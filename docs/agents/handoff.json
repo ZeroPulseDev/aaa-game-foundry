@@ -214,20 +214,32 @@
     "PulseStrike source and logs were unavailable. Owner media and the separate historical cold-prompt project were reviewed read-only."
    ],
    "commit": "a6add1b93c661a4ac6a545144fd14801eba39434"
+  },
+  {
+   "time": "2026-12-07T09:10:26",
+   "agent": "codex",
+   "summary": "Verified four frozen inputs, native tool versions, resource snapshot and skill/operation hashes for the paired benchmark. The Windows filesystem isolation probes could not qualify the control. All four production runs remain not started and no effectiveness conclusion is supported.",
+   "next_steps": [
+    "Qualify isolated Windows runner control and treatment canaries, effective prompt and MCP differences, and the same model and rendered Unreal workload. Execute in the frozen order and obtain independent blind review after both outputs in a pair are sealed."
+   ],
+   "blockers": [
+    "Restricted reads are unsupported in the observed unelevated profile. Elevated setup failed or stalled without canary evidence. Rendered workload, effective model configuration and external model session are unverified.",
+    "The stage7.materials discovery assertion fails at the same preserved baseline. Capability expansion and all other deferred gates remain held."
+   ],
+   "commit": "83c16e65f2b04889179e2a80c689bb9b5c64bc1b"
   }
  ],
  "current": {
-  "time": "2026-12-07T08:55:18",
+  "time": "2026-12-07T09:10:26",
   "agent": "codex",
-  "summary": "Owner hold recorded. Audited skill registration, discovery, loading, invocation and output contribution. Eleven historical staged asset hashes matched. The implicit planner profile reproduced labelled substitutes for a production brief. Reframed operating rules around professional tool choice and actual visual/runtime evidence. Frozen paired Unreal scene and non-weapon asset inputs are ready for setup.",
+  "summary": "Verified four frozen inputs, native tool versions, resource snapshot and skill/operation hashes for the paired benchmark. The Windows filesystem isolation probes could not qualify the control. All four production runs remain not started and no effectiveness conclusion is supported.",
   "next_steps": [
-   "Pin the same model, isolated tool profiles, clean native template and resource limits for both arms. Run the two paired cases and blind review before considering further expansion."
+   "Qualify isolated Windows runner control and treatment canaries, effective prompt and MCP differences, and the same model and rendered Unreal workload. Execute in the frozen order and obtain independent blind review after both outputs in a pair are sealed."
   ],
   "blockers": [
-   "Stage 7 follow-up and horizontal capability expansion remain paused. The paired effectiveness benchmark has not run and no uplift verdict exists.",
-   "Existing Stage 7 baseline material discovery assertion omits stage7.materials. The audit recorded 72 passes and that one baseline failure. All previous acceptance gates remain open.",
-   "PulseStrike source and logs were unavailable. Owner media and the separate historical cold-prompt project were reviewed read-only."
+   "Restricted reads are unsupported in the observed unelevated profile. Elevated setup failed or stalled without canary evidence. Rendered workload, effective model configuration and external model session are unverified.",
+   "The stage7.materials discovery assertion fails at the same preserved baseline. Capability expansion and all other deferred gates remain held."
   ],
-  "commit": "a6add1b93c661a4ac6a545144fd14801eba39434"
+  "commit": "83c16e65f2b04889179e2a80c689bb9b5c64bc1b"
  }
 }
