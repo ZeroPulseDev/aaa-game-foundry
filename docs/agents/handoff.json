@@ -240,19 +240,32 @@
     "Zero of four production runs started. Rendered Unreal, per-account GPU evidence, fresh model sessions, independent review and an effectiveness verdict remain pending. Frozen inputs and the known stage7.materials regression were preserved."
    ],
    "commit": "ed950da6a8f03c626f4d73df09d56fcd745726b3"
+  },
+  {
+   "time": "2026-12-07T11:23:50",
+   "agent": "codex",
+   "summary": "Separate Rainline Exchange user production job under workspace/rainline-exchange. Created the verified original Blender scene, FBX, PBR assets, reference-camera render and Unreal 5.8.1 first-person project bootstrap. Used the installed hard-surface bevel helper on 53 authored parts. The source path check sampled 423 positions. The recorded commit is the Foundry baseline for this local job.",
+   "next_steps": [
+    "When the normal resource guard admits it, assemble the local Rainline project via workspace/rainline-exchange/Scripts/run_unreal.py, verify first-person input and collision, then capture the authored camera from Unreal."
+   ],
+   "blockers": [
+    "Unreal commandlet admission failed at 4.23 GiB available versus 5.50 GiB required. No native map, Unreal visual capture or live input result yet.",
+    "This separate user environment is outside the frozen effectiveness pilot. Existing capability expansion hold and pilot gates remain."
+   ],
+   "commit": "253888363fa7119bb9f8336a7fdc44fc4e73b024"
   }
  ],
  "current": {
-  "time": "2026-12-07T09:39:28",
+  "time": "2026-12-07T11:23:50",
   "agent": "codex",
-  "summary": "Isolation recovery identified CRLF-only differences in all 18 director and kitbash files. The current control candidate still exposed both host skill entries and could read protected candidates. Pinned the exact treatment archive from the audit commit and captured one guarded host-only Vulkan Blender render.",
+  "summary": "Separate Rainline Exchange user production job under workspace/rainline-exchange. Created the verified original Blender scene, FBX, PBR assets, reference-camera render and Unreal 5.8.1 first-person project bootstrap. Used the installed hard-surface bevel helper on 53 authored parts. The source path check sampled 423 positions. The recorded commit is the Foundry baseline for this local job.",
   "next_steps": [
-   "Owner review: authorize two standard local benchmark accounts and targeted permissions for private inputs, outputs, profiles and shared native tools. Sign in through supported agent login in each profile, then verify effective canaries, model/config parity and equivalent Blender and rendered Unreal admission before the four frozen runs."
+   "When the normal resource guard admits it, assemble the local Rainline project via workspace/rainline-exchange/Scripts/run_unreal.py, verify first-person input and collision, then capture the authored camera from Unreal."
   ],
   "blockers": [
-   "No benchmark accounts exist. Broad inherited ACLs and host skill exposure prevent control qualification. Windows Sandbox is unavailable on the installed Windows Home edition.",
-   "Zero of four production runs started. Rendered Unreal, per-account GPU evidence, fresh model sessions, independent review and an effectiveness verdict remain pending. Frozen inputs and the known stage7.materials regression were preserved."
+   "Unreal commandlet admission failed at 4.23 GiB available versus 5.50 GiB required. No native map, Unreal visual capture or live input result yet.",
+   "This separate user environment is outside the frozen effectiveness pilot. Existing capability expansion hold and pilot gates remain."
   ],
-  "commit": "ed950da6a8f03c626f4d73df09d56fcd745726b3"
+  "commit": "253888363fa7119bb9f8336a7fdc44fc4e73b024"
  }
 }
