@@ -1,0 +1,52 @@
+{
+  "protocol": "foundry-paired-effectiveness-pilot/1",
+  "status": "prepared",
+  "engine_target": "Unreal 5.8.1",
+  "time_limit_minutes_per_run": 120,
+  "repair_pass_limit_per_run": 2,
+  "arm_order": [
+    "entry:treatment",
+    "entry:control",
+    "lamp:control",
+    "lamp:treatment"
+  ],
+  "tasks": [
+    {
+      "id": "entry",
+      "prompt": "inputs/estuary-entry.txt",
+      "prompt_sha256": "7e12352c493afe7e4f943613ea051c7434af3e5a33b84fcdfb4c52438ba05622",
+      "reference": "inputs/estuary-entry.png",
+      "reference_sha256": "38f2397888fd2be37a7894d4f70fe073191f0665d1b829441dd4fc10a294c57f",
+      "reference_license": "MIT",
+      "acceptance": [
+        "approach from reset",
+        "operate switch",
+        "door and collision travel",
+        "cross threshold",
+        "reset closes route"
+      ]
+    },
+    {
+      "id": "lamp",
+      "prompt": "inputs/pivot-lamp.txt",
+      "prompt_sha256": "db8d650051389e04dc0b6f4a243212ff1158fcaf512663ecb3f64ff202a8b644",
+      "reference": "inputs/pivot-lamp.png",
+      "reference_sha256": "98e6af3b505b27649e574060b7432bd3adf89a59023cf9aa406f94f7471652a9",
+      "reference_license": "MIT",
+      "acceptance": [
+        "reset off",
+        "player toggles light and indicator on",
+        "player toggles both off",
+        "reset off"
+      ]
+    }
+  ],
+  "shared_run_pins_pending": [
+    "model and model build",
+    "isolated client profiles",
+    "native template hash",
+    "renderer and cache policy",
+    "directories and rights",
+    "resource admission"
+  ]
+}

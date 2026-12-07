@@ -10,6 +10,39 @@ into eight production departments (geometry, material, character, animation, wor
 plus recipes, a production planner, resumable workflows, tiered validation and an optional MCP adapter. Benchmark
 assets (e.g. the Kestrel GT vehicle) test the framework; they are not the product.
 
+## Current owner hold
+
+Stage 7 follow-up and horizontal capability expansion are paused. Preserve existing operations, evidence, and
+handoffs. Follow the [effectiveness audit](docs/agents/production-effectiveness-audit.md) and
+[paired benchmark](benchmarks/effectiveness/README.md) before making a case for resuming expansion.
+
+## Production work
+
+Choose the execution profile from the user's objective before selecting tools or running the planner.
+
+| Profile | Output and required evidence |
+|---|---|
+| Engineering | Explicit engineering or prototype work. Use small, deterministic, isolated fixtures and cheap diagnostics. The legacy planner option is `--quality prototype`. |
+| Production | Build the requested asset or playable slice against its references. Choose suitable professional tools and inspect the actual authored output in the target renderer and runtime where applicable. |
+| Frontier | Production plus close-up geometry and material review, coherent presentation, measured runtime and bounded improvement. Frontier describes the target. Artistic approval requires evidence. |
+
+Use `--quality production` or `--quality frontier` explicitly for those requests. The registry planner describes
+Foundry coverage. A missing entry may still be fulfilled by a suitable native tool, licensed source, authored
+Blender workflow, or agent-written project implementation. Check availability and rights and record the route.
+Preserve the requested engine and quality when a route is blocked. Keep prototype evidence labelled.
+
+1. **Production intelligence.** Extract visible reference requirements, dimensional controls, uncertain details,
+   deliverables and acceptance views. Revisit the reference during the first visual review and after each repair.
+2. **Specialist knowledge.** Open the workflow and skill sections relevant to the next production decision.
+   Match tool choice to the asset, function and quality target. See [professional workflows](docs/agents/production-workflows.md).
+3. **Execution.** Use the most suitable available method for each component. Foundry operations, native tools,
+   approved reusable content, and direct implementation can be combined. Write source assets into the project.
+   Record actual tool use, provenance and outputs. Reading a skill, invoking a tool, and proving a contribution
+   are distinct events.
+4. **Output inspection.** Record technical, functional and artistic verdicts separately. For applicable production
+   requirements, capture neutral and intended lighting, close-ups, and a live runtime interaction. Keep missing
+   or failed visual requirements open. A passing test, export or offline simulation supports its own limited claim.
+
 ## Discover progressively (do not load the whole registry)
 
 Run from the repository root with `PYTHONPATH=.` (Python 3.11+, numpy). Every command prints compact JSON.
@@ -54,13 +87,16 @@ Existing commands (`probe`, `audit-skills`, `modeling-contracts`, `phase2b*`, ..
 3. **Do not weaken validation.** No lowered thresholds, removed tests, raised timeouts or exemptions derived from a
    failing build. If a measurement is wrong, reproduce the defect on independent fixtures, then correct it and keep
    both values.
-4. **Contracts first.** New capabilities are registry ops (`@op` in `foundry/modeling/registry.py`; department code in
+4. **Contracts first for Foundry library changes.** New reusable Foundry capabilities are registry ops
+   (`@op` in `foundry/modeling/registry.py`; department code in
    `foundry/production/`) with params, returns, failure modes with repair hints, one executable example
    (`foundry/modeling/examples.py`) and Tier-1 tests; then add them to `foundry/production/departments.py` and run
-   `python -m foundry modeling-contracts` and `python -m foundry capabilities --check`.
+   `python -m foundry modeling-contracts` and `python -m foundry capabilities --check`. Project-specific native
+   authoring and scripts can be used directly with appropriate scoped tests and evidence.
 5. **Resources.** Expensive jobs go through `foundry.resources.guard`; never bypass it, never terminate, suspend or
    reprioritise processes Foundry did not start. Run Tier 1 (+ relevant Tier 2) during development; Tier 3/4 and the
-   full suite (`python -m foundry test --all`) only at controlled milestones. Low-resolution diagnostics first.
+   full suite (`python -m foundry test --all`) only at controlled milestones. Use low-resolution diagnostics
+   for early checks, then capture production evidence at the agreed quality and resolution when the guard admits it.
 6. **No paid services.** Everything runs locally; optional tools (Blender, Node, Unreal, C++ toolchains) are detected,
    never required for Tier 1.
 7. **Repository.** Work on the development branch; never modify `main`, push or merge without owner authorisation.

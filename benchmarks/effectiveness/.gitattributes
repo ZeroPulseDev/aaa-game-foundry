@@ -1,0 +1,2 @@
+inputs/*.txt text eol=lf
+inputs/*.png binary

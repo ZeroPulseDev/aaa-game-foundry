@@ -1,0 +1,64 @@
+{
+  "status": "audit complete; paired production trials pending",
+  "baseline_commit": "5cb8a2ff10494e22e59dba5dfe00ac9e7654140f",
+  "preserved_accepted_stage6": {"operations": 229, "capabilities": 133, "schemas": 75},
+  "preserved_current_registry": {"operations": 245, "capabilities": 140, "schemas": 80},
+  "skill_inventory": {"directories": 27, "contract_complete": 18, "contract_incomplete": 7, "documentation_only": 2, "recipes": 20},
+  "local_mcp": {"protocol": "2024-11-05", "tools": 12, "stdio_and_contract_query": "passed", "external_client_acceptance": "pending"},
+  "activation": {
+    "local_successful_recipe_receipts_examined": 9,
+    "historical_full_skill_document_reads": "unverified",
+    "cold_prompt_example": {
+      "native_tool": "Blender",
+      "runtime": "WebGL",
+      "production_roles_traced": ["headless asset build", "kitbash import", "PBR assignment", "weathering", "hard-surface bevels", "runtime repair and browser verification"],
+      "signed_assets_with_matching_staged_hash": 11,
+      "build_reports_with_matching_staged_hash": 2,
+      "browser_frames_reviewed": 2,
+      "recorded_keyboard_probe_distance_m": 8.641,
+      "recorded_physics_backend": "deterministic_fallback",
+      "reported_checkpoint_loop_scope": "separate built-in playtest sequence",
+      "skill_copy_match": "repo Blender factory differs from the installed copies inspected",
+      "controlled_comparison": "absent"
+    }
+  },
+  "planner_sample": {
+    "brief": "Create a production-ready small architectural entry from references with layered materials, Unreal rendering and a playable first-person door interaction",
+    "default": {"quality": "prototype", "missing_requirements": 7, "labelled_substitutions": 2},
+    "explicit_production": {"missing_requirements": 59, "substitutions": 0},
+    "explicit_frontier": {"missing_requirements": 60, "substitutions": 0}
+  },
+  "owner_media": {
+    "boards_reviewed": 2,
+    "videos_reviewed": [
+      {"type": "native-style traversal", "seconds": 6.25, "encoded_size": [1280, 720], "encoded_fps": 24},
+      {"type": "isolated virtual asset presentation", "seconds": 2.833333, "encoded_size": [960, 540], "encoded_fps": 30}
+    ],
+    "project_source_and_logs": "unavailable in supplied package and located sources",
+    "renderer_build_and_performance": "unverified from media",
+    "redistribution": "owner media and extracted frames excluded"
+  },
+  "hardware_preflight": {
+    "engine": "Unreal 5.8.1",
+    "engine_changelist": 56057345,
+    "blender_install": "5.3",
+    "cpu_threads": 12,
+    "ram_total_gib": 15.93,
+    "ram_available_gib": 5.93,
+    "sampled_cpu_percent": 12.2,
+    "gpu_total_mib": 8192,
+    "gpu_used_mib": 1081,
+    "workspace_free_gib": 116.72,
+    "cold_commandlet_required_gib_with_reserve": 5.5,
+    "cold_commandlet_admission_sample": "pass",
+    "production_runs": 0
+  },
+  "validation": {
+    "input_digests": "four passed",
+    "inventory": "passed",
+    "schemas": "passed",
+    "targeted_tests": {"passed": 72, "failed": 1},
+    "baseline_failure": "test_progressive_discovery_is_compact expects the material department to omit the existing stage7.materials operation",
+    "full_registered_tier1": "open"
+  }
+}

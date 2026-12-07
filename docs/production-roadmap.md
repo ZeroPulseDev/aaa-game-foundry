@@ -73,6 +73,10 @@ Service Bay joins authored machinery, moving collision, first- and third-person 
 
 The next milestone should qualify one trusted-input WebGL run and one isolated native mechanism with collision and save evidence. Then validate reference lighting and chart-aware surface normal transfer on an existing asset. Full movement, animation, NPC, empirical vehicle and artistic gates remain independent.
 
+### Current owner hold · Production effectiveness
+
+Stage 7 follow-up and further capability expansion are paused. The next checkpoint is comparative evidence from the paired production pilot, using the same model, reference inputs and native tools with and without Foundry. Preserve the existing implementation and all open acceptance gates. [Audit](agents/production-effectiveness-audit.md) · [Paired pilot](../benchmarks/effectiveness/README.md)
+
 ### Stage 7 · Character geometry, deformation and motion
 
 Stage 7 adds attributed character reference intake, production-method routing, connected organic cages, topology-aware binding and weight transfer, pose diagnostics, fitted clothing, character material specifications and contact-aware retargeting. An authored clip passes through glTF import and retargeting, then activates a Stage 6 interaction. Two distinct proportions exercise the same construction recipe. The glTFs, CPU comparison and guarded Blender import establish engineering evidence. Artistic likeness, full-pose clearance, stable contact transitions and native character execution require additional evidence. [Stage 7 checkpoint](agents/stage7-character-handoff.md)
