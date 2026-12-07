@@ -74,7 +74,7 @@ Responsibilities: animation / behaviour state machines; blend spaces; clip sampl
 
 Engines: engine-neutral clip / graph JSON (Python reference + JS runtime, conformance-tested), glTF animation channels (three.js AnimationMixer), Unreal AnimBP (planned exporter). Dependencies: required python>=3.11.
 
-Boundary: consumes skeletons (Character); drives NPC behaviour (Gameplay) through the same state-machine contract. Validation tiers: [1, 2, 3]. Registry ops: 13. Recipes: foundry/production/recipes/character_locomotion.json, foundry/production/recipes/character_animation.json.
+Boundary: consumes skeletons (Character); drives NPC behaviour (Gameplay) through the same state-machine contract. Validation tiers: [1, 2, 3]. Registry ops: 15. Recipes: foundry/production/recipes/character_locomotion.json, foundry/production/recipes/character_animation.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
@@ -141,7 +141,7 @@ Responsibilities: entity-component architecture; input mapping; cameras; mission
 
 Engines: Python reference simulator (oracle), Three.js runtime adapter (runtime/threejs, verified Tier 2; browser Tier 3 deferred), standalone C++ (runtime/cpp, vehicle model implemented; compile check deferred by resource guard), Unreal adapter (runtime/unreal, not compiled). Dependencies: required python>=3.11, numpy; optional node>=18 (JS conformance, browser fixture), C++17 compiler (MSVC / GCC / Clang), Unreal Engine 5 (adapter, unverified).
 
-Boundary: engine-neutral contracts + deterministic reference implementations; engine code must reproduce the oracle checksums. Validation tiers: [1, 2, 3]. Registry ops: 23. Recipes: foundry/production/recipes/gameplay_core.json.
+Boundary: engine-neutral contracts + deterministic reference implementations; engine code must reproduce the oracle checksums. Validation tiers: [1, 2, 3]. Registry ops: 30. Recipes: foundry/production/recipes/gameplay_core.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
@@ -174,6 +174,11 @@ Boundary: engine-neutral contracts + deterministic reference implementations; en
 | `engine.unreal_native_specialists` | planned | operation |  |  | six Unreal production tracks, each requires a native fixture |
 | `gameplay.first_person_reference` | verified | operation | 2 | ops: production.first_person; files: runtime/threejs/checkpoint-hall/index.html | Evidence L2. cross-language first-person and beacon reference simulation; browser acceptance tracked separately |
 | `gameplay.stage4_events` | verified | operation | 1 | ops: production.gameplay_events, production.npc_perception | Evidence L2. inventory, equipment, contact events, hit reactions, mission progress and grid sight states |
+| `gameplay.functional_asset_contract` | verified | operation | 1 | ops: stage6.functional_asset, stage6.compile | Evidence L2. validated package component bindings, physical constraints, behavior, events and scene compilation |
+| `gameplay.stage6_reference_runtime` | verified | operation | 2 | ops: stage6.simulate, stage6.inspect; skills: gameplay-simulation-engineering; files: runtime/threejs/service-bay/index.html, foundry/production/recipes/service_gameplay.json | Evidence L2. integrated movement, actuators, NPC, objectives, HUD and restore; Python and Node parity, browser acceptance separate |
+| `gameplay.stage6_actions` | verified | operation | 1 | ops: stage6.actions, stage6.motion | Evidence L2. clip events, root delta, named pose masks, sockets, optional foot IK and deterministic fictional action timing |
+| `gameplay.stage6_driving` | verified | operation | 1 | ops: stage6.vehicle, stage6.driving_plan | Evidence L2. dynamic load transfer, bounded axle suspension, contact approximations, braking and safe-gap route intentions; empirical and native gates pending |
+| `engine.stage6_native_gameplay` | implemented | operation |  | ops: stage6.native_gameplay; files: runtime/cpp/include/foundry/functional_gameplay.hpp, runtime/unity/gameplay_contracts/FoundryMechanismContract.cs | Evidence L1. version-aware API and package routes only; no native Editor build or playtest |
 | `engine.checkpoint_hall_browser` | implemented | operation |  | files: foundry/benchmarks/checkpoint_hall.py, runtime/threejs/checkpoint-hall/accept.mjs | Evidence L1. Chromium launched; local input driver timed out before native browser evidence was collected |
 | `engine.packaging_playtest` | planned | operation |  |  |  |
 

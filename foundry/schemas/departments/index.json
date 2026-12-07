@@ -69,6 +69,11 @@
   "version": "1.0.0",
   "file": "compiled-brief.schema.json"
  },
+ "compiled-gameplay-scene": {
+  "id": "aaa-foundry/compiled-gameplay-scene/1",
+  "version": "1.0.0",
+  "file": "compiled-gameplay-scene.schema.json"
+ },
  "constructed-asset": {
   "id": "aaa-foundry/constructed-asset/1",
   "version": "1.0.0",
@@ -104,10 +109,30 @@
   "version": "1.0.0",
   "file": "first-person-reference-job.schema.json"
  },
+ "functional-asset": {
+  "id": "aaa-foundry/functional-asset/1",
+  "version": "1.0.0",
+  "file": "functional-asset.schema.json"
+ },
  "game-brief-input": {
   "id": "aaa-foundry/game-brief-input/1",
   "version": "1.0.0",
   "file": "game-brief-input.schema.json"
+ },
+ "gameplay-checkpoint": {
+  "id": "aaa-foundry/gameplay-checkpoint/1",
+  "version": "1.0.0",
+  "file": "gameplay-checkpoint.schema.json"
+ },
+ "gameplay-inspection": {
+  "id": "aaa-foundry/gameplay-inspection/1",
+  "version": "1.0.0",
+  "file": "gameplay-inspection.schema.json"
+ },
+ "gameplay-scene": {
+  "id": "aaa-foundry/gameplay-scene/1",
+  "version": "1.0.0",
+  "file": "gameplay-scene.schema.json"
  },
  "graphics-quality": {
   "id": "aaa-foundry/graphics-quality/1",

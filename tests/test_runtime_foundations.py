@@ -269,7 +269,8 @@ def test_department_schemas_are_complete_versioned_and_in_sync():
             "quality-contract", "quality-inspection", "repair-ledger", "repair-result", "production-memory",
             "manufactured-part-request", "asset-execution-request", "constructed-asset", "asset-delivery", "first-person-reference-job",
             "fidelity-part-request", "fidelity-detail-requirement", "fidelity-surface-job", "asset-fidelity-profile",
-            "asset-fidelity-plan", "asset-fidelity-build", "asset-fidelity-inspection"}
+            "asset-fidelity-plan", "asset-fidelity-build", "asset-fidelity-inspection",
+            "gameplay-scene", "compiled-gameplay-scene", "gameplay-checkpoint", "functional-asset", "gameplay-inspection"}
     assert set(S.SCHEMAS) == want and not S.files_in_sync()
     for n, s in S.SCHEMAS.items():
         assert s["$id"] == f"aaa-foundry/{n}/1" and re.fullmatch(r"\d+\.\d+\.\d+", s["x-foundry-version"]) and "x-migrations" in s

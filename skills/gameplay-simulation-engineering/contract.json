@@ -1,0 +1,23 @@
+{
+  "skill_id":"gameplay-simulation-engineering",
+  "version":"1.0.0",
+  "domain":"functional_asset_gameplay_and_reference_physics",
+  "phase_introduced":6,
+  "implementation_mode":"executable_production",
+  "execution_contract":{
+    "summary":"Run and inspect deterministic kinematics, machinery, gameplay objectives, animation cues and persistence using a structured authored scene. Results are reference engineering evidence.",
+    "deterministic_outputs":["gameplay inspection receipt with technical verdict and pending playtest"],
+    "max_runtime_s":30
+  },
+  "dependencies":{
+    "engines":["Python reference","optional Three.js runtime"],
+    "tools":["python>=3.11","numpy"],
+    "paid_cloud_apis_required":false
+  },
+  "entrypoints":["skills/gameplay-simulation-engineering/scripts/run.py"],
+  "input_schema":"foundry/schemas/departments/gameplay-scene.schema.json",
+  "output_schema":"foundry/schemas/departments/gameplay-inspection.schema.json",
+  "examples":["python skills/gameplay-simulation-engineering/scripts/run.py"],
+  "rejection_criteria":["Exit 1 when the supplied inputs fail gameplay inspection.","Exit 2 with a structured error when the authored scene, input or path is invalid."],
+  "automated_tests":["tests/test_stage6_integration.py::test_skill_runs_with_structured_failure"]
+}

@@ -1,0 +1,14 @@
+{
+  "schema":"aaa-foundry/modeling-recipe/1",
+  "recipe":"service_gameplay",
+  "description":"Compile a functional scene, run input and inspect mechanics, objectives, persistence and HUD.",
+  "tier":2,
+  "params":{"scene":null,"timeline":[],"mechanisms":[],"travel":[],"animation":[]},
+  "steps":[
+    {"id":"scene","op":"stage6.compile","args":{"spec":"${scene}"}},
+    {"id":"simulation","op":"stage6.simulate","args":{"spec":{"compiled":"$scene","timeline":"${timeline}"}}},
+    {"id":"inspection","op":"stage6.inspect","args":{"spec":{"compiled":"$scene","timeline":"${timeline}",
+      "mechanisms":"${mechanisms}","travel":"${travel}","animation":"${animation}"}}}
+  ],
+  "outputs":{"hud":"$simulation.hud","save":"$simulation.save","inspection":"$inspection"}
+}

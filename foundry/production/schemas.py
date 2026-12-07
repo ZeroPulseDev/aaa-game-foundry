@@ -30,6 +30,7 @@ from .reference_intelligence import CATEGORIES, CLAIMS, PROJECTIONS
 from .manufactured_geometry import PARTS
 from .fidelity_geometry import KINDS as FIDELITY_KINDS
 from .fidelity_material import CHANNELS as FIDELITY_CHANNELS, MATERIAL_KINDS, LAYER_KINDS
+from .functional_assets import OBJECT_TYPES
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_DIR = ROOT / "foundry" / "schemas" / "departments"
@@ -654,6 +655,43 @@ SCHEMAS.update({
         "asset_sha256":{"type":["string","null"]},"geometry":_list(ENGINEERING_OBJECT),"materials":ENGINEERING_OBJECT,
         "runtime":_list(ENGINEERING_OBJECT),"measurements":_list(ENGINEERING_OBJECT),"pillars":ENGINEERING_OBJECT,
         "artistic":ENGINEERING_OBJECT,"issues":_list(ID)}),
+})
+
+
+GAMEPLAY_BOX=_required({"min":VEC3,"max":VEC3})
+GAMEPLAY_OBJECT=_obj({"id":ID,"kind":{"enum":list(OBJECT_TYPES)},"position":VEC3,"focus":VEC3,
+    "range":NUM,"mass_kg":NUM,"friction":NUM,"collider":GAMEPLAY_BOX,"sensor":GAMEPLAY_BOX,
+    "motion":_required({"delta_m":VEC3,"speed_mps":NUM}),"drives":ID,"remote_only":{"type":"boolean"},
+    "once":{"type":"boolean"},"consume":{"type":"boolean"},"item":ID,"requires_item":ID,"requires_mission":ID,
+    "mission":ID,"audio":ID,"animation":ID,"event":ID,"durability":_int(1,10000),"interaction_damage":_int(1,10000)},
+    ["id","kind","position"])
+SCHEMAS.update({
+    "gameplay-scene":_s("gameplay-scene","Versioned gameplay world source with physical and functional asset bindings.",_obj({
+        "schema":{"const":"aaa-foundry/gameplay-scene/1"},"id":ID,"revision":_int(1,10000),"grid":_list(ID,3,32),"spawn":VEC3,
+        "camera_yaw":NUM,"base":ENGINEERING_OBJECT,"fixtures":_list(_required({"id":ID,**GAMEPLAY_BOX['properties']}),0,64),
+        "objects":_list(GAMEPLAY_OBJECT,1,48),"input_map":ENGINEERING_OBJECT,"hud":_list(ENGINEERING_OBJECT,0,16),
+        "slots":_list(ID,0,8),"items":_map(_obj({"stack":_int(1,99),"slot":ID},["stack"])),
+        "missions":_list(_obj({"id":ID,"label":ID,"requires":_list(ID,0,16),"reward":ID,
+            "checkpoint":{"type":"boolean"}},["id","label"]),1,16),
+        "npc":_obj({"patrol":_list(VEC2,2,12),"speed":NUM,"sight":NUM,"hearing":NUM,
+                   "period_ticks":_int(60,3600),"rest_ticks":_int(0,3599)},["patrol"]),
+        "budget":_obj({"colliders":_int(1,200)},["colliders"])},
+        ["schema","id","grid","spawn","objects","missions","input_map"])),
+    "compiled-gameplay-scene":_intel_schema("compiled-gameplay-scene","Normalized scene and collision/navigation data for shared runtime.",{
+        "sha256":NATIVE_SHA,"scene":ENGINEERING_OBJECT,"scope":ID}),
+    "gameplay-checkpoint":_s("gameplay-checkpoint","Portable scene revision and deterministic checkpoint state.",_required({
+        "schema":{"const":"aaa-foundry/gameplay-checkpoint/1"},"scene":ID,"revision":_int(1,10000),
+        "state":_required({"tick":_int(0,20_000_000),"player":ENGINEERING_OBJECT,"crouch":{"type":"boolean"},
+            "camera":ENGINEERING_OBJECT,"view":{"enum":["first","third"]},"held":ENGINEERING_OBJECT,
+            "inventory":_map(_int(0,99)),"equipment":_map(ID),"completed":_list(ID,0,16),
+            "checkpoint":{"type":["string","null"]},"objects":_map(ENGINEERING_OBJECT),"npc":{"type":["object","null"]}})})),
+    "functional-asset":_intel_schema("functional-asset","Audited visual component, sockets and separate gameplay behavior.",{
+        "sha256":NATIVE_SHA,"id":ID,"visual":ENGINEERING_OBJECT,"physics":ENGINEERING_OBJECT,
+        "behavior":ENGINEERING_OBJECT,"events":_map(ID),"persistence":{"enum":["checkpoint","transient"]},
+        "budget":ENGINEERING_OBJECT}),
+    "gameplay-inspection":_intel_schema("gameplay-inspection","Executable gameplay quality gate with separate experiential evidence.",{
+        "sha256":NATIVE_SHA,"status":{"enum":["repair-required","technical-review-ready"]},
+        "checks":_map({"type":"boolean"}),"missing":_list(ID),"runtime":ID,"experience":ID}),
 })
 
 

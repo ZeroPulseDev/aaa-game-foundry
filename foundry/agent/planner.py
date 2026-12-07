@@ -76,6 +76,11 @@ NODES = {
     "reference_asset_preflight": {"caps": ["infra.reference_asset_compilation", "infra.native_package_conversion"], "deps": [], "planning_only": True},
     "production_asset_execution": {"caps": ["infra.reference_asset_execution"], "deps": ["reference_asset_preflight"], "offline_tool": True},
     "asset_fidelity": {"caps": ["infra.asset_fidelity_execution"], "deps": ["production_asset_execution"], "offline_tool": True},
+    "functional_assets": {"caps": ["gameplay.functional_asset_contract"], "deps": ["gameplay_core", "state_persistence"]},
+    "integrated_gameplay": {"caps": ["gameplay.stage6_reference_runtime"], "deps": ["functional_assets","input","hud"]},
+    "animation_actions": {"caps": ["gameplay.stage6_actions"], "deps": ["character_animation","targeting"]},
+    "vehicle_physics_reference": {"caps": ["gameplay.stage6_driving"], "deps": ["vehicle_dynamics"]},
+    "opponent_route_reference": {"caps": ["gameplay.stage6_driving"], "deps": ["vehicle_physics_reference","road_network","navigation"]},
     "engine_unreal_editor_preflight": {"caps": ["infra.native_fixture_preparation", "material.native_material_binding"], "deps": ["reference_asset_preflight"], "planning_only": True},
     "engine_unity_editor_preflight": {"caps": ["infra.native_fixture_preparation", "material.native_material_binding"], "deps": ["reference_asset_preflight"], "planning_only": True},
     "packaging": {"caps": ["engine.packaging_playtest"], "deps": []},
@@ -83,6 +88,9 @@ NODES = {
 }
 CORE = ["materials", "gameplay_core", "input", "cameras", "audio", "hud", "menus", "state_persistence", "rendering", "packaging", "playtesting"]
 FEATURES = [  # (pattern, nodes)
+    (r"\brac(e|er|ing)\b|\bdriv(e|ing)\b", ["vehicle_physics_reference","opponent_route_reference"]),
+    (r"first[- ]person|third[- ]person|\brpg\b|survival|interactive (door|machinery)|inventory", ["integrated_gameplay"]),
+    (r"third[- ]person action|fighting|brawler|melee|\brpg\b", ["animation_actions"]),
     (r"racing|action|\brpg\b|survival|first[- ]person|weather|rain|lighting|\bpbr\b|high[- ]fidelity", ["graphics_effects"]),
     (r"realistic|photoreal|high[- ]fidelity|visual benchmark|\baaa\b", ["visual_acceptance"]),
     (r"open[- ]world|streaming", ["graphics_assets"]),

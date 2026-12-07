@@ -66,3 +66,9 @@ The next milestone is a captured Checkpoint Hall run through trusted keyboard in
 Stage 5 adds production-detail targets, attributed mechanical and architectural geometry, baked PBR surface layers, independent material regions and aligned planar projection. A pipe union and wall louver use the same recipe and produce inspectable glTF packages. The evidence includes a controlled chamfer/roll comparison, parametric LOD checks and a localized rebuild. The hero target still requires artistic and intended-engine evidence. [Stage 5 checkpoint](agents/stage5-fidelity-handoff.md)
 
 The next implementation stage should qualify chart-aware wear and surface-normal transfer on one assembly in a renderer with neutral reference lighting. Continue the isolated Unreal import and Checkpoint Hall input gates when their blockers clear. Keep general retopology, native live layers, full clip and deformation acceptance, and broader gameplay work tracked independently. [Open backlog](regression_backlog.md)
+
+### Stage 6 · Functional gameplay and physical simulation
+
+Service Bay joins authored machinery, moving collision, first- and third-person reference controls, NPC state, mission dependencies, equipment, save/reset, audio cues and the live HUD contract. Python and Node replay the same input and checkpoints. Fictional actions consume skeletal hit queries and clip events. An opt-in vehicle variant adds axle loads and bounded suspension while preserving baseline vehicle parity. Native targeting remains at preflight maturity. [Stage 6 checkpoint](agents/stage6-gameplay-handoff.md)
+
+The next milestone should qualify one trusted-input WebGL run and one isolated native mechanism with collision and save evidence. Then validate reference lighting and chart-aware surface normal transfer on an existing asset. Full movement, animation, NPC, empirical vehicle and artistic gates remain independent.

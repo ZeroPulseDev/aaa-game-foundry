@@ -1,0 +1,32 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/compiled-gameplay-scene/1",
+ "title": "compiled-gameplay-scene",
+ "description": "Normalized scene and collision/navigation data for shared runtime.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/compiled-gameplay-scene/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "scene": {
+   "type": "object"
+  },
+  "scope": {
+   "type": "string",
+   "minLength": 1
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "scene",
+  "scope"
+ ],
+ "additionalProperties": false
+}

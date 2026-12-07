@@ -85,7 +85,7 @@ def deserialize_state(blob):
     return s
 
 
-def step(p, s, throttle, brake, steer, mu, dt):
+def step(p, s, throttle, brake, steer, mu, dt, *, extended=None):
     """Advance state s in place by dt; returns diagnostics. Operation order is mirrored by the JS and C++ ports."""
     m, L, a = p["mass_kg"], p["wheelbase_m"], p["cg_to_front_m"]
     b = L - a
@@ -103,6 +103,10 @@ def step(p, s, throttle, brake, steer, mu, dt):
     # loads
     fzf = m * G * b / L
     fzr = m * G * a / L
+    if extended is not None:
+        transfer=m*extended['acceleration']*extended['cg_height_m']/L
+        fzf=max(m*G*.08,min(m*G*.92,fzf-transfer))
+        fzr=m*G-fzf
     # drivetrain (speed-scheduled automatic gearbox)
     wheel_rpm = vx / p["wheel_radius_m"] * 60.0 / (2.0 * math.pi)
     ratios = p["gear_ratios"]
@@ -136,8 +140,12 @@ def step(p, s, throttle, brake, steer, mu, dt):
     ar = -math.atan2(vy - b * r, vxe)
     fyf_max = math.sqrt(max(0.0, (mu * fzf) * (mu * fzf) - fxf * fxf))
     fyr_max = math.sqrt(max(0.0, (mu * fzr) * (mu * fzr) - fxr * fxr))
-    fyf = max(-fyf_max, min(fyf_max, p["cornering_stiffness_front"] * af))
-    fyr = max(-fyr_max, min(fyr_max, p["cornering_stiffness_rear"] * ar))
+    if extended is None:
+        fyf = max(-fyf_max, min(fyf_max, p["cornering_stiffness_front"] * af))
+        fyr = max(-fyr_max, min(fyr_max, p["cornering_stiffness_rear"] * ar))
+    else:
+        fyf=fyf_max*math.tanh(p["cornering_stiffness_front"]*af/max(1.,fyf_max))
+        fyr=fyr_max*math.tanh(p["cornering_stiffness_rear"]*ar/max(1.,fyr_max))
     # resistances
     fdrag = 0.5 * p["air_density"] * p["cda_m2"] * vx * abs(vx)
     froll = p["rolling_resistance"] * m * G if vx > 0.0 else 0.0
@@ -162,7 +170,11 @@ def step(p, s, throttle, brake, steer, mu, dt):
     s["yaw"], s["vx"], s["vy"], s["yaw_rate"], s["steer"], s["gear"] = yaw, vx, vy, r, d, gear
     s["t"] += dt
     s["odometer"] += math.sqrt(vx * vx + vy * vy) * dt
-    return {"a_lat": (fyr + fyf * cd + fxf * sd) / m, "a_long": ax - vy * r, "rpm": rpm, "slip_front": af, "slip_rear": ar}
+    result={"a_lat": (fyr + fyf * cd + fxf * sd) / m, "a_long": ax - vy * r, "rpm": rpm, "slip_front": af, "slip_rear": ar}
+    if extended is not None:
+        result.update(axle_load_n=[fzf,fzr],long_force_n=[fxf,fxr],lateral_force_n=[fyf,fyr],
+                      lateral_slip_rad=[af,ar])
+    return result
 
 
 def expand_segments(segments, dt):

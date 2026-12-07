@@ -1,0 +1,115 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/gameplay-checkpoint/1",
+ "title": "gameplay-checkpoint",
+ "description": "Portable scene revision and deterministic checkpoint state.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/gameplay-checkpoint/1"
+  },
+  "scene": {
+   "type": "string",
+   "minLength": 1
+  },
+  "revision": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 10000
+  },
+  "state": {
+   "type": "object",
+   "properties": {
+    "tick": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 20000000
+    },
+    "player": {
+     "type": "object"
+    },
+    "crouch": {
+     "type": "boolean"
+    },
+    "camera": {
+     "type": "object"
+    },
+    "view": {
+     "enum": [
+      "first",
+      "third"
+     ]
+    },
+    "held": {
+     "type": "object"
+    },
+    "inventory": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 99
+     }
+    },
+    "equipment": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "completed": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 0,
+     "maxItems": 16
+    },
+    "checkpoint": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "objects": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object"
+     }
+    },
+    "npc": {
+     "type": [
+      "object",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "tick",
+    "player",
+    "crouch",
+    "camera",
+    "view",
+    "held",
+    "inventory",
+    "equipment",
+    "completed",
+    "checkpoint",
+    "objects",
+    "npc"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "schema",
+  "scene",
+  "revision",
+  "state"
+ ],
+ "additionalProperties": false
+}

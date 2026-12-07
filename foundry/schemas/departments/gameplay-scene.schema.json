@@ -1,0 +1,412 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/gameplay-scene/1",
+ "title": "gameplay-scene",
+ "description": "Versioned gameplay world source with physical and functional asset bindings.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/gameplay-scene/1"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "revision": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 10000
+  },
+  "grid": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 3,
+   "maxItems": 32
+  },
+  "spawn": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "camera_yaw": {
+   "type": "number"
+  },
+  "base": {
+   "type": "object"
+  },
+  "fixtures": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "min": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "max": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     }
+    },
+    "required": [
+     "id",
+     "min",
+     "max"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0,
+   "maxItems": 64
+  },
+  "objects": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "kind": {
+      "enum": [
+       "door",
+       "slider",
+       "switch",
+       "button",
+       "lever",
+       "lift",
+       "platform",
+       "machine",
+       "pickup",
+       "container",
+       "trigger",
+       "destructible"
+      ]
+     },
+     "position": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "focus": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "range": {
+      "type": "number"
+     },
+     "mass_kg": {
+      "type": "number"
+     },
+     "friction": {
+      "type": "number"
+     },
+     "collider": {
+      "type": "object",
+      "properties": {
+       "min": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "max": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       }
+      },
+      "required": [
+       "min",
+       "max"
+      ],
+      "additionalProperties": false
+     },
+     "sensor": {
+      "type": "object",
+      "properties": {
+       "min": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "max": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       }
+      },
+      "required": [
+       "min",
+       "max"
+      ],
+      "additionalProperties": false
+     },
+     "motion": {
+      "type": "object",
+      "properties": {
+       "delta_m": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "speed_mps": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "delta_m",
+       "speed_mps"
+      ],
+      "additionalProperties": false
+     },
+     "drives": {
+      "type": "string",
+      "minLength": 1
+     },
+     "remote_only": {
+      "type": "boolean"
+     },
+     "once": {
+      "type": "boolean"
+     },
+     "consume": {
+      "type": "boolean"
+     },
+     "item": {
+      "type": "string",
+      "minLength": 1
+     },
+     "requires_item": {
+      "type": "string",
+      "minLength": 1
+     },
+     "requires_mission": {
+      "type": "string",
+      "minLength": 1
+     },
+     "mission": {
+      "type": "string",
+      "minLength": 1
+     },
+     "audio": {
+      "type": "string",
+      "minLength": 1
+     },
+     "animation": {
+      "type": "string",
+      "minLength": 1
+     },
+     "event": {
+      "type": "string",
+      "minLength": 1
+     },
+     "durability": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+     },
+     "interaction_damage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "position"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 1,
+   "maxItems": 48
+  },
+  "input_map": {
+   "type": "object"
+  },
+  "hud": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0,
+   "maxItems": 16
+  },
+  "slots": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0,
+   "maxItems": 8
+  },
+  "items": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "stack": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99
+     },
+     "slot": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "required": [
+     "stack"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "missions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1
+     },
+     "requires": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 0,
+      "maxItems": 16
+     },
+     "reward": {
+      "type": "string",
+      "minLength": 1
+     },
+     "checkpoint": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "label"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 1,
+   "maxItems": 16
+  },
+  "npc": {
+   "type": "object",
+   "properties": {
+    "patrol": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "minItems": 2,
+     "maxItems": 12
+    },
+    "speed": {
+     "type": "number"
+    },
+    "sight": {
+     "type": "number"
+    },
+    "hearing": {
+     "type": "number"
+    },
+    "period_ticks": {
+     "type": "integer",
+     "minimum": 60,
+     "maximum": 3600
+    },
+    "rest_ticks": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 3599
+    }
+   },
+   "required": [
+    "patrol"
+   ],
+   "additionalProperties": false
+  },
+  "budget": {
+   "type": "object",
+   "properties": {
+    "colliders": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    }
+   },
+   "required": [
+    "colliders"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "schema",
+  "id",
+  "grid",
+  "spawn",
+  "objects",
+  "missions",
+  "input_map"
+ ],
+ "additionalProperties": false
+}

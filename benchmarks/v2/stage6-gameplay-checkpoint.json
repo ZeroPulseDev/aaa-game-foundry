@@ -1,0 +1,277 @@
+{
+  "schema": "aaa-foundry/stage6-gameplay-checkpoint/1",
+  "stage5_baseline": {
+    "implementation": "b39f587b51e6fd8a1b7d5f48a8efff937f54acd6",
+    "handoff": "c4176d088d940e557df954b08150f72f372d7948",
+    "artistic_acceptance": "open",
+    "retained_artifacts": {
+      "benchmarks/v2/stage5-assemblies.png": "d1f700be183b7807dc597c26e4fe3ecf118db1f77334a178b145034f64b80922",
+      "benchmarks/v2/stage5-edge-comparison.png": "20ec384849e2fe96e1646c98d6eda2cdac814a15ffcb11d2f8cb5f96d8351e26",
+      "benchmarks/v2/stage5-fidelity-checkpoint.json": "71a0d95574650d5550496cbb8d726203f5aec58564fa3a5c0baf74b8e26fa6e6",
+      "examples/stage5-fidelity/union.json": "25097bdf2a05973bc0cf43b539051bd95f21eeb8f00fd68e3ddc1a8dd810ac05",
+      "examples/stage5-fidelity/louver.json": "76aa43c31211331226eda76e3ce5b9507a97911566b8673f0e7422a16a96442c"
+    }
+  },
+  "inventory": {
+    "operations": 229,
+    "new_operations": [
+      "stage6.actions",
+      "stage6.compile",
+      "stage6.driving_plan",
+      "stage6.functional_asset",
+      "stage6.inspect",
+      "stage6.motion",
+      "stage6.native_gameplay",
+      "stage6.simulate",
+      "stage6.vehicle"
+    ],
+    "capabilities": 133,
+    "preserved_operation_contracts": 220,
+    "schema_count": 75,
+    "preserved_schema_contracts": 70,
+    "skill_directories": 26,
+    "contract_complete_skills": 17,
+    "new_skill": "gameplay-simulation-engineering"
+  },
+  "stage5_surface_audit": {
+    "source_sha256": "58b95eeccff9f8ad038c1ef2a1c18be51281db149b19f56487991b00305e5aad",
+    "geometry": {
+      "triangles": 9048,
+      "degenerate_uv_triangles": 0,
+      "mirrored_uv_triangles": 4364,
+      "tangents_exported": 0,
+      "same_material_uv_discontinuities": 2583,
+      "same_material_shared_edges": 13188
+    },
+    "textures": {
+      "coating": {
+        "orm": {
+          "size": [
+            48,
+            48
+          ],
+          "max_u_wrap_delta": 0.0,
+          "max_v_wrap_delta": 0.14902,
+          "roughness_range": [
+            0.45098,
+            0.631373
+          ]
+        },
+        "normal": {
+          "size": [
+            48,
+            48
+          ],
+          "max_u_wrap_delta": 0.003922,
+          "max_v_wrap_delta": 0.0,
+          "max_unit_length_error": 0.000261
+        },
+        "albedo": {
+          "size": [
+            48,
+            48
+          ],
+          "max_u_wrap_delta": 0.0,
+          "max_v_wrap_delta": 0.0
+        }
+      },
+      "steel": {
+        "orm": {
+          "size": [
+            48,
+            48
+          ],
+          "max_u_wrap_delta": 0.0,
+          "max_v_wrap_delta": 0.14902,
+          "roughness_range": [
+            0.431373,
+            0.584314
+          ]
+        },
+        "normal": {
+          "size": [
+            48,
+            48
+          ],
+          "max_u_wrap_delta": 0.011765,
+          "max_v_wrap_delta": 0.0,
+          "max_unit_length_error": 0.000384
+        },
+        "albedo": {
+          "size": [
+            48,
+            48
+          ],
+          "max_u_wrap_delta": 0.0,
+          "max_v_wrap_delta": 0.0
+        }
+      },
+      "seal": {
+        "orm": {
+          "size": [
+            48,
+            48
+          ],
+          "max_u_wrap_delta": 0.0,
+          "max_v_wrap_delta": 0.14902,
+          "roughness_range": [
+            0.521569,
+            0.635294
+          ]
+        },
+        "normal": {
+          "size": [
+            48,
+            48
+          ],
+          "max_u_wrap_delta": 0.011765,
+          "max_v_wrap_delta": 0.003922,
+          "max_unit_length_error": 0.000384
+        },
+        "albedo": {
+          "size": [
+            48,
+            48
+          ],
+          "max_u_wrap_delta": 0.0,
+          "max_v_wrap_delta": 0.0
+        }
+      }
+    },
+    "scope": "existing mesh and decoded textures; no geometry rebuild, native render, measured reflectance or normal transfer"
+  },
+  "functional_asset": {
+    "schema": "aaa-foundry/functional-asset/1",
+    "id": "tideway_union",
+    "visual": {
+      "component": "release_pin",
+      "socket": null,
+      "pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "collision": "convex",
+      "materials": [
+        "steel"
+      ],
+      "package_sha256": "e678af3c4bd32075bfcfc1796020ec98736b47c073b146c038b09697814efc9a"
+    },
+    "physics": {
+      "mass_kg": 0.32,
+      "friction": 0.46,
+      "restitution": 0.05
+    },
+    "behavior": {
+      "kind": "slider",
+      "delta_m": [
+        0,
+        0,
+        0.018
+      ],
+      "initial_state": "rest",
+      "active_state": "active"
+    },
+    "events": {
+      "gameplay": "pump_switch",
+      "audio": "pump_start",
+      "animation": "pump_engage"
+    },
+    "persistence": "checkpoint",
+    "budget": {
+      "triangles": 9048,
+      "limit": 20000
+    },
+    "sha256": "8c5d99cccd5ba10b681e308ae0c3ce5618e5b78b6a695d43349df3168f558780"
+  },
+  "runtime": {
+    "status": "technical-review-ready",
+    "fixture": "service-bay",
+    "technical": {
+      "schema": "aaa-foundry/gameplay-inspection/1",
+      "status": "technical-review-ready",
+      "checks": {
+        "mechanics": true,
+        "collision_and_travel": true,
+        "movement": true,
+        "animation": true,
+        "objectives": true,
+        "hud": true,
+        "persistence": true,
+        "reset": true
+      },
+      "missing": [],
+      "runtime": "separate engine or browser capture required",
+      "experience": "pending human playtest",
+      "sha256": "19ccf43e62fdcbe08018a3d758308c0d3d04da8cf6cc29c71b77b9c8d8ec25b3"
+    },
+    "parity": {
+      "status": "passed",
+      "samples": 674,
+      "max_abs_difference": 2.220446049250313e-16,
+      "objectives": 3,
+      "scope": "Node state, event and HUD parity; no browser rendering"
+    },
+    "resources": {
+      "wall_s": 0.255,
+      "process_rss_mib": 41.63,
+      "python_peak_working_set_mib": 42.97
+    },
+    "output": "workspace/stage6-runtime",
+    "cached_stock": true,
+    "trace": {
+      "path": "workspace/stage6-runtime/service-bay-trace.png",
+      "sha256": "9e5806a92782ed03290f3733590e23214f44cdefce0feb3f148187e4aec18454",
+      "bytes": 24794
+    }
+  },
+  "validation": {
+    "stage6_unit_and_integration_passes": 18,
+    "broader_targeted_passes": 77,
+    "broader_targeted_skips": 1,
+    "additional_reference_and_schema_passes": 63,
+    "python_syntax_modules": 21,
+    "javascript_syntax_modules": 3,
+    "schemas_in_sync": true,
+    "capabilities_in_sync": true,
+    "registered_tier1": {
+      "guard": {
+        "ok": false,
+        "job": "Stage 6 registered Tier 1",
+        "reason": "Stage 6 registered Tier 1 deferred: free memory 2.38 GB < 1 GB needed + 1.5 GB reserve (machine shared with other work; run lightweight diagnostics instead)",
+        "snapshot": {
+          "free_gb": 2.38,
+          "total_gb": 15.93,
+          "cpu_percent": 15.1,
+          "cpu_count": 12
+        }
+      },
+      "status": "deferred"
+    }
+  },
+  "browser": {
+    "status": "deferred",
+    "launches": 0,
+    "free_gib": 1.66,
+    "need_gib": 1.5,
+    "reserve_gib": 1.5,
+    "scope": "Service Bay browser admission"
+  },
+  "native": {
+    "unreal": "L1; no Editor execution",
+    "unity": "L1; unavailable",
+    "cpp": "new contract remains uncompiled; prior conformance deferred"
+  },
+  "preserved_open_gates": [
+    "artistic asset acceptance",
+    "general high-to-low baking",
+    "native LOD integration",
+    "production character deformation",
+    "native layered materials",
+    "Checkpoint Hall browser acceptance",
+    "Unreal and Unity builds and playtests",
+    "native C++ conformance",
+    "external MCP acceptance",
+    "Kestrel GT V3 paused"
+  ]
+}

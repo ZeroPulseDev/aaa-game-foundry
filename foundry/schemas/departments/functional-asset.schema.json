@@ -1,0 +1,59 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/functional-asset/1",
+ "title": "functional-asset",
+ "description": "Audited visual component, sockets and separate gameplay behavior.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/functional-asset/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "visual": {
+   "type": "object"
+  },
+  "physics": {
+   "type": "object"
+  },
+  "behavior": {
+   "type": "object"
+  },
+  "events": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "persistence": {
+   "enum": [
+    "checkpoint",
+    "transient"
+   ]
+  },
+  "budget": {
+   "type": "object"
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "id",
+  "visual",
+  "physics",
+  "behavior",
+  "events",
+  "persistence",
+  "budget"
+ ],
+ "additionalProperties": false
+}

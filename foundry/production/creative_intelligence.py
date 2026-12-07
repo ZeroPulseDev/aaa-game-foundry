@@ -16,12 +16,12 @@ from .reference_compiler import METHODS, SHAPES
 DIRECTION = ('art_style','realism','geometry_complexity','material_language','palette','architecture','composition',
              'character_design','lighting','animation','interface','camera','audio','prohibited_substitutions')
 GENRES = {
-    'open-world-racing':('racing',('vehicle_assets','road_network','traffic','world_streaming','vehicle_dynamics')),
-    'third-person-action':('action',('character_animation','third_person_camera','targeting','npc_behaviour','combat')),
-    'first-person-exploration':('exploration',('first_person_camera','modular_architecture','navigation','targeting')),
-    'fighting':('action',('character_animation','targeting','combat','progression')),
-    'role-playing':('rpg',('character_animation','npc_behaviour','combat','progression','world_backend')),
-    'survival':('survival',('terrain','modular_architecture','npc_behaviour','progression','world_backend')),
+    'open-world-racing':('racing',('vehicle_assets','road_network','traffic','world_streaming','vehicle_dynamics','opponent_route_reference')),
+    'third-person-action':('action',('character_animation','third_person_camera','targeting','npc_behaviour','combat','integrated_gameplay','animation_actions')),
+    'first-person-exploration':('exploration',('first_person_camera','modular_architecture','navigation','targeting','integrated_gameplay')),
+    'fighting':('action',('character_animation','targeting','combat','progression','animation_actions')),
+    'role-playing':('rpg',('character_animation','npc_behaviour','combat','progression','world_backend','integrated_gameplay','animation_actions')),
+    'survival':('survival',('terrain','modular_architecture','npc_behaviour','progression','world_backend','integrated_gameplay')),
 }
 GENRE_PATTERNS = (
     ('open-world-racing',r'\brace\b|racing|racer|driv'),

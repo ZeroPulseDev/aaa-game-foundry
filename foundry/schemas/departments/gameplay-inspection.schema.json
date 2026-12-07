@@ -1,0 +1,56 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/gameplay-inspection/1",
+ "title": "gameplay-inspection",
+ "description": "Executable gameplay quality gate with separate experiential evidence.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/gameplay-inspection/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "status": {
+   "enum": [
+    "repair-required",
+    "technical-review-ready"
+   ]
+  },
+  "checks": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "boolean"
+   }
+  },
+  "missing": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0
+  },
+  "runtime": {
+   "type": "string",
+   "minLength": 1
+  },
+  "experience": {
+   "type": "string",
+   "minLength": 1
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "status",
+  "checks",
+  "missing",
+  "runtime",
+  "experience"
+ ],
+ "additionalProperties": false
+}

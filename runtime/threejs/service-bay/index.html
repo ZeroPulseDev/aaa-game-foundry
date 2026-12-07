@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service Bay · Foundry</title>
+<link rel="stylesheet" href="./service.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
+</head>
+<body>
+<main>
+  <canvas id="stage" aria-label="Service Bay gameplay viewport"></canvas>
+  <header class="panel">
+    <p class="designation">FOUNDRY · ENGINEERING PROTOTYPE</p>
+    <h1>Service Bay</h1>
+    <p id="objective" role="status">Loading service bay…</p>
+    <p id="counter"></p>
+    <progress id="progress" max="3" value="0" aria-label="Objectives completed"></progress>
+  </header>
+  <div class="reticle" aria-hidden="true">+</div>
+  <aside class="panel state" aria-label="Current state">
+    <p id="stance"></p><p id="npc"></p><p id="inventory"></p>
+    <p id="notice" role="status"></p>
+  </aside>
+  <footer class="panel">
+    <p>WASD Move · ← → Look · Space Jump · Ctrl Crouch · Shift Sprint · E Interact · V Camera · R Reset</p>
+    <div><button id="save">Save</button><button id="restore">Load</button><button id="audio" aria-pressed="false">Audio off</button></div>
+  </footer>
+</main>
+<script type="module" src="./view.mjs"></script>
+</body>
+</html>

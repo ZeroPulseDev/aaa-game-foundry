@@ -2377,6 +2377,42 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SCHEM
 {"op": "anim.validate_clip", "setup": [{"id": "c", "op": "character.build_skeleton", "args": {}}, {"id": "clips", "op": "anim.procedural_clips", "args": {"character": "$c", "which": ["idle", "walk"], "fps": 20}}], "args": {"clip": "$clips.1", "skeleton": "$c.skeleton"}}
 ```
 
+### `stage6.actions`
+
+Execute animation-timed fictional actions, capsule queries and defense/recovery state.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {health,events,action,phase,scope}
+
+Validation: clip hit window validated before using existing skeletal collision; one hit per action and target; defense, interruption and recovery are explicit
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage6.actions", "args": {"spec": {"attacker": {"skeleton": {"joints": [{"name": "root", "head": [0, 0, 0], "tail": [0, 0, 1]}, {"name": "tip", "parent": "root", "head": [0, 0, 1], "tail": [0, 0, 2]}]}}, "defenders": [{"id": "training_target", "skeleton": {"joints": [{"name": "root", "head": [0, 0, 0], "tail": [0, 0, 1]}, {"name": "tip", "parent": "root", "head": [0, 0, 1], "tail": [0, 0, 2]}]}, "position": [0, -0.25, 0], "hurtboxes": [{"joint": "tip", "radius": 0.17}]}], "actions": {"swing": {"clip": {"name": "test_swing", "duration_s": 0.27, "loop": false, "tracks": {}, "events": [{"t": 0.065, "name": "hit_start"}, {"t": 0.16, "name": "hit_end"}]}, "damage": 12, "hitboxes": [{"joint": "tip", "radius": 0.2}]}}, "timeline": [{"action": "swing", "ticks": 18}]}}}
+```
+
+### `stage6.motion`
+
+Sample gameplay motion with optional glTF import, body layering, grounded IK and equipment sockets.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {clip,pose,root_delta,events,contacts,sockets,scope}
+
+Validation: uses existing import and solver contracts; IK runs only for declared grounded feet in the supplied pose-space terrain
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage6.motion", "args": {"spec": {"skeleton": {"joints": [{"name": "root", "head": [0, 0, 0], "tail": [0, 0, 1]}, {"name": "tip", "parent": "root", "head": [0, 0, 1], "tail": [0, 0, 2]}]}, "import": {"gltf": {"asset": {"version": "2.0"}, "nodes": [{"name": "root", "children": [1]}, {"name": "tip"}], "scene": 0, "scenes": [{"nodes": [0]}], "buffers": [{"byteLength": 32, "uri": "data:application/octet-stream;base64,AAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAM3MzL4="}], "bufferViews": [{"buffer": 0, "byteLength": 8}, {"buffer": 0, "byteOffset": 8, "byteLength": 24}], "accessors": [{"type": "SCALAR", "componentType": 5126, "bufferView": 0, "count": 2, "min": [0], "max": [1]}, {"type": "VEC3", "componentType": 5126, "bufferView": 1, "count": 2}], "animations": [{"name": "advance", "samplers": [{"input": 0, "output": 1, "interpolation": "LINEAR"}], "channels": [{"sampler": 0, "target": {"node": 0, "path": "translation"}}]}]}, "events": [{"t": 0.2, "name": "contact"}]}, "time_s": 0.4, "sockets": [{"name": "tool", "joint": "tip"}]}}}
+```
+
 ## Lane W
 
 ### `world.biome_map`
@@ -2966,6 +3002,96 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SAVE`
 {"op": "gameplay.save_roundtrip", "args": {"state": {"money": 1200, "cars": ["car_coupe"], "progress": {"intro": true}}, "version": 2, "required": ["money", "cars"], "migrations": {"1": {"to": 2, "rename": {"credits": "money"}, "add": {"cars": []}}}, "legacy": {"version": 1, "state": {"credits": 300}}}}
 ```
 
+### `stage6.compile`
+
+Validate a shared gameplay scene and compile authored paths and collision proxies.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {scene,scope,sha256}
+
+Validation: reject unsafe static travel, unreachable patrols, unbound inputs and missing mission sources
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage6.compile", "args": {"spec": {"schema": "aaa-foundry/gameplay-scene/1", "id": "short_scene", "grid": ["#####", "#...#", "#####"], "spawn": [1.5, 1.5, 0], "camera_yaw": 1.55, "missions": [{"id": "authorize", "label": "Authorize power", "checkpoint": true}], "objects": [{"id": "console", "kind": "button", "position": [2.0, 1.5, 0.9], "mission": "authorize", "animation": "press"}], "input_map": {"actions": {"forward": {"type": "axis"}, "strafe": {"type": "axis"}, "turn": {"type": "axis"}, "jump": {"type": "button"}, "sprint": {"type": "button"}, "crouch": {"type": "button"}, "interact": {"type": "button"}, "reset": {"type": "button"}, "camera": {"type": "button"}}, "contexts": {"play": [{"action": "forward", "device": "keyboard", "key": "KeyW", "scale": 1}, {"action": "strafe", "device": "keyboard", "key": "KeyD", "scale": 1}, {"action": "turn", "device": "keyboard", "key": "ArrowRight", "scale": 1}, {"action": "jump", "device": "keyboard", "key": "Space"}, {"action": "sprint", "device": "keyboard", "key": "ShiftLeft"}, {"action": "crouch", "device": "keyboard", "key": "ControlLeft"}, {"action": "interact", "device": "keyboard", "key": "KeyE"}, {"action": "reset", "device": "keyboard", "key": "KeyR"}, {"action": "camera", "device": "keyboard", "key": "KeyV"}]}}, "hud": [{"id": "objective", "anchor": "top_left", "size": [480, 30], "bind": "objective"}]}}}
+```
+
+### `stage6.functional_asset`
+
+Validate physical and behavioral bindings to an existing visual package.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {id,visual,physics,behavior,events,persistence,budget,sha256}
+
+Validation: component and socket references resolve in the unmodified package; does not mutate rendering assets
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage6.functional_asset", "setup": [{"id": "ref", "op": "intel.reconcile", "args": {"spec": {"id": "sample_module", "references": [{"id": "drawing", "purpose": "technical", "category": "mechanical", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "observations": [{"component": "shell", "feature": "aperture", "kind": "fact", "value": "through", "confidence": 1.0, "statement": "The diagram includes an axial opening and a retained upper bolt."}]}]}}}, {"id": "brief", "op": "intel.compile", "args": {"spec": {"id": "sample_module", "scope": "architecture", "prompt": "Build a service portal.", "reference": "$ref", "components": [{"id": "shell", "shape": "repeatable", "references": ["drawing"]}, {"id": "bolt", "parent": "shell", "shape": "repeatable", "references": ["drawing"]}]}}}, {"id": "good", "op": "production.build_asset", "args": {"spec": {"brief": "$brief", "reference": "$ref", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "parts": [{"id": "shell", "geometry": {"id": "shell", "kind": "panel", "size_m": [1.2, 1.1, 0.2], "bevel_m": 0.01, "opening_m": [0.8, 0.7], "opening": "through", "regions": {"surface": "paint", "edge": "paint", "reveal": "paint"}}}, {"id": "bolt", "parent": "shell", "geometry": {"kind": "fastener", "radius_m": 0.025, "head_m": 0.013, "length_m": 0.035, "regions": {"surface": "paint"}}}], "materials": [{"id": "paint", "pbr": {"base_color": "#536954", "roughness": 0.5}}], "features": [{"id": "pass", "tier": "secondary", "component": "shell", "feature": "through-opening", "size_m": 0.7, "view_distance_m": 1.0}, {"id": "bolt", "tier": "tertiary", "component": "bolt", "feature": "hex-head", "size_m": 0.05, "view_distance_m": 1.0}]}}}], "args": {"spec": {"package": "$good.package", "component": "bolt", "kind": "button", "physics": {"mass_kg": 0.4}, "events": {"audio": "toggle", "animation": "press"}, "persistence": "checkpoint"}}}
+```
+
+### `stage6.inspect`
+
+Check mechanics, gameplay events, movement, objective reachability, HUD and state recovery.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {status,checks,missing,runtime,experience,sha256}
+
+Validation: executes the supplied input instead of trusting a claimed result; offline evidence and experiential acceptance stay separate
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage6.inspect", "setup": [{"id": "level", "op": "stage6.compile", "args": {"spec": {"schema": "aaa-foundry/gameplay-scene/1", "id": "short_scene", "grid": ["#####", "#...#", "#####"], "spawn": [1.5, 1.5, 0], "camera_yaw": 1.55, "missions": [{"id": "authorize", "label": "Authorize power", "checkpoint": true}], "objects": [{"id": "console", "kind": "button", "position": [2.0, 1.5, 0.9], "mission": "authorize", "animation": "press"}], "input_map": {"actions": {"forward": {"type": "axis"}, "strafe": {"type": "axis"}, "turn": {"type": "axis"}, "jump": {"type": "button"}, "sprint": {"type": "button"}, "crouch": {"type": "button"}, "interact": {"type": "button"}, "reset": {"type": "button"}, "camera": {"type": "button"}}, "contexts": {"play": [{"action": "forward", "device": "keyboard", "key": "KeyW", "scale": 1}, {"action": "strafe", "device": "keyboard", "key": "KeyD", "scale": 1}, {"action": "turn", "device": "keyboard", "key": "ArrowRight", "scale": 1}, {"action": "jump", "device": "keyboard", "key": "Space"}, {"action": "sprint", "device": "keyboard", "key": "ShiftLeft"}, {"action": "crouch", "device": "keyboard", "key": "ControlLeft"}, {"action": "interact", "device": "keyboard", "key": "KeyE"}, {"action": "reset", "device": "keyboard", "key": "KeyR"}, {"action": "camera", "device": "keyboard", "key": "KeyV"}]}}, "hud": [{"id": "objective", "anchor": "top_left", "size": [480, 30], "bind": "objective"}]}}}], "args": {"spec": {"compiled": "$level", "timeline": [{"control": {"forward": 0.8}, "ticks": 9}, {"keys": {"keyboard:KeyE": 1}}], "mechanisms": ["console"], "animation": ["press"]}}}
+```
+
+### `stage6.native_gameplay`
+
+Map verified reference mechanics to version-aware native API and dependency routes.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {engine,maturity,status,routes,blockers,sha256}
+
+Validation: dependency presence only qualifies project preparation; native build, collision, animation, packaging and playtest require isolated evidence
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage6.native_gameplay", "args": {"spec": {"engine": "unreal", "editor_version": "5.8.1", "features": ["character", "mechanisms"], "packages": ["EnhancedInput"]}}}
+```
+
+### `stage6.simulate`
+
+Run a validated fixed-step interactive scene with actual input, motion, mission state and typed events.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {state,hud,widgets,entities,history,save,scope}
+
+Validation: uses existing character motor, camera, input and HUD contracts; save and restore keep mission, equipment, mechanisms and NPC state
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage6.simulate", "setup": [{"id": "level", "op": "stage6.compile", "args": {"spec": {"schema": "aaa-foundry/gameplay-scene/1", "id": "short_scene", "grid": ["#####", "#...#", "#####"], "spawn": [1.5, 1.5, 0], "camera_yaw": 1.55, "missions": [{"id": "authorize", "label": "Authorize power", "checkpoint": true}], "objects": [{"id": "console", "kind": "button", "position": [2.0, 1.5, 0.9], "mission": "authorize", "animation": "press"}], "input_map": {"actions": {"forward": {"type": "axis"}, "strafe": {"type": "axis"}, "turn": {"type": "axis"}, "jump": {"type": "button"}, "sprint": {"type": "button"}, "crouch": {"type": "button"}, "interact": {"type": "button"}, "reset": {"type": "button"}, "camera": {"type": "button"}}, "contexts": {"play": [{"action": "forward", "device": "keyboard", "key": "KeyW", "scale": 1}, {"action": "strafe", "device": "keyboard", "key": "KeyD", "scale": 1}, {"action": "turn", "device": "keyboard", "key": "ArrowRight", "scale": 1}, {"action": "jump", "device": "keyboard", "key": "Space"}, {"action": "sprint", "device": "keyboard", "key": "ShiftLeft"}, {"action": "crouch", "device": "keyboard", "key": "ControlLeft"}, {"action": "interact", "device": "keyboard", "key": "KeyE"}, {"action": "reset", "device": "keyboard", "key": "KeyR"}, {"action": "camera", "device": "keyboard", "key": "KeyV"}]}}, "hud": [{"id": "objective", "anchor": "top_left", "size": [480, 30], "bind": "objective"}]}}}], "args": {"spec": {"compiled": "$level", "timeline": [{"keys": {"keyboard:KeyE": 1}}]}}}
+```
+
 ## Lane U
 
 ### `ui.hud_bind`
@@ -3180,6 +3306,42 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_SPAWN
 ```
 
 ## Lane Y
+
+### `stage6.driving_plan`
+
+Plan a route-aware speed envelope and gap-qualified opponent lane intention.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {line,route_length_m,decision,progress,scope}
+
+Validation: braking profile anticipates curvature; no lane request without forward and rear clearance
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage6.driving_plan", "args": {"spec": {"network": {"nodes": {"a": [0, 0, 0], "b": [200, 0, 2], "c": [400, 150, 6], "d": [200, -250, 0]}, "edges": [{"id": "ab", "a": "a", "b": "b", "speed_kph": 80, "lanes": 2}, {"id": "bc", "a": "b", "b": "c", "points": [[300, 20, 4], [360, 80, 5]], "speed_kph": 60, "lanes": 2}, {"id": "bd", "a": "b", "b": "d", "points": [[220, -120, 1]], "speed_kph": 50, "lanes": 1}]}, "start": "a", "goal": "c", "lane": 0, "lane_count": 2, "speed_mps": 11, "traffic": [{"lane": 0, "offset_m": 7}, {"lane": 1, "offset_m": 45}]}}}
+```
+
+### `stage6.vehicle`
+
+Run the opt-in dynamic axle load reference with contact, suspension and impact telemetry.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {state,samples,collision_events,damage,scope}
+
+Validation: maintain total axle load and friction limits; legacy single-track Python, JS and C++ use their original default
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "stage6.vehicle", "args": {"spec": {"inputs": [{"throttle": 0.8, "ticks": 60}, {"brake": 0.65, "grip": 0.6, "ticks": 30}]}}}
+```
 
 ### `vehicle.simulate`
 

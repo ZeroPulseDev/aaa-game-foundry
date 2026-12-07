@@ -1,0 +1,67 @@
+{
+  "schema": "aaa-foundry/gameplay-scene/1",
+  "id": "service-bay",
+  "revision": 1,
+  "grid": ["###########", "#....#....#", "#.........#", "#....#....#", "###########"],
+  "spawn": [1.58, 2.5, 0],
+  "camera_yaw": 1.5707963267948966,
+  "fixtures": [
+    {"id":"service-step","min":[7.3,1.1,0],"max":[7.95,1.85,0.24]},
+    {"id":"side-console","min":[7.65,2.84,0],"max":[8.2,3.22,1.10]}
+  ],
+  "items": {
+    "service_badge": {"stack":1,"slot":"belt"},
+    "service_record": {"stack":1}
+  },
+  "slots": ["belt"],
+  "missions": [
+    {"id":"open_gate","label":"Pick up the badge, then open the service gate","requires":[]},
+    {"id":"restore_pump","label":"Start the circulation pump","requires":["open_gate"],"checkpoint":true,"reward":"service_record"},
+    {"id":"reach_exit","label":"Reach the exit marker","requires":["restore_pump"]}
+  ],
+  "objects": [
+    {"id":"badge","kind":"pickup","position":[2.17,2.5,0.82],"range":0.95,"item":"service_badge","audio":"badge_collect"},
+    {"id":"gate_switch","kind":"switch","position":[3.65,2.82,1.06],"range":1.12,"requires_item":"service_badge","once":true,
+     "drives":"service_gate","mission":"open_gate","animation":"switch_click","audio":"gate_unlock"},
+    {"id":"service_gate","kind":"door","position":[5.50,2.5,1.0],"mass_kg":65,"remote_only":true,
+     "collider":{"min":[-0.15,-0.5,-1],"max":[0.15,0.5,1]},
+     "motion":{"delta_m":[0,0,2.05],"speed_mps":1.95}},
+    {"id":"pump","kind":"machine","position":[7.96,2.84,1.2],"focus":[7.85,2.74,1.18],"range":1.18,"mass_kg":92,
+     "requires_mission":"open_gate","mission":"restore_pump","animation":"pump_engage","audio":"pump_start",
+     "drives":"pump_slide"},
+    {"id":"pump_slide","kind":"slider","position":[8.28,3.40,0.65],"remote_only":true,"mass_kg":8,
+     "collider":{"min":[-0.12,-0.1,-0.09],"max":[0.12,0.1,0.09]},
+     "motion":{"delta_m":[0.33,0,0],"speed_mps":0.66}},
+    {"id":"exit","kind":"trigger","position":[9.28,2.5,0.5],"requires_mission":"restore_pump","mission":"reach_exit","audio":"exit_chime",
+     "sensor":{"min":[-0.28,-0.45,-0.55],"max":[0.4,0.45,0.55]}}
+  ],
+  "npc":{"patrol":[[6,1],[8,1],[8,2],[6,2]],"speed":0.7,"sight":2.4,"hearing":4.2},
+  "input_map": {
+    "actions": {
+      "forward":{"type":"axis"},"strafe":{"type":"axis"},"turn":{"type":"axis"},
+      "jump":{"type":"button"},"sprint":{"type":"button"},"crouch":{"type":"button"},
+      "interact":{"type":"button"},"reset":{"type":"button"},"camera":{"type":"button"}
+    },
+    "contexts":{"play":[
+      {"device":"keyboard","key":"KeyW","action":"forward","scale":1},
+      {"device":"keyboard","key":"KeyS","action":"forward","scale":-1},
+      {"device":"keyboard","key":"KeyA","action":"strafe","scale":-1},
+      {"device":"keyboard","key":"KeyD","action":"strafe","scale":1},
+      {"device":"keyboard","key":"ArrowLeft","action":"turn","scale":-1},
+      {"device":"keyboard","key":"ArrowRight","action":"turn","scale":1},
+      {"device":"keyboard","key":"Space","action":"jump"},
+      {"device":"keyboard","key":"ShiftLeft","action":"sprint"},
+      {"device":"keyboard","key":"ControlLeft","action":"crouch"},
+      {"device":"keyboard","key":"KeyE","action":"interact"},
+      {"device":"keyboard","key":"KeyR","action":"reset"},
+      {"device":"keyboard","key":"KeyV","action":"camera"}
+    ]}
+  },
+  "hud": [
+    {"id":"objective","anchor":"top_left","offset":[20,20],"size":[480,30],"bind":"objective","format":"{value}"},
+    {"id":"counter","anchor":"top_left","offset":[20,52],"size":[130,25],"bind":"count","format":"Objectives {value:d}"},
+    {"id":"stance","anchor":"top_left","offset":[20,79],"size":[130,25],"bind":"stance","format":"{value}"},
+    {"id":"npc","anchor":"top_left","offset":[20,106],"size":[130,25],"bind":"npc","format":"NPC {value}"}
+  ],
+  "budget":{"colliders":120}
+}
