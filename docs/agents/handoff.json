@@ -253,19 +253,32 @@
     "This separate user environment is outside the frozen effectiveness pilot. Existing capability expansion hold and pilot gates remain."
    ],
    "commit": "253888363fa7119bb9f8336a7fdc44fc4e73b024"
+  },
+  {
+   "time": "2026-12-07T14:40:53",
+   "agent": "codex",
+   "summary": "Production Director V2 adds component briefs, revision-bound representative clearance, attributed hero and material views, target renderer evidence, and live runtime receipts to the existing inspector. Strengthened seven skill definitions and added craft examples and a verified installation preflight. Focused tests passed 37 of 37. Tier 1 reported 581 passed and the known material discovery assertion failure.",
+   "next_steps": [
+    "Owner review before applying the six host skill updates. Use the documented preflight and installation commands. Maintain the separate benchmark hold and native gates."
+   ],
+   "blockers": [
+    "No new production or native runs were in scope. The controlled effectiveness pilot remains blocked and has no verdict. The installed definitions remain at their previous versions.",
+    "Material discovery assertion still expects 17 entries and reports 18 including stage7.materials. Preserved the prior test and operation."
+   ],
+   "commit": "ce9070fc05c766fa492c5a703dbd5203a53e0293"
   }
  ],
  "current": {
-  "time": "2026-12-07T11:23:50",
+  "time": "2026-12-07T14:40:53",
   "agent": "codex",
-  "summary": "Separate Rainline Exchange user production job under workspace/rainline-exchange. Created the verified original Blender scene, FBX, PBR assets, reference-camera render and Unreal 5.8.1 first-person project bootstrap. Used the installed hard-surface bevel helper on 53 authored parts. The source path check sampled 423 positions. The recorded commit is the Foundry baseline for this local job.",
+  "summary": "Production Director V2 adds component briefs, revision-bound representative clearance, attributed hero and material views, target renderer evidence, and live runtime receipts to the existing inspector. Strengthened seven skill definitions and added craft examples and a verified installation preflight. Focused tests passed 37 of 37. Tier 1 reported 581 passed and the known material discovery assertion failure.",
   "next_steps": [
-   "When the normal resource guard admits it, assemble the local Rainline project via workspace/rainline-exchange/Scripts/run_unreal.py, verify first-person input and collision, then capture the authored camera from Unreal."
+   "Owner review before applying the six host skill updates. Use the documented preflight and installation commands. Maintain the separate benchmark hold and native gates."
   ],
   "blockers": [
-   "Unreal commandlet admission failed at 4.23 GiB available versus 5.50 GiB required. No native map, Unreal visual capture or live input result yet.",
-   "This separate user environment is outside the frozen effectiveness pilot. Existing capability expansion hold and pilot gates remain."
+   "No new production or native runs were in scope. The controlled effectiveness pilot remains blocked and has no verdict. The installed definitions remain at their previous versions.",
+   "Material discovery assertion still expects 17 entries and reports 18 including stage7.materials. Preserved the prior test and operation."
   ],
-  "commit": "253888363fa7119bb9f8336a7fdc44fc4e73b024"
+  "commit": "ce9070fc05c766fa492c5a703dbd5203a53e0293"
  }
 }
