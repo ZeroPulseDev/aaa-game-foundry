@@ -3711,6 +3711,204 @@ Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_NATIV
 {"op": "native.unreal_execute", "args": {"spec": {"execute": false}}}
 ```
 
+### `production.aperture_check`
+
+Measure straight-through clearance by clipping the supplied panel triangles against a swept rectangular envelope.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {status,blocked_triangles,scope}
+
+Validation: uses actual triangle geometry; rejects a solid wall or recessed cavity
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "production.aperture_check", "setup": [{"id": "panel", "op": "production.part", "args": {"spec": {"id": "shell", "kind": "panel", "size_m": [1.2, 1.1, 0.2], "bevel_m": 0.01, "opening_m": [0.8, 0.7], "opening": "through", "regions": {"surface": "paint", "edge": "paint", "reveal": "paint"}}}}], "args": {"spec": {"mesh": "$panel.mesh", "min_m": [-0.2, -0.2], "max_m": [0.2, 0.2]}}}
+```
+
+### `production.bind_weights`
+
+Compute bounded inverse-distance skin weights for a body or garment with authored anatomical landmarks.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {mesh,landmarks,validation,quality}
+
+Validation: validated influences and semantic joint whitelist; reference weights require deformation review
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "production.bind_weights", "args": {"spec": {"skeleton": {"joints": [{"name": "root", "head": [0, 0, 0], "tail": [0, 0, 1]}, {"name": "tip", "parent": "root", "head": [0, 0, 1], "tail": [0, 0, 2]}]}, "positions": [[0, 0, 0.2], [0.05, 0, 1.8]], "max_influences": 2}}}
+```
+
+### `production.build_asset`
+
+Execute qualified reference-derived components and validate a bounded assembly, textures and detail requirements.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {id,status,package,material_manifest,execution,features,interaction,cache,sha256}
+
+Validation: unsupported routes are returned as blockers; mesh, source and cache receipts are checked
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "production.build_asset", "setup": [{"id": "ref", "op": "intel.reconcile", "args": {"spec": {"id": "sample_module", "references": [{"id": "drawing", "purpose": "technical", "category": "mechanical", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "observations": [{"component": "shell", "feature": "aperture", "kind": "fact", "value": "through", "confidence": 1.0, "statement": "The diagram includes an axial opening and a retained upper bolt."}]}]}}}, {"id": "brief", "op": "intel.compile", "args": {"spec": {"id": "sample_module", "scope": "architecture", "prompt": "Build a service portal.", "reference": "$ref", "components": [{"id": "shell", "shape": "repeatable", "references": ["drawing"]}, {"id": "bolt", "parent": "shell", "shape": "repeatable", "references": ["drawing"]}]}}}], "args": {"spec": {"brief": "$brief", "reference": "$ref", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "parts": [{"id": "shell", "geometry": {"id": "shell", "kind": "panel", "size_m": [1.2, 1.1, 0.2], "bevel_m": 0.01, "opening_m": [0.8, 0.7], "opening": "through", "regions": {"surface": "paint", "edge": "paint", "reveal": "paint"}}}, {"id": "bolt", "parent": "shell", "geometry": {"kind": "fastener", "radius_m": 0.025, "head_m": 0.013, "length_m": 0.035, "regions": {"surface": "paint"}}}], "materials": [{"id": "paint", "pbr": {"base_color": "#536954", "roughness": 0.5}}], "features": [{"id": "pass", "tier": "secondary", "component": "shell", "feature": "through-opening", "size_m": 0.7, "view_distance_m": 1.0}, {"id": "bolt", "tier": "tertiary", "component": "bolt", "feature": "hex-head", "size_m": 0.05, "view_distance_m": 1.0}]}}}
+```
+
+### `production.export_asset`
+
+Validate a built textured glTF and optionally publish a scoped artifact with collision/source sidecars.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {id,status,stats,path?,files?,native,visual_scope,sha256}
+
+Validation: content-addressed workspace output; blocked builds cannot export
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "production.export_asset", "setup": [{"id": "ref", "op": "intel.reconcile", "args": {"spec": {"id": "sample_module", "references": [{"id": "drawing", "purpose": "technical", "category": "mechanical", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "observations": [{"component": "shell", "feature": "aperture", "kind": "fact", "value": "through", "confidence": 1.0, "statement": "The diagram includes an axial opening and a retained upper bolt."}]}]}}}, {"id": "brief", "op": "intel.compile", "args": {"spec": {"id": "sample_module", "scope": "architecture", "prompt": "Build a service portal.", "reference": "$ref", "components": [{"id": "shell", "shape": "repeatable", "references": ["drawing"]}, {"id": "bolt", "parent": "shell", "shape": "repeatable", "references": ["drawing"]}]}}}, {"id": "good", "op": "production.build_asset", "args": {"spec": {"brief": "$brief", "reference": "$ref", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "parts": [{"id": "shell", "geometry": {"id": "shell", "kind": "panel", "size_m": [1.2, 1.1, 0.2], "bevel_m": 0.01, "opening_m": [0.8, 0.7], "opening": "through", "regions": {"surface": "paint", "edge": "paint", "reveal": "paint"}}}, {"id": "bolt", "parent": "shell", "geometry": {"kind": "fastener", "radius_m": 0.025, "head_m": 0.013, "length_m": 0.035, "regions": {"surface": "paint"}}}], "materials": [{"id": "paint", "pbr": {"base_color": "#536954", "roughness": 0.5}}], "features": [{"id": "pass", "tier": "secondary", "component": "shell", "feature": "through-opening", "size_m": 0.7, "view_distance_m": 1.0}, {"id": "bolt", "tier": "tertiary", "component": "bolt", "feature": "hex-head", "size_m": 0.05, "view_distance_m": 1.0}]}}}], "args": {"spec": {"build": "$good"}}}
+```
+
+### `production.first_person`
+
+Simulate bounded first-person camera, collision, real input intent, beacon interaction and reset.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {state,history,camera,scope}
+
+Validation: input edges, visibility and proximity are required for activation
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "production.first_person", "args": {"spec": {"layout": {"level_grid": ["...", "##."], "spawn": [0, 0], "objective_cell": [2, 0]}, "timeline": [{"forward": 1, "frames": 58}, {"interact": true}]}}}
+```
+
+### `production.gameplay_events`
+
+Apply idempotent inventory, equipment, animation-contact, combat reaction and mission events.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {state,applied,duplicates,scope}
+
+Validation: events are ordered and deduplicated by ID; health and equipment invariants hold
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "production.gameplay_events", "args": {"spec": {"events": [{"id": "pick", "kind": "pickup", "target": "key"}, {"id": "equip", "kind": "equip", "target": "key", "slot": "hand"}]}}}
+```
+
+### `production.import_clip`
+
+Import named glTF 2.0 rotation and translation tracks from bounded embedded buffers and verify skeleton mapping.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {clip,validation,limitations}
+
+Validation: reject unsupported interpolation and channel paths; convert metres and axes explicitly
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "production.import_clip", "args": {"spec": {"gltf": {"asset": {"version": "2.0"}, "nodes": [{"name": "root", "children": [1]}, {"name": "tip"}], "scene": 0, "scenes": [{"nodes": [0]}], "buffers": [{"byteLength": 32, "uri": "data:application/octet-stream;base64,AAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAM3MzL4="}], "bufferViews": [{"buffer": 0, "byteLength": 8}, {"buffer": 0, "byteOffset": 8, "byteLength": 24}], "accessors": [{"type": "SCALAR", "componentType": 5126, "bufferView": 0, "count": 2, "min": [0], "max": [1]}, {"type": "VEC3", "componentType": 5126, "bufferView": 1, "count": 2}], "animations": [{"name": "advance", "samplers": [{"input": 0, "output": 1, "interpolation": "LINEAR"}], "channels": [{"sampler": 0, "target": {"node": 0, "path": "translation"}}]}]}, "skeleton": {"joints": [{"name": "root", "head": [0, 0, 0], "tail": [0, 0, 1]}, {"name": "tip", "parent": "root", "head": [0, 0, 1], "tail": [0, 0, 2]}]}}}}
+```
+
+### `production.npc_perception`
+
+Classify a grid-based NPC sight cone and progress patrol, alert and investigate timers.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {state,visible,scope}
+
+Validation: range, cone and occlusion all apply; lost sight has bounded persistence
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "production.npc_perception", "args": {"spec": {"layout": {"level_grid": ["...", "##."], "spawn": [0, 0], "objective_cell": [2, 0]}, "observer": [0.5, 0.5], "target": [2.5, 0.5]}}}
+```
+
+### `production.part`
+
+Build closed manufactured blocks, opening panels, fasteners, routed tubes or continuous stairs.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {mesh,features,dimensions_m,texture_repeat_m,triangles}
+
+Validation: closed outward mesh; real apertures and metric dimensions
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "production.part", "args": {"spec": {"id": "shell", "kind": "panel", "size_m": [1.2, 1.1, 0.2], "bevel_m": 0.01, "opening_m": [0.8, 0.7], "opening": "through", "regions": {"surface": "paint", "edge": "paint", "reveal": "paint"}}}}
+```
+
+### `production.repair_asset`
+
+Apply the shared bounded repair ledger to a localized assembly delta and verify unaffected mesh receipts.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {status,component,kept_part_count,before_sha256,after_sha256,ledger}
+
+Validation: repaired build preserves identical unaffected components
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "production.repair_asset", "setup": [{"id": "ref", "op": "intel.reconcile", "args": {"spec": {"id": "sample_module", "references": [{"id": "drawing", "purpose": "technical", "category": "mechanical", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "observations": [{"component": "shell", "feature": "aperture", "kind": "fact", "value": "through", "confidence": 1.0, "statement": "The diagram includes an axial opening and a retained upper bolt."}]}]}}}, {"id": "brief", "op": "intel.compile", "args": {"spec": {"id": "sample_module", "scope": "architecture", "prompt": "Build a service portal.", "reference": "$ref", "components": [{"id": "shell", "shape": "repeatable", "references": ["drawing"]}, {"id": "bolt", "parent": "shell", "shape": "repeatable", "references": ["drawing"]}]}}}, {"id": "good", "op": "production.build_asset", "args": {"spec": {"brief": "$brief", "reference": "$ref", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "parts": [{"id": "shell", "geometry": {"id": "shell", "kind": "panel", "size_m": [1.2, 1.1, 0.2], "bevel_m": 0.01, "opening_m": [0.8, 0.7], "opening": "through", "regions": {"surface": "paint", "edge": "paint", "reveal": "paint"}}}, {"id": "bolt", "parent": "shell", "geometry": {"kind": "fastener", "radius_m": 0.025, "head_m": 0.013, "length_m": 0.035, "regions": {"surface": "paint"}}}], "materials": [{"id": "paint", "pbr": {"base_color": "#536954", "roughness": 0.5}}], "features": [{"id": "pass", "tier": "secondary", "component": "shell", "feature": "through-opening", "size_m": 0.7, "view_distance_m": 1.0}, {"id": "bolt", "tier": "tertiary", "component": "bolt", "feature": "hex-head", "size_m": 0.05, "view_distance_m": 1.0}]}}}, {"id": "bad", "op": "production.build_asset", "args": {"spec": {"brief": "$brief", "reference": "$ref", "provenance": {"source": "Foundry original engineering example", "rights": "approved", "license": "repository license"}, "parts": [{"id": "shell", "geometry": {"id": "shell", "kind": "panel", "size_m": [1.2, 1.1, 0.2], "bevel_m": 0.01, "opening_m": [0.8, 0.7], "opening": "through", "regions": {"surface": "paint", "edge": "paint", "reveal": "paint"}}}], "materials": [{"id": "paint", "pbr": {"base_color": "#536954", "roughness": 0.5}}], "features": [{"id": "pass", "tier": "secondary", "component": "shell", "feature": "through-opening", "size_m": 0.7, "view_distance_m": 1.0}, {"id": "bolt", "tier": "tertiary", "component": "bolt", "feature": "hex-head", "size_m": 0.05, "view_distance_m": 1.0}]}}}, {"id": "quality", "op": "intel.quality_contract", "args": {"spec": {"id": "sample_module", "applicable": ["geometry"], "requirements": [{"id": "bolt", "component": "bolt", "pillar": "geometry", "statement": "The upper fastener is required.", "checks": [{"kind": "component_present"}]}]}}}], "args": {"spec": {"contract": "$quality", "components": [{"id": "bolt", "cache": "bolt"}], "component": "bolt", "before": "$bad", "after": "$good"}}}
+```
+
+### `production.retarget_contacts`
+
+Retarget a supplied clip and test authored planted-contact intervals and joint limits.
+
+| param | type | default | range / values | description |
+|---|---|---|---|---|
+| `spec` | object | required |  |  |
+
+Returns: object: {clip,contacts,quality}
+
+Validation: contact drift is measured in metres; checks flag violations without inventing a fix
+
+Failure modes: `E_PARAM` (an argument violates the parameter contract); `E_INTEL_INPUT` (a production intelligence input is invalid); `E_INTEL_CONFLICT` (approved decision, graph or memory revision conflicts); `E_INTEL_STORAGE` (a local record or receipt is missing, altered or inaccessible)
+
+```json
+{"op": "production.retarget_contacts", "setup": [{"id": "clip", "op": "production.import_clip", "args": {"spec": {"gltf": {"asset": {"version": "2.0"}, "nodes": [{"name": "root", "children": [1]}, {"name": "tip"}], "scene": 0, "scenes": [{"nodes": [0]}], "buffers": [{"byteLength": 32, "uri": "data:application/octet-stream;base64,AAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAM3MzL4="}], "bufferViews": [{"buffer": 0, "byteLength": 8}, {"buffer": 0, "byteOffset": 8, "byteLength": 24}], "accessors": [{"type": "SCALAR", "componentType": 5126, "bufferView": 0, "count": 2, "min": [0], "max": [1]}, {"type": "VEC3", "componentType": 5126, "bufferView": 1, "count": 2}], "animations": [{"name": "advance", "samplers": [{"input": 0, "output": 1, "interpolation": "LINEAR"}], "channels": [{"sampler": 0, "target": {"node": 0, "path": "translation"}}]}]}, "skeleton": {"joints": [{"name": "root", "head": [0, 0, 0], "tail": [0, 0, 1]}, {"name": "tip", "parent": "root", "head": [0, 0, 1], "tail": [0, 0, 2]}]}}}}], "args": {"spec": {"source": {"joints": [{"name": "root", "head": [0, 0, 0], "tail": [0, 0, 1]}, {"name": "tip", "parent": "root", "head": [0, 0, 1], "tail": [0, 0, 2]}]}, "target": {"joints": [{"name": "root", "head": [0, 0, 0], "tail": [0, 0, 1]}, {"name": "tip", "parent": "root", "head": [0, 0, 1], "tail": [0, 0, 2]}]}, "clip": "$clip.clip", "mapping": {"root": "root", "tip": "tip"}, "contacts": [{"joint": "tip", "start_s": 0.0, "end_s": 1.0, "tolerance_m": 0.5}]}}}
+```
+
 ### `schema.catalog`
 
 List the versioned department schemas with ids, versions, defs and the generated file paths (and whether the files are in sync with the source definitions).

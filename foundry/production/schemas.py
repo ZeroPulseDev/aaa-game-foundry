@@ -27,6 +27,7 @@ from .reference_compiler import CLASSES, METHODS, OBSERVATIONS, SHAPES
 from .creative_intelligence import DIRECTION, ENGINES, GENRES, PLATFORMS, SLICE_FIELDS
 from .intelligence_common import PROFILES
 from .reference_intelligence import CATEGORIES, CLAIMS, PROJECTIONS
+from .manufactured_geometry import PARTS
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_DIR = ROOT / "foundry" / "schemas" / "departments"
@@ -568,6 +569,44 @@ SCHEMAS.update({
             "references":_list(_required({"id":ID,"sha256":NATIVE_SHA,"rights":ID})),"creative":{"type":["object","null"]},
             "components":_list(INTEL_OBJECT),"rejections":_list(INTEL_OBJECT),"quality":_list(INTEL_OBJECT),
             "repairs":_list(INTEL_OBJECT),"blockers":_list(INTEL_OBJECT)})}),
+})
+
+
+ENGINEERING_OBJECT={"type":"object"}
+STRICT_TRAVEL=_obj({"kind":{"const":"toggle_translation"},"component":ID,"delta_m":VEC3},["kind","component","delta_m"])
+PART_REQUEST=_obj({"id":ID,"kind":{"enum":list(PARTS)},"size_m":VEC3,"bevel_m":NUM,"corner_m":NUM,
+                   "opening_m":VEC2,"opening":{"enum":["recess","through"]},"recess_m":NUM,"steps":_int(2,32),
+                   "min_tread_m":NUM,"max_riser_m":NUM,"radius_m":NUM,"head_m":NUM,"length_m":NUM,
+                   "path_m":_list(VEC3,2,64),"regions":_obj({"surface":ID,"edge":ID,"reveal":ID},["surface"]),
+                   "texture_repeat_m":NUM},["id","kind","regions"])
+DETAIL_REQUEST=_obj({"id":ID,"tier":{"enum":["primary","secondary","tertiary","microdetail","runtime"]},
+                    "component":ID,"feature":ID,"size_m":{"type":"number","exclusiveMinimum":0},
+                    "view_distance_m":{"type":"number","exclusiveMinimum":0},"min_projected_px":NUM,
+                    "required":{"type":"boolean"}},["id","tier","component","feature","size_m","view_distance_m"])
+SCHEMAS.update({
+    "manufactured-part-request":_s("manufactured-part-request","Authored metric manufacturing geometry and material regions.",PART_REQUEST),
+    "asset-execution-request":_s("asset-execution-request","Stage 3 component references, bounded detail and manufacturing parameters.",_obj({
+        "brief":ENGINEERING_OBJECT,"reference":ENGINEERING_OBJECT,"provenance":NATIVE_PROVENANCE,
+        "parts":_list(_obj({"id":ID,"geometry":_obj({**PART_REQUEST["properties"]},["kind","regions"]),
+                 "parent":ID,"depends_on":_list(ID),"size_from":_map(ID),"transform":NATIVE_POSE,
+                 "pivot_m":VEC3,"collision":{"enum":["none","box","convex"]},"sockets":_map(NATIVE_POSE)},["id","geometry"]),0,32),
+        "features":_list(DETAIL_REQUEST,0,96),"materials":_list(ENGINEERING_OBJECT,0,16),"interaction":STRICT_TRAVEL,
+        "interaction_clearance":_list(ID,0,32),"max_triangles":_int(1,20000),"viewport_px":_int(128,2160),"vertical_fov_deg":NUM,
+        "cache":_map(ENGINEERING_OBJECT)},["brief","reference","provenance","parts","materials"])),
+    "constructed-asset":_intel_schema("constructed-asset","Offline geometry, material bindings, detail gates, and component cache receipts.",{
+        "id":ID,"sha256":NATIVE_SHA,"status":{"enum":["constructed-offline","needs-repair"]},"package":{"type":["object","null"]},
+        "material_manifest":ENGINEERING_OBJECT,"execution":_list(ENGINEERING_OBJECT),"features":_list(ENGINEERING_OBJECT),
+        "texture_repeat_m":_map(NUM),"interaction":ENGINEERING_OBJECT,"native_status":{"const":"pending"},
+        "material_limitations":_map(_list(ID)),"cache":_map(ENGINEERING_OBJECT),"stats":ENGINEERING_OBJECT}),
+    "asset-delivery":_s("asset-delivery","Validated glTF statistics and content-addressed relative output receipts.",_obj({
+        "schema":{"const":"aaa-foundry/asset-delivery/1"},"sha256":NATIVE_SHA,"id":ID,
+        "status":{"enum":["validated-preview","written"]},"stats":ENGINEERING_OBJECT,"native":ENGINEERING_OBJECT,
+        "visual_scope":ID,"path":ID,"files":_map(NATIVE_SHA)},["schema","sha256","id","status","stats","native","visual_scope"])),
+    "first-person-reference-job":_s("first-person-reference-job","Bounded numeric player input and authored grid for deterministic reference playback.",_obj({
+        "layout":_obj({"level_grid":_list(ID,1,64),"spawn":CELL,"objective_cell":CELL},["level_grid","spawn","objective_cell"],True),
+        "dt":{"type":"number","minimum":1/240,"maximum":1/30},"timeline":_list(_obj({
+        "frames":_int(1,600),"forward":NUM,"strafe":NUM,"look_x":NUM,"look_y":NUM,"interact":{"type":"boolean"},"reset":{"type":"boolean"}}),0,64)},
+        ["layout"])),
 })
 
 

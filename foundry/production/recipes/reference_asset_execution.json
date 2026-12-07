@@ -1,0 +1,35 @@
+{
+  "schema": "aaa-foundry/modeling-recipe/1",
+  "recipe": "reference_asset_execution",
+  "description": "With a supplied job, compile its attributed component plan, construct it, repair a missing component and validate delivery.",
+  "tier": 2,
+  "params": {
+    "id": null, "prompt": null, "references": [], "direction": {}, "brief_components": [], "provenance": null,
+    "materials": [], "initial_parts": [], "parts": [], "features": [], "interaction": null, "clearance": [],
+    "repair_components": [], "missing_component": null, "repair_references": [],
+    "repair_requirement": "Restore the authored required component.", "write": false
+  },
+  "steps": [
+    {"id":"reference","op":"intel.reconcile","args":{"spec":{"id":"${id}","references":"${references}"}}},
+    {"id":"direction","op":"intel.direct","args":{"spec":{"id":"${id}","decisions":"${direction}"}}},
+    {"id":"brief","op":"intel.compile","args":{"spec":{"id":"${id}","kind":"warm","scope":"architecture","profile":"production","prompt":"${prompt}",
+      "reference":"$reference","creative":"$direction","requirements":{"engine":"threejs","features":["production_asset_execution"]},"components":"${brief_components}"}}},
+    {"id":"initial","op":"production.build_asset","args":{"spec":{"brief":"$brief","reference":"$reference","provenance":"${provenance}",
+      "parts":"${initial_parts}","materials":"${materials}","features":"${features}","interaction":"${interaction}","interaction_clearance":"${clearance}"}}},
+    {"id":"quality","op":"intel.quality_contract","args":{"spec":{"id":"${id}","profile":"production","reference":"$reference","brief":"$brief","applicable":["geometry"],"requirements":[
+      {"id":"missing_feature","pillar":"geometry","component":"${missing_component}","statement":"${repair_requirement}",
+       "references":"${repair_references}","checks":[{"kind":"component_present"},{"kind":"closed_mesh"}]}
+    ]}}},
+    {"id":"repair_plan","op":"production.repair_asset","args":{"spec":{"contract":"$quality","components":"${repair_components}",
+      "component":"${missing_component}","before":"$initial"}}},
+    {"id":"fixed","op":"production.build_asset","args":{"spec":{"brief":"$brief","reference":"$reference","provenance":"${provenance}",
+      "parts":"${parts}","materials":"${materials}","features":"${features}","interaction":"${interaction}","interaction_clearance":"${clearance}","cache":"$initial.cache"}}},
+    {"id":"scoping","op":"production.repair_asset","args":{"spec":{"contract":"$quality","components":"${repair_components}",
+      "component":"${missing_component}","before":"$initial","after":"$fixed"}}},
+    {"id":"delivery","op":"production.export_asset","args":{"spec":{"build":"$fixed","write":"${write}"}}}
+  ],
+  "outputs": {
+    "initial_status":"$initial.status","final_status":"$fixed.status","parts":"$fixed.execution","details":"$fixed.features",
+    "interaction":"$fixed.interaction","stats":"$fixed.stats","repair_plan":"$repair_plan","repair":"$scoping","delivery":"$delivery"
+  }
+}

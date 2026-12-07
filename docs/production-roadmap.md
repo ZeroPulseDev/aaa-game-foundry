@@ -54,3 +54,9 @@ Evaluate geometric, material, motion, environmental, gameplay and interface fide
 Stage 3 implements attributed multi-view reconciliation, persistent creative direction, brief compilation, per-component authoring routes, six-pillar inspection, bounded repairs and local continuity. Four independent synthetic briefs exercise the same workflow. The game fixture executes a route and HUD check with a targeted repair. Native and artistic validation retain their evidence gates. [Stage 3 checkpoint](agents/reference-intelligence-stage3.md)
 
 The next gameplay milestone is a small independently referenced slice with real input, state changes and a captured playtest. Schedule the existing Unreal and Unity isolation gates when the required editors and guard capacity are available.
+
+### Stage 4 · Reference-driven construction and gameplay
+
+The Stage 4 execution bridge builds reference-derived manufactured parts and assembles a metric, material-bound glTF package. The Sluice 07 fixture exercises a true recess, surface variation, a mounted slider and localized repair. Its offline construction receipt and CPU render are available for review. The Python and JavaScript Checkpoint Hall references agree on movement, interaction and reset. Browser and native acceptance remain open. [Stage 4 handoff](agents/stage4-production-handoff.md)
+
+The next milestone is a captured Checkpoint Hall run through trusted keyboard input, followed by a guarded native import of an authored asset. Use capture evidence to judge material appearance, interaction readability and geometric detail independently.

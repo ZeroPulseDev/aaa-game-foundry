@@ -1,0 +1,93 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/first-person-reference-job/1",
+ "title": "first-person-reference-job",
+ "description": "Bounded numeric player input and authored grid for deterministic reference playback.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "layout": {
+   "type": "object",
+   "properties": {
+    "level_grid": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 1,
+     "maxItems": 64
+    },
+    "spawn": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "objective_cell": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "minItems": 2,
+     "maxItems": 2
+    }
+   },
+   "required": [
+    "level_grid",
+    "spawn",
+    "objective_cell"
+   ],
+   "additionalProperties": true
+  },
+  "dt": {
+   "type": "number",
+   "minimum": 0.004166666666666667,
+   "maximum": 0.03333333333333333
+  },
+  "timeline": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "frames": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 600
+     },
+     "forward": {
+      "type": "number"
+     },
+     "strafe": {
+      "type": "number"
+     },
+     "look_x": {
+      "type": "number"
+     },
+     "look_y": {
+      "type": "number"
+     },
+     "interact": {
+      "type": "boolean"
+     },
+     "reset": {
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "minItems": 0,
+   "maxItems": 64
+  }
+ },
+ "required": [
+  "layout"
+ ],
+ "additionalProperties": false
+}

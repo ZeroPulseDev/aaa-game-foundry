@@ -32,6 +32,7 @@ NODES = {
     "character_controller": {"caps": ["gameplay.character_controller"], "deps": ["gameplay_core", "input", "character_construction"]},
     "third_person_camera": {"caps": ["gameplay.third_person_camera"], "deps": ["cameras", "character_controller"]},
     "first_person_camera": {"caps": ["gameplay.first_person_camera"], "deps": ["cameras", "character_controller"]},
+    "first_person_reference": {"caps": ["gameplay.first_person_reference"], "deps": ["gameplay_core","input"]},
     "targeting": {"caps": ["gameplay.targeting_interaction"], "deps": ["character_controller"]},
     "combat": {"caps": ["gameplay.combat_interface", "gameplay.combat_system"], "deps": ["character_animation", "targeting"]},
     "engine_threejs_character": {"caps": ["engine.threejs_character_runtime"], "deps": ["engine_threejs", "character_animation", "character_controller"],
@@ -73,6 +74,7 @@ NODES = {
     "engine_unity": {"caps": ["engine.unity_native_runtime"], "deps": ["gameplay_core"]},
     "engine_native_cpp": {"caps": ["engine.cpp_contracts", "engine.native_cpp_runtime"], "deps": ["gameplay_core"]},
     "reference_asset_preflight": {"caps": ["infra.reference_asset_compilation", "infra.native_package_conversion"], "deps": [], "planning_only": True},
+    "production_asset_execution": {"caps": ["infra.reference_asset_execution"], "deps": ["reference_asset_preflight"], "offline_tool": True},
     "engine_unreal_editor_preflight": {"caps": ["infra.native_fixture_preparation", "material.native_material_binding"], "deps": ["reference_asset_preflight"], "planning_only": True},
     "engine_unity_editor_preflight": {"caps": ["infra.native_fixture_preparation", "material.native_material_binding"], "deps": ["reference_asset_preflight"], "planning_only": True},
     "packaging": {"caps": ["engine.packaging_playtest"], "deps": []},
@@ -202,7 +204,7 @@ def plan(brief: str, quality: str = "prototype", native_context: dict | None = N
         caps = []
         for cid in NODES[n]["caps"]:
             c = capability(cid)
-            ok, why = _cap_ok(c, 'prototype' if NODES[n].get('planning_only') else quality)
+            ok, why = _cap_ok(c, 'prototype' if NODES[n].get('planning_only') or NODES[n].get('offline_tool') else quality)
             caps.append({"id": cid, "available": ok, "state": why, **({"blocker": c["blocker"]} if c and c.get("blocker") else {}),
                          **({"evidence_maturity":c["evidence_maturity"]} if c and c.get("evidence_maturity") else {})})
         ready = all(c["available"] for c in caps)
@@ -217,7 +219,8 @@ def plan(brief: str, quality: str = "prototype", native_context: dict | None = N
             missing += [{"node": n, "capability": c["id"], "state": c["state"]} for c in caps if not c["available"]]
         out.append({"node": n, "depends_on": [d for d in NODES[n]["deps"] if d in nodes], "ready": ready or sub is not None,
                     **({"prototype_substitute": sub["substitute"]} if sub else {}), "capabilities": caps,
-                    **({"scope":"preflight-only"} if NODES[n].get("planning_only") else {})})
+                    **({"scope":"preflight-only"} if NODES[n].get("planning_only") else {}),
+                    **({"scope":"offline-construction"} if NODES[n].get("offline_tool") else {})})
     profile = {"prototype": {"accepts": "implemented, verified or accepted capabilities (any tier)", "substitutions": "explicit and labelled only",
                              "label_required": True},
                "production": {"accepts": "accepted, or verified at tier >= 3 and not reference_only / prototype", "substitutions": "none",

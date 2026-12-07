@@ -9,6 +9,16 @@
   "version": "1.0.0",
   "file": "animation_graph.schema.json"
  },
+ "asset-delivery": {
+  "id": "aaa-foundry/asset-delivery/1",
+  "version": "1.0.0",
+  "file": "asset-delivery.schema.json"
+ },
+ "asset-execution-request": {
+  "id": "aaa-foundry/asset-execution-request/1",
+  "version": "1.0.0",
+  "file": "asset-execution-request.schema.json"
+ },
  "asset-streaming": {
   "id": "aaa-foundry/asset-streaming/1",
   "version": "1.0.0",
@@ -39,6 +49,11 @@
   "version": "1.0.0",
   "file": "compiled-brief.schema.json"
  },
+ "constructed-asset": {
+  "id": "aaa-foundry/constructed-asset/1",
+  "version": "1.0.0",
+  "file": "constructed-asset.schema.json"
+ },
  "creative-direction": {
   "id": "aaa-foundry/creative-direction/1",
   "version": "1.0.0",
@@ -48,6 +63,11 @@
   "id": "aaa-foundry/entities/1",
   "version": "1.0.0",
   "file": "entities.schema.json"
+ },
+ "first-person-reference-job": {
+  "id": "aaa-foundry/first-person-reference-job/1",
+  "version": "1.0.0",
+  "file": "first-person-reference-job.schema.json"
  },
  "game-brief-input": {
   "id": "aaa-foundry/game-brief-input/1",
@@ -78,6 +98,11 @@
   "id": "aaa-foundry/lighting/1",
   "version": "1.0.0",
   "file": "lighting.schema.json"
+ },
+ "manufactured-part-request": {
+  "id": "aaa-foundry/manufactured-part-request/1",
+  "version": "1.0.0",
+  "file": "manufactured-part-request.schema.json"
  },
  "material": {
   "id": "aaa-foundry/material/1",

@@ -21,6 +21,7 @@ Boundary: produces meshes / surfaces / assemblies with provenance; materials are
 | `geometry.vehicle_exterior_benchmark` | blocked | benchmark | 4 | modules: foundry.automotive.phase2b3 | Kestrel GT V3: latest complete evaluation 3/9 contracts; repairs at 5d7231d unverified (rebuild blocked on memory). Paused by owner. |
 | `engine.unreal_isolated_editor_fixture` | implemented | operation |  | ops: native.prepare_project, native.unreal_execute; skills: unreal-native-production; files: runtime/unreal/native_stage2/editor_step.py | Evidence L1. Unreal 5.8 editor-commandlet receipt and runtime playtest pending |
 | `engine.unity_isolated_editor_fixture` | implemented | operation |  | skills: unity-native-preparation; files: runtime/unity/native_stage2/Assets/FoundryFixture/Editor/Stage2Editor.cs | Evidence L1. Unity 6 Editor and required render pipeline unavailable for native compilation |
+| `geometry.manufactured_parts` | verified | operation | 1 | ops: production.part, production.aperture_check | Evidence L2. closed chamfers, recesses, aperture clearance, routed tubes, fasteners and continuous stair geometry |
 
 ## Material Foundry (`material`)
 
@@ -62,6 +63,7 @@ Boundary: provides validated skeletons to Animation; character meshes come from 
 | `character.gltf_skin_export` | verified | operation | 2 | ops: rig.to_gltf_skin, gltf.validate | joint hierarchy, inverse bind matrices, JOINTS_0 / WEIGHTS_0 on a diagnostic bone-box mesh; the Tier-3 three.js GLTFLoader check (tests/test_runtime_browser.py) is deferred by the resource guard (free memory below need + reserve on the shared machine); not counted as passed |
 | `character.automatic_skin_weighting` | planned | operation |  |  | weights for arbitrary production meshes are not computed |
 | `engine.native_cpp_character_runtime` | planned | operation |  |  | standalone character animation and runtime integration |
+| `character.stage4_skin_reference` | verified | operation | 1 | ops: production.bind_weights | Evidence L2. bounded Euclidean reference weighting for supplied body or clothing meshes |
 
 ## Animation Foundry (`animation`)
 
@@ -81,6 +83,7 @@ Boundary: consumes skeletons (Character); drives NPC behaviour (Gameplay) throug
 | `animation.procedural_engineering_clips` | verified | prototype | 1 | ops: anim.procedural_clips | idle / walk / run / jump / fall / turn clips generated from joint angles, labelled engineering demonstrations (not motion capture, not production animation) |
 | `animation.clip_import` | planned | operation |  |  | FBX / BVH / glTF motion-capture clip import and cleanup |
 | `animation.gltf_channel_export` | verified | operation | 2 | ops: rig.to_gltf_skin | translation / rotation / scale channels are exported and structurally validated; playback correctness in an engine is not verified |
+| `animation.stage4_sampled_import` | verified | operation | 1 | ops: production.import_clip, production.retarget_contacts | Evidence L2. glTF sampled translations and rotations; offline contact drift and joint limits |
 
 ## World Foundry (`world`)
 
@@ -166,6 +169,9 @@ Boundary: engine-neutral contracts + deterministic reference implementations; en
 | `engine.native_cpp_runtime` | planned | operation |  |  | standalone game runtime beyond the existing reference vehicle model |
 | `engine.unity_native_specialists` | planned | operation |  |  | six Unity production tracks, each requires a native fixture |
 | `engine.unreal_native_specialists` | planned | operation |  |  | six Unreal production tracks, each requires a native fixture |
+| `gameplay.first_person_reference` | verified | operation | 2 | ops: production.first_person; files: runtime/threejs/checkpoint-hall/index.html | Evidence L2. cross-language first-person and beacon reference simulation; browser acceptance tracked separately |
+| `gameplay.stage4_events` | verified | operation | 1 | ops: production.gameplay_events, production.npc_perception | Evidence L2. inventory, equipment, contact events, hit reactions, mission progress and grid sight states |
+| `engine.checkpoint_hall_browser` | implemented | operation |  | files: foundry/benchmarks/checkpoint_hall.py, runtime/threejs/checkpoint-hall/accept.mjs | Evidence L1. Chromium launched; local input driver timed out before native browser evidence was collected |
 | `engine.packaging_playtest` | planned | operation |  |  |  |
 
 ## Interface Foundry (`interface`)
@@ -174,7 +180,7 @@ Responsibilities: HUD layout and safe areas; HUD data binding; menus and UI flow
 
 Engines: engine-neutral layout JSON, Three.js DOM overlay (runtime fixture), Unreal UMG (planned). Dependencies: required python>=3.11.
 
-Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 31. Recipes: foundry/production/recipes/gameplay_core.json, foundry/production/recipes/character_animation.json.
+Boundary: layout contracts only; widget rendering is engine-side. Validation tiers: [1, 2, 3]. Registry ops: 42. Recipes: foundry/production/recipes/gameplay_core.json, foundry/production/recipes/character_animation.json.
 
 | capability | state | kind | tier | refs | note |
 |---|---|---|---|---|---|
@@ -204,6 +210,7 @@ Boundary: layout contracts only; widget rendering is engine-side. Validation tie
 | `infra.intelligence_quality_gates` | verified | 2 | ops: intel.quality_contract, intel.inspect; skills: reference-fidelity-qa-gate | Evidence L2. six-pillar reference contract and independent artifact/evidence checks |
 | `infra.intelligence_component_repair` | verified | 2 | ops: intel.repair; files: foundry/production/recipes/reference_intelligence_repair.json | Evidence L2. bounded dependency-cone repair verified in the offline route fixture |
 | `infra.intelligence_production_memory` | verified | 1 | ops: intel.memory | Evidence L2. project-scoped revision checks, approved direction, continuity pointers and repair digests |
+| `infra.reference_asset_execution` | verified | 2 | ops: production.build_asset, production.export_asset, production.repair_asset; files: foundry/production/recipes/reference_asset_execution.json | Evidence L2. constructed mesh, texture and glTF evidence; target import and artistry pending |
 | `infra.capability_discovery_cli` | verified | 1 | modules: foundry.agent.discovery, foundry.agent.cli |  |
 | `infra.mcp_adapter` | verified | 2 | modules: foundry.agent.mcp_server | protocol-level test launches the server process; external MCP client acceptance unverified |
 | `infra.department_schemas` | verified | 1 | ops: schema.validate, schema.catalog | 20 versioned schemas; same verdicts in Python and JS (Tier 2) |

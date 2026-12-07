@@ -1,0 +1,1278 @@
+{
+  "id": "sluice_service_07",
+  "prompt": "Build a compact recessed industrial service module with a protected travel slider and a split status display.",
+  "references": [
+    {
+      "id": "sluice_card",
+      "purpose": "technical",
+      "category": "mechanical",
+      "medium": "synthetic",
+      "priority": 90,
+      "provenance": {
+        "source": "Foundry original Sluice 07 service module drawing notes",
+        "rights": "approved",
+        "license": "repository license"
+      },
+      "observations": [
+        {
+          "component": "backplate",
+          "feature": "housing_width",
+          "kind": "fact",
+          "unit": "metres",
+          "value": 1.12,
+          "basis": "documented",
+          "evidence": "Original author dimension schedule, housing X",
+          "confidence": 1,
+          "statement": "Outer mounting width is 1.12 metres."
+        },
+        {
+          "component": "shell",
+          "feature": "instrument_bay",
+          "kind": "fact",
+          "value": "recessed",
+          "confidence": 1,
+          "statement": "The front surround is beveled into a real recessed instrument well."
+        },
+        {
+          "component": "service_slider",
+          "feature": "travel",
+          "kind": "fact",
+          "value": "separate horizontal slider",
+          "confidence": 1,
+          "statement": "Slider moves between repeatable stops and exposes a grip attachment point."
+        },
+        {
+          "component": "guard_tube",
+          "feature": "housing_guard",
+          "kind": "fact",
+          "value": "bent protective route",
+          "confidence": 0.97,
+          "statement": "A raised guard follows the right side of the recessed controls."
+        },
+        {
+          "component": "fastener_upper_right",
+          "feature": "fastener",
+          "kind": "fact",
+          "value": "hex head mounting fastener",
+          "confidence": 1,
+          "statement": "All four corners require the same hex-headed fastener, including the upper right."
+        },
+        {
+          "component": "shell",
+          "feature": "interior_cabling",
+          "kind": "unknown",
+          "confidence": 1,
+          "statement": "Hidden cable terminations are not resolved by the front view."
+        }
+      ]
+    }
+  ],
+  "direction": {
+    "art_style": {
+      "value": "Restrained industrial instrumentation",
+      "status": "proposal"
+    },
+    "material_language": {
+      "value": "Textured petrol enamel, dark recess and raw metal edges",
+      "status": "proposal"
+    }
+  },
+  "brief_components": [
+    {
+      "id": "backplate",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "shell",
+      "parent": "backplate",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "meter",
+      "parent": "shell",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "meter_glow",
+      "parent": "shell",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "pilot_warm",
+      "parent": "shell",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "pilot_green",
+      "parent": "shell",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "slider_rail",
+      "parent": "shell",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "service_slider",
+      "parent": "shell",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "slide_stop",
+      "parent": "shell",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "guard_tube",
+      "parent": "shell",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "tag_plate",
+      "parent": "shell",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "fastener_lower_left",
+      "parent": "shell",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "fastener_upper_left",
+      "parent": "shell",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "fastener_lower_right",
+      "parent": "shell",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    },
+    {
+      "id": "fastener_upper_right",
+      "parent": "shell",
+      "shape": "repeatable",
+      "references": [
+        "sluice_card"
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "Foundry original Sluice 07 service module drawing notes",
+    "rights": "approved",
+    "license": "repository license"
+  },
+  "parts": [
+    {
+      "id": "backplate",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          1.12,
+          0.92,
+          0.115
+        ],
+        "bevel_m": 0.016,
+        "regions": {
+          "surface": "chassis",
+          "edge": "edge_metal"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0.51
+        ],
+        "rotation": [
+          0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ]
+      },
+      "collision": "box",
+      "size_from": {
+        "x": "housing_width"
+      },
+      "sockets": {
+        "wall_mount": {
+          "position": [
+            0,
+            0,
+            -0.0575
+          ]
+        },
+        "cable_exit": {
+          "position": [
+            0.44,
+            -0.3,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "shell",
+      "parent": "backplate",
+      "geometry": {
+        "kind": "panel",
+        "size_m": [
+          1.035,
+          0.837,
+          0.15
+        ],
+        "bevel_m": 0.012,
+        "regions": {
+          "surface": "enamel",
+          "edge": "edge_metal",
+          "reveal": "reveal"
+        },
+        "texture_repeat_m": 0.22,
+        "opening_m": [
+          0.795,
+          0.543
+        ],
+        "recess_m": 0.105
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0.089
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "meter",
+      "parent": "shell",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          0.335,
+          0.171,
+          0.036
+        ],
+        "bevel_m": 0.006,
+        "regions": {
+          "surface": "black_polymer",
+          "edge": "edge_metal"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          -0.173,
+          0.088,
+          0.004
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "meter_glow",
+      "parent": "shell",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          0.284,
+          0.111,
+          0.013
+        ],
+        "bevel_m": 0.0025,
+        "regions": {
+          "surface": "meter_glass",
+          "edge": "black_polymer"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          -0.173,
+          0.095,
+          0.024
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "pilot_warm",
+      "parent": "shell",
+      "geometry": {
+        "kind": "fastener",
+        "radius_m": 0.027,
+        "head_m": 0.016,
+        "length_m": 0.029,
+        "regions": {
+          "surface": "pilot_orange"
+        }
+      },
+      "transform": {
+        "position": [
+          0.158,
+          0.127,
+          0.039
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "pilot_green",
+      "parent": "shell",
+      "geometry": {
+        "kind": "fastener",
+        "radius_m": 0.024,
+        "head_m": 0.015,
+        "length_m": 0.026,
+        "regions": {
+          "surface": "pilot_green"
+        }
+      },
+      "transform": {
+        "position": [
+          0.235,
+          0.127,
+          0.039
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "slider_rail",
+      "parent": "shell",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          0.554,
+          0.094,
+          0.033
+        ],
+        "bevel_m": 0.004,
+        "regions": {
+          "surface": "black_polymer",
+          "edge": "edge_metal"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          0.012,
+          -0.129,
+          0.014
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "service_slider",
+      "parent": "shell",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          0.182,
+          0.069,
+          0.044
+        ],
+        "bevel_m": 0.006,
+        "regions": {
+          "surface": "handle_paint",
+          "edge": "edge_metal"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          -0.15,
+          -0.129,
+          0.042
+        ]
+      },
+      "collision": "box",
+      "sockets": {
+        "grip": {
+          "position": [
+            0,
+            0,
+            0.022
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_stop",
+      "parent": "shell",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          0.03,
+          0.068,
+          0.053
+        ],
+        "bevel_m": 0.004,
+        "regions": {
+          "surface": "edge_metal"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          0.28,
+          -0.129,
+          0.042
+        ]
+      },
+      "collision": "box"
+    },
+    {
+      "id": "guard_tube",
+      "parent": "shell",
+      "geometry": {
+        "kind": "tube",
+        "radius_m": 0.013,
+        "path_m": [
+          [
+            0.405,
+            -0.173,
+            0.069
+          ],
+          [
+            0.431,
+            -0.173,
+            0.113
+          ],
+          [
+            0.457,
+            -0.145,
+            0.125
+          ],
+          [
+            0.457,
+            0.132,
+            0.125
+          ],
+          [
+            0.431,
+            0.165,
+            0.113
+          ],
+          [
+            0.405,
+            0.165,
+            0.069
+          ]
+        ],
+        "regions": {
+          "surface": "edge_metal"
+        },
+        "texture_repeat_m": 0.13
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "tag_plate",
+      "parent": "shell",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          0.207,
+          0.059,
+          0.009
+        ],
+        "bevel_m": 0.0018,
+        "regions": {
+          "surface": "handle_paint",
+          "edge": "edge_metal"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          -0.182,
+          0.327,
+          0.076
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "fastener_lower_left",
+      "parent": "shell",
+      "geometry": {
+        "kind": "fastener",
+        "radius_m": 0.024,
+        "head_m": 0.014,
+        "length_m": 0.027,
+        "regions": {
+          "surface": "edge_metal"
+        }
+      },
+      "transform": {
+        "position": [
+          -0.452,
+          -0.344,
+          0.092
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "fastener_upper_left",
+      "parent": "shell",
+      "geometry": {
+        "kind": "fastener",
+        "radius_m": 0.024,
+        "head_m": 0.014,
+        "length_m": 0.027,
+        "regions": {
+          "surface": "edge_metal"
+        }
+      },
+      "transform": {
+        "position": [
+          -0.452,
+          0.344,
+          0.092
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "fastener_lower_right",
+      "parent": "shell",
+      "geometry": {
+        "kind": "fastener",
+        "radius_m": 0.024,
+        "head_m": 0.014,
+        "length_m": 0.027,
+        "regions": {
+          "surface": "edge_metal"
+        }
+      },
+      "transform": {
+        "position": [
+          0.452,
+          -0.344,
+          0.092
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "fastener_upper_right",
+      "parent": "shell",
+      "geometry": {
+        "kind": "fastener",
+        "radius_m": 0.024,
+        "head_m": 0.014,
+        "length_m": 0.027,
+        "regions": {
+          "surface": "edge_metal"
+        }
+      },
+      "transform": {
+        "position": [
+          0.452,
+          0.344,
+          0.092
+        ]
+      },
+      "collision": "none"
+    }
+  ],
+  "initial_parts": [
+    {
+      "id": "backplate",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          1.12,
+          0.92,
+          0.115
+        ],
+        "bevel_m": 0.016,
+        "regions": {
+          "surface": "chassis",
+          "edge": "edge_metal"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0.51
+        ],
+        "rotation": [
+          0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ]
+      },
+      "collision": "box",
+      "size_from": {
+        "x": "housing_width"
+      },
+      "sockets": {
+        "wall_mount": {
+          "position": [
+            0,
+            0,
+            -0.0575
+          ]
+        },
+        "cable_exit": {
+          "position": [
+            0.44,
+            -0.3,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "shell",
+      "parent": "backplate",
+      "geometry": {
+        "kind": "panel",
+        "size_m": [
+          1.035,
+          0.837,
+          0.15
+        ],
+        "bevel_m": 0.012,
+        "regions": {
+          "surface": "enamel",
+          "edge": "edge_metal",
+          "reveal": "reveal"
+        },
+        "texture_repeat_m": 0.22,
+        "opening_m": [
+          0.795,
+          0.543
+        ],
+        "recess_m": 0.105
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0.089
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "meter",
+      "parent": "shell",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          0.335,
+          0.171,
+          0.036
+        ],
+        "bevel_m": 0.006,
+        "regions": {
+          "surface": "black_polymer",
+          "edge": "edge_metal"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          -0.173,
+          0.088,
+          0.004
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "meter_glow",
+      "parent": "shell",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          0.284,
+          0.111,
+          0.013
+        ],
+        "bevel_m": 0.0025,
+        "regions": {
+          "surface": "meter_glass",
+          "edge": "black_polymer"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          -0.173,
+          0.095,
+          0.024
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "pilot_warm",
+      "parent": "shell",
+      "geometry": {
+        "kind": "fastener",
+        "radius_m": 0.027,
+        "head_m": 0.016,
+        "length_m": 0.029,
+        "regions": {
+          "surface": "pilot_orange"
+        }
+      },
+      "transform": {
+        "position": [
+          0.158,
+          0.127,
+          0.039
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "pilot_green",
+      "parent": "shell",
+      "geometry": {
+        "kind": "fastener",
+        "radius_m": 0.024,
+        "head_m": 0.015,
+        "length_m": 0.026,
+        "regions": {
+          "surface": "pilot_green"
+        }
+      },
+      "transform": {
+        "position": [
+          0.235,
+          0.127,
+          0.039
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "slider_rail",
+      "parent": "shell",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          0.554,
+          0.094,
+          0.033
+        ],
+        "bevel_m": 0.004,
+        "regions": {
+          "surface": "black_polymer",
+          "edge": "edge_metal"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          0.012,
+          -0.129,
+          0.014
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "service_slider",
+      "parent": "shell",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          0.182,
+          0.069,
+          0.044
+        ],
+        "bevel_m": 0.006,
+        "regions": {
+          "surface": "handle_paint",
+          "edge": "edge_metal"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          -0.15,
+          -0.129,
+          0.042
+        ]
+      },
+      "collision": "box",
+      "sockets": {
+        "grip": {
+          "position": [
+            0,
+            0,
+            0.022
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_stop",
+      "parent": "shell",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          0.03,
+          0.068,
+          0.053
+        ],
+        "bevel_m": 0.004,
+        "regions": {
+          "surface": "edge_metal"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          0.28,
+          -0.129,
+          0.042
+        ]
+      },
+      "collision": "box"
+    },
+    {
+      "id": "guard_tube",
+      "parent": "shell",
+      "geometry": {
+        "kind": "tube",
+        "radius_m": 0.013,
+        "path_m": [
+          [
+            0.405,
+            -0.173,
+            0.069
+          ],
+          [
+            0.431,
+            -0.173,
+            0.113
+          ],
+          [
+            0.457,
+            -0.145,
+            0.125
+          ],
+          [
+            0.457,
+            0.132,
+            0.125
+          ],
+          [
+            0.431,
+            0.165,
+            0.113
+          ],
+          [
+            0.405,
+            0.165,
+            0.069
+          ]
+        ],
+        "regions": {
+          "surface": "edge_metal"
+        },
+        "texture_repeat_m": 0.13
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "tag_plate",
+      "parent": "shell",
+      "geometry": {
+        "kind": "bevel_block",
+        "size_m": [
+          0.207,
+          0.059,
+          0.009
+        ],
+        "bevel_m": 0.0018,
+        "regions": {
+          "surface": "handle_paint",
+          "edge": "edge_metal"
+        },
+        "texture_repeat_m": 0.22
+      },
+      "transform": {
+        "position": [
+          -0.182,
+          0.327,
+          0.076
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "fastener_lower_left",
+      "parent": "shell",
+      "geometry": {
+        "kind": "fastener",
+        "radius_m": 0.024,
+        "head_m": 0.014,
+        "length_m": 0.027,
+        "regions": {
+          "surface": "edge_metal"
+        }
+      },
+      "transform": {
+        "position": [
+          -0.452,
+          -0.344,
+          0.092
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "fastener_upper_left",
+      "parent": "shell",
+      "geometry": {
+        "kind": "fastener",
+        "radius_m": 0.024,
+        "head_m": 0.014,
+        "length_m": 0.027,
+        "regions": {
+          "surface": "edge_metal"
+        }
+      },
+      "transform": {
+        "position": [
+          -0.452,
+          0.344,
+          0.092
+        ]
+      },
+      "collision": "none"
+    },
+    {
+      "id": "fastener_lower_right",
+      "parent": "shell",
+      "geometry": {
+        "kind": "fastener",
+        "radius_m": 0.024,
+        "head_m": 0.014,
+        "length_m": 0.027,
+        "regions": {
+          "surface": "edge_metal"
+        }
+      },
+      "transform": {
+        "position": [
+          0.452,
+          -0.344,
+          0.092
+        ]
+      },
+      "collision": "none"
+    }
+  ],
+  "materials": [
+    {
+      "id": "chassis",
+      "preset": "concrete",
+      "seed": 7,
+      "size": 16,
+      "pbr": {
+        "base_color": "#33413e",
+        "metallic": 0,
+        "roughness": 1
+      }
+    },
+    {
+      "id": "enamel",
+      "preset": "painted-metal",
+      "base_color_mode": "neutral-tint",
+      "seed": 42,
+      "size": 32,
+      "pbr": {
+        "base_color": "#517f75",
+        "normal_strength": 0.5,
+        "roughness": 1,
+        "metallic": 1
+      }
+    },
+    {
+      "id": "edge_metal",
+      "preset": "brushed-metal",
+      "seed": 5,
+      "size": 16,
+      "pbr": {
+        "base_color": "#a9b4a7",
+        "roughness": 1,
+        "metallic": 1
+      }
+    },
+    {
+      "id": "reveal",
+      "pbr": {
+        "base_color": "#26342e",
+        "metallic": 0.32,
+        "roughness": 0.66
+      }
+    },
+    {
+      "id": "black_polymer",
+      "pbr": {
+        "base_color": "#101b18",
+        "roughness": 0.42
+      }
+    },
+    {
+      "id": "meter_glass",
+      "pbr": {
+        "base_color": "#182c27",
+        "emissive": "#2f8d73",
+        "emissive_strength": 0.6,
+        "roughness": 0.2
+      }
+    },
+    {
+      "id": "pilot_orange",
+      "pbr": {
+        "base_color": "#bc692e",
+        "emissive": "#f39748",
+        "emissive_strength": 0.75,
+        "roughness": 0.32
+      }
+    },
+    {
+      "id": "pilot_green",
+      "pbr": {
+        "base_color": "#4cb18a",
+        "emissive": "#70b58b",
+        "emissive_strength": 0.55,
+        "roughness": 0.32
+      }
+    },
+    {
+      "id": "handle_paint",
+      "pbr": {
+        "base_color": "#ce9442",
+        "metallic": 0.26,
+        "roughness": 0.37
+      }
+    }
+  ],
+  "features": [
+    {
+      "id": "backplate-volume",
+      "component": "backplate",
+      "tier": "primary",
+      "feature": "volume",
+      "size_m": 1.12,
+      "view_distance_m": 1.25,
+      "required": true
+    },
+    {
+      "id": "shell-recess",
+      "component": "shell",
+      "tier": "secondary",
+      "feature": "recess",
+      "size_m": 0.105,
+      "view_distance_m": 1.25,
+      "required": true
+    },
+    {
+      "id": "shell-beveled-edge",
+      "component": "shell",
+      "tier": "secondary",
+      "feature": "beveled-edge",
+      "size_m": 0.012,
+      "view_distance_m": 1.25,
+      "required": true
+    },
+    {
+      "id": "guard_tube-swept-route",
+      "component": "guard_tube",
+      "tier": "tertiary",
+      "feature": "swept-route",
+      "size_m": 0.026,
+      "view_distance_m": 1.25,
+      "required": true
+    },
+    {
+      "id": "fastener_lower_left-hex-head",
+      "component": "fastener_lower_left",
+      "tier": "tertiary",
+      "feature": "hex-head",
+      "size_m": 0.048,
+      "view_distance_m": 1.25,
+      "required": true
+    },
+    {
+      "id": "fastener_upper_left-hex-head",
+      "component": "fastener_upper_left",
+      "tier": "tertiary",
+      "feature": "hex-head",
+      "size_m": 0.048,
+      "view_distance_m": 1.25,
+      "required": true
+    },
+    {
+      "id": "fastener_lower_right-hex-head",
+      "component": "fastener_lower_right",
+      "tier": "tertiary",
+      "feature": "hex-head",
+      "size_m": 0.048,
+      "view_distance_m": 1.25,
+      "required": true
+    },
+    {
+      "id": "fastener_upper_right-hex-head",
+      "component": "fastener_upper_right",
+      "tier": "tertiary",
+      "feature": "hex-head",
+      "size_m": 0.048,
+      "view_distance_m": 1.25,
+      "required": true
+    },
+    {
+      "id": "shell-normal",
+      "component": "shell",
+      "tier": "microdetail",
+      "feature": "normal",
+      "size_m": 0.018,
+      "view_distance_m": 1.25,
+      "required": true
+    },
+    {
+      "id": "shell-orm",
+      "component": "shell",
+      "tier": "microdetail",
+      "feature": "orm",
+      "size_m": 0.014,
+      "view_distance_m": 1.25,
+      "required": true
+    },
+    {
+      "id": "shell-machining-micro-scratch",
+      "component": "shell",
+      "tier": "microdetail",
+      "feature": "machining-micro-scratch",
+      "size_m": 0.0003,
+      "view_distance_m": 1.25,
+      "required": false
+    },
+    {
+      "id": "backplate-socket",
+      "component": "backplate",
+      "tier": "runtime",
+      "feature": "socket",
+      "size_m": 0.04,
+      "view_distance_m": 1.25,
+      "required": true
+    },
+    {
+      "id": "service_slider-collision",
+      "component": "service_slider",
+      "tier": "runtime",
+      "feature": "collision",
+      "size_m": 0.069,
+      "view_distance_m": 1.25,
+      "required": true
+    },
+    {
+      "id": "service_slider-interaction",
+      "component": "service_slider",
+      "tier": "runtime",
+      "feature": "interaction",
+      "size_m": 0.29,
+      "view_distance_m": 1.25,
+      "required": true
+    }
+  ],
+  "interaction": {
+    "kind": "toggle_translation",
+    "component": "service_slider",
+    "delta_m": [
+      0.29,
+      0,
+      0
+    ]
+  },
+  "clearance": [
+    "slide_stop"
+  ],
+  "repair_components": [
+    {
+      "id": "backplate",
+      "cache": "backplate"
+    },
+    {
+      "id": "fastener_upper_right",
+      "cache": "fastener_upper_right"
+    }
+  ],
+  "missing_component": "fastener_upper_right",
+  "repair_references": ["sluice_card"],
+  "repair_requirement": "The authored upper right fastening point must have its hex-head fastener.",
+  "write": true
+}

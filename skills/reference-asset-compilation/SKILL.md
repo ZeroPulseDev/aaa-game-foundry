@@ -13,3 +13,9 @@ description: Convert structured observations from visual and technical game refe
 Python 3.11+ and NumPy run the deterministic compiler. A vision-capable agent supplies observations for images. Route selection targets Unity, Unreal or Three.js. Blender and mesh authoring are separate dependencies. L2 covers the compiler and fixture. Reference fidelity requires native captures and approval.
 
 Use `foundry/production/recipes/native_inspection_console.json` for a complete small offline run. The machine-readable input and output schemas are in `contract.json`.
+
+## Construct a reference-led asset
+
+Use `production.build_asset` when the brief has attributed procedural parts with explicit metric construction parameters. Pass the original reconciliation and compiled brief. Give the viewing distance and required features for each detail level, assign surface, edge and reveal regions, and declare collision and sockets separately. A graph can contain other tools for later production. The build receipt reports them as blocked until a compatible execution adapter exists.
+
+Use `production.repair_asset` to record localized repairs with the shared bounded ledger. Supply the previous part cache to preserve accepted meshes. Use `production.export_asset` after the build passes to write the textured glTF and the package sidecar. Run the [Stage 4 example](../../docs/agents/stage4-production-handoff.md) to see the actual output and its verification scope.

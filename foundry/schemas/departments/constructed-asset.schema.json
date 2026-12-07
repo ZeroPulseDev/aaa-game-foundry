@@ -1,0 +1,100 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/constructed-asset/1",
+ "title": "constructed-asset",
+ "description": "Offline geometry, material bindings, detail gates, and component cache receipts.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/constructed-asset/1"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "status": {
+   "enum": [
+    "constructed-offline",
+    "needs-repair"
+   ]
+  },
+  "package": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "material_manifest": {
+   "type": "object"
+  },
+  "execution": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "features": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0
+  },
+  "texture_repeat_m": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number"
+   }
+  },
+  "interaction": {
+   "type": "object"
+  },
+  "native_status": {
+   "const": "pending"
+  },
+  "material_limitations": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1
+    },
+    "minItems": 0
+   }
+  },
+  "cache": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object"
+   }
+  },
+  "stats": {
+   "type": "object"
+  }
+ },
+ "required": [
+  "schema",
+  "id",
+  "sha256",
+  "status",
+  "package",
+  "material_manifest",
+  "execution",
+  "features",
+  "texture_repeat_m",
+  "interaction",
+  "native_status",
+  "material_limitations",
+  "cache",
+  "stats"
+ ],
+ "additionalProperties": false
+}

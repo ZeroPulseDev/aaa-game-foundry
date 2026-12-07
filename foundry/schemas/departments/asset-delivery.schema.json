@@ -1,0 +1,59 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/asset-delivery/1",
+ "title": "asset-delivery",
+ "description": "Validated glTF statistics and content-addressed relative output receipts.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "aaa-foundry/asset-delivery/1"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "status": {
+   "enum": [
+    "validated-preview",
+    "written"
+   ]
+  },
+  "stats": {
+   "type": "object"
+  },
+  "native": {
+   "type": "object"
+  },
+  "visual_scope": {
+   "type": "string",
+   "minLength": 1
+  },
+  "path": {
+   "type": "string",
+   "minLength": 1
+  },
+  "files": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^[a-f0-9]{64}$"
+   }
+  }
+ },
+ "required": [
+  "schema",
+  "sha256",
+  "id",
+  "status",
+  "stats",
+  "native",
+  "visual_scope"
+ ],
+ "additionalProperties": false
+}

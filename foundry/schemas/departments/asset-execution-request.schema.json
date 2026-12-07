@@ -1,0 +1,398 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/asset-execution-request/1",
+ "title": "asset-execution-request",
+ "description": "Stage 3 component references, bounded detail and manufacturing parameters.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "brief": {
+   "type": "object"
+  },
+  "reference": {
+   "type": "object"
+  },
+  "provenance": {
+   "type": "object",
+   "properties": {
+    "source": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rights": {
+     "enum": [
+      "approved",
+      "reference_only",
+      "restricted",
+      "unknown"
+     ]
+    },
+    "license": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "source",
+    "rights"
+   ],
+   "additionalProperties": false
+  },
+  "parts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "geometry": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "kind": {
+        "enum": [
+         "bevel_block",
+         "panel",
+         "fastener",
+         "tube",
+         "stair"
+        ]
+       },
+       "size_m": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "bevel_m": {
+        "type": "number"
+       },
+       "corner_m": {
+        "type": "number"
+       },
+       "opening_m": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "opening": {
+        "enum": [
+         "recess",
+         "through"
+        ]
+       },
+       "recess_m": {
+        "type": "number"
+       },
+       "steps": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 32
+       },
+       "min_tread_m": {
+        "type": "number"
+       },
+       "max_riser_m": {
+        "type": "number"
+       },
+       "radius_m": {
+        "type": "number"
+       },
+       "head_m": {
+        "type": "number"
+       },
+       "length_m": {
+        "type": "number"
+       },
+       "path_m": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "minItems": 2,
+        "maxItems": 64
+       },
+       "regions": {
+        "type": "object",
+        "properties": {
+         "surface": {
+          "type": "string",
+          "minLength": 1
+         },
+         "edge": {
+          "type": "string",
+          "minLength": 1
+         },
+         "reveal": {
+          "type": "string",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "surface"
+        ],
+        "additionalProperties": false
+       },
+       "texture_repeat_m": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "kind",
+       "regions"
+      ],
+      "additionalProperties": false
+     },
+     "parent": {
+      "type": "string",
+      "minLength": 1
+     },
+     "depends_on": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 0
+     },
+     "size_from": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "transform": {
+      "type": "object",
+      "properties": {
+       "position": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "rotation": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 4,
+        "maxItems": 4
+       },
+       "scale": {
+        "type": "array",
+        "items": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "minItems": 3,
+        "maxItems": 3
+       }
+      },
+      "required": [],
+      "additionalProperties": false
+     },
+     "pivot_m": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "collision": {
+      "enum": [
+       "none",
+       "box",
+       "convex"
+      ]
+     },
+     "sockets": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "properties": {
+        "position": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "rotation": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 4,
+         "maxItems": 4
+        },
+        "scale": {
+         "type": "array",
+         "items": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "minItems": 3,
+         "maxItems": 3
+        }
+       },
+       "required": [],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "id",
+     "geometry"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0,
+   "maxItems": 32
+  },
+  "features": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "tier": {
+      "enum": [
+       "primary",
+       "secondary",
+       "tertiary",
+       "microdetail",
+       "runtime"
+      ]
+     },
+     "component": {
+      "type": "string",
+      "minLength": 1
+     },
+     "feature": {
+      "type": "string",
+      "minLength": 1
+     },
+     "size_m": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "view_distance_m": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "min_projected_px": {
+      "type": "number"
+     },
+     "required": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "tier",
+     "component",
+     "feature",
+     "size_m",
+     "view_distance_m"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 0,
+   "maxItems": 96
+  },
+  "materials": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "minItems": 0,
+   "maxItems": 16
+  },
+  "interaction": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "const": "toggle_translation"
+    },
+    "component": {
+     "type": "string",
+     "minLength": 1
+    },
+    "delta_m": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3
+    }
+   },
+   "required": [
+    "kind",
+    "component",
+    "delta_m"
+   ],
+   "additionalProperties": false
+  },
+  "interaction_clearance": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "minItems": 0,
+   "maxItems": 32
+  },
+  "max_triangles": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 20000
+  },
+  "viewport_px": {
+   "type": "integer",
+   "minimum": 128,
+   "maximum": 2160
+  },
+  "vertical_fov_deg": {
+   "type": "number"
+  },
+  "cache": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object"
+   }
+  }
+ },
+ "required": [
+  "brief",
+  "reference",
+  "provenance",
+  "parts",
+  "materials"
+ ],
+ "additionalProperties": false
+}

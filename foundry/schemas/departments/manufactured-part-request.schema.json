@@ -1,0 +1,118 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aaa-foundry/manufactured-part-request/1",
+ "title": "manufactured-part-request",
+ "description": "Authored metric manufacturing geometry and material regions.",
+ "x-foundry-version": "1.0.0",
+ "x-migrations": {},
+ "type": "object",
+ "properties": {
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "kind": {
+   "enum": [
+    "bevel_block",
+    "panel",
+    "fastener",
+    "tube",
+    "stair"
+   ]
+  },
+  "size_m": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "bevel_m": {
+   "type": "number"
+  },
+  "corner_m": {
+   "type": "number"
+  },
+  "opening_m": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "opening": {
+   "enum": [
+    "recess",
+    "through"
+   ]
+  },
+  "recess_m": {
+   "type": "number"
+  },
+  "steps": {
+   "type": "integer",
+   "minimum": 2,
+   "maximum": 32
+  },
+  "min_tread_m": {
+   "type": "number"
+  },
+  "max_riser_m": {
+   "type": "number"
+  },
+  "radius_m": {
+   "type": "number"
+  },
+  "head_m": {
+   "type": "number"
+  },
+  "length_m": {
+   "type": "number"
+  },
+  "path_m": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "number"
+    },
+    "minItems": 3,
+    "maxItems": 3
+   },
+   "minItems": 2,
+   "maxItems": 64
+  },
+  "regions": {
+   "type": "object",
+   "properties": {
+    "surface": {
+     "type": "string",
+     "minLength": 1
+    },
+    "edge": {
+     "type": "string",
+     "minLength": 1
+    },
+    "reveal": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "surface"
+   ],
+   "additionalProperties": false
+  },
+  "texture_repeat_m": {
+   "type": "number"
+  }
+ },
+ "required": [
+  "id",
+  "kind",
+  "regions"
+ ],
+ "additionalProperties": false
+}

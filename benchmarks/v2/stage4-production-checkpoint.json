@@ -1,0 +1,315 @@
+{
+  "schema": "aaa-foundry/stage4-production-checkpoint/1",
+  "checkpoint": "Reference-Driven Production Mastery",
+  "parent": "f3d42796cc729315cbe027af017238d7a7a6d098",
+  "inventory": {
+    "operations": 209,
+    "capability_entries": 124,
+    "department_schemas": 63
+  },
+  "validation": {
+    "tier1": "479 passed in 50.40s",
+    "targeted_pytest": {
+      "passed": 64,
+      "seconds": 4.57,
+      "new_tier2": 3
+    },
+    "python_files_compiled": 17,
+    "browser_js_modules_checked": 3,
+    "earlier_tier1": {
+      "summary": "1 failed, 478 passed in 53.49s",
+      "failed": [
+        "FAILED tests/test_character_animation.py::test_planner_character_genres_and_prototype_policy"
+      ],
+      "resolution": "restored the legacy planner requirement and exposed the first-person reference explicitly"
+    }
+  },
+  "asset": {
+    "id": "sluice_service_07",
+    "reference_scope": "original authored synthetic reference and dimension schedule",
+    "construction": "constructed-offline",
+    "prior_status": "needs-repair",
+    "triangles": 1032,
+    "triangle_budget": 12000,
+    "materials": 9,
+    "embedded_images_validated": 9,
+    "mesh_counts": {
+      "first": 14,
+      "final": 15
+    },
+    "swept_interaction": {
+      "status": "offline-pass",
+      "component": "service_slider",
+      "travel_m": 0.29,
+      "rest_bounds_m": [
+        [
+          -0.241,
+          -0.15300000000000002,
+          0.3465
+        ],
+        [
+          -0.059,
+          -0.109,
+          0.41550000000000004
+        ]
+      ],
+      "end_bounds_m": [
+        [
+          0.04899999999999999,
+          -0.15300000000000002,
+          0.3465
+        ],
+        [
+          0.23099999999999998,
+          -0.109,
+          0.41550000000000004
+        ]
+      ],
+      "tested_colliders": [
+        "slide_stop"
+      ],
+      "collisions": [],
+      "scope": "swept AABB; local translation and return contract"
+    },
+    "repair": {
+      "status": "repaired",
+      "component": "fastener_upper_right",
+      "kept_part_count": 14,
+      "before_sha256": "ea4ab03e0fcb711c9a4f926a34a967a551263ea41756254d14acdcb89db85dc5",
+      "after_sha256": "7fbd10f7171c672316c9d16294ec45ff05056e4493fe5c8eda1c067c1ad222b4",
+      "ledger": {
+        "schema": "aaa-foundry/repair-ledger/1",
+        "contract_sha256": "20a924c98e2116cfccdd9c7b01b74ee0caa2f31eaafe68174c9c7c5aa55c1c21",
+        "limit": 1,
+        "history": [
+          {
+            "attempt": 1,
+            "component": "fastener_upper_right",
+            "requirement": "missing_feature",
+            "operation": "assembly.build",
+            "before_sha256": "e5a1f67ec28adbf48410f4544461604c3d0c5cdac5d8d99a5816337d2e3e8b31",
+            "after_sha256": "46e8e6dbbdf2f2a2bdc278da11c5e6edccdd380a1c83a6efd512e0894fca17f9",
+            "verdict": "repaired"
+          }
+        ],
+        "current_inspection_sha256": "46e8e6dbbdf2f2a2bdc278da11c5e6edccdd380a1c83a6efd512e0894fca17f9",
+        "sha256": "b96de9f86a2754b00fe33edb856aedabd276d8627636c20e30a58d952b8accb9"
+      }
+    },
+    "selected_repair": {
+      "requirement": "missing_feature",
+      "failed_check": "component_present",
+      "operation": "assembly.build",
+      "reason": "add or restore the missing authored component",
+      "revalidate": "intel.inspect"
+    },
+    "detail_results": [
+      {
+        "id": "backplate-volume",
+        "tier": "primary",
+        "component": "backplate",
+        "feature": "volume",
+        "projected_px": 724.48,
+        "status": "verified-offline"
+      },
+      {
+        "id": "shell-recess",
+        "tier": "secondary",
+        "component": "shell",
+        "feature": "recess",
+        "projected_px": 67.92,
+        "status": "verified-offline"
+      },
+      {
+        "id": "shell-beveled-edge",
+        "tier": "secondary",
+        "component": "shell",
+        "feature": "beveled-edge",
+        "projected_px": 7.76,
+        "status": "verified-offline"
+      },
+      {
+        "id": "guard_tube-swept-route",
+        "tier": "tertiary",
+        "component": "guard_tube",
+        "feature": "swept-route",
+        "projected_px": 16.82,
+        "status": "verified-offline"
+      },
+      {
+        "id": "fastener_lower_left-hex-head",
+        "tier": "tertiary",
+        "component": "fastener_lower_left",
+        "feature": "hex-head",
+        "projected_px": 31.05,
+        "status": "verified-offline"
+      },
+      {
+        "id": "fastener_upper_left-hex-head",
+        "tier": "tertiary",
+        "component": "fastener_upper_left",
+        "feature": "hex-head",
+        "projected_px": 31.05,
+        "status": "verified-offline"
+      },
+      {
+        "id": "fastener_lower_right-hex-head",
+        "tier": "tertiary",
+        "component": "fastener_lower_right",
+        "feature": "hex-head",
+        "projected_px": 31.05,
+        "status": "verified-offline"
+      },
+      {
+        "id": "fastener_upper_right-hex-head",
+        "tier": "tertiary",
+        "component": "fastener_upper_right",
+        "feature": "hex-head",
+        "projected_px": 31.05,
+        "status": "verified-offline"
+      },
+      {
+        "id": "shell-normal",
+        "tier": "microdetail",
+        "component": "shell",
+        "feature": "normal",
+        "projected_px": 11.64,
+        "status": "verified-offline"
+      },
+      {
+        "id": "shell-orm",
+        "tier": "microdetail",
+        "component": "shell",
+        "feature": "orm",
+        "projected_px": 9.06,
+        "status": "verified-offline"
+      },
+      {
+        "id": "shell-machining-micro-scratch",
+        "tier": "microdetail",
+        "component": "shell",
+        "feature": "machining-micro-scratch",
+        "projected_px": 0.19,
+        "status": "omitted-by-view-budget"
+      },
+      {
+        "id": "backplate-socket",
+        "tier": "runtime",
+        "component": "backplate",
+        "feature": "socket",
+        "projected_px": 25.87,
+        "status": "verified-offline"
+      },
+      {
+        "id": "service_slider-collision",
+        "tier": "runtime",
+        "component": "service_slider",
+        "feature": "collision",
+        "projected_px": 44.63,
+        "status": "verified-offline"
+      },
+      {
+        "id": "service_slider-interaction",
+        "tier": "runtime",
+        "component": "service_slider",
+        "feature": "interaction",
+        "projected_px": 187.59,
+        "status": "verified-offline"
+      }
+    ],
+    "build_sha256": "7fbd10f7171c672316c9d16294ec45ff05056e4493fe5c8eda1c067c1ad222b4",
+    "glTF_sha256": "fdf7a88135b15e83626c22391378238798e8435328a363b3f92af99e605a4b67",
+    "preview": "stage4-sluice-service.png",
+    "preview_sha256": "e5f75f7a237f8624dd7f1097a5a6cfd7a7c15a4d7291f03eac8e0165bc675416",
+    "preview_scope": "CPU preview with base-color and roughness maps; native rendering and artistic acceptance pending",
+    "native": {
+      "bindings": {
+        "unreal": {
+          "chassis": [
+            "normal_strength",
+            "normal orientation requires green-channel conversion to directx"
+          ],
+          "enamel": [
+            "clearcoat",
+            "normal_strength",
+            "normal orientation requires green-channel conversion to directx"
+          ],
+          "edge_metal": [
+            "normal_strength",
+            "normal orientation requires green-channel conversion to directx"
+          ],
+          "reveal": [],
+          "black_polymer": [],
+          "meter_glass": [],
+          "pilot_orange": [],
+          "pilot_green": [],
+          "handle_paint": []
+        },
+        "unity": {
+          "chassis": [
+            "normal_strength",
+            "orm texture requires engine-specific packing or a specialized shader"
+          ],
+          "enamel": [
+            "clearcoat",
+            "normal_strength",
+            "orm texture requires engine-specific packing or a specialized shader"
+          ],
+          "edge_metal": [
+            "normal_strength",
+            "orm texture requires engine-specific packing or a specialized shader"
+          ],
+          "reveal": [],
+          "black_polymer": [],
+          "meter_glass": [],
+          "pilot_orange": [],
+          "pilot_green": [],
+          "handle_paint": []
+        }
+      },
+      "status": "pending"
+    }
+  },
+  "checkpoint_hall_browser": {
+    "status": "failed",
+    "browser_launches": 1,
+    "playtest": "pending",
+    "captures": 0,
+    "reason": "Chromium advertised DevTools on localhost. The Node driver timed out on the local endpoint before dispatching any keys.",
+    "driver_error": "Timed out waiting for observable browser state: fetch failed",
+    "guard": {
+      "free_gb": 5.15,
+      "total_gb": 15.93,
+      "cpu_percent": 3.8,
+      "cpu_count": 12
+    },
+    "elapsed_s": 10.154,
+    "reference_conformance": "Python and JavaScript passed"
+  },
+  "native": {
+    "unreal_status": "deferred",
+    "engine_version": "5.8.1",
+    "unreal_host_guard": {
+      "free_gb": 5.1,
+      "total_gb": 15.93,
+      "cpu_percent": 1.5,
+      "cpu_count": 12
+    },
+    "unreal_memory_requirement_gib": 5.5,
+    "native_launches": 0,
+    "unity_status": "editor unavailable",
+    "maturity": "L1"
+  },
+  "resources": {
+    "asset_elapsed_s": 1.081,
+    "asset_working_set_mib": 44.66,
+    "asset_bundle_bytes": 342773,
+    "estimated_decoded_texture_bytes": 18432,
+    "tier1_admission": {
+      "free_gb": 5.15,
+      "total_gb": 15.93,
+      "cpu_percent": 2.4,
+      "cpu_count": 12
+    }
+  }
+}

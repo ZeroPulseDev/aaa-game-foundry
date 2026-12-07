@@ -19,7 +19,7 @@ def require(condition, message, hint='inspect the operation contract and its exa
         raise OpError(code, message, hint)
 
 
-def intel(name, summary, returns, checks):
+def intel(name, summary, returns, checks, *, namespace='intel'):
     def decorate(fn):
         @wraps(fn)
         def checked(spec):
@@ -27,8 +27,8 @@ def intel(name, summary, returns, checks):
                 require(isinstance(spec, dict), 'spec must be an object')
                 return fn(spec)
             except (KeyError, IndexError, ValueError, TypeError, AttributeError, OverflowError):
-                raise OpError('E_INTEL_INPUT', f'invalid data for intel.{name}', 'check the registered input example') from None
-        return op('intel.'+name, 'X', summary, {'spec':OBJ}, {'type':'object', 'doc':returns}, checks, [
+                raise OpError('E_INTEL_INPUT', f'invalid data for {namespace}.{name}', 'check the registered input example') from None
+        return op(namespace+'.'+name, 'X', summary, {'spec':OBJ}, {'type':'object', 'doc':returns}, checks, [
             {'code':'E_INTEL_INPUT', 'when':'a production intelligence input is invalid', 'hint':'fix the named field using the example'},
             {'code':'E_INTEL_CONFLICT', 'when':'approved decision, graph or memory revision conflicts', 'hint':'reconcile the existing revision before writing'},
             {'code':'E_INTEL_STORAGE', 'when':'a local record or receipt is missing, altered or inaccessible', 'hint':'verify the workspace and artifact hash'},

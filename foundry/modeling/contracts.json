@@ -21615,6 +21615,1543 @@
       ]
     },
     {
+      "name": "production.aperture_check",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Measure straight-through clearance by clipping the supplied panel triangles against a swept rectangular envelope.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{status,blocked_triangles,scope}"
+      },
+      "validation": [
+        "uses actual triangle geometry",
+        "rejects a solid wall or recessed cavity"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "production.aperture_check",
+          "setup": [
+            {
+              "id": "panel",
+              "op": "production.part",
+              "args": {
+                "spec": {
+                  "id": "shell",
+                  "kind": "panel",
+                  "size_m": [
+                    1.2,
+                    1.1,
+                    0.2
+                  ],
+                  "bevel_m": 0.01,
+                  "opening_m": [
+                    0.8,
+                    0.7
+                  ],
+                  "opening": "through",
+                  "regions": {
+                    "surface": "paint",
+                    "edge": "paint",
+                    "reveal": "paint"
+                  }
+                }
+              }
+            }
+          ],
+          "args": {
+            "spec": {
+              "mesh": "$panel.mesh",
+              "min_m": [
+                -0.2,
+                -0.2
+              ],
+              "max_m": [
+                0.2,
+                0.2
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "production.bind_weights",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Compute bounded inverse-distance skin weights for a body or garment with authored anatomical landmarks.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{mesh,landmarks,validation,quality}"
+      },
+      "validation": [
+        "validated influences and semantic joint whitelist",
+        "reference weights require deformation review"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "production.bind_weights",
+          "args": {
+            "spec": {
+              "skeleton": {
+                "joints": [
+                  {
+                    "name": "root",
+                    "head": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "tail": [
+                      0,
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "name": "tip",
+                    "parent": "root",
+                    "head": [
+                      0,
+                      0,
+                      1
+                    ],
+                    "tail": [
+                      0,
+                      0,
+                      2
+                    ]
+                  }
+                ]
+              },
+              "positions": [
+                [
+                  0,
+                  0,
+                  0.2
+                ],
+                [
+                  0.05,
+                  0,
+                  1.8
+                ]
+              ],
+              "max_influences": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "production.build_asset",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Execute qualified reference-derived components and validate a bounded assembly, textures and detail requirements.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{id,status,package,material_manifest,execution,features,interaction,cache,sha256}"
+      },
+      "validation": [
+        "unsupported routes are returned as blockers",
+        "mesh, source and cache receipts are checked"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "production.build_asset",
+          "setup": [
+            {
+              "id": "ref",
+              "op": "intel.reconcile",
+              "args": {
+                "spec": {
+                  "id": "sample_module",
+                  "references": [
+                    {
+                      "id": "drawing",
+                      "purpose": "technical",
+                      "category": "mechanical",
+                      "provenance": {
+                        "source": "Foundry original engineering example",
+                        "rights": "approved",
+                        "license": "repository license"
+                      },
+                      "observations": [
+                        {
+                          "component": "shell",
+                          "feature": "aperture",
+                          "kind": "fact",
+                          "value": "through",
+                          "confidence": 1.0,
+                          "statement": "The diagram includes an axial opening and a retained upper bolt."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "brief",
+              "op": "intel.compile",
+              "args": {
+                "spec": {
+                  "id": "sample_module",
+                  "scope": "architecture",
+                  "prompt": "Build a service portal.",
+                  "reference": "$ref",
+                  "components": [
+                    {
+                      "id": "shell",
+                      "shape": "repeatable",
+                      "references": [
+                        "drawing"
+                      ]
+                    },
+                    {
+                      "id": "bolt",
+                      "parent": "shell",
+                      "shape": "repeatable",
+                      "references": [
+                        "drawing"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "args": {
+            "spec": {
+              "brief": "$brief",
+              "reference": "$ref",
+              "provenance": {
+                "source": "Foundry original engineering example",
+                "rights": "approved",
+                "license": "repository license"
+              },
+              "parts": [
+                {
+                  "id": "shell",
+                  "geometry": {
+                    "id": "shell",
+                    "kind": "panel",
+                    "size_m": [
+                      1.2,
+                      1.1,
+                      0.2
+                    ],
+                    "bevel_m": 0.01,
+                    "opening_m": [
+                      0.8,
+                      0.7
+                    ],
+                    "opening": "through",
+                    "regions": {
+                      "surface": "paint",
+                      "edge": "paint",
+                      "reveal": "paint"
+                    }
+                  }
+                },
+                {
+                  "id": "bolt",
+                  "parent": "shell",
+                  "geometry": {
+                    "kind": "fastener",
+                    "radius_m": 0.025,
+                    "head_m": 0.013,
+                    "length_m": 0.035,
+                    "regions": {
+                      "surface": "paint"
+                    }
+                  }
+                }
+              ],
+              "materials": [
+                {
+                  "id": "paint",
+                  "pbr": {
+                    "base_color": "#536954",
+                    "roughness": 0.5
+                  }
+                }
+              ],
+              "features": [
+                {
+                  "id": "pass",
+                  "tier": "secondary",
+                  "component": "shell",
+                  "feature": "through-opening",
+                  "size_m": 0.7,
+                  "view_distance_m": 1.0
+                },
+                {
+                  "id": "bolt",
+                  "tier": "tertiary",
+                  "component": "bolt",
+                  "feature": "hex-head",
+                  "size_m": 0.05,
+                  "view_distance_m": 1.0
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "production.export_asset",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Validate a built textured glTF and optionally publish a scoped artifact with collision/source sidecars.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{id,status,stats,path?,files?,native,visual_scope,sha256}"
+      },
+      "validation": [
+        "content-addressed workspace output",
+        "blocked builds cannot export"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "production.export_asset",
+          "setup": [
+            {
+              "id": "ref",
+              "op": "intel.reconcile",
+              "args": {
+                "spec": {
+                  "id": "sample_module",
+                  "references": [
+                    {
+                      "id": "drawing",
+                      "purpose": "technical",
+                      "category": "mechanical",
+                      "provenance": {
+                        "source": "Foundry original engineering example",
+                        "rights": "approved",
+                        "license": "repository license"
+                      },
+                      "observations": [
+                        {
+                          "component": "shell",
+                          "feature": "aperture",
+                          "kind": "fact",
+                          "value": "through",
+                          "confidence": 1.0,
+                          "statement": "The diagram includes an axial opening and a retained upper bolt."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "brief",
+              "op": "intel.compile",
+              "args": {
+                "spec": {
+                  "id": "sample_module",
+                  "scope": "architecture",
+                  "prompt": "Build a service portal.",
+                  "reference": "$ref",
+                  "components": [
+                    {
+                      "id": "shell",
+                      "shape": "repeatable",
+                      "references": [
+                        "drawing"
+                      ]
+                    },
+                    {
+                      "id": "bolt",
+                      "parent": "shell",
+                      "shape": "repeatable",
+                      "references": [
+                        "drawing"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "good",
+              "op": "production.build_asset",
+              "args": {
+                "spec": {
+                  "brief": "$brief",
+                  "reference": "$ref",
+                  "provenance": {
+                    "source": "Foundry original engineering example",
+                    "rights": "approved",
+                    "license": "repository license"
+                  },
+                  "parts": [
+                    {
+                      "id": "shell",
+                      "geometry": {
+                        "id": "shell",
+                        "kind": "panel",
+                        "size_m": [
+                          1.2,
+                          1.1,
+                          0.2
+                        ],
+                        "bevel_m": 0.01,
+                        "opening_m": [
+                          0.8,
+                          0.7
+                        ],
+                        "opening": "through",
+                        "regions": {
+                          "surface": "paint",
+                          "edge": "paint",
+                          "reveal": "paint"
+                        }
+                      }
+                    },
+                    {
+                      "id": "bolt",
+                      "parent": "shell",
+                      "geometry": {
+                        "kind": "fastener",
+                        "radius_m": 0.025,
+                        "head_m": 0.013,
+                        "length_m": 0.035,
+                        "regions": {
+                          "surface": "paint"
+                        }
+                      }
+                    }
+                  ],
+                  "materials": [
+                    {
+                      "id": "paint",
+                      "pbr": {
+                        "base_color": "#536954",
+                        "roughness": 0.5
+                      }
+                    }
+                  ],
+                  "features": [
+                    {
+                      "id": "pass",
+                      "tier": "secondary",
+                      "component": "shell",
+                      "feature": "through-opening",
+                      "size_m": 0.7,
+                      "view_distance_m": 1.0
+                    },
+                    {
+                      "id": "bolt",
+                      "tier": "tertiary",
+                      "component": "bolt",
+                      "feature": "hex-head",
+                      "size_m": 0.05,
+                      "view_distance_m": 1.0
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "args": {
+            "spec": {
+              "build": "$good"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "production.first_person",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Simulate bounded first-person camera, collision, real input intent, beacon interaction and reset.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{state,history,camera,scope}"
+      },
+      "validation": [
+        "input edges, visibility and proximity are required for activation"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "production.first_person",
+          "args": {
+            "spec": {
+              "layout": {
+                "level_grid": [
+                  "...",
+                  "##."
+                ],
+                "spawn": [
+                  0,
+                  0
+                ],
+                "objective_cell": [
+                  2,
+                  0
+                ]
+              },
+              "timeline": [
+                {
+                  "forward": 1,
+                  "frames": 58
+                },
+                {
+                  "interact": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "production.gameplay_events",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Apply idempotent inventory, equipment, animation-contact, combat reaction and mission events.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{state,applied,duplicates,scope}"
+      },
+      "validation": [
+        "events are ordered and deduplicated by ID",
+        "health and equipment invariants hold"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "production.gameplay_events",
+          "args": {
+            "spec": {
+              "events": [
+                {
+                  "id": "pick",
+                  "kind": "pickup",
+                  "target": "key"
+                },
+                {
+                  "id": "equip",
+                  "kind": "equip",
+                  "target": "key",
+                  "slot": "hand"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "production.import_clip",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Import named glTF 2.0 rotation and translation tracks from bounded embedded buffers and verify skeleton mapping.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{clip,validation,limitations}"
+      },
+      "validation": [
+        "reject unsupported interpolation and channel paths",
+        "convert metres and axes explicitly"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "production.import_clip",
+          "args": {
+            "spec": {
+              "gltf": {
+                "asset": {
+                  "version": "2.0"
+                },
+                "nodes": [
+                  {
+                    "name": "root",
+                    "children": [
+                      1
+                    ]
+                  },
+                  {
+                    "name": "tip"
+                  }
+                ],
+                "scene": 0,
+                "scenes": [
+                  {
+                    "nodes": [
+                      0
+                    ]
+                  }
+                ],
+                "buffers": [
+                  {
+                    "byteLength": 32,
+                    "uri": "data:application/octet-stream;base64,AAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAM3MzL4="
+                  }
+                ],
+                "bufferViews": [
+                  {
+                    "buffer": 0,
+                    "byteLength": 8
+                  },
+                  {
+                    "buffer": 0,
+                    "byteOffset": 8,
+                    "byteLength": 24
+                  }
+                ],
+                "accessors": [
+                  {
+                    "type": "SCALAR",
+                    "componentType": 5126,
+                    "bufferView": 0,
+                    "count": 2,
+                    "min": [
+                      0
+                    ],
+                    "max": [
+                      1
+                    ]
+                  },
+                  {
+                    "type": "VEC3",
+                    "componentType": 5126,
+                    "bufferView": 1,
+                    "count": 2
+                  }
+                ],
+                "animations": [
+                  {
+                    "name": "advance",
+                    "samplers": [
+                      {
+                        "input": 0,
+                        "output": 1,
+                        "interpolation": "LINEAR"
+                      }
+                    ],
+                    "channels": [
+                      {
+                        "sampler": 0,
+                        "target": {
+                          "node": 0,
+                          "path": "translation"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "skeleton": {
+                "joints": [
+                  {
+                    "name": "root",
+                    "head": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "tail": [
+                      0,
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "name": "tip",
+                    "parent": "root",
+                    "head": [
+                      0,
+                      0,
+                      1
+                    ],
+                    "tail": [
+                      0,
+                      0,
+                      2
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "production.npc_perception",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Classify a grid-based NPC sight cone and progress patrol, alert and investigate timers.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{state,visible,scope}"
+      },
+      "validation": [
+        "range, cone and occlusion all apply",
+        "lost sight has bounded persistence"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "production.npc_perception",
+          "args": {
+            "spec": {
+              "layout": {
+                "level_grid": [
+                  "...",
+                  "##."
+                ],
+                "spawn": [
+                  0,
+                  0
+                ],
+                "objective_cell": [
+                  2,
+                  0
+                ]
+              },
+              "observer": [
+                0.5,
+                0.5
+              ],
+              "target": [
+                2.5,
+                0.5
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "production.part",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Build closed manufactured blocks, opening panels, fasteners, routed tubes or continuous stairs.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{mesh,features,dimensions_m,texture_repeat_m,triangles}"
+      },
+      "validation": [
+        "closed outward mesh",
+        "real apertures and metric dimensions"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "production.part",
+          "args": {
+            "spec": {
+              "id": "shell",
+              "kind": "panel",
+              "size_m": [
+                1.2,
+                1.1,
+                0.2
+              ],
+              "bevel_m": 0.01,
+              "opening_m": [
+                0.8,
+                0.7
+              ],
+              "opening": "through",
+              "regions": {
+                "surface": "paint",
+                "edge": "paint",
+                "reveal": "paint"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "production.repair_asset",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Apply the shared bounded repair ledger to a localized assembly delta and verify unaffected mesh receipts.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{status,component,kept_part_count,before_sha256,after_sha256,ledger}"
+      },
+      "validation": [
+        "repaired build preserves identical unaffected components"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "production.repair_asset",
+          "setup": [
+            {
+              "id": "ref",
+              "op": "intel.reconcile",
+              "args": {
+                "spec": {
+                  "id": "sample_module",
+                  "references": [
+                    {
+                      "id": "drawing",
+                      "purpose": "technical",
+                      "category": "mechanical",
+                      "provenance": {
+                        "source": "Foundry original engineering example",
+                        "rights": "approved",
+                        "license": "repository license"
+                      },
+                      "observations": [
+                        {
+                          "component": "shell",
+                          "feature": "aperture",
+                          "kind": "fact",
+                          "value": "through",
+                          "confidence": 1.0,
+                          "statement": "The diagram includes an axial opening and a retained upper bolt."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "brief",
+              "op": "intel.compile",
+              "args": {
+                "spec": {
+                  "id": "sample_module",
+                  "scope": "architecture",
+                  "prompt": "Build a service portal.",
+                  "reference": "$ref",
+                  "components": [
+                    {
+                      "id": "shell",
+                      "shape": "repeatable",
+                      "references": [
+                        "drawing"
+                      ]
+                    },
+                    {
+                      "id": "bolt",
+                      "parent": "shell",
+                      "shape": "repeatable",
+                      "references": [
+                        "drawing"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "good",
+              "op": "production.build_asset",
+              "args": {
+                "spec": {
+                  "brief": "$brief",
+                  "reference": "$ref",
+                  "provenance": {
+                    "source": "Foundry original engineering example",
+                    "rights": "approved",
+                    "license": "repository license"
+                  },
+                  "parts": [
+                    {
+                      "id": "shell",
+                      "geometry": {
+                        "id": "shell",
+                        "kind": "panel",
+                        "size_m": [
+                          1.2,
+                          1.1,
+                          0.2
+                        ],
+                        "bevel_m": 0.01,
+                        "opening_m": [
+                          0.8,
+                          0.7
+                        ],
+                        "opening": "through",
+                        "regions": {
+                          "surface": "paint",
+                          "edge": "paint",
+                          "reveal": "paint"
+                        }
+                      }
+                    },
+                    {
+                      "id": "bolt",
+                      "parent": "shell",
+                      "geometry": {
+                        "kind": "fastener",
+                        "radius_m": 0.025,
+                        "head_m": 0.013,
+                        "length_m": 0.035,
+                        "regions": {
+                          "surface": "paint"
+                        }
+                      }
+                    }
+                  ],
+                  "materials": [
+                    {
+                      "id": "paint",
+                      "pbr": {
+                        "base_color": "#536954",
+                        "roughness": 0.5
+                      }
+                    }
+                  ],
+                  "features": [
+                    {
+                      "id": "pass",
+                      "tier": "secondary",
+                      "component": "shell",
+                      "feature": "through-opening",
+                      "size_m": 0.7,
+                      "view_distance_m": 1.0
+                    },
+                    {
+                      "id": "bolt",
+                      "tier": "tertiary",
+                      "component": "bolt",
+                      "feature": "hex-head",
+                      "size_m": 0.05,
+                      "view_distance_m": 1.0
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "bad",
+              "op": "production.build_asset",
+              "args": {
+                "spec": {
+                  "brief": "$brief",
+                  "reference": "$ref",
+                  "provenance": {
+                    "source": "Foundry original engineering example",
+                    "rights": "approved",
+                    "license": "repository license"
+                  },
+                  "parts": [
+                    {
+                      "id": "shell",
+                      "geometry": {
+                        "id": "shell",
+                        "kind": "panel",
+                        "size_m": [
+                          1.2,
+                          1.1,
+                          0.2
+                        ],
+                        "bevel_m": 0.01,
+                        "opening_m": [
+                          0.8,
+                          0.7
+                        ],
+                        "opening": "through",
+                        "regions": {
+                          "surface": "paint",
+                          "edge": "paint",
+                          "reveal": "paint"
+                        }
+                      }
+                    }
+                  ],
+                  "materials": [
+                    {
+                      "id": "paint",
+                      "pbr": {
+                        "base_color": "#536954",
+                        "roughness": 0.5
+                      }
+                    }
+                  ],
+                  "features": [
+                    {
+                      "id": "pass",
+                      "tier": "secondary",
+                      "component": "shell",
+                      "feature": "through-opening",
+                      "size_m": 0.7,
+                      "view_distance_m": 1.0
+                    },
+                    {
+                      "id": "bolt",
+                      "tier": "tertiary",
+                      "component": "bolt",
+                      "feature": "hex-head",
+                      "size_m": 0.05,
+                      "view_distance_m": 1.0
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "quality",
+              "op": "intel.quality_contract",
+              "args": {
+                "spec": {
+                  "id": "sample_module",
+                  "applicable": [
+                    "geometry"
+                  ],
+                  "requirements": [
+                    {
+                      "id": "bolt",
+                      "component": "bolt",
+                      "pillar": "geometry",
+                      "statement": "The upper fastener is required.",
+                      "checks": [
+                        {
+                          "kind": "component_present"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "args": {
+            "spec": {
+              "contract": "$quality",
+              "components": [
+                {
+                  "id": "bolt",
+                  "cache": "bolt"
+                }
+              ],
+              "component": "bolt",
+              "before": "$bad",
+              "after": "$good"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "production.retarget_contacts",
+      "lane": "X",
+      "lane_description": "interchange (glTF export validation, versioned department data schemas)",
+      "summary": "Retarget a supplied clip and test authored planted-contact intervals and joint limits.",
+      "params": {
+        "spec": {
+          "type": "object"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "doc": "{clip,contacts,quality}"
+      },
+      "validation": [
+        "contact drift is measured in metres",
+        "checks flag violations without inventing a fix"
+      ],
+      "failure_modes": [
+        {
+          "code": "E_PARAM",
+          "when": "an argument violates the parameter contract",
+          "hint": "fix the argument named in the message"
+        },
+        {
+          "code": "E_INTEL_INPUT",
+          "when": "a production intelligence input is invalid",
+          "hint": "fix the named field using the example"
+        },
+        {
+          "code": "E_INTEL_CONFLICT",
+          "when": "approved decision, graph or memory revision conflicts",
+          "hint": "reconcile the existing revision before writing"
+        },
+        {
+          "code": "E_INTEL_STORAGE",
+          "when": "a local record or receipt is missing, altered or inaccessible",
+          "hint": "verify the workspace and artifact hash"
+        }
+      ],
+      "examples": [
+        {
+          "op": "production.retarget_contacts",
+          "setup": [
+            {
+              "id": "clip",
+              "op": "production.import_clip",
+              "args": {
+                "spec": {
+                  "gltf": {
+                    "asset": {
+                      "version": "2.0"
+                    },
+                    "nodes": [
+                      {
+                        "name": "root",
+                        "children": [
+                          1
+                        ]
+                      },
+                      {
+                        "name": "tip"
+                      }
+                    ],
+                    "scene": 0,
+                    "scenes": [
+                      {
+                        "nodes": [
+                          0
+                        ]
+                      }
+                    ],
+                    "buffers": [
+                      {
+                        "byteLength": 32,
+                        "uri": "data:application/octet-stream;base64,AAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAM3MzL4="
+                      }
+                    ],
+                    "bufferViews": [
+                      {
+                        "buffer": 0,
+                        "byteLength": 8
+                      },
+                      {
+                        "buffer": 0,
+                        "byteOffset": 8,
+                        "byteLength": 24
+                      }
+                    ],
+                    "accessors": [
+                      {
+                        "type": "SCALAR",
+                        "componentType": 5126,
+                        "bufferView": 0,
+                        "count": 2,
+                        "min": [
+                          0
+                        ],
+                        "max": [
+                          1
+                        ]
+                      },
+                      {
+                        "type": "VEC3",
+                        "componentType": 5126,
+                        "bufferView": 1,
+                        "count": 2
+                      }
+                    ],
+                    "animations": [
+                      {
+                        "name": "advance",
+                        "samplers": [
+                          {
+                            "input": 0,
+                            "output": 1,
+                            "interpolation": "LINEAR"
+                          }
+                        ],
+                        "channels": [
+                          {
+                            "sampler": 0,
+                            "target": {
+                              "node": 0,
+                              "path": "translation"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "skeleton": {
+                    "joints": [
+                      {
+                        "name": "root",
+                        "head": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "tail": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "name": "tip",
+                        "parent": "root",
+                        "head": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "tail": [
+                          0,
+                          0,
+                          2
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "args": {
+            "spec": {
+              "source": {
+                "joints": [
+                  {
+                    "name": "root",
+                    "head": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "tail": [
+                      0,
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "name": "tip",
+                    "parent": "root",
+                    "head": [
+                      0,
+                      0,
+                      1
+                    ],
+                    "tail": [
+                      0,
+                      0,
+                      2
+                    ]
+                  }
+                ]
+              },
+              "target": {
+                "joints": [
+                  {
+                    "name": "root",
+                    "head": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "tail": [
+                      0,
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "name": "tip",
+                    "parent": "root",
+                    "head": [
+                      0,
+                      0,
+                      1
+                    ],
+                    "tail": [
+                      0,
+                      0,
+                      2
+                    ]
+                  }
+                ]
+              },
+              "clip": "$clip.clip",
+              "mapping": {
+                "root": "root",
+                "tip": "tip"
+              },
+              "contacts": [
+                {
+                  "joint": "tip",
+                  "start_s": 0.0,
+                  "end_s": 1.0,
+                  "tolerance_m": 0.5
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "radial.revolve",
       "lane": "A",
       "lane_description": "procedural generators (wheels, brakes, rails, roads, package-driven parts)",
