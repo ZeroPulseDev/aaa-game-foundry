@@ -1,0 +1,138 @@
+{
+  "manifest_version": 1,
+  "treatment_name": "Foundry audit snapshot",
+  "source_commit": "a6add1b93c661a4ac6a545144fd14801eba39434",
+  "source_tree": "bdedf2c711b8d93020709a8904a0944904f392ef",
+  "archive": {
+    "filename": "foundry-treatment-a6add1b93c661a4ac6a545144fd14801eba39434.tar",
+    "format": "git archive tar",
+    "bytes": 512051200,
+    "sha256": "8358bc8b3a8cb4fed6a2ac5c52abdcc8a8a1c34b556adff837723c3249b991e8",
+    "entries": 1269,
+    "links": 0,
+    "packager_core_autocrlf": true,
+    "pax_git_commit": "a6add1b93c661a4ac6a545144fd14801eba39434",
+    "local_directory": "workspace/effectiveness-recovery"
+  },
+  "archived_key_file_sha256": {
+    "AGENTS.md": "929b9495a99752efaf22d083c99b8c76be917f7e3551733bdd9cda1bed801def",
+    "CLAUDE.md": "5707f5ba550de1a6de3ce964f417c497310192e45ea3c4f2a7b9a8355ac63711",
+    "GEMINI.md": "13830550caefb9bf92401e63f5763e3d6b05337e6a42a5521983183b033b771d",
+    ".cursor/rules/foundry.mdc": "5b719706ba0adc6869c98151fd82ccfa4c8c25bd7d4b7e63ea378c0bfbb5ab29",
+    "docs/agents/production-workflows.md": "0cdf7b5cfc98d2b222a27425929282ba58f62cbbe39e95ae01729e5d2d8d5fd4",
+    "foundry/modeling/contracts.json": "47e1f66de97e5823ac6c0e1045ea43b6a364b229b5774ac7c5d1c865a403a247",
+    "foundry/agent/mcp_server.py": "271bd3e68d6f5b1546bd7105dd260cef7cd2aa35b3c345fe12eccb1b473e82fc",
+    "benchmarks/effectiveness/README.md": "58e1a04a161901e7f13e50350007f605932a2f46565eb295a0b00a03cc86ab35",
+    "benchmarks/effectiveness/manifest.json": "9a544bfa04b08ac7194b793f15fddf3bc0ac1faf715893d7d96ec4cb366bf86a"
+  },
+  "installed_agents_lock_sha256": "f74487042a7200b975614a7ae8fcfe74b4c327f054c9bdbde0534f8407f47a8c",
+  "skills": {
+    "aaa-game-director": {
+      "declared_version": "4.0.0",
+      "installer_source_type": "github",
+      "installer_source_commit": "7401cac4cad92ff354df5406fd53d2e8b53e06f2",
+      "installer_folder_hash": "fa313b4e039072430b51f06c4ee40f74b24d7214",
+      "verified_files": {
+        "lib/arch_kit.py": {
+          "git_blob_content_sha256": "53936c5c1102110c7e85c613e13ee19ce5657982feee183716dd0ca5b55dea2c",
+          "archive_host_agents_and_claude_sha256": "5cc5af31ff1ca4d462d5d88c4d5f87f231bd238fda27c4efbf915584b16c7477",
+          "normalized_lf_sha256": "53936c5c1102110c7e85c613e13ee19ce5657982feee183716dd0ca5b55dea2c"
+        },
+        "lib/hard_surface.py": {
+          "git_blob_content_sha256": "d8228401dff3c37c05914786057b74c3951265227dfc24b72f02583bfaa40b4a",
+          "archive_host_agents_and_claude_sha256": "00b5b95e550a62c9b1446b2f0036fa09144024fff29610e1e06c38410093d2a7",
+          "normalized_lf_sha256": "d8228401dff3c37c05914786057b74c3951265227dfc24b72f02583bfaa40b4a"
+        },
+        "lib/weathering_shader.py": {
+          "git_blob_content_sha256": "c1c499568d1ffd5295b977fc8e3979b6c59e5e85968a6c80c6cf1a590f49ed39",
+          "archive_host_agents_and_claude_sha256": "1cae77be77b11bb60b47cd70a552276b201ac532194472de96fd5460eb04e05b",
+          "normalized_lf_sha256": "c1c499568d1ffd5295b977fc8e3979b6c59e5e85968a6c80c6cf1a590f49ed39"
+        },
+        "references/aaa-quality-bar.md": {
+          "git_blob_content_sha256": "b4b6a6811162d278e682d97a207d3dcb20e8b163a0df178da8ac68143c5fd070",
+          "archive_host_agents_and_claude_sha256": "342d5a28ecbcf24361614e9706b1f907994b97c9c78187762ae6c4b99cfa4c0a",
+          "normalized_lf_sha256": "b4b6a6811162d278e682d97a207d3dcb20e8b163a0df178da8ac68143c5fd070"
+        },
+        "references/manifest-schema.json": {
+          "git_blob_content_sha256": "99be7433bdb12ca488bc7064d722227972d87f50bc77a0bb9a00600a658edd34",
+          "archive_host_agents_and_claude_sha256": "819fd64082d6ab1efa38c6eef81ba6c4ce5bc30c3ec85e5404da56a50b3f50ed",
+          "normalized_lf_sha256": "99be7433bdb12ca488bc7064d722227972d87f50bc77a0bb9a00600a658edd34"
+        },
+        "references/ue5-python-recipes.md": {
+          "git_blob_content_sha256": "10c2b52b894f0a5a22e2869ff4e786cef705ec6a6e097cac1f800281d9645876",
+          "archive_host_agents_and_claude_sha256": "38bd4a816920f3f4606addaa5c2afe9bef782a48037c545b0ee657242657c017",
+          "normalized_lf_sha256": "10c2b52b894f0a5a22e2869ff4e786cef705ec6a6e097cac1f800281d9645876"
+        },
+        "scripts/ai_3d_bridge.py": {
+          "git_blob_content_sha256": "787aac4e4de1269b763427151a1fe962fb325b6cdd0437922233bb738b0b79bc",
+          "archive_host_agents_and_claude_sha256": "8edbd7fee0c0f4e181e657f14c53596897017a540c0860eb19219c636b7eeea9",
+          "normalized_lf_sha256": "787aac4e4de1269b763427151a1fe962fb325b6cdd0437922233bb738b0b79bc"
+        },
+        "scripts/auto_rig.py": {
+          "git_blob_content_sha256": "e78a1476ac5aee4a30e6f39fa38d6ad6cca726e74302e35da881ff2e1a569e72",
+          "archive_host_agents_and_claude_sha256": "0ea2213033d035c3ca4638a0a7f61a55df934ca6476ffea8d2dfa482d0ec6be8",
+          "normalized_lf_sha256": "e78a1476ac5aee4a30e6f39fa38d6ad6cca726e74302e35da881ff2e1a569e72"
+        },
+        "scripts/blender_factory.py": {
+          "git_blob_content_sha256": "8e652367d740b084470c36ec2327f2c7b955deedfaa456bd1389dfe59873d1ce",
+          "archive_host_agents_and_claude_sha256": "d7f62a829c7385e82fb29015e6f1bfd8da73a5f22c423af60c97ac263862eb77",
+          "normalized_lf_sha256": "8e652367d740b084470c36ec2327f2c7b955deedfaa456bd1389dfe59873d1ce"
+        },
+        "scripts/kitbash_fetcher.py": {
+          "git_blob_content_sha256": "9390002a82cfd46618817c943f6db5ef2ad3c0e0079c49cf398859957935f874",
+          "archive_host_agents_and_claude_sha256": "be400045371053e18b5b823dea4c567704053eb068517dc40db2323ef6f44900",
+          "normalized_lf_sha256": "9390002a82cfd46618817c943f6db5ef2ad3c0e0079c49cf398859957935f874"
+        },
+        "scripts/pbr_fetcher.py": {
+          "git_blob_content_sha256": "847ac5be03636bf511190503281d466b9b5ef757a6f25930880fb24204461003",
+          "archive_host_agents_and_claude_sha256": "0c8e43aae4b758f9ee7db9a9299819d5da45dd976d12e4b253ed679f5266f783",
+          "normalized_lf_sha256": "847ac5be03636bf511190503281d466b9b5ef757a6f25930880fb24204461003"
+        },
+        "scripts/render_turntable.py": {
+          "git_blob_content_sha256": "bef15a95cba76c54978c985483627dee8dbfc3622588905eb21792763b5df6b7",
+          "archive_host_agents_and_claude_sha256": "5e2dcf89b099d4032c19d180ba29bd11beacf10134b384952720891d3e13ec84",
+          "normalized_lf_sha256": "bef15a95cba76c54978c985483627dee8dbfc3622588905eb21792763b5df6b7"
+        },
+        "scripts/ue5_headless_import.py": {
+          "git_blob_content_sha256": "1925f1e4fbde3c2543bf34fb3cedd8a81dd2c3c1bc29f653b103708e83f03674",
+          "archive_host_agents_and_claude_sha256": "55a16bccae341501073f2cb86b5f6d865dae068b59ea1f336748faa848a3ac98",
+          "normalized_lf_sha256": "1925f1e4fbde3c2543bf34fb3cedd8a81dd2c3c1bc29f653b103708e83f03674"
+        },
+        "scripts/validate_manifest.py": {
+          "git_blob_content_sha256": "fa0ccc31b394c84633ac5a343aaeb7ce1991c8f9325abd7bbff6608a32bb134c",
+          "archive_host_agents_and_claude_sha256": "36205d5c6494199b7eaf1a7bf44613c588fc5bba454df1e141c127fb1c883e46",
+          "normalized_lf_sha256": "fa0ccc31b394c84633ac5a343aaeb7ce1991c8f9325abd7bbff6608a32bb134c"
+        },
+        "scripts/visual_qa_sheet.py": {
+          "git_blob_content_sha256": "ccffa29e5fcc45af94a35ee438f5cb83785ea0574e00c6e0ad9ba526dc6b64f4",
+          "archive_host_agents_and_claude_sha256": "762b6d6e05fa98c2be9442a4d9a0b963745055b7fea081c9b1028caf0fe80c75",
+          "normalized_lf_sha256": "ccffa29e5fcc45af94a35ee438f5cb83785ea0574e00c6e0ad9ba526dc6b64f4"
+        },
+        "scripts/webgl_scaffold.py": {
+          "git_blob_content_sha256": "3ac69e00cb4f351069981b551c92ca938384017d8f4dbcd8ab233823e9d5609e",
+          "archive_host_agents_and_claude_sha256": "92af5dd8120906565a540a399e0b4126ffab1c0dbca7a7af414832cd7c07da95",
+          "normalized_lf_sha256": "3ac69e00cb4f351069981b551c92ca938384017d8f4dbcd8ab233823e9d5609e"
+        },
+        "SKILL.md": {
+          "git_blob_content_sha256": "ba5c70c8ccef6b1b089eda14ad36f6a0ccc72f50f33844a43452204da73e8464",
+          "archive_host_agents_and_claude_sha256": "7488b950baa4feb256a7b0c4a0e7b83d61b094439e619525225fc6d198a9dafc",
+          "normalized_lf_sha256": "ba5c70c8ccef6b1b089eda14ad36f6a0ccc72f50f33844a43452204da73e8464"
+        }
+      }
+    },
+    "photoreal-kitbash-director": {
+      "declared_version": "3.0.0",
+      "installer_source_type": "github",
+      "installer_source_commit": "7401cac4cad92ff354df5406fd53d2e8b53e06f2",
+      "installer_folder_hash": "2e34de58bed403c4b0849df57e17ab1f3a04b731",
+      "verified_files": {
+        "SKILL.md": {
+          "git_blob_content_sha256": "d552a71d6d083a4b002b519f76a044f3f8c8c02d9197c643adbf54d484a3d57d",
+          "archive_host_agents_and_claude_sha256": "6ff3a75668961088f8590a553c9c86bda9efc933acde4b4a841d8f1c5c66c35e",
+          "normalized_lf_sha256": "d552a71d6d083a4b002b519f76a044f3f8c8c02d9197c643adbf54d484a3d57d"
+        }
+      }
+    }
+  },
+  "eligibility": "Read-only delivery to the treatment identity only after account and evidence isolation qualify."
+}

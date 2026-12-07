@@ -1,0 +1,140 @@
+{
+  "owner_checkpoint": {
+    "preflight": "83c16e65f2b04889179e2a80c689bb9b5c64bc1b",
+    "handoff": "7890de4d40d87325eae64ad9653c2e1eef4f86df",
+    "production_runs_started": 0,
+    "effectiveness_verdict": null
+  },
+  "frozen_inputs_sha256_verified": 4,
+  "skills": {
+    "normalized_equal_files": 18,
+    "raw_differences": "CRLF only",
+    "host_provider_roots_equal": true,
+    "behavioral_differences_found": 0,
+    "host_exposes_additional_skills": true,
+    "standalone_codex_cli_version": "0.163.0",
+    "local_prompt_previews": [
+      {
+        "probe": "repo-default",
+        "status": "snapshot",
+        "exit": 0,
+        "sha256": "d44f228f82b40437b2a59d45b2eb6d9f151d57b696c6ab3f2814478cfde02241",
+        "markers": {
+          "aaa-game-director": true,
+          "photoreal-kitbash-director": true,
+          "foundry operating contract": true,
+          "benchmark recovery prompt inspection only.": true
+        },
+        "provider_generation": false
+      },
+      {
+        "probe": "outside-repo-sterile-candidate",
+        "status": "snapshot",
+        "exit": 0,
+        "sha256": "d24e860c9d55ed338864f47a00e5237f377aae813efc52ad41d2da0021a2c6a5",
+        "markers": {
+          "aaa-game-director": true,
+          "photoreal-kitbash-director": true,
+          "foundry operating contract": false,
+          "benchmark recovery prompt inspection only.": true
+        },
+        "provider_generation": false
+      },
+      {
+        "probe": "global-mcp-existing",
+        "configuration_only": true,
+        "server_count": 4,
+        "enabled_count": 3,
+        "foundry_name_present": false
+      }
+    ],
+    "outside_repo_skill_source": "user .agents/skills catalog root r0",
+    "skill_body_detection_probes": {
+      "director_body_marker_found": false,
+      "kitbash_body_marker_found": false
+    },
+    "full_loaded_by_model": null
+  },
+  "runner": {
+    "recommended": "two dedicated non-administrator local Windows users with verified access boundaries",
+    "matching_accounts": 0,
+    "read_probe": {
+      "scope": "existing session in previous candidate control directory, no benchmark account",
+      "results": {
+        "own_canary": "readable",
+        "other_arm_canary": "readable",
+        "source_contract": "readable",
+        "installed_director": "readable",
+        "installed_kitbash": "readable",
+        "foundry_mcp_source": "readable",
+        "treatment_archive": "readable",
+        "host_agent_history": "readable",
+        "other_project_workspace": "readable",
+        "blender_tool": "readable",
+        "unreal_tool": "readable"
+      }
+    },
+    "read_probe_token_admin": false,
+    "broad_inherited_read_targets": [
+      "repository",
+      "installed skills",
+      "host history",
+      "proposed control and sealed folders"
+    ],
+    "shared_unreal_executable_inherited_builtin_users_full_control": true,
+    "mapped_network_drives_reported": 0,
+    "account_level_access_verified": false,
+    "alternative": {
+      "edition_id": "Core",
+      "build": 26300,
+      "sandbox_feature_reported": false,
+      "sandbox_executable_present": false,
+      "status": "unavailable on the installed Windows Home edition"
+    }
+  },
+  "model_session": {
+    "actual_provider_session_started": false,
+    "proposed_model": "gpt-6.2-sol",
+    "proposed_reasoning": "xhigh",
+    "provider_identity_verified": false,
+    "reference_attachments_sent": 0
+  },
+  "rendering": {
+    "blender_host": {
+      "gate": {
+        "ok": true,
+        "job": "Blender host-only recovery render",
+        "reason": "resources available",
+        "snapshot": {
+          "free_gb": 4.31,
+          "total_gb": 15.93,
+          "cpu_percent": 24.8,
+          "cpu_count": 12
+        }
+      },
+      "scope": "current host identity diagnostic only",
+      "benchmark_accounts_qualified": false,
+      "free_disk_gib": 109.51,
+      "exit_code": 0,
+      "wall_s": 18.125,
+      "peak_sampled_rss_mib": 809.2,
+      "status": "rendered",
+      "render": {
+        "version": "5.3.0",
+        "engine": "BLENDER_EEVEE",
+        "backend": "VULKAN",
+        "renderer": "discrete GPU (exact adapter recorded in local host receipt)",
+        "vertices": 256,
+        "width": 160,
+        "height": 112,
+        "elapsed_s": 12.603
+      },
+      "artifact_sha256": "134c46c85dcdb5c62b21398661f77270b0974b2e387fea5a331b4153f04ee0cf",
+      "artifact_bytes": 13362
+    },
+    "unreal_installed_version": "5.8.1",
+    "unreal_render_admitted": false,
+    "benchmark_account_renders": 0
+  },
+  "baseline_material_test": "preserved at the accepted failed baseline"
+}
