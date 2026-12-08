@@ -144,6 +144,18 @@ The PulseStrike sheet covers these prop renders only. Both sheets provide qualit
 
 This owner-supplied comparison pairs vehicle reference photos on the **left** with renders of the revised GLB on the **right**. The front three-quarter and side-profile views support qualitative checks of the silhouette, roofline, wheel placement, grille and lighting details. The reference photographs and model renders use different imaging conditions, so the comparison supports visual review of the shapes and proportions. The comparison sheet is pending photo publication clearance.
 
+### Vehicle interior benchmarks
+
+These owner-supplied sheets show two inspection views of each exported model. Use them to review cockpit layout, seat geometry, trim, and cabin proportions. The sheets document visual inspection of the exports. Interactive controls and in-engine behavior remain unverified here.
+
+![Crew-cab pickup interior showing the dashboard, front bucket seats, and rear bench](benchmarks/experimental-production/crew-cab-interior.png)
+
+**Crew-cab pickup.** Driver’s view of the dashboard and center console, alongside the front buckets and rear bench.
+
+![Sport sedan interior showing the dual dashboard displays, stitched seats, and center console](benchmarks/experimental-production/sport-sedan-interior.png)
+
+**Sport sedan.** Driver’s view of the dual displays, alongside the stitched front seats and center console.
+
 ### Reproduce lightweight checks
 
 ```bash
