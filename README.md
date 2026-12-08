@@ -140,6 +140,10 @@ These owner-supplied sheets compare outputs attributed to GPT‑6.2 Sol. In both
 
 The PulseStrike sheet covers these prop renders only. Both sheets provide qualitative examples alongside the separate [controlled effectiveness pilot](benchmarks/effectiveness/README.md).
 
+### Vehicle reference-to-GLB benchmark
+
+This owner-supplied comparison pairs vehicle reference photos on the **left** with renders of the revised GLB on the **right**. The front three-quarter and side-profile views support qualitative checks of the silhouette, roofline, wheel placement, grille and lighting details. The reference photographs and model renders use different imaging conditions, so the comparison supports visual review of the shapes and proportions. The comparison sheet is pending photo publication clearance.
+
 ### Reproduce lightweight checks
 
 ```bash

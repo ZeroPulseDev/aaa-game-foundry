@@ -314,18 +314,30 @@
     "The comparison reference inputs and reproducible run record are pending."
    ],
    "commit": "a4cc8fa66783dc0563caa3326e2536b5cb519f05"
+  },
+  {
+   "time": "2026-12-08T14:58:55",
+   "agent": "codex",
+   "summary": "Added documentation for an owner-supplied reference-to-GLB vehicle comparison. The left column is reference photography and the right column is revised GLB output.",
+   "next_steps": [
+    "Attach the sheet after publication rights for the reference photography are confirmed."
+   ],
+   "blockers": [
+    "Reference photocrop publication rights were not provided."
+   ],
+   "commit": "0e86f1b4cdb2cf05ede6394e8b0e7c4602a23c6c"
   }
  ],
  "current": {
-  "time": "2026-12-08T14:50:00",
+  "time": "2026-12-08T14:58:55",
   "agent": "codex",
-  "summary": "Added two owner-supplied skills on/off visual comparison sheets to the v2-dev README. GitHub advertises main as the default branch.",
+  "summary": "Added documentation for an owner-supplied reference-to-GLB vehicle comparison. The left column is reference photography and the right column is revised GLB output.",
   "next_steps": [
-   "Add owner-provided reference images and run provenance when supplied."
+   "Attach the sheet after publication rights for the reference photography are confirmed."
   ],
   "blockers": [
-   "The comparison reference inputs and reproducible run record are pending."
+   "Reference photocrop publication rights were not provided."
   ],
-  "commit": "a4cc8fa66783dc0563caa3326e2536b5cb519f05"
+  "commit": "0e86f1b4cdb2cf05ede6394e8b0e7c4602a23c6c"
  }
 }
