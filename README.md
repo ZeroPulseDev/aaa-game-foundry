@@ -125,6 +125,21 @@ The historical Three.js run recorded **58–60 FPS**, **434,696 live triangles**
 
 Rainline is an offline authored environment, with Unreal assembly blocked by the resource guard. Neon Shrine Market passed planning and representative review, with offline proxy checks along a **59.69 m** route. Unreal exited before assembly, leaving runtime and delivery open. These are separate briefs. The comparison motivates better component review but cannot measure Foundry’s causal effect. Conceptual targets and assets of unconfirmed publication provenance are excluded from the evidence gallery.
 
+### Skills on/off visual comparisons
+
+These owner-supplied sheets compare outputs attributed to GPT‑6.2 Sol. In both sheets, the **left** pass was made **without** the installed Foundry skills and the **right** pass **with** them. The sheets document two visual comparisons. The original reference inputs and a reproducible run record are pending.
+
+| Comparison | What to inspect |
+| --- | --- |
+| [Vehicle body comparison](benchmarks/experimental-production/vehicle-skills-comparison.png) | Front and rear three-quarter views and an orthographic side view. The sheet reports matching cameras, lighting, exposure and framing within each pair. |
+| [PulseStrike fictional prop comparison](benchmarks/experimental-production/pulsestrike-skills-comparison.png) | Six first- and second-pass prop renders. Camera and framing are approximate, so compare silhouette, panel depth, materials and lighting response. |
+
+![Vehicle body renders without Foundry skills on the left and with them on the right](benchmarks/experimental-production/vehicle-skills-comparison.png)
+
+![Six fictional PulseStrike props without Foundry skills on the left and with them on the right](benchmarks/experimental-production/pulsestrike-skills-comparison.png)
+
+The PulseStrike sheet covers these prop renders only. Both sheets provide qualitative examples alongside the separate [controlled effectiveness pilot](benchmarks/effectiveness/README.md).
+
 ### Reproduce lightweight checks
 
 ```bash

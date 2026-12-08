@@ -302,18 +302,30 @@
     "Native runtime evidence for Rainline Exchange and Neon Shrine Market and the broader controlled effectiveness verdict remain open."
    ],
    "commit": "154e0857314dbfefba9f66a46c0505461a9ef2c8"
+  },
+  {
+   "time": "2026-12-08T14:50:00",
+   "agent": "codex",
+   "summary": "Added two owner-supplied skills on/off visual comparison sheets to the v2-dev README. GitHub advertises main as the default branch.",
+   "next_steps": [
+    "Add owner-provided reference images and run provenance when supplied."
+   ],
+   "blockers": [
+    "The comparison reference inputs and reproducible run record are pending."
+   ],
+   "commit": "a4cc8fa66783dc0563caa3326e2536b5cb519f05"
   }
  ],
  "current": {
-  "time": "2026-12-08T09:39:07",
+  "time": "2026-12-08T14:50:00",
   "agent": "codex",
-  "summary": "Prepared the v2-dev publication checkpoint with Production Director V2.1, portable skill installation, evidence-scoped README and original experimental Blender renders. Tier 1 passed 614 tests; reference integration, schema, capability, frozen input, Python/JS and Service Bay checks passed.",
+  "summary": "Added two owner-supplied skills on/off visual comparison sheets to the v2-dev README. GitHub advertises main as the default branch.",
   "next_steps": [
-   "Keep native verification and the controlled effectiveness pilot open. Review updated installation and evidence from a fresh checkout."
+   "Add owner-provided reference images and run provenance when supplied."
   ],
   "blockers": [
-   "Native runtime evidence for Rainline Exchange and Neon Shrine Market and the broader controlled effectiveness verdict remain open."
+   "The comparison reference inputs and reproducible run record are pending."
   ],
-  "commit": "154e0857314dbfefba9f66a46c0505461a9ef2c8"
+  "commit": "a4cc8fa66783dc0563caa3326e2536b5cb519f05"
  }
 }
