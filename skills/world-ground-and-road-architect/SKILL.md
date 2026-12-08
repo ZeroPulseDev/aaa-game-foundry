@@ -2,7 +2,7 @@
 name: world-ground-and-road-architect
 description: Plan and build visible roads, curbs, drainage, pavement transitions and urban structure with believable grades, coordinated pedestrian clearance and surface weathering. Use the Blender generator when it fits the reference.
 metadata:
-  version: "4.1.0"
+  version: "4.2.0"
 ---
 
 # World Ground & Road Architect
@@ -10,6 +10,12 @@ metadata:
 Establish the reference's section, pedestrian route, threshold heights, drainage paths and near-camera ground features. Inspect a representative transition from façade to pavement and gutter before repeating it. Keep a flush, raised or irregular curb where the reference and route support that choice. Treat generator offsets and material values below as presets. See the [construction guidance](../aaa-game-director/references/production-craft.md) for roads, viaducts and surface response.
 
 Resolve `scripts/build_street_ground.py` relative to this skill's directory. Use Blender 4.5 or newer with Cycles/EEVEE and cached Poly Haven PBR maps via `skills/aaa-game-director/scripts/pbr_fetcher.py`.
+
+## Ground transition review
+
+At player viewing distance, inspect a representative transition spanning the applicable paving, joints, curb, gutter, drainage and thresholds. Repeat at a grazing light angle with the same geometry and camera. Review wet and dry breakup, grade, slab irregularity, believable joint widths, runoff and localized wear. Check standing water sits flush in depressions and channels. Raised-looking water and exaggerated paving gaps require an explicit reference observation and a documented interpretation.
+
+Inspect the visible surface and collision proxy independently. Check slopes, steps and seam transitions with visible geometry first. Then compare the collision surface against grades and thresholds and test the authored route in runtime where required. A sweep or sampled proxy does not establish appearance or route completion.
 
 ## What This Module Builds
 

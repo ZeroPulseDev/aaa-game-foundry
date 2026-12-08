@@ -2,12 +2,16 @@
 name: trim-sheet-and-orm-baker
 description: Bake and inspect reusable architectural trim sheets and packed ORM in Blender for repeated profiles and material transitions with consistent physical scale.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Trim Sheet & ORM Baker
 
 Bake one reusable `2 m × 2 m` PBR trim sheet + channel-packed ORM texture set per architectural style, then UV-map every modular building facade, cornice, ledge, mullion, beam, louver vent, and curb onto that single shared material. Resolve `scripts/bake_trim_sheet.py` and `scripts/trim_uv_mapper.py` relative to this skill's directory. Requires Blender 4.5 or newer with Cycles and zero external Python `pip` dependencies.
+
+## Verify the applied shader
+
+Follow the active material output to the actual base color, roughness, metallic and normal sockets. Verify image bindings, color spaces, UV source and scale, normal decode and convention, shader compatibility, and face or engine slot assignment. Verify source and native instance bindings where applicable. Record intentionally disconnected images with their reasons. A loaded texture or exported map list provides intake evidence only. Use the Director's material graph inspection route or equivalent native evidence. Use ORM where it suits the shader and target. Separate or procedural channels with equivalent verification are valid.
 
 ## When a trim sheet fits
 

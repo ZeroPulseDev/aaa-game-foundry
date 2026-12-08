@@ -11,6 +11,7 @@ from ..modeling.registry import OpError
 from .animation import anim_validate_clip
 from .departments import capability
 from .director_evidence import director_contract, inspect_director
+from .director_execution import VERSION as DIRECTOR_VERSION, artifact_hashes, file_revision, now, timestamp
 from .gameplay import hud_bind, hud_layout_validate
 from .intelligence_common import (PILLARS, PROFILES, checked_receipt, intel, key, mapping, receipt, require, rows, word)
 from .native_packages import package_validate
@@ -30,6 +31,7 @@ CHECKS = {
     'clearance':('technical','environment'),
     'material_regions':('technical','materials'),
     'texture_channels':('technical','materials'),
+    'material_graph':('technical','materials'),
     'direction':('technical',None),
     'clip':('technical','motion'),
     'runtime':('functional',None),
@@ -76,11 +78,23 @@ def normalize_check(raw, pillar):
         field={'material_regions':'slots','texture_channels':'channels','hud_binding':'widgets'}[kind]
         effective[field]=distinct_keys(params.get(field),field)
         if kind=='texture_channels': effective['material']=key(params.get('material'),'material ID')
+    if kind=='material_graph':
+        effective['regions']=distinct_keys(params.get('regions'),'material regions')
+        effective['channels']=mapping(params.get('channels'), 'required material channels')
+        require(effective['channels'] and effective['channels'].keys() <= {'base_color','roughness','metallic','normal'}
+                and all(mode in ('texture','value','graph') for mode in effective['channels'].values()),
+                'material channels require texture, intentional value, or a verified graph input')
+        if 'native_renderer' in params:
+            effective['native_renderer']=key(params['native_renderer'],'native material renderer')
     if kind=='capability': effective['id']=key(params.get('id'),'capability ID')
     if kind=='clip': effective['name']=key(params.get('name'),'animation clip name')
     if kind=='runtime':
         effective['scope']=params.get('scope','runtime-playtest')
         require(effective['scope'] in ('runtime-playtest','browser-runtime','engine-editor'),'unsupported runtime evidence scope')
+        if 'route' in params:
+            route=distinct_keys(params['route'],'ordered route checkpoints')
+            require(len(route)>=2 and effective['scope']!='engine-editor', 'route verification needs a live run through distinct checkpoints')
+            effective['route']=route
     if kind=='nav_path':
         for point in ('start','goal'):
             pair=rows(params.get(point),point,2)
@@ -222,7 +236,7 @@ def verify_geometry(kind,p,name,pkg):
     return boolean(not np.all(overlap>p['tolerance']),'potential_aabb_intersection',overlap.tolist())
 
 
-def attached_evidence(root, bundle, req, channel, artifact_hash, scope=None):
+def attached_evidence(root, bundle, req, channel, artifact_hash, scope=None, route=None, revision=None):
     entry=bundle.get(channel)
     if entry is None: return result('pending','missing_runtime_evidence' if channel=='functional' else f'missing_{channel}_evidence')
     item=mapping(entry,'evidence entry')
@@ -242,6 +256,16 @@ def attached_evidence(root, bundle, req, channel, artifact_hash, scope=None):
             'evidence receipt content does not match the inspected output')
     if channel=='functional':
         require(row.get('scope')==(scope or 'runtime-playtest') and row.get('executed') is True,'functional evidence has the wrong scope or execution status')
+        if revision is not None:
+            require(timestamp(revision['finished_at']) <= timestamp(row.get('executed_at')) <= now(),
+                    'runtime evidence is outside the inspected revision window')
+            build = row.get('build')
+            require(build is not None and build in [revision['source'], *revision.get('outputs', [])],
+                    'runtime evidence needs the inspected native build file')
+            file_revision(root, build)
+        if route is not None and row.get('status')=='pass':
+            require(row.get('verification')=='authored-route' and row.get('completed') is True and
+                    row.get('checkpoints')==route, 'runtime did not complete the declared authored route in order')
     status=row.get('status')
     require(status in ('pass','fail'),'evidence must contain pass or fail')
     return result(status,None if status=='pass' else 'attached_evidence_failed',item['sha256'])
@@ -265,7 +289,11 @@ def verify_check(check,req,artifact,pkg,contract,root,evidence,artifact_hash):
         qualified,_=_cap_ok(row,contract['profile'])
         return boolean(qualified,'unsupported_gameplay_capability',row['state'] if row else 'unavailable')
     if kind=='runtime':
-        return attached_evidence(root,evidence,req,'functional',artifact_hash,p['scope'])
+        revision=artifact.get('revision',{}) if contract.get('director',{}).get('version')==DIRECTOR_VERSION else None
+        return attached_evidence(root,evidence,req,'functional',artifact_hash,p['scope'],p.get('route'),revision)
+    if kind=='material_graph':
+        from .material_graph import verify_material
+        return verify_material(root,artifact,p)
     if kind=='clip':
         clip=artifact.get('clips',{}).get(p['name'])
         if clip is None: return result('fail','missing_animation')
@@ -305,7 +333,8 @@ def inspect_quality(spec):
     artifacts=mapping(spec.get('artifacts',{}),'component artifacts')
     attached=mapping(spec.get('evidence',{}),'evidence by requirement')
     root=Path(spec.get('evidence_root','.')).resolve()
-    hashes={name:receipt('inspected-component',{'id':name,'artifact':value})['sha256'] for name,value in artifacts.items()}
+    hashes=(artifact_hashes(contract,artifacts) if contract.get('director',{}).get('version')==DIRECTOR_VERSION else
+            {name:receipt('inspected-component',{'id':name,'artifact':value})['sha256'] for name,value in artifacts.items()})
     findings=[]; deficiencies=[]; packages={}
     for pillar,data in contract['pillars'].items():
         for req in data['requirements']:

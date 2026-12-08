@@ -2,7 +2,7 @@
 name: photoreal-kitbash-director
 description: Choose and qualify licensed reusable assets, Blender modeling, precision surfaces, subdivision, native construction or hybrid methods for reference-led 3D production, especially foreground and interactive assets.
 metadata:
-  version: "4.0.0"
+  version: "4.1.0"
 ---
 
 # Photoreal Kitbash Director
@@ -22,3 +22,9 @@ When existing content is appropriate, do a bounded search of sources the user ma
 Tool entry points under the sibling director include `scripts/kitbash_fetcher.py --search "<asset>" --limit 5`, `lib/arch_kit.py`, `lib/hard_surface.py` and `scripts/blender_factory.py`. The optional `scripts/ai_3d_bridge.py` uses an available local reconstruction route. Preserve editable source and provenance. Select texture size from physical coverage, interaction distance and runtime constraints.
 
 If a tested prototype is useful, keep its asset identity and review status explicit. Promote it only after the required model, materials and evidence exist. Record why the selected route outperformed the available alternatives for this component.
+
+## Prominence and family review
+
+Classify by screen coverage, reference importance, silhouette, contrast, proximity, camera exposure, interaction and frequency. Inspect a distant focal tower or long car silhouette independently when it shapes the reference frame. Compare nearest and most repeated sightlines for scale and support.
+
+Before broad repetition of a visible family, review two substantially different samples and their assembled context. For façades, compare applicable profiles, structural span, setbacks, window rhythms, roof form, material breaks, storefront uses, utility connections and foreground occlusion. For vehicles and characters, inspect related parts or variants in the assembled vehicle or motion context. Document what changes silhouette, assembly, use or behavior. Color, naming and randomized dimensions alone do not qualify. Reuse geometry and instancing where the references and viewing regime justify repetition.

@@ -2,7 +2,7 @@
 name: urban-connector-and-dress
 description: Read scene_manifest.json building bounds and streetlamp placements to procedurally generate catenary overhead cables, perpendicular emissive neon wall signage, flush manhole covers, and curb-to-wall damp grime strips that tie disconnected buildings into a believable urban level.
 metadata:
-  version: "4.1.0"
+  version: "4.2.0"
 ---
 
 # Urban Connector & Dress
@@ -10,6 +10,12 @@ metadata:
 Standalone buildings and street props still read as isolated kit pieces until overhead infrastructure, projecting signage, and street-level utility decals visually tie them together.
 
 Start from plausible service routes. Terminate cables at insulators or service heads, connect conduit to equipment, attach signage to structure and place access covers where services need inspection. Keep signage and service hardware clear of thresholds, headroom and important sightlines. Inspect one approach and one close view before repeating a pattern. When using `scripts/build_urban_connectors.py`, pass the validated `scene_manifest.json` to drive the generator's anchors. Use native placement or authored parts for more specific supports and clearances.
+
+## Use, coverage and density
+
+Start with a reference-linked map of the applicable active storefronts, closed fronts, storage, service entries, gathering spaces, utilities and traversal corridors. Use doors, shutters, merchandise, loading clearance, wear and utilities to make each purpose legible. Relate props to occupants, access and service routes. Examine foreground and midground overlap alongside movement clearance in an assembled segment.
+
+Review at least two meaningfully contrasting bays before broadly repeating a prominent building family. Record which sightlines and uses differ. Inspect service connections at their terminals. Treat prominent omitted crowds, vehicles, vegetation and landmarks as explicit scope decisions. Record the reason and fidelity impact, and keep required omissions open. Add props where use or a reference relationship calls for them.
 
 ## What This Module Builds
 

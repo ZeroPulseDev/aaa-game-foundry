@@ -12,7 +12,9 @@ from . import discovery as D
 # test files per validation tier (unlisted files are 'unclassified': run them with --all or by path)
 TIER_FILES = {
     1: ["tests/test_production_layer.py", "tests/test_seam_metrics.py", "tests/test_v3_ops.py", "tests/test_phase2b3.py", "tests/test_modeling_core.py",
-        "tests/test_runtime_foundations.py", "tests/test_character_animation.py", "tests/test_world_engineering.py", "tests/test_graphics_engineering.py", "tests/test_native_engines.py", "tests/test_native_stage2.py", "tests/test_reference_intelligence.py", "tests/test_production_director.py", "tests/test_stage4_production.py", "tests/test_stage5_fidelity.py", "tests/test_stage6_gameplay.py", "tests/test_stage7_character.py"],
+        "tests/test_runtime_foundations.py", "tests/test_character_animation.py", "tests/test_world_engineering.py", "tests/test_graphics_engineering.py", "tests/test_native_engines.py", "tests/test_native_stage2.py", "tests/test_reference_intelligence.py", "tests/test_production_director.py",
+        "tests/test_director_execution.py", "tests/test_director_material_graph.py",
+        "tests/test_stage4_production.py", "tests/test_stage5_fidelity.py", "tests/test_stage6_gameplay.py", "tests/test_stage7_character.py"],
     2: ["tests/test_trim_conform.py", "tests/test_runtime_integration.py", "tests/test_character_integration.py", "tests/test_world_integration.py", "tests/test_graphics_integration.py", "tests/test_native_integration.py", "tests/test_native_stage2_integration.py", "tests/test_reference_intelligence_integration.py", "tests/test_stage4_integration.py", "tests/test_stage5_integration.py", "tests/test_stage6_integration.py", "tests/test_stage7_integration.py"],
     3: ["tests/test_runtime_browser.py", "tests/test_character_browser.py", "tests/test_graphics_browser.py"],
     4: [],

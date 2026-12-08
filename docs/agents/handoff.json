@@ -278,18 +278,42 @@
     "This verification sent no model turn and ran no render or native workload. It establishes discovery and gate availability, with the controlled effectiveness verdict still pending."
    ],
    "commit": "ce9070fc05c766fa492c5a703dbd5203a53e0293"
+  },
+  {
+   "time": "2026-12-07T15:53:05",
+   "agent": "codex",
+   "summary": "Built Neon Shrine Market in workspace/neon-shrine-market at base 154e085: editable Blender source and seven FBX scene sections, native UE 5.8.1 import and capture scripts, measured 59.69 m intended path and 255 offline collision-proxy samples. Frontier plan and representative gate passed. Project-specific output is in the ignored workspace.",
+   "next_steps": [
+    "Open NeonShrineMarket.uproject in a working UE 5.8.1 desktop, execute Scripts/editor_build.py, then validate the four Unreal cameras and live W/D input."
+   ],
+   "blockers": [
+    "Admitted Windows Unreal launches exited before assembly. Full editor crash report records a zero-second EXCEPTION_ACCESS_VIOLATION at null during startup. No native map, rendered Unreal evidence, or runtime test receipt. Director delivery remains unresolved."
+   ],
+   "commit": null
+  },
+  {
+   "time": "2026-12-08T09:39:07",
+   "agent": "codex",
+   "summary": "Prepared the v2-dev publication checkpoint with Production Director V2.1, portable skill installation, evidence-scoped README and original experimental Blender renders. Tier 1 passed 614 tests; reference integration, schema, capability, frozen input, Python/JS and Service Bay checks passed.",
+   "next_steps": [
+    "Keep native verification and the controlled effectiveness pilot open. Review updated installation and evidence from a fresh checkout."
+   ],
+   "blockers": [
+    "Native runtime evidence for Rainline Exchange and Neon Shrine Market and the broader controlled effectiveness verdict remain open."
+   ],
+   "commit": "154e0857314dbfefba9f66a46c0505461a9ef2c8"
   }
  ],
  "current": {
-  "time": "2026-12-07T15:11:39",
+  "time": "2026-12-08T09:39:07",
   "agent": "codex",
-  "summary": "Installed the six authorized Production Director V2 definitions and two director references from the pinned Git blobs after backing up the six previous packages. Fresh Codex Desktop discovery from outside the checkout resolved the six host skills and the installed director links. Foundry listed repository-only QA 2.1.0 and exercised the production inspector from outside the checkout. Corrected the material discovery test expectation for existing lane M operation stage7.materials. 85 focused regressions passed.",
+  "summary": "Prepared the v2-dev publication checkpoint with Production Director V2.1, portable skill installation, evidence-scoped README and original experimental Blender renders. Tier 1 passed 614 tests; reference integration, schema, capability, frozen input, Python/JS and Service Bay checks passed.",
   "next_steps": [
-   "Owner to perform the independent practical production test in a fresh session. From an external workspace, point the verification command at the Foundry checkout via PYTHONPATH. Retain the frozen benchmark and all held production gates."
+   "Keep native verification and the controlled effectiveness pilot open. Review updated installation and evidence from a fresh checkout."
   ],
   "blockers": [
-   "This verification sent no model turn and ran no render or native workload. It establishes discovery and gate availability, with the controlled effectiveness verdict still pending."
+   "Native runtime evidence for Rainline Exchange and Neon Shrine Market and the broader controlled effectiveness verdict remain open."
   ],
-  "commit": "ce9070fc05c766fa492c5a703dbd5203a53e0293"
+  "commit": "154e0857314dbfefba9f66a46c0505461a9ef2c8"
  }
 }

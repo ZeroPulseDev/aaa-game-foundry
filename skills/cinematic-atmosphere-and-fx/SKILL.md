@@ -2,7 +2,7 @@
 name: cinematic-atmosphere-and-fx
 description: Establish neutral and intended scene lighting, readable materials, controlled exposure and atmospheric depth, then choose and verify applicable WebGL or Unreal Engine effects.
 metadata:
-  version: "4.1.0"
+  version: "4.2.0"
 ---
 
 # Cinematic Atmosphere & FX
@@ -12,6 +12,12 @@ Establish readable geometry and materials before adding atmosphere. Review a neu
 Motivate scene lighting with ambient conditions and actual fixtures. Establish foreground, midground and background separation with contrast and exposure, then use practical color and fog to emphasize depth selectively. Compare the same framing and exposure when changing a light or effect. If the neutral pass exposes unfinished geometry, repair the asset before tuning fog or bloom. Record actual renderer, graphics settings and blockers.
 
 The presets below are available through `skills/aaa-game-director/scripts/webgl_scaffold.py` and `skills/aaa-game-director/scripts/ue5_headless_import.py`. Native lighting can fulfill the same review.
+
+## Isolate the effect at scene scale
+
+Capture neutral, practical-only and intended atmosphere using the same renderer, camera pose, focal length and exposure. Use representative player and establishing views where applicable. Inspect visible geometry, contact, surface response, reflection behavior, depth separation and readable scene use in each frame. Tune darkness, bloom, fog and emissive accents after neutral structure and materials are legible.
+
+Tie each change to a visible deficiency, preserve original and superseded frames, and repeat the comparison within the existing repair budget. Judge the assembled scene independently of hero asset passes. A source render can explain a decision. Verify intended runtime effects in the target renderer when native delivery applies.
 
 ## WebGL Atmosphere Pipeline (`webgl_scaffold.py`)
 

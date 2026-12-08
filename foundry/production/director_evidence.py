@@ -1,6 +1,7 @@
-"""Production Director V2 evidence, evaluated by the existing intelligence inspector."""
+"""Production Director evidence, evaluated by the existing intelligence inspector."""
 from __future__ import annotations
 
+from .director_execution import VERSION, inspect_execution, normalize
 from .intelligence_common import digest, hash_value, key, mapping, require, rows, word
 from .native_quality import evidence_content
 from .png_contract import png_content
@@ -17,7 +18,8 @@ HERO_VIEWS = (*DETAIL_VIEWS, 'profile', 'construction')
 
 def director_contract(raw, pillars):
     config = mapping(raw, 'director production contract')
-    require(config.get('version') == 2, 'select Production Director version 2')
+    version = config.get('version')
+    require(version in (2, VERSION), 'select Production Director version 2 or 2.1')
     requirements = [req for pillar in pillars.values() for req in pillar['requirements']]
     required_components = {req['component'] for req in requirements}
     components = {}
@@ -49,8 +51,20 @@ def director_contract(raw, pillars):
         required = next((r for r in requirements if r['id'] == runtime), None)
         require(required and any(c['kind'] == 'runtime' and c['params']['scope'] != 'engine-editor'
                                  for c in required['checks']), 'director runtime needs a live playtest requirement')
-    return {'version': 2, 'components': components, 'target_renderer': target,
-            'runtime': runtime, 'runtime_exemption': runtime_exemption}
+    result = {'version': version, 'components': components, 'target_renderer': target,
+              'runtime': runtime, 'runtime_exemption': runtime_exemption}
+    if version == VERSION:
+        result['excluded_scales'] = normalize(config, components, requirements)
+        require(not any(c['scale'] == 'scene' for c in components.values()) or target,
+                'scene-scale review requires a target renderer')
+        if runtime is not None:
+            mode = config.get('runtime_mode')
+            require(mode in ('route', 'interaction'), 'classify native playtest as route or interaction')
+            require(any(c['kind'] == 'runtime' and c['params']['scope'] != 'engine-editor' and
+                        (mode != 'route' or c['params'].get('route')) for c in required['checks']),
+                    'route playtests require ordered authored checkpoints')
+            result['runtime_mode'] = mode
+    return result
 
 
 def review_capture(root, value, renderer=None):
@@ -65,6 +79,7 @@ def review_capture(root, value, renderer=None):
 
 def inspect_director(contract, raw, artifacts, hashes, base_deficiencies, root, evaluate):
     config = contract['director']
+    strict = config['version'] == VERSION
     data = mapping(raw, 'director evidence')
     stage = data.get('stage', 'delivery')
     require(stage in ('plan', 'replicate', 'delivery'), 'director stage must be plan, replicate or delivery')
@@ -135,7 +150,7 @@ def inspect_director(contract, raw, artifacts, hashes, base_deficiencies, root, 
         missing = [field for field in BRIEF_FIELDS if not isinstance(brief.get(field), str) or not brief[field].strip()]
         if missing:
             issue(name, 'feature_brief', 'missing_component_reference_analysis', 'technical', observed=missing)
-        if stage == 'plan' or (stage == 'replicate' and name != target):
+        if strict or stage == 'plan' or (stage == 'replicate' and name != target):
             continue
         views = HERO_VIEWS if component['role'] == 'hero' else DETAIL_VIEWS
         if component['repeated']:
@@ -155,6 +170,10 @@ def inspect_director(contract, raw, artifacts, hashes, base_deficiencies, root, 
                       'technical', 'fail' if representation else 'pending')
             renderer = config['target_renderer'] if component['role'] == 'scene' else None
             verify_views(name, row.get('final_review'), revision=hashes.get(name), views=views, renderer=renderer)
+    execution = None
+    if strict:
+        execution, replication = inspect_execution(contract, data, artifacts, hashes, root, stage, target,
+                                                     issue, evaluate, verify_views, review_capture)
     runtime = config['runtime']
     if stage == 'delivery' and runtime is not None:
         for finding in base_deficiencies:
@@ -163,8 +182,9 @@ def inspect_director(contract, raw, artifacts, hashes, base_deficiencies, root, 
     if data.get('claim') == 'owner-review-ready' and (stage != 'delivery' or issues or base_deficiencies):
         issue(contract['id'], 'delivery_claim', 'unsupported_production_claim', 'technical', 'fail')
     ready = not issues and (stage != 'delivery' or not base_deficiencies)
-    return {'version': 2, 'stage': stage, 'ready': ready, 'disposition': 'accepted-within-tested-scope' if ready else 'unresolved',
+    return {'version': config['version'], 'stage': stage, 'ready': ready, 'disposition': 'accepted-within-tested-scope' if ready else 'unresolved',
             'replication_clearance': replication if ready and stage == 'replicate' else {},
             'runtime_exemption': config['runtime_exemption'],
             'material_exemptions': {name: row['material_exemption'] for name, row in components.items() if row['material_exemption']},
+            **({'execution': execution} if strict and ready else {}),
             'issues': issues}
