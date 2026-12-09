@@ -142,7 +142,11 @@ The PulseStrike sheet covers these prop renders only. Both sheets provide qualit
 
 ### Vehicle reference-to-GLB benchmark
 
-This owner-supplied comparison pairs vehicle reference photos on the **left** with renders of the revised GLB on the **right**. The front three-quarter and side-profile views support qualitative checks of the silhouette, roofline, wheel placement, grille and lighting details. The reference photographs and model renders use different imaging conditions, so the comparison supports visual review of the shapes and proportions. The comparison sheet is pending photo publication clearance.
+These two views are rendered from the revised GLB. Use the front three-quarter view to inspect the grille, lighting details and body surfaces, and the side profile to inspect the silhouette, roofline and wheel placement.
+
+| Front three-quarter | Side profile |
+| --- | --- |
+| ![Revised GLB rendered from the front three-quarter angle](benchmarks/experimental-production/revised-glb-front.png) | ![Revised GLB rendered from the side](benchmarks/experimental-production/revised-glb-side.png) |
 
 ### Vehicle interior benchmarks
 

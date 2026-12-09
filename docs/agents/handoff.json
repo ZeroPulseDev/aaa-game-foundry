@@ -338,18 +338,26 @@
     "Publication clearance for the separate exterior comparison reference photos remains pending."
    ],
    "commit": "4c76fd619dfb233523de5631411c4251e78bbf62"
+  },
+  {
+   "time": "2026-12-08T16:46:27",
+   "agent": "codex",
+   "summary": "Published the two revised GLB render panels from the owner-supplied exterior sheet in the vehicle benchmark section. The reference photos were excluded by request.",
+   "next_steps": [
+    "Keep the published visual checks scoped to the exported model views."
+   ],
+   "blockers": [],
+   "commit": "deabde79fd469f88078574431627303645391307"
   }
  ],
  "current": {
-  "time": "2026-12-08T15:48:20",
+  "time": "2026-12-08T16:46:27",
   "agent": "codex",
-  "summary": "Added the owner-supplied crew-cab and sport sedan cabin render sheets as export inspection benchmarks in the README.",
+  "summary": "Published the two revised GLB render panels from the owner-supplied exterior sheet in the vehicle benchmark section. The reference photos were excluded by request.",
   "next_steps": [
-   "Attach the earlier reference-to-GLB comparison sheet when the reference photo rights are confirmed."
+   "Keep the published visual checks scoped to the exported model views."
   ],
-  "blockers": [
-   "Publication clearance for the separate exterior comparison reference photos remains pending."
-  ],
-  "commit": "4c76fd619dfb233523de5631411c4251e78bbf62"
+  "blockers": [],
+  "commit": "deabde79fd469f88078574431627303645391307"
  }
 }
