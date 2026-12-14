@@ -2,10 +2,12 @@
 name: aaa-game-director
 description: Build an original playable 3D game slice for Unreal Engine 5 or WebGL using the v4 AAA World & Atmosphere Architect pipeline — CC0 photoscanned kitbash props, open-source 3D diffusion, weathered parametric architecture, parallax window interiors, wet puddle-masked streets & horizon skylines, catenary cables & neon signage, volumetric atmosphere/FX, visual QA, turntable showcases, and captured playtests.
 metadata:
-  version: "4.0.0"
+  version: "4.1.0"
 ---
 
 # AAA Game Director (v4 · AAA World & Atmosphere Architect)
+
+For an existing vehicle or articulated product, use the [vehicle revision workflow](../photoreal-kitbash-director/references/vehicle-revision.md). Distinguish the editable master, runtime export and shape reference. Record mismatches by view, compare clay before surfacing and validate controls after export. For asset-only requests, limit the production stages below to the requested deliverables.
 
 Resolve the directory containing this file as the skill root. Run project commands from the user's project root. Write generated project work under `workspace/`, and resolve each manifest `generator_script` relative to that directory.
 

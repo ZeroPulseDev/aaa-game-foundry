@@ -2,10 +2,12 @@
 name: gameplay-physics-and-audio
 description: Add real-time physics collisions, knockable dynamic rigid-body props, dual first-person and arcade-vehicle controllers with game-feel juice, zero-asset procedural 3D spatial Web Audio / UE5 MetaSounds, and a complete checkpoint/timer/replay gameplay loop to WebGL and Unreal Engine 5.8 builds.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Gameplay Physics & Audio
+
+When fitting revised visuals to an existing chassis, follow the [vehicle revision workflow](../photoreal-kitbash-director/references/vehicle-revision.md). Preserve controller and physics settings. Check both steering directions and suspension travel. Verify lighting, occupant motion, parking and exit in the running game separately from offline geometry checks. Apply new controller defaults only to new builds.
 
 Activate this skill whenever a user asks for a **playable game**, **interactive exploration or driving loop**, **destructible or knockable props**, or **3D spatial sound**. Resolve `templates/webgl_physics_controller.js`, `templates/webgl_spatial_audio.js`, `templates/webgl_game_loop.js`, and `references/ue5-gameplay-recipes.md` relative to this skill's directory. Zero external Python `pip` dependencies and zero external audio asset files required.
 
