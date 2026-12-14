@@ -348,16 +348,30 @@
    ],
    "blockers": [],
    "commit": "deabde79fd469f88078574431627303645391307"
+  },
+  {
+   "time": "2026-12-14T07:11:14",
+   "agent": "Codex",
+   "summary": "Updated five skills for existing vehicle revisions. Added matched clay rendering, reversible panel offsets, transform and metadata checks, and evaluated surface sweeps. Tier 1 passed 614 tests, two additional control tests passed, five skill validations passed and Blender 5.3 synthetic smoke passed. Local export pair matched 22 control transforms with expected revision metadata differences.",
+   "next_steps": [
+    "Review the portable workflow on an authorized production asset. Keep runtime signoff separate from sampled mesh intersections."
+   ],
+   "blockers": [
+    "Memory guard deferred the full asset clay rerender. Synthetic pairs verified."
+   ],
+   "commit": "9cf3ccd6a7a31f7c7b168b94d558323d866e0131"
   }
  ],
  "current": {
-  "time": "2026-12-08T16:46:27",
-  "agent": "codex",
-  "summary": "Published the two revised GLB render panels from the owner-supplied exterior sheet in the vehicle benchmark section. The reference photos were excluded by request.",
+  "time": "2026-12-14T07:11:14",
+  "agent": "Codex",
+  "summary": "Updated five skills for existing vehicle revisions. Added matched clay rendering, reversible panel offsets, transform and metadata checks, and evaluated surface sweeps. Tier 1 passed 614 tests, two additional control tests passed, five skill validations passed and Blender 5.3 synthetic smoke passed. Local export pair matched 22 control transforms with expected revision metadata differences.",
   "next_steps": [
-   "Keep the published visual checks scoped to the exported model views."
+   "Review the portable workflow on an authorized production asset. Keep runtime signoff separate from sampled mesh intersections."
   ],
-  "blockers": [],
-  "commit": "deabde79fd469f88078574431627303645391307"
+  "blockers": [
+   "Memory guard deferred the full asset clay rerender. Synthetic pairs verified."
+  ],
+  "commit": "9cf3ccd6a7a31f7c7b168b94d558323d866e0131"
  }
 }
