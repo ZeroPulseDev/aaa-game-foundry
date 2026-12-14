@@ -1,13 +1,15 @@
 ---
 name: photoreal-kitbash-director
-description: Route every 3D asset request to the right photoreal production path — CC0 Poly Haven kitbash models, open-source 3D diffusion (Hunyuan3D-2 / TRELLIS 2), or weathered parametric architecture — so agents never default to blocky primitives.
+description: Refine existing vehicles in Blender with matched clay views, panel fitting and pivot validation. Route new 3D asset requests to the right photoreal production path — CC0 Poly Haven kitbash models, open-source 3D diffusion (Hunyuan3D-2 / TRELLIS 2), or weathered parametric architecture — so agents never default to blocky primitives.
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
 # Photoreal Kitbash Director
 
-**Hard rule: Never hand-code blocky real-world props out of raw `bmesh` cubes or cylinders.** Every asset in a scene must follow the 3-lane Photoreal Hybrid Foundry routing table below. Resolve sibling `aaa-game-director` paths relative to `skills/aaa-game-director/`.
+For an existing vehicle or articulated model, start with the [vehicle revision workflow](references/vehicle-revision.md). Preserve the editable source and shipped controls. Use matched clay renders to assess contour and lamp fit, reversible offsets to adjust panels, and sampled sweeps to check moving parts. Review the exported model again before runtime testing.
+
+**Hard rule: Never hand-code blocky real-world props out of raw `bmesh` cubes or cylinders.** For newly sourced assets, follow the 3-lane Photoreal Hybrid Foundry routing table below. Resolve sibling `aaa-game-director` paths relative to `skills/aaa-game-director/`.
 
 ## Decision Matrix: Choose the Right Lane
 
