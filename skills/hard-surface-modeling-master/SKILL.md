@@ -7,6 +7,8 @@ metadata:
 
 # Hard-Surface Modeling Master (Phase 2A)
 
+For fitted exterior panels, use the [vehicle revision workflow](../photoreal-kitbash-director/references/vehicle-revision.md) to move mating surfaces with a shared falloff. Check tangent flow across sections, panel offsets and hinge sweeps before cutting new features. Keep the machined assembly operation below scoped to its supported parts.
+
 Machined and cast parts built from exact booleans and controlled bevels, validated as closed solids with clearance between parts.
 
 ## Execution contract

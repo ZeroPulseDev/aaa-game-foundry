@@ -7,6 +7,8 @@ metadata:
 
 # Reference Fidelity QA Gate (V2)
 
+For vehicle revisions, use the [vehicle revision workflow](../photoreal-kitbash-director/references/vehicle-revision.md) to establish fixed-camera clay pairs. Record residuals by view and landmark. Keep offline clay evidence separate from the runtime gate below.
+
 Captures and evaluates actual engine frames against `reference_spec.json` thresholds, generating `2x2` discrepancy contact sheets and structured `remediation_plan[]` directives.
 
 ## Execution Contract

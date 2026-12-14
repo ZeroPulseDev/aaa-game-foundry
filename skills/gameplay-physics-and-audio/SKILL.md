@@ -7,6 +7,8 @@ metadata:
 
 # Gameplay Physics & Audio
 
+When fitting a revised visual vehicle to an existing chassis, use the [vehicle revision workflow](../photoreal-kitbash-director/references/vehicle-revision.md). Preserve controller settings, measure both steering directions and suspension travel, then verify lighting, occupant motion, parking and exit in the running game.
+
 Activate this skill whenever a user asks for a **playable game**, **interactive exploration or driving loop**, **destructible or knockable props**, or **3D spatial sound**. Resolve `templates/webgl_physics_controller.js`, `templates/webgl_spatial_audio.js`, `templates/webgl_game_loop.js`, and `references/ue5-gameplay-recipes.md` relative to this skill's directory. Zero external Python `pip` dependencies and zero external audio asset files required.
 
 ## Hard AAA Gameplay Rules

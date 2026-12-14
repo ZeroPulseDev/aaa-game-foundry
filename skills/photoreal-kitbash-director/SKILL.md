@@ -1,11 +1,13 @@
 ---
 name: photoreal-kitbash-director
-description: Choose and qualify licensed reusable assets, Blender modeling, precision surfaces, subdivision, native construction or hybrid methods for reference-led 3D production, especially foreground and interactive assets.
+description: Choose and qualify licensed reusable assets, Blender modeling, precision surfaces, subdivision, native construction or hybrid methods for reference-led 3D production, especially foreground and interactive assets. Refine existing vehicle meshes in Blender with matched clay views, panel fitting and pivot validation.
 metadata:
-  version: "4.1.0"
+  version: "4.2.0"
 ---
 
 # Photoreal Kitbash Director
+
+When improving an existing vehicle or articulated hard-surface model, use the [vehicle revision workflow](references/vehicle-revision.md) for matched clay renders, reversible contour edits, pivot checks and sampled mesh intersections.
 
 Classify an asset before sourcing or building it. Treat close approaches, long screen time, high coverage, a reference focal role, or a player-facing joint as reasons to use the hero review. An everyday vehicle or storefront can be the hero. Use the [production director](../aaa-game-director/SKILL.md) for the representative and final review gates.
 

@@ -7,6 +7,8 @@ metadata:
 
 # AAA Game Director · Production Director V2.1
 
+For an existing vehicle or articulated product, route to the [vehicle revision workflow](../photoreal-kitbash-director/references/vehicle-revision.md) before generating parts. Separate the editable master, driving export and shape target. Require matched clay evidence before surfacing and a reimport check before runtime testing.
+
 Use this workflow for an actual production or frontier request, including a single image and short prompt. Preserve the requested engine and fidelity. Read [construction and surfacing](references/production-craft.md) only for the families in the current brief. Use [evidence gates](references/production-evidence.md) at each transition. A single agent can make and record all specialist decisions.
 
 1. **Read the reference before modeling.** Identify the focal subject, camera path and typical inspection distances. Break each important visible object into silhouette, primary volumes, secondary forms, construction, material regions and surface response. Record relationships, functional needs and occluded features. Attribute an observation to the image or brief and mark inferred dimensions. Use the existing reference compiler when it helps. A direct brief may carry the same information. Compile the contract and save a passing inspector plan receipt for every declared subject before making a representative.
